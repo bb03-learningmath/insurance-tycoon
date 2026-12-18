@@ -87,6 +87,22 @@ Starting character for each district. This is flavour only; the numbers are for 
 | Segamat | Inland, serious floods (2006–07), farming | Plantation cover; the highest flood risk |
 | Mersing | East-coast monsoon, islands, fishing, tourism | Fishing boats, travel |
 
+**District permits** (agreed with the owner). Each of the levels below gives one district permit. The player chooses which open district to expand into. Kota Tinggi and Segamat can't be chosen before their own levels, because they carry the worst flood risk. The order below is the default, and the bot follows it. The levels are starting suggestions, marked ASSUMED, and the simulator may move them.
+
+| Level | Default district | Why at this point |
+|---|---|---|
+| 1 | Johor Bahru and Kulai | Open from the start |
+| 20 | Pontian | Next to JB, moderate risk: a gentle first expansion |
+| 34 | Kluang | Inland and central: spreads risk away from the coast |
+| 48 | Batu Pahat | Small factories, ready for business products |
+| 60 | Muar | Furniture makers; product liability comes later |
+| 66 | Mersing | East-coast monsoon; just before fishing boat cover (68) |
+| 76 | Tangkak | Farmland and small shops |
+| 84 (earliest) | Kota Tinggi | Serious flood risk; just before plantation cover (86), after reinsurance |
+| 96 (earliest) | Segamat | The worst flood risk, for a company that can survive it |
+
+Until the 200-level ladder exists (iteration 17), iteration 13 gives permits at the old levels instead: one at each of levels 3, 5, 7, 9, 10, 11, 11, 12, with Kota Tinggi and Segamat last.
+
 ### 5.2 From 11 to 25 products
 
 **Today** (with the level each unlocks at):
@@ -141,6 +157,24 @@ All numbers are ASSUMED.
 
 The pricing desk and dashboard must stay readable with 25 products: group by family and collapse families the player doesn't hold.
 
+**Product schedule on the 200-level ladder** (agreed with the owner). Products come faster early on, when they are simple, and slower later, when they are big milestones. All levels are starting suggestions, marked ASSUMED.
+
+| Stage | Levels | Products (unlock level) |
+|---|---|---|
+| Learning the basics | 1–30, a product about every 6 levels | Car (1), Motorcycle (6), Third-party car (12), Fleets (18), Goods in transit (24), Personal accident (30) |
+| Growing up | 35–80, every 6–8 levels | Reinsurance (35), Warehouse and stock (38), Home and fire (44), Travel (50), Smallholder crop cover (56), Medical card (62), Fishing boat cover (68), Public liability (74), Marine cargo (80) |
+| Big business | 86–138, every 7–8 levels | Plantation cover (86), Livestock and aquaculture (93), Engineering (100), Plant and machinery (107), Product liability (114), Workmen's compensation (122), Industrial all risks (130), Business interruption (138) |
+| Specialist lines | 148–175, every 12–15 levels | Professional indemnity (148), Trade credit (160), Cyber (175) |
+| Mastery | 176–200 | No new products: office upgrades, badges, harder board goals |
+
+Order rules to keep when balancing moves the numbers:
+- Reinsurance comes before home and fire.
+- Business interruption comes after industrial all risks.
+- Cyber is last.
+- A product tied to a district is still sold only in districts the player has opened. For example, fishing boat cover needs Mersing or Pontian.
+
+Takaful is outside this ladder and unlocks by time (5.6).
+
 ### 5.3 From 12 to about 200 levels
 
 **Today:** 12 levels on Company Points thresholds (`levelThresholds` in `js/config.js`). Almost every level unlocks a product. The sensible bot reaches level 12 after about 15 game years, and the career ends with a score at 20 years.
@@ -157,7 +191,7 @@ The pricing desk and dashboard must stay readable with 25 products: group by fam
   - a cosmetic such as a new office look or a company badge.
   
   No empty levels.
-- **Pacing:** about one level every 2–3 game months, with level 200 around year 35–40. The career becomes 40 years, then optional open-ended play.
+- **Pacing:** faster early on, about one level every 2–3 game months on average. Targets: level 50 around year 8–10, level 100 around year 18–20, all 25 products by about year 33, level 200 around year 38–40. The career becomes 40 years, then optional open-ended play.
 - **Points:** rework the thresholds into a smooth curve. Points still come from profitable, solvent, well-run quarters, never from growth alone.
 - **Old saves:** old level L becomes the first level of chapter L.
 - **Presets:** `tools/make-presets.js` builds time-machine saves named `level3`, `level5`, `level8`, `level12`, `start` and `nearbust`, and `.gitignore` keeps only some of their screenshots by name. Rename them after the new ladder (for example by chapter), add a late-career preset around year 35, and update `.gitignore`, `README.md` and `tools/screenshot.js` to match.
