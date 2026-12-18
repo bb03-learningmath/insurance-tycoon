@@ -43,3 +43,17 @@ process.exitCode = (Math.round(r.state.cash) === Math.round(s.cash) && s.rng ===
   console.log('district opened:', r.ok, 'replay identical:', ok);
   if (!ok) process.exitCode = 1;
 }
+
+// Changing the investment style mid-quarter must replay exactly too (iteration 19)
+{
+  const g = IT.game.newGame({ seed: 31 });
+  g.level = IT.CONFIG.investments.unlockLevel; g.cp = IT.CONFIG.levelThresholds[g.level - 1];
+  IT.game.playMonth(g);
+  const ok1 = IT.game.setInvestStyle(g, 'bold');
+  const twice = IT.game.setInvestStyle(g, 'balanced');   // not allowed in the same quarter
+  IT.game.playMonth(g); IT.game.playMonth(g); IT.game.playMonth(g);
+  const rr = IT.game.replayQuarter(g);
+  const ok = ok1 && !twice && rr && rr.state.invest.style === 'bold' && Math.round(rr.state.cash) === Math.round(g.cash) && rr.state.rng === g.rng;
+  console.log('investment style changed:', ok1, 'second change refused:', !twice, 'replay identical:', ok);
+  if (!ok) process.exitCode = 1;
+}

@@ -37,9 +37,9 @@
       const qShown = v.allQ ? Q : Q.slice(-12);
       const qRows = qShown.slice().reverse().map(q => `<tr><td>${F.esc(q.label)}</td><td class="num">${F.rm(q.premium)}</td><td class="num">${F.rm(q.incurred)}</td><td class="num">${F.rm(q.expenses)}</td>
         <td class="num">${F.pct(q.lr, 1)}</td><td class="num">${F.pct(q.er, 1)}</td><td class="num ${q.cr < 1 ? 'good' : 'bad'}"><b>${F.pct(q.cr, 1)}</b></td>
-        <td class="num ${q.uw >= 0 ? 'good' : 'bad'}">${F.rm(q.uw)}</td><td class="num">${F.num(q.policies)}</td><td class="num">${F.pct(q.solvency)}</td><td class="num">${q.cpGained >= 0 ? '+' : ''}${q.cpGained || 0}</td></tr>`).join('');
+        <td class="num ${q.uw >= 0 ? 'good' : 'bad'}">${F.rm(q.uw)}</td><td class="num ${(q.invest || 0) >= 0 ? '' : 'bad'}">${F.rm(q.invest || 0)}</td><td class="num">${F.num(q.policies)}</td><td class="num">${F.pct(q.solvency)}</td><td class="num">${q.cpGained >= 0 ? '+' : ''}${q.cpGained || 0}</td></tr>`).join('');
       const yRows = Y.slice().reverse().map(y => `<tr><td>${F.esc(y.label)}</td><td><span class="grade-chip g${y.grade.letter}">${y.grade.letter}</span></td><td class="num">${F.rm(y.premium)}</td>
-        <td class="num">${F.pct(y.lr, 1)}</td><td class="num">${F.pct(y.er, 1)}</td><td class="num ${y.cr < 1 ? 'good' : 'bad'}"><b>${F.pct(y.cr, 1)}</b></td><td class="num ${y.uw >= 0 ? 'good' : 'bad'}">${F.rm(y.uw)}</td>
+        <td class="num">${F.pct(y.lr, 1)}</td><td class="num">${F.pct(y.er, 1)}</td><td class="num ${y.cr < 1 ? 'good' : 'bad'}"><b>${F.pct(y.cr, 1)}</b></td><td class="num ${y.uw >= 0 ? 'good' : 'bad'}">${F.rm(y.uw)}</td><td class="num ${(y.invest || 0) >= 0 ? '' : 'bad'}">${F.rm(y.invest || 0)}</td>
         <td class="num">${F.num(y.policies)}</td><td class="num">${F.pct(y.solvency)}</td><td class="num">${y.level}</td></tr>`).join('');
       const lastQ = Q[Q.length - 1];
       // results by product over the last 4 quarters
@@ -61,7 +61,8 @@
         .sort((a, b) => b.value - a.value);
       const prodToggle = pKeys.length > 12 ? `<button class="btn small" data-action="rep-products" aria-pressed="${!famView}">${famView ? `Show all ${pKeys.length} products` : 'Show families only'}</button>` : '';
       const prodBars = IT.charts.hbars(prodRows, { ref: 0.7, refLabel: '70%: above this a product struggles to make money after running costs', format: v => F.pct(v), classify: v => v > 0.8 ? 'bad' : v <= 0.7 ? 'good' : 'warn' });
-      const explain = lastQ ? `<ul class="explain">${['lr', 'er', 'cr'].map(k => `<li>${F.esc(IT.reports.explain(k, lastQ[k]))}</li>`).join('')}</ul>` : '<p class="muted">Your first quarterly report arrives at the end of March.</p>';
+      const invLine = lastQ && lastQ.invest ? `<li>Investment income ${F.rm(lastQ.invest)}: ${lastQ.uw < 0 && lastQ.uw + lastQ.invest > 0 ? 'it turned an insurance loss into an overall profit, but it does not count for Company Points.' : lastQ.invest < 0 ? 'your investments lost money this quarter.' : 'money earned by investing the float, on top of the insurance result.'}</li>` : '';
+      const explain = lastQ ? `<ul class="explain">${['lr', 'er', 'cr'].map(k => `<li>${F.esc(IT.reports.explain(k, lastQ[k]))}</li>`).join('')}${invLine}</ul>` : '<p class="muted">Your first quarterly report arrives at the end of March.</p>';
       const rangeBtns = Y.length > 5 ? `<div class="seg report-range" role="group" aria-label="Chart range"><button class="btn small ${!allYears ? 'on' : ''}" aria-pressed="${!allYears}" data-action="range" data-r="5y">Last 5 years, by quarter</button><button class="btn small ${allYears ? 'on' : ''}" aria-pressed="${allYears}" data-action="range" data-r="all">All ${Y.length} years, by year</button></div>` : '';
       const moreQ = !v.allQ && Q.length > 12 ? `<button class="btn small" data-action="all-q">Show all ${Q.length} quarters</button>` : '';
       return `${rangeBtns}<div class="grid-2">
@@ -77,8 +78,8 @@
             <button class="tab ${v.tab === 'years' ? 'active' : ''}" role="tab" aria-selected="${v.tab === 'years'}" data-action="tab" data-tab="years">Years</button>
           </div>
           <div class="table-scroll">${v.tab === 'quarters'
-            ? `<table class="table"><thead><tr><th>Quarter</th><th class="num">Premium</th><th class="num">Claims cost</th><th class="num" title="Running costs: staff, rent, commission">Costs</th><th class="num">Loss</th><th class="num">Expense</th><th class="num">Combined</th><th class="num">Result</th><th class="num">Customers</th><th class="num">Solvency</th><th class="num">CP</th></tr></thead><tbody>${qRows || '<tr><td colspan="11" class="muted">No quarters yet</td></tr>'}</tbody></table>${moreQ}`
-            : `<table class="table"><thead><tr><th>Year</th><th>Grade</th><th class="num">Premium</th><th class="num">Loss</th><th class="num">Expense</th><th class="num">Combined</th><th class="num">Result</th><th class="num">Customers</th><th class="num">Solvency</th><th class="num">Level</th></tr></thead><tbody>${yRows || '<tr><td colspan="10" class="muted">No full year yet</td></tr>'}</tbody></table>`}
+            ? `<table class="table"><thead><tr><th>Quarter</th><th class="num">Premium</th><th class="num">Claims cost</th><th class="num" title="Running costs: staff, rent, commission">Costs</th><th class="num">Loss</th><th class="num">Expense</th><th class="num">Combined</th><th class="num" title="Insurance result: premium minus claims and costs">Insurance result</th><th class="num" title="Income from investing the float; not part of the combined ratio">Investments</th><th class="num">Customers</th><th class="num">Solvency</th><th class="num">CP</th></tr></thead><tbody>${qRows || '<tr><td colspan="12" class="muted">No quarters yet</td></tr>'}</tbody></table>${moreQ}`
+            : `<table class="table"><thead><tr><th>Year</th><th>Grade</th><th class="num">Premium</th><th class="num">Loss</th><th class="num">Expense</th><th class="num">Combined</th><th class="num">Insurance result</th><th class="num">Investments</th><th class="num">Customers</th><th class="num">Solvency</th><th class="num">Level</th></tr></thead><tbody>${yRows || '<tr><td colspan="11" class="muted">No full year yet</td></tr>'}</tbody></table>`}
           </div></section>`;
     },
     actions: {

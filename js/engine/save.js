@@ -10,7 +10,7 @@
   'use strict';
   const FORMAT = 'insurance-tycoon-save';
   const C = () => IT.CONFIG;
-  const VERSION = 4;
+  const VERSION = 5;
   const AUTO_KEYS = 8;
   const PREFIX = 'insurance-tycoon:';
 
@@ -30,7 +30,9 @@
       IT.ladder.ensure(state);
       for (let l = 2; l <= lvl; l++) IT.ladder.grant(state, l, true);
       return state;
-    }
+    },
+    // 4 -> 5 (iteration 19): investments. Old games start on the Safe style.
+    4: function (state) { IT.investments.ensure(state); return state; }
   };
 
   // ---- compact claims (iteration 16) ----

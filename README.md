@@ -41,6 +41,7 @@ The game saves itself in your browser every game quarter (every three turns), so
 | Policy register | Customers per group and when they renew, month by month |
 | Management report | Quarter-by-quarter and year-by-year results, and which products (or, with many products, which families) make money |
 | Licences | The product ladder (what you have, what is next and what it needs) and the districts you can open |
+| Investments | Choose how the money waiting to pay claims is invested: Safe, or from level 25 Balanced or Bold (more return on average, bigger swings, more capital needed) |
 | Reinsurance | From level 35: pay a bigger company to take most of any huge claim or disaster. The price follows your products: factories and liability cost far more to reinsure than motorcycles |
 | Inbox | Letters from the regulator, your decisions and licence notes |
 | Glossary | Every term explained, starting with a simple picture |
@@ -97,9 +98,13 @@ You start with customers in **Johor Bahru** and **Kulai**. The other eight distr
 
 A monsoon flood reaches some districts and not others. The more your customers are spread out, the smaller the share caught by any one flood. That is **spreading risk** (diversification). Piling into the flood-prone districts for their customers is **accumulation**. Both are in the Glossary.
 
+### Investing the float
+
+Customers pay upfront and claims are paid later, so there is always money waiting: the *float*. It is invested in the style you choose on the Investments screen, which can change once a quarter. Safe earns about 3% a year with almost no swings. Balanced (from level 25) earns about 5% on average and Bold about 7%. But they can lose money in a bad year, a market crash takes a big bite, and the regulator wants more capital when you hold shares. Investment income shows on its own line. The combined ratio, year grades and Company Points count only the insurance result.
+
 ### Things that happen to you
 
-- **Shocks:** monsoon floods (each one reaches some districts and not others; the news says which), a motor fraud ring, repair cost spikes, dengue, port storms, a construction site collapse, haze, and (rarely) a pandemic. Agriculture brings a dry spell, a farm disease outbreak and east-coast storms. Industry brings a logistics park fire and a rare recession, and the economy moves in a slow cycle. Floods hit low-lying areas of Johor hardest.
+- **Shocks:** monsoon floods (each one reaches some districts and not others; the news says which), a motor fraud ring, repair cost spikes, dengue, port storms, a construction site collapse, haze, and (rarely) a pandemic. Agriculture brings a dry spell, a farm disease outbreak and east-coast storms. Industry brings a logistics park fire and a rare recession, and the economy moves in a slow cycle. A rare market crash hits Balanced and Bold investments. Floods hit low-lying areas of Johor hardest.
 - **Climate change:** floods become a little more likely and a little more costly every year. The market price shown on the Pricing desk (what competing insurers charge) doesn't include this, so following the market on home insurance slowly loses money.
 - **Disaster reinsurance** gets dearer after a year with a flood and eases back in quiet years.
 - **The regulator** writes when your solvency gets thin. Once you reach level 50 it also tests whether you would survive a very large flood and tells you the result. Failing the test brings no penalty, only a warning to buy more reinsurance or build capital.
@@ -147,7 +152,7 @@ A time-machine save can also be opened from the address bar, which is handy for 
 index.html#preset=year35&screen=claims
 ```
 
-The preset IDs are in the table above. Screens are `dashboard`, `pricing`, `claims`, `map`, `policies`, `reports`, `licences`, `reinsurance`, `inbox`, `learn` (Glossary), `saves` and `dev`.
+The preset IDs are in the table above. Screens are `dashboard`, `pricing`, `claims`, `map`, `policies`, `reports`, `licences`, `reinsurance`, `invest`, `inbox`, `learn` (Glossary), `saves` and `dev`.
 
 ## Testing and changing the balance
 
@@ -155,6 +160,7 @@ Every number that shapes the game (prices, claim sizes, shock odds, licence fees
 
 ```
 node tools/simulate.js --games 200 --years 20   # how often a sensible bot goes bust, how fast levels and districts come, bug flags
+                                                 # (add --invest safe|balanced|bold to compare investment styles; the bot uses balanced)
                                                  # (add --no-districts to compare a company that never expands)
 node tools/make-presets.js                       # rebuild the time-machine saves
 node tools/test-saves.js                         # every preset and an old save (tests/fixtures/) still load and play

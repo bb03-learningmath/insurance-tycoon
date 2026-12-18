@@ -143,7 +143,7 @@
       return `<div class="report-head"><div><div class="kicker">Quarterly report</div><h2>${F.esc(q.label)}</h2></div></div>
         <div class="kpi-row">
           ${tile('Combined ratio', F.pct(q.cr, 1), q.cr < 1 ? 'good' : 'bad', prev ? 'was ' + F.pct(prev.cr, 1) : '')}
-          ${tile('Underwriting result', F.rm(q.uw), q.uw >= 0 ? 'good' : 'bad', prev ? 'was ' + F.rm(prev.uw) : '')}
+          ${tile('Underwriting result', F.rm(q.uw), q.uw >= 0 ? 'good' : 'bad', (prev ? 'was ' + F.rm(prev.uw) : '') + (q.invest ? ` · investments ${q.invest >= 0 ? '+' : ''}${F.rm(q.invest)}` : ''))}
           ${tile('Customers', F.num(q.policies), '', F.signed(q.policies - q.policiesStart) + ' this quarter')}
           ${tile('Solvency', `<span class="light ${sol}"></span>${F.pct(q.solvency)}`, '', prev ? 'was ' + F.pct(prev.solvency) : '')}
         </div>

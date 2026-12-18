@@ -110,6 +110,14 @@ Choices made where the handover left room. Each one is easy to change.
 - **Career length 40 years**, with rank thresholds scaled up (Legendary CEO 5,600 points, Respected 4,400, Steady hand 3,100).
 - **Board goals** that turn levels into targets are left for iteration 24, as the handover says.
 
+## Investments (iteration 19)
+- **Balanced and Bold open at level 25** (a level reward), Safe from the start. The handover left this to the owner; I chose a level so that a beginner can't put everything in shares on day one. **Question for the owner.**
+- **All cash counts as invested.** Claims are paid from it as they fall due. No separate "cash at bank" line, to keep it to one choice.
+- **Returns are a bell curve around the style's average**, drawn every month (with Safe too, so every game uses the same random numbers whatever the style). A crash takes 8% (Balanced) or 22% (Bold) at once.
+- **The extra capital (4% and 10% of the money invested)** stands in for the regulator's charge on risky assets. It is labelled as simplified on the screen.
+- **Points and grades ignore investment income.** The quarterly report and the report screen show it next to the insurance result, never inside it.
+- **The bot uses Balanced**; `simulate.js --invest safe|balanced|bold` compares the styles.
+
 ## Balance and readability (iteration 18)
 - **Reinsurance price = expected recoveries × 1.1 + a disaster charge.** The expected payback is worked out from each product's claim-size pattern and today's claim inflation, so it follows your product mix and grows as claims get dearer. A real reinsurer prices a working layer in much the same way. The price cycle (dearer after floods) now applies only to the disaster part. The margin and disaster rates are ASSUMED.
 - **The autopilot still buys strong cover.** Basic, strong and none all now give similar results over a career, with "none" a little riskier, so this is a real player choice.

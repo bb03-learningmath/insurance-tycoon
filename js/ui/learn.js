@@ -56,6 +56,10 @@
       detail: 'When claims already on the books turn out to cost more than the reserves set aside for them. A court ruling that raises damages makes every open liability claim dearer at once, and the extra cost lands in this year\'s results.' },
     pricingUncertainty: { term: 'Pricing without history', analogy: 'Guessing the price of a new dish before anyone has ordered it.',
       detail: 'For a new kind of risk such as cyber, there are too few past claims to know the right price. Everyone guesses. In this game each career has its own true level of cyber claims, and only your claims tell you whether the market price is too high or too low.' },
+    float: { term: 'Float', analogy: 'Like a wedding caterer who is paid months before the wedding: the money sits with you until the day comes.',
+      detail: 'Customers pay premiums upfront, but claims are paid months or years later. The money waiting in between is called the float, and insurers invest it. Investment income can add to profit, but it is kept apart from the insurance result.' },
+    investmentStyle: { term: 'Investment style', analogy: 'Keeping savings in a fixed deposit, in a unit trust, or in shares.',
+      detail: 'Safe means bank deposits and government bonds: small, steady returns. Balanced adds company bonds and some shares. Bold is mostly shares: the highest average return, but some years lose money and a market crash hurts. The regulator asks for more capital when you hold risky assets (risk-based capital, simplified in this game).' },
     seasonality: { term: 'Seasonality', analogy: 'Busy and quiet seasons, like a durian stall.',
       detail: 'Claims rise in the monsoon (Nov-Jan), around Hari Raya and Chinese New Year (balik kampung traffic), and travel claims spike in school holidays.' }
   };
@@ -98,6 +102,8 @@
     'screen:reports': { title: 'The Management report', text: 'What a board of directors would read. Start with the combined ratio chart: below the 100% line the insurance itself makes money.' },
     'screen:map': { title: 'The Johor map', text: 'The whole state with its 10 districts. Each pin is a claim, each circle is where your customers live. Districts marked "Permit ready" can be opened now. "Greater JB" zooms into Johor Bahru and Kulai. Turn on "Show flood risk" to see why some places flood again and again.' },
     'screen:licences': { title: 'Licences', text: 'Like a driving licence for each product: you need the right level, the fee, and enough capital left over. The regulator wants proof you can pay claims in a bad year.' },
+    invest: { title: 'Investments are open', text: 'You can now invest the float more boldly. Higher average returns come with bad years, crash losses and a higher capital requirement. Investment income never counts towards Company Points.' },
+    'screen:invest': { title: 'Investments', text: GLOSSARY.float.analogy + ' Pick a style: Safe to start with. Bolder styles earn more on average but can lose money in a bad year.' },
     'screen:reinsurance': { title: 'Reinsurance', text: GLOSSARY.reinsurance.analogy + ' It costs money every month, so it lowers profit in good years and saves you in bad ones.' },
     firstSteps: { title: 'First steps done', text: 'You know the basic loop now: set prices, play months, read the quarterly report, adjust. From here, grow carefully and level up to unlock new products.' },
     claims: { title: 'Your first claims', text: 'Claims arrive at random. ' + GLOSSARY.frequency.term + ' is how many; ' + GLOSSARY.severity.term + ' is how big. Most are small, a few are very large.' },

@@ -79,7 +79,7 @@ const URL = 'file://' + path.join(__dirname, '..', 'index.html');
     await page.click('[data-action="go"][data-screen="policies"]');
     await expectText('.screen', /Price changes and customer reactions/);
   });
-  for (const s of ['policies', 'reports', 'licences', 'reinsurance', 'inbox', 'learn', 'saves']) await step('open ' + s, async () => { await page.click(`[data-action="go"][data-screen="${s}"]`); await expectText('.screen-head h1', /\w/); });
+  for (const s of ['policies', 'reports', 'licences', 'reinsurance', 'invest', 'inbox', 'learn', 'saves']) await step('open ' + s, async () => { await page.click(`[data-action="go"][data-screen="${s}"]`); await expectText('.screen-head h1', /\w/); });
   await step('manual save', async () => { await page.click('[data-action="go"][data-screen="saves"]'); await page.click('[data-action="save-manual"]'); await expectText('.screen', /Manual save/); });
   await step('download save', async () => {
     const [dl] = await Promise.all([page.waitForEvent('download'), page.click('[data-action="download"]')]);
@@ -186,9 +186,23 @@ const URL = 'file://' + path.join(__dirname, '..', 'index.html');
     const txt = await page.locator('.company-card').first().textContent();
     if (!/Badges \(\d+\)/.test(txt)) throw new Error('no badges on the Licences screen: ' + txt.slice(0, 120));
   });
+  await step('investments: change style, once a quarter, shown on the Dashboard', async () => {
+    await page.click('[data-action="go"][data-screen="dev"]');
+    await page.click('[data-action="preset"][data-id="level50"]'); await closeAll();
+    await page.click('[data-action="go"][data-screen="invest"]'); await closeAll();
+    await page.evaluate(() => { IT.App.state.invest.changedAt = -99; IT.App.render(); });
+    const target = await page.evaluate(() => IT.App.state.invest.style === 'bold' ? 'safe' : 'bold');
+    await page.click(`[data-action="inv-style"][data-id="${target}"]`);
+    if (await page.evaluate(() => IT.App.state.invest.style) !== target) throw new Error('style did not change');
+    await expectText('.ri-option.selected', target === 'bold' ? /Bold/ : /Safe/);
+    if (await page.locator('[data-action="inv-style"]').count()) throw new Error('style can be changed twice in one quarter');
+    await page.click('[data-action="go"][data-screen="dashboard"]'); await closeAll();
+    await expectText('.invest-card', target === 'bold' ? /Bold/ : /Safe/);
+  });
   await step('near-bankruptcy preset reaches game over', async () => {
     await page.click('[data-action="go"][data-screen="dev"]');
     await page.click('[data-action="preset"][data-id="nearbust"]');
+    await closeAll(true);   // the save may open with a decision card waiting
     for (let i = 0; i < 8; i++) {
       const go = page.locator('[data-action="play"][data-kind="quarter"]');
       if (await go.count() === 0) break;

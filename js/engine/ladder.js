@@ -29,6 +29,7 @@
       const r = [];
       cfg.products.filter(p => p.level === lvl && lvl > 1).forEach(p => r.push({ kind: 'product', key: p.key }));
       if (cfg.reinsurance.unlockLevel === lvl) r.push({ kind: 'reinsurance' });
+      if (cfg.investments && cfg.investments.unlockLevel === lvl) r.push({ kind: 'invest' });
       cfg.reinsurance.options.filter(o => o.level === lvl).forEach(o => r.push({ kind: 'option', id: o.id }));
       const permits = cfg.districtPermitLevels.filter(x => x === lvl).length;
       if (permits) r.push({ kind: 'permit', n: permits });
@@ -56,6 +57,7 @@
     switch (r.kind) {
       case 'product': return { title: IT.products.get(r.key).name, text: 'A new licence you can apply for', kind: r.kind };
       case 'reinsurance': return { title: 'Reinsurance', text: 'Pass part of big claims and floods to a reinsurer', kind: r.kind };
+      case 'invest': return { title: 'Investment styles', text: 'Invest the float more boldly: Balanced and Bold styles', kind: r.kind };
       case 'option': return { title: C().reinsurance.options.find(o => o.id === r.id).name, text: 'A stronger reinsurance option', kind: r.kind };
       case 'permit': return { title: 'District permit' + (r.n > 1 ? 's (' + r.n + ')' : ''), text: 'Open a branch office in a new district', kind: r.kind };
       case 'card': return { title: 'New decision card', text: '"' + C().dilemmas.find(d => d.id === r.id).title + '" can now come up', kind: r.kind };

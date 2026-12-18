@@ -63,6 +63,22 @@
       priceSliderMax: 2.0
     },
 
+    /* ---------- Investments (iteration 19) ----------
+       The money waiting to pay claims (the "float") is invested. One choice: a style.
+       Yearly return: average `mean`, swing `sd` (one standard deviation over a year). Monthly
+       returns are random. `capitalCharge`: extra capital the regulator wants, as a share of the
+       money invested (shares count as risky; a simplified version of risk-based capital).
+       `crash`: what a market crash takes from the money invested. All ASSUMED. */
+    investments: {
+      unlockLevel: 25,            // ASSUMED: Balanced and Bold open at level 25; Safe from the start
+      changeEveryMonths: 3,       // the style can be changed at most once a quarter
+      styles: [
+        { id: 'safe', name: 'Safe', text: 'Bank deposits and government bonds', mean: 0.030, sd: 0.006, capitalCharge: 0, crash: 0 },
+        { id: 'balanced', name: 'Balanced', text: 'Adds company bonds and some shares', mean: 0.050, sd: 0.060, capitalCharge: 0.04, crash: -0.08 },
+        { id: 'bold', name: 'Bold', text: 'Mostly shares', mean: 0.070, sd: 0.140, capitalCharge: 0.10, crash: -0.22 }
+      ]
+    },
+
     /* ---------- Solvency and regulator (fictional) ---------- */
     regulator: {
       name: 'Lembaga Penyeliaan Insurans',   // fictional regulator
@@ -790,6 +806,13 @@
         id: 'lawsuit', name: 'Landmark court ruling', prob: 0.003, minMonth: 48, duration: 1, cooldownMonths: 120, cause: 'Court ruling', needs: ['pl', 'prodl', 'pi'],
         headline: 'Court awards record damages; lawyers expect bigger injury claims from now on',
         claimsJump: { pl: 0.1, prodl: 0.1, pi: 0.1 },
+        effects: {}
+      },
+      // Investments (iteration 19), ASSUMED: a rare share-market crash. It hits the money you invest,
+      // not claims (Balanced and Bold lose the share given in investments.styles[].crash).
+      {
+        id: 'crash', name: 'Market crash', prob: 0.0035, minMonth: 24, duration: 3, cooldownMonths: 96, cause: 'Market crash',
+        headline: 'Share prices plunge across Asia; Bursa Malaysia has its worst week in years',
         effects: {}
       }
     ],

@@ -52,6 +52,9 @@
       const want = style === 'sensible' && P().isUnlocked(state, 'home') && IT.reinsurance.optionAvailable(state, 'strong') ? 'strong' : 'basic';
       if (state.reinsurance !== want && (state.reinsurance === 'none' || style === 'sensible')) { state.reinsurance = want; did.push('reinsurance:' + want); }
     }
+    // investments: the bot uses Balanced once it is available (the simulator can ask for another style)
+    const wantInv = IT.bot.investStyle || 'balanced';
+    if (IT.investments && IT.investments.style(state).id !== wantInv && IT.investments.setStyle(state, wantInv)) did.push('invest:' + wantInv);
     for (const prod of P().list().slice().sort((a, b) => a.level - b.level)) {
       if (P().isUnlocked(state, prod.key) || prod.level > state.level) continue;
       if (!IT.districts.canSell(state, prod.key)) continue;   // its districts aren't open yet
@@ -70,5 +73,5 @@
     return did;
   }
 
-  IT.bot = { adjustPrices, planActions, segmentLossRatio };
+  IT.bot = { adjustPrices, planActions, segmentLossRatio, investStyle: 'balanced' };
 })(globalThis.IT = globalThis.IT || {});

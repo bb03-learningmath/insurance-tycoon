@@ -18,6 +18,7 @@
     { id: 'reports', label: 'Management report' },
     { id: 'licences', label: 'Licences' },
     { id: 'reinsurance', label: 'Reinsurance' },
+    { id: 'invest', label: 'Investments' },
     { id: 'inbox', label: 'Inbox' },
     { id: 'learn', label: 'Glossary' },
     { id: 'saves', label: 'Save & load' },
@@ -101,6 +102,7 @@
       if (last && last.reported > 0) this.tip('claims');
       if (st.finance.reserves > 0 && st.t >= 2) this.tip('reserves');
       if (IT.reinsurance.isAvailable(st)) this.tip('reinsurance');
+      if (IT.investments.styleAvailable(st, 'balanced')) this.tip('invest');
       const lvl = IT.reserves.solvencyLevel(IT.reserves.solvencyRatio(st));
       if (lvl === 'amber' || lvl === 'red' || lvl === 'breach') this.tip('solvency');
       this.checkFirstSteps();

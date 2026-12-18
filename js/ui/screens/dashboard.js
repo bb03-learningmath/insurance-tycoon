@@ -91,6 +91,16 @@
         <span class="mark" style="left:${pos(1)}%"><i>100%</i></span><span class="mark" style="left:${pos(1.5)}%"><i>150%</i></span></div></div>`;
   }
 
+  // Investments: style, return this year, and the extra capital it needs
+  function investCard(st) {
+    const I = IT.investments, s = I.style(st), months = st.t % 12 || 12;
+    const y = IT.ui.investLastMonths(st, Math.min(months, st.history.months.length));
+    const charge = I.capitalCharge(st);
+    return `<section class="card invest-card" aria-label="Investments"><div class="card-head"><h2>Investments</h2><button class="btn small" data-action="go" data-screen="invest">Open</button></div>
+      <p>Style: <b>${F.esc(s.name)}</b> &middot; this year so far: <b class="${y.income >= 0 ? 'good' : 'bad'}">${F.rm(y.income)}</b> (${F.pct(y.ret, 1)})</p>
+      <p class="muted small">${charge > 0 ? `Needs ${F.rm(charge)} more capital than Safe would.` : 'Safe: no extra capital needed.'} Investment income is not part of the combined ratio.</p></section>`;
+  }
+
   // "Next rewards": what the next 3 levels bring
   function nextRewards(st) {
     const up = IT.ladder.upcoming(st, 3);
@@ -207,6 +217,7 @@
           <div class="stack">
           <section class="card"><h2>Next goal</h2>${goal}${distGoal}</section>
           ${nextRewards(st)}
+          ${investCard(st)}
           <section class="card"><h2>Events and news</h2>${active ? '<ul class="plain">' + active + '</ul>' : '<p class="muted">No active shocks.</p>'}
             ${effects.length ? `<h3 class="small-h">Decisions in effect</h3><ul class="plain effects">${effects.map(e => `<li><span class="chip ${e.good ? 'good' : 'warn'}">${F.esc(e.text)}</span> <span class="muted small">${e.until < 0 ? 'permanent' : 'until ' + F.month(e.until - 1)}</span></li>`).join('')}</ul>` : ''}
             ${(() => { const hs = IT.ui.stories.highlights(st, 2, 1); return hs.length ? `<h3 class="small-h">From the claims desk</h3><ul class="plain small stories-mini">${hs.map(h => `<li>${F.esc(h.text)}. <span class="muted">${F.esc(h.outcome)}</span></li>`).join('')}</ul><button class="btn small" data-action="go" data-screen="map">Open the map</button>` : ''; })()}

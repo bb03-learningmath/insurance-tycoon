@@ -62,6 +62,8 @@
     const reCost = IT.reinsurance.monthlyCost(state);
     const expenses = commission + staff + rent + handling + reCost;
     state.cash += premium - expenses - ctx.paidNet;
+    // 5b. investment income on the float (kept apart from the underwriting result)
+    const inv = IT.investments.step(state, out);
 
     // 6. reserves, capital, satisfaction
     IT.reserves.recompute(state);
@@ -79,7 +81,8 @@
     const rec = {
       t: state.t, premium, commission, staff, rent, handling, reCost, expenses,
       paidNet: ctx.paidNet, paidGross: ctx.paidGross, recovered: ctx.recovered, incurred, uw, oneOff,
-      profit: uw - oneOff, // capital change apart from dev edits
+      invest: inv.income, investRate: inv.rate,
+      profit: uw + inv.income - oneOff, // capital change apart from dev edits
       cash: state.cash, reserves: f.reserves, caseReserves: f.caseReserves, ibnr: f.ibnr,
       capital, required, solvency: required > 0 ? capital / required : 99,
       policiesStart, policies, joined, left,

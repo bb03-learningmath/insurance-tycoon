@@ -1,5 +1,64 @@
 # Changelog
 
+## Iteration 19: investments (tag `iter-19`)
+
+**Problem:** customers pay premiums upfront and claims are paid months or years later. Real insurers invest that waiting money (the "float"), but in the game it earned nothing. The handover asks for one simple, random choice, with a catch for being bold.
+
+**What changed:**
+- **A new Investments screen with one choice: the style** (all numbers ASSUMED). The style can change once a quarter.
+
+  | Style | Average return a year | Typical year | In a market crash | Extra capital the regulator wants |
+  |---|---|---|---|---|
+  | Safe (deposits, government bonds) | 3% | 2% to 4% | hardly affected | none |
+  | Balanced (adds company bonds, some shares) | 5% | -1% to 11% | loses about 8% | 4% of the money invested |
+  | Bold (mostly shares) | 7% | -7% to 21% | loses about 22% | 10% of the money invested |
+
+  - New games start on Safe. Balanced and Bold open at level 25, a new level reward.
+- **A rare new shock: market crash** (about once in 25 years). It can happen in the same year as a flood.
+- **Kept apart from the insurance result:**
+  - investment income is its own line in the monthly, quarterly and yearly figures;
+  - the combined ratio, year grades and Company Points still count only the insurance result.
+
+  The report explains it when investments turn an insurance loss into an overall profit.
+- **Dashboard card:** your style, this year's return, and the extra capital it needs.
+- **Glossary:** "Float" and "Investment style", plus two tips.
+- Save version 5 (old games start on Safe). A version 4 save was added to the test saves. The style change goes into the replay journal.
+
+**Bugs caught:**
+- **Bold ended with less money than Safe**, against the brief. Found by comparing the three styles over 200 games each. Its capital requirement (15% of the money invested) held back licence buying. Cut to 10% (Balanced 6% to 4%); Bold now ends with the most money on average.
+- **The simulator showed a misleading return:** the median mixed in the early years before level 25, when every company is on Safe. It now shows the average too.
+- **The UI test got stuck on the rebuilt near-bankrupt save,** which now opens with a decision card waiting. The test answers any open card first.
+- "Over the last 0 months it earned RM 0" on a new game. Now it says when the first return arrives.
+
+**Balance** (sensible bot, 200 games × 20 years, each style):
+
+| Style | Bust | Median combined ratio | Average final capital | Average yearly return |
+|---|---|---|---|---|
+| Safe | 1.5% | 90.1% | RM 366m | 3.0% |
+| Balanced (the bot's choice) | 2.0% | 90.3% | RM 387m | 4.2% |
+| Bold | 3.0% | 90.4% | RM 402m | 5.4% |
+
+- Investment income is about 2–3% of premium, so pricing is still the main lever.
+- The worst single year for Bold was -58%: a crash on top of a bad year.
+- 100 games × 40 years (Balanced): 2% bust; median combined ratio 89.7%; level 200 at year 38 in 95 games. Median final capital about RM 10 billion (RM 5.4 billion without investments): investment income compounds over 40 years.
+- 20-year game: about 360 ms. The "hold" and "reckless" bots still go bust in every game.
+
+**Scores (clarity / professional / easy / fun):**
+| Screen | Before | After |
+|---|---|---|
+| Investments (new) | – | 8 / 8 / 8 / 7 |
+| Dashboard (investment card) | 8 / 8 / 8 / 8 | 8 / 8 / 8 / 8 |
+| Management report (investment column) | 8 / 8 / 8 / 7 | 8 / 8 / 8 / 8 |
+
+**Checks:**
+- Presets rebuilt.
+- Simulator: no bug flags.
+- All saves (versions 1–5) load and play.
+- Replay exact, including a style change.
+- UI smoke test passes, with a new investments step.
+- 156 screenshots with no JavaScript errors.
+- axe: 0 problems.
+
 ## Iteration 18: balance and readability with 25 products (tag `iter-18`)
 
 **Problem:** after iteration 17 the late game was far too easy. Over 40 years the median combined ratio was 66.6% and the company ended with RM 28 billion. With 25 products, the Pricing desk had 25 tabs in one block, and the Dashboard, report and map were crowded.

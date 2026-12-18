@@ -31,7 +31,7 @@
       from: first.t, to: last.t,
       premium, incurred, expenses, reCost: sum('reCost'), commission: sum('commission'), staff: sum('staff'),
       rent: sum('rent'), handling: sum('handling'), paidNet: sum('paidNet'), recovered: sum('recovered'),
-      oneOff: sum('oneOff'), profit: sum('profit'), uw: sum('uw'),
+      oneOff: sum('oneOff'), profit: sum('profit'), uw: sum('uw'), invest: sum('invest'),
       reported: sum('reported'), settled: sum('settled'), rejected: sum('rejected'),
       joined: sum('joined'), left: sum('left'),
       lr: premium > 0 ? incurred / premium : 0,

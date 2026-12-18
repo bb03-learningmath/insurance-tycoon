@@ -13,20 +13,22 @@ function arg(name, d) { const i = process.argv.indexOf('--' + name); return i > 
 const GAMES = Number(arg('games', 200)), YEARS = Number(arg('years', 20)), STYLE = arg('style', 'sensible');
 const SEED0 = Number(arg('seed', 1));
 const quiet = process.argv.includes('--quiet');
+IT.bot.investStyle = arg('invest', 'balanced');   // safe | balanced | bold
 if (process.argv.includes('--no-districts')) IT.CONFIG.districtPermitLevels = [];   // compare: never expand beyond JB and Kulai
 
 const t0 = Date.now();
-let bust = 0; const bustYears = [], levelMonths = {}, unlockMonths = {}, flags = {}, finalLevels = [], finalCapital = [], crs = [], grades = {};
+let bust = 0; const invYears = [], invShare = []; const bustYears = [], levelMonths = {}, unlockMonths = {}, flags = {}, finalLevels = [], finalCapital = [], crs = [], grades = {};
 const flagExamples = [], districtMonths = {};
 for (let g = 0; g < GAMES; g++) {
   const s = IT.game.newGame({ seed: SEED0 * 100000 + g });
-  let lastLevel = 1;
+  let lastLevel = 1, yrRet = 0;
   while (s.t < YEARS * 12 && !s.flags.gameOver) {
     if (s.t % 3 === 0) { IT.bot.adjustPrices(s, STYLE); IT.bot.planActions(s, STYLE); }
     const r = IT.turn.playMonth(s);
     if (s.level > lastLevel) { for (let l = lastLevel + 1; l <= s.level; l++) (levelMonths[l] = levelMonths[l] || []).push(s.t); lastLevel = s.level; }
     r.flags.forEach(f => { flags[f.code] = (flags[f.code] || 0) + 1; if (flagExamples.length < 10) flagExamples.push('game ' + g + ' ' + IT.reports.monthLabel(f.t) + ': ' + f.msg); });
-    if (r.year) { crs.push(r.year.cr); grades[r.year.grade.letter] = (grades[r.year.grade.letter] || 0) + 1; }
+    if (r.record) yrRet = (yrRet || 0) + (r.record.investRate || 0);
+    if (r.year) { invYears.push(yrRet); yrRet = 0; if (r.year.premium > 0) invShare.push((r.year.invest || 0) / r.year.premium); crs.push(r.year.cr); grades[r.year.grade.letter] = (grades[r.year.grade.letter] || 0) + 1; }
   }
   Object.keys(s.products).forEach(k => { const u = s.products[k].unlockedAt; if (s.products[k].active && u > 0) (unlockMonths[k] = unlockMonths[k] || []).push(u); });
   Object.keys(s.districts || {}).forEach(k => { const d = s.districts[k]; if (d.open && d.at > 0) (districtMonths[k] = districtMonths[k] || []).push(d.at); });
@@ -37,11 +39,14 @@ const ms = Date.now() - t0;
 const med = a => { if (!a.length) return NaN; const b = a.slice().sort((x, y) => x - y); return b[Math.floor(b.length / 2)]; };
 const yrs = m => isNaN(m) ? '  -  ' : (m / 12).toFixed(1).padStart(5);
 const out = [];
-out.push(`Games: ${GAMES} x ${YEARS} years, bot style "${STYLE}", ${ms} ms (${(ms / GAMES).toFixed(0)} ms/game)`);
+out.push(`Games: ${GAMES} x ${YEARS} years, bot style "${STYLE}", investing ${IT.bot.investStyle}, ${ms} ms (${(ms / GAMES).toFixed(0)} ms/game)`);
 out.push(`Went bust: ${bust} (${(100 * bust / GAMES).toFixed(1)}%)` + (bust ? `, median year ${med(bustYears).toFixed(1)}` : ''));
 out.push(`Final level: median ${med(finalLevels)}, min ${Math.min(...finalLevels)}, max ${Math.max(...finalLevels)}`);
 out.push(`Final capital: median RM ${(med(finalCapital) / 1e6).toFixed(1)}m`);
 out.push(`Yearly combined ratio: median ${(med(crs) * 100).toFixed(1)}%   grades: ${JSON.stringify(grades)}`);
+const avg = a => a.reduce((x, y) => x + y, 0) / (a.length || 1);
+out.push(`Final capital: average RM ${(avg(finalCapital) / 1e6).toFixed(1)}m`);
+out.push(`Investments: average yearly return ${(avg(invYears) * 100).toFixed(1)}% (median ${(med(invYears) * 100).toFixed(1)}%), worst year ${(Math.min(...invYears) * 100).toFixed(1)}%; investment income ${(med(invShare) * 100).toFixed(1)}% of premium (median year)`);
 out.push('Level reached (games reaching it / median year):');
 // 200 levels: show every 10th, the chapter starts would crowd the list
 for (let l = 10; l <= IT.CONFIG.levelThresholds.length; l += 10) { const a = levelMonths[l] || []; out.push(`  L${String(l).padStart(3)}: ${String(a.length).padStart(4)} games  ${yrs(med(a))} yrs`); }
