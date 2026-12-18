@@ -87,9 +87,20 @@ const URL = 'file://' + path.join(__dirname, '..', 'index.html');
   });
   await step('load preset level12 + all screens', async () => {
     await page.click('[data-action="go"][data-screen="dev"]');
-    await page.click('[data-action="preset"][data-id="level12"]');
+    await page.click('[data-action="preset"][data-id="level12"]'); await closeAll();
     for (const s of ['dashboard', 'pricing', 'claims', 'policies', 'reports', 'licences', 'reinsurance']) await page.click(`[data-action="go"][data-screen="${s}"]`);
     await page.click('[data-action="play"][data-kind="quarter"]'); await closeAll();
+  });
+  await step('late game: report shows all years, inbox filters, dashboard groups products', async () => {
+    await page.click('[data-action="go"][data-screen="reports"]');
+    await page.click('[data-action="range"][data-r="all"]'); await expectText('.report-range .on', /All \d+ years/);
+    await page.click('[data-action="all-q"]');
+    await page.click('[data-action="go"][data-screen="inbox"]');
+    await page.click('[data-action="inbox-filter"][data-f="letter"]');
+    const kinds = await page.locator('.inbox-row').evaluateAll(rs => rs.map(r => r.className));
+    if (!kinds.length || kinds.some(c => !c.includes('k-letter'))) throw new Error('Regulator filter shows other items');
+    await page.click('[data-action="go"][data-screen="dashboard"]');
+    if (await page.locator('.group-row').count() < 3) throw new Error('products not grouped by family');
   });
   await step('decision card: answer it and see its effect on the Dashboard', async () => {
     await page.click('[data-action="go"][data-screen="dev"]');

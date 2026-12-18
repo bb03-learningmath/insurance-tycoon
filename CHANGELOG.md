@@ -1,5 +1,70 @@
 # Changelog
 
+## Iteration 10: the late game (tag `iter-10`)
+
+The handover's iteration 10: load the level 8 and level 12 saves, fast-forward several years, and fix anything slow, cluttered or broken with many products.
+
+**How it was tested:**
+- In the real browser: fast-forwarded 20 years from both the level 8 and level 12 saves, opening every screen after each step.
+- Headless: played 20 more years from level 12 and measured speed and save size.
+- Checked each product's results across 40 twenty-five-year games.
+
+**Problems found:**
+1. **Prices drifted away from claims forever.** Every product's claim costs rose a little faster each year than competitors' prices, with no limit. Medical cards were the worst: medical claim costs rose 10% a year against 7% for prices. By the time you can sell them (about year 15), market prices were about 50% too low. Across 40 games medical cards paid out 114% of premiums, and 78% of years lost money, even at 35% above market. Travel and workmen's comp drifted 2% a year.
+2. **Saves kept growing** with every month played, about 1.2 MB after 40 years. The browser keeps 8 autosaves in a few megabytes.
+3. **The inbox** became a scroll of about 160 tall cards, and its badge counted every message ever sent (95).
+4. **The Management report** listed every quarter ever played, and its charts only covered the last 5 years.
+5. **The Dashboard's Products table** was squeezed into a third of the screen, names wrapped, and nothing showed which products were making money.
+6. **Fast-forward** stopped at every small shock (haze, dengue, repair costs). With 11 products that meant every few months, so "20 quarters" rarely got past one year.
+7. **The test saves were named "Level 5" and "Level 8"** but had reached levels 7 and 10.
+
+**What changed:**
+- **Competitors reprice:** claim costs can still run ahead of market prices, but once they're more than 10% ahead, the market raises prices along with claims (`marketRepricing`, ASSUMED). Medical cards still teach "medical inflation squeezes you": they're the tightest product (87% of premium paid in claims, against 77% at market). But they're no longer a trap.
+- **Smaller saves:** quarters older than 3 years drop their per-product breakdown; months older than 10 years keep only what charts and the career page use. A save 20 years past level 12 is now about 950 KB, down from 1.2 MB. The rest is mostly open claims, which grow with the size of the company, not with time.
+- **New inbox:**
+  - one compact line per message, grouped by year; click a line, or press Enter on it, to open it;
+  - filters: All, Regulator, Decisions, Licences;
+  - only the newest message and unread regulator letters open by themselves;
+  - the badge counts only unread regulator letters, the ones that need you.
+- **Management report:**
+  - a "Last 5 years, by quarter / All years, by year" switch for both charts;
+  - the quarters table shows the last 3 years, with "Show all N quarters".
+- **Dashboard:**
+  - the Products table now takes two-thirds of the width, grouped into Motor, Home and property, People and health, and Business once you sell 6 or more products;
+  - a new column shows each product's loss ratio over the last 12 months: healthy, thin, losing money, or "small, jumpy" when a product is too small for the number to mean much;
+  - Next goal and Events now stack on the right.
+- **New warning "Capital has shrunk over 3 years":** when your level allows a new product but capital has fallen at least 10% in 3 years. It explains why pricing at market only breaks even for a small company, and what to aim for. In the balance tests, every company that went bust got this warning about 7 years before the end.
+- **Fast-forward** stops only at a flood or a pandemic (or a level-up, or game over), and a checkbox turns that off. Smaller shocks are still listed in the summary.
+- **Engine messages use short money:** "Cost: RM 708k", not "RM 708,121".
+- **Test saves** now show their real level in their name.
+
+**Bugs caught:**
+- **The one-time "new claims system" offer could come back and be bought a second time.** The game only remembers the last 60 decisions, so in long games the first purchase was forgotten. The offer now checks for the system's permanent effect. Old saves with a duplicate are repaired when loaded.
+- **That repair first ran every time an effect was looked up** (once per claim) and slowed the game by about 25%. It now runs once, when a save loads.
+- **Decision titles ending in a question mark read "Help flood victims?: Not this time".** The question mark is now dropped.
+- **Regulator rows in the new inbox** picked up the old letter styling because of a clash of names. Fixed.
+- **A rebuilt test save opened on a waiting decision card.** The preset builder now answers it first.
+
+**Balance (200 games x 20 years, sensible bot):**
+- 0% bust (iteration 9: 1.5%). On a second set of 150 seeds, 1.3% (iteration 9: 2.7%).
+- Median final capital RM 271m (iteration 9: RM 141m).
+- Median combined ratio 91.5%.
+- Level 12 by about year 15.
+- A bot that never changes prices, or prices 28% under market, still goes bust in every game.
+
+**Speed:** fast-forwarding 5 years in the browser takes under 0.15 s, and opening all 9 main screens at level 12 takes about 0.4 s in total. Nothing was slow.
+
+**Scores (clarity / professional / easy / fun):**
+- Inbox: 6 / 6 / 5 / 5 -> 8 / 8 / 8 / 6.
+- Management report, late game: 7 / 8 / 6 / 5 -> 8 / 8 / 8 / 6.
+- Dashboard, late game: 8 / 8 / 7 / 7 -> 9 / 8 / 8 / 7.
+
+**Known issues left:**
+- Home & fire still pays out about 97% of premium before reinsurance across long games; with strong reinsurance it roughly breaks even or makes money. This is intended (flood risk), but it is the hardest product.
+- The early game is a long climb for a player who prices at market: capital can sit at RM 4–6m for several years. The new warning explains this. Whether to speed it up is a question for the owner.
+
+**Checks:** simulator 200 games: 0% busts, 0 bug flags. Presets rebuilt; all saves load. Replay exact. UI smoke test passes (new step: report range, inbox filter, grouped products). 72 screenshots; no JavaScript errors. Browser fast-forward test from the level 8 and level 12 saves: no errors, no bug flags.
+
 ## Iteration 9: balance, climate change, pandemic and the 20-year career (tag `iter-09`)
 
 The handover's iteration 9 (balance pass), plus a **climate trend**, a **pandemic shock** and a **20-year career ending**, added at the owner's request.

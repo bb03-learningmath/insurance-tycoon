@@ -48,6 +48,12 @@
     if (lvl === 'breach' || lvl === 'red') return { level: 'danger', title: 'Solvency ' + F.pct(sol) + ': the regulator is watching', text: 'Your capital cushion is too thin. Rebuild it with profitable prices; avoid new licences until it recovers.' + fix, btn: ['pricing', 'Open Pricing desk'] };
     if (m.length && cr > 1.05) return { level: 'watch', title: 'Losing money on insurance', text: 'Over the last 3 months you paid out ' + F.pct(cr) + ' of premium in claims and costs.' + fix, btn: ['pricing', 'Review prices'] };
     if (lvl === 'amber') return { level: 'watch', title: 'Solvency ' + F.pct(sol) + ': below the comfort level', text: 'Above 150% the regulator leaves you alone. Keep prices profitable and consider reinsurance.', btn: ['reports', 'See the trend'] };
+    // stuck: allowed a new product by level, but capital has shrunk over 3 years so the licence stays out of reach
+    const H = st.history.months, past = H.length >= 36 ? H[H.length - 36] : null;
+    const nextP = P.list().find(p => !P.isUnlocked(st, p.key));
+    if (past && nextP && st.level >= nextP.level && cap - nextP.licenceFee < nextP.minCapital && cap <= past.capital * 0.9)
+      return { level: 'watch', title: 'Capital has shrunk over 3 years', text: 'Capital was ' + F.rm(past.capital) + ' three years ago and is ' + F.rm(cap) + ' now, so the ' + F.esc(nextP.short) +
+        ' licence (needs ' + F.rm(nextP.minCapital) + ' after the fee) stays out of reach. Pricing at the market rate only breaks even for a small company, because it carries the same basic rent and staff on less premium. Aim for a combined ratio of about 90% for a few years: profit is what builds capital.' + fix, btn: ['reports', 'See the trend'] };
     const avail = P.list().find(p => !P.isUnlocked(st, p.key) && IT.progression.canUnlock(st, p.key).ok);
     if (avail) return { level: 'info', title: 'Licence available: ' + F.esc(avail.name), text: 'You meet the level and capital rules. Fee ' + F.rm(avail.licenceFee) + '.', btn: ['licences', 'Open Licences'] };
     if (!st.history.months.length) return { level: 'info', title: 'Your first month', text: 'You start with 3,000 private car customers and ' + F.rm(st.cash) + '. Check your prices, then press <b>Next month</b>.', btn: ['pricing', 'Open Pricing desk'] };
@@ -136,10 +142,20 @@
         </dl>
         <div class="kpi-label">Solvency ratio <b>${F.pct(sol)}</b> <span class="help" title="${F.esc(IT.learn.GLOSSARY.solvency.analogy)}">?</span></div>${gauge(sol)}`;
 
-      const prodRows = P.activeKeys(st).map(k => {
-        const p = P.get(k), b = last && last.byProduct && last.byProduct[k];
-        return `<tr><td>${F.esc(p.short)}</td><td class="num">${F.num(P.productPolicies(st, k))}</td><td class="num">${b ? F.rm(b.premium) : '-'}</td><td class="num">${b ? F.num(b.count) : '-'}</td></tr>`;
-      }).join('');
+      // products: actual loss ratio over the last 12 months; grouped by family once there are many
+      const lr12 = k => { let pr = 0, cl = 0; st.products[k].segments.forEach(sg => { pr += sg.hist.prem.reduce((a, b) => a + b, 0); cl += sg.hist.claims.reduce((a, b) => a + b, 0); }); return pr > 0 ? cl / pr : null; };
+      const totPrem = last && last.byProduct ? Object.values(last.byProduct).reduce((a, b) => a + b.premium, 0) : 0;
+      const prodRow = k => {
+        const p = P.get(k), b = last && last.byProduct && last.byProduct[k], lr = lr12(k);
+        const small = b && totPrem > 0 && b.premium / totPrem < 0.03;   // too few claims for the ratio to mean much
+        const cls = lr == null ? '' : small ? 'muted' : lr > 0.8 ? 'bad' : lr <= 0.72 ? 'good' : 'warn';
+        const word = lr == null ? '' : small ? 'small, jumpy' : lr > 0.8 ? 'losing money' : lr <= 0.72 ? 'healthy' : 'thin';
+        return `<tr><td>${F.esc(p.short)}</td><td class="num">${F.num(P.productPolicies(st, k))}</td><td class="num">${b ? F.rm(b.premium) : '-'}</td><td class="num">${b ? F.num(b.count) : '-'}</td>
+          <td class="num"><span class="lr-pill ${cls}">${lr == null ? '-' : F.pct(lr)}</span> <span class="muted small">${word}</span></td></tr>`;
+      };
+      const keys = P.activeKeys(st), FAM = IT.ui.FAMILY || {}, FAMN = IT.ui.FAMILY_NAME || {};
+      const prodRows = keys.length < 6 ? keys.map(prodRow).join('')
+        : Object.keys(FAMN).map(f => { const ks = keys.filter(k => FAM[k] === f); return ks.length ? `<tr class="group-row"><th colspan="5">${F.esc(FAMN[f])}</th></tr>` + ks.map(prodRow).join('') : ''; }).join('');
       const active = st.events.active.map(e => `<li><span class="chip warn">active</span> <b>${F.esc(IT.events.def(e.id).name)}</b> <span class="muted small">until ${F.month(e.end)}</span></li>`).join('');
       const effects = IT.dilemmas.activeEffects(st);
       const nextProd = P.list().find(p => !P.isUnlocked(st, p.key));
@@ -157,13 +173,15 @@
           <section class="card"><h2>Premium vs claims</h2>${chart}</section>
           <section class="card"><h2>Company health</h2>${health}</section>
         </div>
-        <div class="grid-3">
-          <section class="card"><h2>Products</h2><table class="table compact"><thead><tr><th>Product</th><th class="num">Customers</th><th class="num">Premium/mo</th><th class="num">Claims/mo</th></tr></thead><tbody>${prodRows}</tbody></table></section>
+        <div class="grid-2 wide-left">
+          <section class="card"><h2>Products</h2><table class="table compact"><thead><tr><th>Product</th><th class="num">Customers</th><th class="num">Premium/mo</th><th class="num">Claims/mo</th><th class="num">Loss ratio, 12 months <span class="help" title="${F.esc(IT.learn.GLOSSARY.lossRatio ? IT.learn.GLOSSARY.lossRatio.analogy : 'Claims as a share of premium')}">?</span></th></tr></thead><tbody>${prodRows}</tbody></table></section>
+          <div class="stack">
           <section class="card"><h2>Next goal</h2>${goal}</section>
           <section class="card"><h2>Events and news</h2>${active ? '<ul class="plain">' + active + '</ul>' : '<p class="muted">No active shocks.</p>'}
             ${effects.length ? `<h3 class="small-h">Decisions in effect</h3><ul class="plain effects">${effects.map(e => `<li><span class="chip ${e.good ? 'good' : 'warn'}">${F.esc(e.text)}</span> <span class="muted small">${e.until < 0 ? 'permanent' : 'until ' + F.month(e.until - 1)}</span></li>`).join('')}</ul>` : ''}
             ${(() => { const hs = IT.ui.stories.highlights(st, 2, 1); return hs.length ? `<h3 class="small-h">From the claims desk</h3><ul class="plain small stories-mini">${hs.map(h => `<li>${F.esc(h.text)}. <span class="muted">${F.esc(h.outcome)}</span></li>`).join('')}</ul><button class="btn small" data-action="go" data-screen="map">Open the map</button>` : ''; })()}
             <ul class="plain small news-list">${st.news.slice(-4).reverse().map(n => `<li><span class="muted">${F.month(n.t)}</span> ${F.esc(n.text)}</li>`).join('')}</ul></section>
+          </div>
         </div>`;
     }
   };

@@ -87,6 +87,9 @@
   }
 
   // Climate stress test: what if a flood twice as bad as your worst month so far hit tomorrow?
+  // Short money text for messages written by the engine: RM 3.7m, RM 550k
+  function rm(x) { x = Math.round(x); return 'RM ' + (Math.abs(x) >= 1e6 ? (x / 1e6).toFixed(Math.abs(x) >= 1e8 ? 0 : 1) + 'm' : Math.abs(x) >= 1e4 ? Math.round(x / 1e3) + 'k' : x.toLocaleString('en-MY')); }
+
   function climateLetter(state) {
     const R = C().regulator, months = state.history.months.slice(-36);
     const worst = Math.max(...months.map(m => m.incurred), 0);
@@ -95,7 +98,6 @@
     const o = C().reinsurance.options.find(x => x.id === state.reinsurance) || { share: 0, catLimit: 0, catRetention: 0 };
     const back = Math.round(o.share * Math.min(o.catLimit, Math.max(0, gross - o.catRetention)));
     const loss = gross - back;
-    const rm = x => 'RM ' + (x >= 1e6 ? (x / 1e6).toFixed(1) + 'm' : Math.round(x / 1e3) + 'k');
     const cap = IT.reserves.capital(state), req = IT.reserves.requiredCapital(state);
     const after = req > 0 ? (cap - loss) / req : 0, pct = Math.round(after * 100) + '%';
     const verdict = after >= 1.5 ? 'You would remain comfortably solvent. No action is required.'
@@ -129,5 +131,5 @@
       grades: Y.map(y => y.grade.letter).join(''), years: Y.length, startYear: C().start.year };
   }
 
-  IT.reports = { MONTHS, climateLetter, career, monthLabel, quarterLabel, yearLabel, aggregate, grade, explain, regulatorLetter };
+  IT.reports = { rm, MONTHS, climateLetter, career, monthLabel, quarterLabel, yearLabel, aggregate, grade, explain, regulatorLetter };
 })(globalThis.IT = globalThis.IT || {});

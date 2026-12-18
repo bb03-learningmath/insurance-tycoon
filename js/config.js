@@ -332,6 +332,9 @@
        likely and a little more severe. Competitors' prices do NOT include this, as in real
        markets that price from past claims, so it slowly squeezes flood-exposed products. */
     climate: { floodProbGrowthPerYear: 0.02, floodSevGrowthPerYear: 0.01, stressTestLevel: 8 },
+    // ASSUMED: claim costs can run ahead of market prices (e.g. medical inflation), but once they are
+    // more than 10% ahead, competitors reprice and market prices rise with claims from then on.
+    marketRepricing: { maxClaimsGap: 0.1 },
     // ASSUMED (all three numbers): after a year with a flood, reinsurers raise prices 10%; in quiet years they ease back 6%; never more than 40% above normal.
     reinsuranceCycle: { hikeAfterFloodYear: 0.1, easePerQuietYear: 0.06, maxIndex: 1.4 },
     // DESIGN CHOICE: a career lasts 20 years. At the end you get a score and a newspaper front

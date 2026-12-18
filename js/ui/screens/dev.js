@@ -16,7 +16,8 @@
       const checks = st.checks.slice().reverse().map(c => `<tr><td>${F.month(c.t)}</td><td class="mono">${F.esc(c.code)}</td><td>${F.esc(c.msg)}</td></tr>`).join('');
       return `<div class="grid-2">
         <section class="card"><h2>Fast-forward (autopilot)</h2>
-          <p class="small muted">Keeps your prices, nudges them up if claims run hot (down if very profitable), and stops early on a shock, level-up or game over.</p>
+          <p class="small muted">Keeps your prices, nudges them up if claims run hot (down if very profitable), and stops early on a big shock, level-up or game over. Decision cards are answered automatically.</p>
+          <label class="check"><input type="checkbox" ${app.view.ffStop === false ? '' : 'checked'} id="ff-stop"> Stop when a flood or pandemic starts</label>
           <div class="btn-row">${[1, 2, 4, 8, 20].map(n => `<button class="btn" data-action="ff" data-n="${n}">${n} quarter${n > 1 ? 's' : ''}</button>`).join('')}</div>
           <h3>Replay</h3><p class="small muted">Rerun from the start of the current quarter with the same seed. With the same decisions the result must be identical.</p>
           <button class="btn" data-action="replay" ${IT.game.hasReplay() ? '' : 'disabled'}>Replay this quarter</button>
@@ -47,7 +48,8 @@
     },
     actions: {
       ff(app, el) {
-        const log = IT.game.fastForward(app.state, Number(el.dataset.n));
+        const stopBox = document.getElementById('ff-stop'); app.view.ffStop = stopBox ? stopBox.checked : true;
+        const log = IT.game.fastForward(app.state, Number(el.dataset.n), { stopOn: { event: app.view.ffStop ? 'major' : false, level: true, gameOver: true } });
         IT.save.autosave(app.state);
         app.queue.push({ type: 'fastforward', log });
         if (log.stopReason === 'level') log.levelUps.forEach(l => app.queue.push({ type: 'level', res: l }));

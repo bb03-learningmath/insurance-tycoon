@@ -33,6 +33,7 @@
       st = MIGRATIONS[v](st); v++;
     }
     st.meta.version = VERSION;
+    if (IT.dilemmas) IT.dilemmas.repair(st);
     return st;
   }
 

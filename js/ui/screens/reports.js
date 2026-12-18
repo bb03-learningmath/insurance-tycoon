@@ -11,10 +11,13 @@
     render(app) {
       const st = app.state, Q = st.history.quarters, Y = st.history.years;
       const v = app.view.reports || (app.view.reports = { tab: 'quarters' });
-      const last = Q.slice(-20);
+      // long games: charts can show every year instead of the last 20 quarters
+      const allYears = v.range === 'all' && Y.length > 5;
+      const pts = allYears ? Y.map(y => Object.assign({}, y, { label: y.label })) : Q.slice(-20);
+      const last = pts;
       const ratios = IT.charts.lineChart({
         title: 'Loss, expense and combined ratio by quarter',
-        labels: last.map(q => q.label.replace(' 20', " '")),
+        labels: last.map(q => allYears ? String(q.label).replace(/^Year /, '') : q.label.replace(' 20', " '")),
         series: [
           { name: 'Loss ratio', values: last.map(q => q.lr), color: 'var(--c2)' },
           { name: 'Expense ratio', values: last.map(q => q.er), color: 'var(--c3)' },
@@ -24,14 +27,15 @@
       });
       const capChart = IT.charts.lineChart({
         title: 'Capital and required capital',
-        labels: last.map(q => q.label.replace(' 20', " '")),
+        labels: last.map(q => allYears ? String(q.label).replace(/^Year /, '') : q.label.replace(' 20', " '")),
         series: [
           { name: 'Capital', values: last.map(q => q.capital), color: 'var(--c1)' },
           { name: 'Reserves', values: last.map(q => q.reserves), color: 'var(--c3)', dash: '4 3' }
         ],
         yFormat: v => F.rmAxis(v), height: 200
       });
-      const qRows = Q.slice().reverse().map(q => `<tr><td>${F.esc(q.label)}</td><td class="num">${F.rm(q.premium)}</td><td class="num">${F.rm(q.incurred)}</td><td class="num">${F.rm(q.expenses)}</td>
+      const qShown = v.allQ ? Q : Q.slice(-12);
+      const qRows = qShown.slice().reverse().map(q => `<tr><td>${F.esc(q.label)}</td><td class="num">${F.rm(q.premium)}</td><td class="num">${F.rm(q.incurred)}</td><td class="num">${F.rm(q.expenses)}</td>
         <td class="num">${F.pct(q.lr, 1)}</td><td class="num">${F.pct(q.er, 1)}</td><td class="num ${q.cr < 1 ? 'good' : 'bad'}"><b>${F.pct(q.cr, 1)}</b></td>
         <td class="num ${q.uw >= 0 ? 'good' : 'bad'}">${F.rm(q.uw)}</td><td class="num">${F.num(q.policies)}</td><td class="num">${F.pct(q.solvency)}</td><td class="num">${q.cpGained >= 0 ? '+' : ''}${q.cpGained || 0}</td></tr>`).join('');
       const yRows = Y.slice().reverse().map(y => `<tr><td>${F.esc(y.label)}</td><td><span class="grade-chip g${y.grade.letter}">${y.grade.letter}</span></td><td class="num">${F.rm(y.premium)}</td>
@@ -48,7 +52,9 @@
         .sort((a, b) => b.value - a.value);
       const prodBars = IT.charts.hbars(prodRows, { ref: 0.7, refLabel: '70%: above this a product struggles to make money after running costs', format: v => F.pct(v), classify: v => v > 0.8 ? 'bad' : v <= 0.7 ? 'good' : 'warn' });
       const explain = lastQ ? `<ul class="explain">${['lr', 'er', 'cr'].map(k => `<li>${F.esc(IT.reports.explain(k, lastQ[k]))}</li>`).join('')}</ul>` : '<p class="muted">Your first quarterly report arrives at the end of March.</p>';
-      return `<div class="grid-2">
+      const rangeBtns = Y.length > 5 ? `<div class="seg report-range" role="group" aria-label="Chart range"><button class="btn small ${!allYears ? 'on' : ''}" aria-pressed="${!allYears}" data-action="range" data-r="5y">Last 5 years, by quarter</button><button class="btn small ${allYears ? 'on' : ''}" aria-pressed="${allYears}" data-action="range" data-r="all">All ${Y.length} years, by year</button></div>` : '';
+      const moreQ = !v.allQ && Q.length > 12 ? `<button class="btn small" data-action="all-q">Show all ${Q.length} quarters</button>` : '';
+      return `${rangeBtns}<div class="grid-2">
           <section class="card"><h2>Ratios</h2>${ratios}${explain}</section>
           <section class="card"><h2>Capital and reserves</h2>${capChart}
             <p class="muted small">Capital is your safety cushion: cash minus money promised to claimants. Reserves rise when many claims are waiting to be paid.</p></section>
@@ -61,10 +67,14 @@
             <button class="tab ${v.tab === 'years' ? 'active' : ''}" role="tab" aria-selected="${v.tab === 'years'}" data-action="tab" data-tab="years">Years</button>
           </div>
           <div class="table-scroll">${v.tab === 'quarters'
-            ? `<table class="table"><thead><tr><th>Quarter</th><th class="num">Premium</th><th class="num">Claims cost</th><th class="num">Running costs</th><th class="num">Loss</th><th class="num">Expense</th><th class="num">Combined</th><th class="num">Result</th><th class="num">Customers</th><th class="num">Solvency</th><th class="num">CP</th></tr></thead><tbody>${qRows || '<tr><td colspan="11" class="muted">No quarters yet</td></tr>'}</tbody></table>`
+            ? `<table class="table"><thead><tr><th>Quarter</th><th class="num">Premium</th><th class="num">Claims cost</th><th class="num">Running costs</th><th class="num">Loss</th><th class="num">Expense</th><th class="num">Combined</th><th class="num">Result</th><th class="num">Customers</th><th class="num">Solvency</th><th class="num">CP</th></tr></thead><tbody>${qRows || '<tr><td colspan="11" class="muted">No quarters yet</td></tr>'}</tbody></table>${moreQ}`
             : `<table class="table"><thead><tr><th>Year</th><th>Grade</th><th class="num">Premium</th><th class="num">Loss</th><th class="num">Expense</th><th class="num">Combined</th><th class="num">Result</th><th class="num">Customers</th><th class="num">Solvency</th><th class="num">Level</th></tr></thead><tbody>${yRows || '<tr><td colspan="10" class="muted">No full year yet</td></tr>'}</tbody></table>`}
           </div></section>`;
     },
-    actions: { tab(app, el) { app.view.reports.tab = el.dataset.tab; app.render(); } }
+    actions: {
+      tab(app, el) { app.view.reports.tab = el.dataset.tab; app.render(); },
+      range(app, el) { app.view.reports.range = el.dataset.r; app.render(); },
+      'all-q'(app) { app.view.reports.allQ = true; app.render(); }
+    }
   };
 })(globalThis.IT = globalThis.IT || {});

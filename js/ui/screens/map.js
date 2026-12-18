@@ -16,6 +16,7 @@
   const FAMILY = { car: 'motor', moto: 'motor', tpo: 'motor', fleet: 'motor', home: 'property', eng: 'property', marine: 'business', wc: 'business',
     pa: 'people', travel: 'people', health: 'people' };
   const FAMILY_NAME = { motor: 'Motor', property: 'Home and property', people: 'People and health', business: 'Business' };
+  IT.ui.FAMILY = FAMILY; IT.ui.FAMILY_NAME = FAMILY_NAME;
 
   const LAND = [[0, 0], [100, 0], [100, 58], [95, 63], [93, 72], [94, 80], [86, 83], [76, 81], [64, 84], [54, 86], [45, 84], [36, 83], [26, 84], [16, 82], [6, 80], [0, 78]];
   const SG = [[18, 91], [32, 88.5], [48, 89.5], [62, 89], [76, 92], [80, 96], [70, 100], [40, 100], [22, 98]];

@@ -74,18 +74,39 @@
   /* ---------------- Inbox ---------------- */
   IT.ui.screens.inbox = {
     title: 'Inbox',
-    subtitle: () => 'Letters from the regulator and company news.',
+    subtitle: () => 'Letters from the regulator, decisions and licences. Click a line to open it.',
+    FILTERS: [['all', 'All'], ['letter', 'Regulator'], ['decision', 'Decisions'], ['unlock', 'Licences']],
     render(app) {
       const st = app.state;
-      const items = st.inbox.slice().reverse().slice(0, 60);
-      const html = items.map(m => {
-        const body = m.kind === 'letter' ? `<div class="letter ${m.level} small-letter"><div class="letterhead"><b>${F.esc(m.from)}</b></div><h3>${F.esc(m.title)}</h3><p>${F.esc(m.body)}</p></div>`
+      const v = app.view.inbox || (app.view.inbox = { f: 'all', limit: 40 });
+      const kindOf = m => (m.kind === 'letter' || m.kind === 'decision' || m.kind === 'unlock') ? m.kind : 'other';
+      const all = st.inbox.slice().reverse();
+      const count = k => k === 'all' ? all.length : all.filter(m => kindOf(m) === k).length;
+      const list = all.filter(m => v.f === 'all' || kindOf(m) === v.f);
+      const shown = list.slice(0, v.limit);
+      const newestLetter = all.find(m => m.kind === 'letter');
+      const LABEL = { letter: 'Regulator', decision: 'Decision', unlock: 'Licence', other: 'News' };
+      let year = null;
+      const rows = shown.map(m => {
+        const body = m.kind === 'letter' ? `<div class="letter ${m.level} small-letter"><div class="letterhead"><b>${F.esc(m.from)}</b></div><p>${F.esc(m.body)}</p></div>`
           : m.kind === 'unlock' ? `<p>${F.esc(IT.learn.PRODUCT_TIPS[m.product])}</p>`
           : m.kind === 'welcome' ? `<p>${F.esc(IT.learn.TIPS.welcome.text)}</p>` : `<p>${F.esc(m.body || '')}</p>`;
-        return `<article class="card inbox-item ${m.kind}"><div class="muted small">${F.month(m.t)}</div><h2>${F.esc(m.title)}</h2>${body}</article>`;
+        const y = F.month(m.t).slice(-4);
+        const head = y !== year ? `<h3 class="inbox-year">${y}</h3>` : ''; year = y;
+        const open = (m.kind === 'letter' && !m.read) || m === newestLetter || m === all[0];
+        return `${head}<details class="inbox-row k-${kindOf(m)}" ${open ? 'open' : ''}><summary>
+            <span class="inbox-date">${F.month(m.t).slice(0, 3)}</span><span class="chip inbox-kind k-${kindOf(m)}">${LABEL[kindOf(m)]}</span>
+            <span class="inbox-title">${!m.read ? '<span class="dot-new" aria-label="new"></span>' : ''}${F.esc(m.title)}</span></summary>
+            <div class="inbox-body">${body}</div></details>`;
       }).join('');
       st.inbox.forEach(m => { m.read = true; });
-      return html || '<p class="muted">Nothing yet.</p>';
+      const tabs = `<div class="tabs" role="tablist">${this.FILTERS.map(([k, l]) => `<button class="tab ${v.f === k ? 'active' : ''}" role="tab" aria-selected="${v.f === k}" data-action="inbox-filter" data-f="${k}">${l} <span class="muted small">${count(k)}</span></button>`).join('')}</div>`;
+      const more = list.length > shown.length ? `<button class="btn" data-action="inbox-more">Show older (${list.length - shown.length} more)</button>` : '';
+      return all.length ? `<section class="card">${tabs}<div class="inbox-list">${rows || '<p class="muted">Nothing here yet.</p>'}</div>${more}</section>` : '<p class="muted">Nothing yet.</p>';
+    },
+    actions: {
+      'inbox-filter'(app, el) { app.view.inbox.f = el.dataset.f; app.view.inbox.limit = 40; app.render(); },
+      'inbox-more'(app) { app.view.inbox.limit += 40; app.render(); }
     }
   };
 

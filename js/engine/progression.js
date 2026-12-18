@@ -67,7 +67,7 @@
     if (state.level < prod.level) reasons.push('Needs company level ' + prod.level + ' (you are level ' + state.level + ')');
     if (state.cash < prod.licenceFee) reasons.push('Not enough cash for the licence fee');
     const capAfter = IT.reserves.capital(state) - prod.licenceFee;
-    if (capAfter < prod.minCapital) reasons.push('Capital after paying the fee must be at least RM ' + prod.minCapital.toLocaleString('en-MY'));
+    if (capAfter < prod.minCapital) reasons.push('Capital after paying the fee must be at least ' + IT.reports.rm(prod.minCapital));
     const lvl = IT.reserves.solvencyLevel(IT.reserves.solvencyRatio(state));
     if (lvl === 'breach') reasons.push('Regulator blocks new licences while you are below 100% solvency');
     return { ok: reasons.length === 0, reasons };

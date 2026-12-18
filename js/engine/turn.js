@@ -118,6 +118,8 @@
       const m = state.market[p.key];
       m.priceIndex *= Math.pow(1 + p.marketInflation, 1 / 12);
       m.claimIndex *= Math.pow(1 + p.claimInflation, 1 / 12);
+      const gap = C().marketRepricing ? C().marketRepricing.maxClaimsGap : Infinity;
+      if (m.claimIndex > m.priceIndex * (1 + gap)) m.priceIndex = m.claimIndex / (1 + gap);
     });
 
     IT.events.expire(state);
@@ -135,6 +137,20 @@
   }
 
   // Round money to whole RM and ratios to 4 decimals so saves stay small
+  // Long games: keep saves small. Quarters older than 3 years lose per-product detail and
+  // the points breakdown; months older than 10 years keep only what charts and the career page use.
+  const MONTH_KEEP = ['t', 'premium', 'incurred', 'expenses', 'paidNet', 'uw', 'profit', 'cash', 'reserves', 'capital', 'required',
+    'solvency', 'policies', 'satisfaction', 'lr', 'er', 'cr', 'events'];
+  function thinHistory(state) {
+    const Q = state.history.quarters;
+    for (let i = 0; i < Q.length - 12; i++) { const q = Q[i]; if (q.byProduct) { delete q.byProduct; delete q.awards; delete q.levelResult; } }
+    const M = state.history.months;
+    for (let i = 0; i < M.length - 120; i++) {
+      const m = M[i]; if (m.thin) continue;
+      Object.keys(m).forEach(k => { if (!MONTH_KEEP.includes(k)) delete m[k]; }); m.thin = 1;
+    }
+  }
+
   function compact(obj) {
     for (const k of Object.keys(obj)) {
       const v = obj[k];
@@ -172,6 +188,7 @@
     }
     compact(q);
     state.history.quarters.push(q);
+    thinHistory(state);
     out.quarter = q;
   }
 

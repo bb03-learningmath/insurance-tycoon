@@ -119,7 +119,8 @@
         r.letters.forEach(l => log.letters.push(l));
         if (r.level) log.levelUps.push(r.level);
         if (r.gameOver && stopOn.gameOver) stop = 'gameover';
-        else if (r.events.length && stopOn.event) stop = 'event';
+        // stopOn.event: true = any shock; 'major' = only floods and pandemics; false = never
+        else if (r.events.length && stopOn.event && (stopOn.event !== 'major' || r.events.some(e => e.id === 'flood' || e.id === 'pandemic'))) stop = 'event';
         else if (r.level && stopOn.level) stop = 'level';
         if (stop || state.flags.gameOver) break;
       } while (state.t % 3 !== 0);

@@ -182,7 +182,7 @@
 
     nav() {
       const st = this.state;
-      const unread = st.inbox.filter(m => !m.read).length;
+      const unread = st.inbox.filter(m => !m.read && m.kind === 'letter').length;  // only regulator letters need attention
       return '<ul>' + NAV.filter(n => !n.dev || this.prefs.dev).map(n => {
         const badge = n.id === 'inbox' && unread ? `<span class="badge">${unread}</span>` : n.id === 'dev' && st.checks.length ? `<span class="badge warn">${st.checks.length}</span>` : '';
         return `<li><a href="#" class="${this.screen === n.id ? 'active' : ''}" data-action="go" data-screen="${n.id}" ${this.screen === n.id ? 'aria-current="page"' : ''}>${n.label}${badge}</a></li>`;

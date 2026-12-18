@@ -55,7 +55,10 @@ for (const st of STAGES) {
     try { const c = playUntil(SEED + k, st, 'sensible'); if (!st.level || c.level <= st.level + 2) s = c; } catch (e) { /* try next seed */ }
   }
   if (!s) throw new Error('Could not build preset ' + st.id);
-  out.push({ id: st.id, name: st.name, desc: st.desc, month: s.t, save: JSON.parse(IT.save.serialize(s, 'Preset: ' + st.name)) });
+  if (s.dilemma) IT.dilemmas.autoResolve(s);   // presets open on the Dashboard, not on a waiting decision
+  // the products in a stage can arrive a level or two after the target level: name the real level
+  const name = st.name.replace(/^Level \d+/, 'Level ' + s.level);
+  out.push({ id: st.id, name, desc: st.desc, month: s.t, save: JSON.parse(IT.save.serialize(s, 'Preset: ' + name)) });
 }
 const nb = nearBust(SEED + 7);
 out.push({ id: 'nearbust', name: 'Near bankruptcy', desc: 'Prices far too low; the regulator is about to step in. Play one more quarter to see game over.', month: nb.t,

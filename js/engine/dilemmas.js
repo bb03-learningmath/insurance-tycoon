@@ -19,6 +19,16 @@
     if (state.dilemma === undefined) state.dilemma = null;
   }
 
+  // Run once when a save loads: saves from before iteration 10 could hold a one-time offer bought twice
+  function repair(state) {
+    ensure(state);
+    const seen = {};
+    state.mods = state.mods.filter(m => {
+      const d = def(m.src); if (!d || !d.once || m.until >= 0) return true;
+      const key = m.src + '|' + m.k + '|' + m.p; if (seen[key]) return false; seen[key] = 1; return true;
+    });
+  }
+
   function def(id) { return C().dilemmas.find(d => d.id === id); }
 
   // Combined multiplier of all active modifiers of kind k for a product key ('*' = company-wide)
@@ -43,7 +53,9 @@
     if (d.needs && !d.needs.every(k => state.products[k] && state.products[k].active)) return false;
     if (d.maxSatisfaction != null && state.satisfaction > d.maxSatisfaction) return false;
     const last = state.dilemmaLog.filter(l => l.id === d.id).pop();
-    if (d.once && last && last.c === 0) return false;
+    // a one-time offer that was taken never returns (its permanent effect is the record:
+    // the decision log only keeps the last 60 entries)
+    if (d.once && ((last && last.c === 0) || state.mods.some(m => m.src === d.id && m.until < 0))) return false;
     if (last && state.t - last.t < (d.cooldownMonths || C().dilemmaSettings.cooldownMonths)) return false;
     return true;
   }
@@ -116,7 +128,7 @@
     const result = happens ? ch.result : (ch.failResult || ch.result);
     state.dilemmaLog.push({ id: d.id, t: state.t, c: idx, ok: happens, cost });
     if (state.dilemmaLog.length > 60) state.dilemmaLog.shift();
-    state.inbox.push({ t: state.t, kind: 'decision', title: d.title + ': ' + ch.label, body: (auto ? '(Decided automatically.) ' : '') + result + (cost ? ' Cost: RM ' + cost.toLocaleString('en-MY') + '.' : '') });
+    state.inbox.push({ t: state.t, kind: 'decision', title: d.title.replace(/\?$/, '') + ': ' + ch.label, body: (auto ? '(Decided automatically.) ' : '') + result + (cost ? ' Cost: ' + IT.reports.rm(cost) + '.' : '') });
     state.dilemma = null;
     IT.reserves.recompute(state);
     return { title: d.title, label: ch.label, result, cost, happened: happens };
@@ -157,5 +169,5 @@
     });
   }
 
-  IT.dilemmas = { ensure, modifier, expire, roll, choose, autoResolve, view, activeEffects, def };
+  IT.dilemmas = { ensure, repair, modifier, expire, roll, choose, autoResolve, view, activeEffects, def };
 })(globalThis.IT = globalThis.IT || {});

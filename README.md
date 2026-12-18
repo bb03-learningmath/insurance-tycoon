@@ -38,7 +38,7 @@ The **Glossary** explains every term with a simple picture first.
 Tick **Developer menu** at the bottom left (or press Ctrl+Shift+D). Anything you do there stamps the save as **DEV RUN**, so it never mixes with a normal game.
 
 - **Fast-forward** 1/2/4/8/20 quarters on autopilot. It stops early on a shock, level-up or game over, then shows a report.
-- **Time machine.** Ready-made saves: start, level 3, level 5, level 8, level 12, near bankruptcy.
+- **Time machine.** Ready-made saves at key stages: the start, motorcycle bought, fleets and reinsurance, home and travel, everything unlocked, and near bankruptcy. Each shows its real level.
 - **Set values:** level, cash, extra reserves, jump to a month.
 - **Unlock** any product, **trigger** any shock event.
 - **Seed and replay.** Rerun the current quarter with the same seed and the same decisions; the result is identical.

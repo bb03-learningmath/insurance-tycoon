@@ -520,3 +520,30 @@ label.check { display: flex; gap: 8px; align-items: center; font-size: 13px; mar
 .career-score .rank { font-weight: 700; margin-top: 4px; }
 .career-facts { padding-left: 18px; } .career-facts li { margin-bottom: 4px; }
 .letter.info { border-top: 4px solid var(--info); }
+
+/* ---------- Inbox (iteration 10): compact rows grouped by year ---------- */
+.inbox-list { margin: var(--s3) 0; }
+.inbox-year { font-size: 0.8rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: var(--s4) 0 var(--s2); }
+.inbox-row { border-bottom: 1px solid var(--line); }
+.inbox-row summary { display: grid; grid-template-columns: 3.2em 6.5em 1fr; align-items: center; gap: var(--s3); padding: var(--s2) var(--s1); cursor: pointer; list-style: none; }
+.inbox-row summary::-webkit-details-marker { display: none; }
+.inbox-row summary:hover { background: var(--bg); }
+.inbox-row[open] summary .inbox-title { font-weight: 600; }
+.inbox-date { color: var(--muted); font-size: 0.85rem; }
+.inbox-kind { justify-self: start; }
+.inbox-kind.k-letter { background: #fdf1dc; color: #7a4b00; }
+.inbox-kind.k-decision { background: #e6eefa; color: #1d4a8c; }
+.inbox-kind.k-unlock { background: #e5f4ea; color: #1d6b3a; }
+.inbox-body { padding: 0 var(--s1) var(--s3) calc(9.7em + 2 * var(--s3)); }
+.inbox-body p { margin: 0; }
+.dot-new { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--c1); margin-right: 6px; vertical-align: middle; }
+@media (max-width: 1100px) { .inbox-body { padding-left: var(--s1); } }
+
+/* ---------- Dashboard products (iteration 10) ---------- */
+.stack { display: flex; flex-direction: column; gap: var(--s4); }
+.stack > .card { margin-bottom: 0; }
+.table .group-row th { background: var(--bg); font-size: 0.75rem; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); padding-top: var(--s2); }
+.lr-pill { display: inline-block; min-width: 3.2em; text-align: right; font-weight: 600; }
+.lr-pill.good { color: var(--good, #1d7a3e); } .lr-pill.warn { color: var(--warn, #a86400); } .lr-pill.bad { color: var(--bad, #b3261e); }
+.report-range { margin-bottom: var(--s3); }
+.lr-pill.muted { color: var(--muted); }

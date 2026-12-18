@@ -50,6 +50,14 @@ Choices made where the handover left room. Each one is easy to change.
 - **The sensible bot** buys strong reinsurance only once it sells home insurance, never just because capital is thin. **Autopilot decisions** pick the cheapest option when solvency is below 150%.
 - **Target difficulty:** 1–3% busts for a sensible but simple bot over 20 years, 100% for careless pricing.
 
+## Late game (iteration 10)
+- **Competitors reprice once claim costs get more than 10% ahead of their prices** (`marketRepricing.maxClaimsGap`, ASSUMED). Without a limit the drift never stopped: medical cards and travel became unwinnable late in the game, which taught nothing.
+- **The climate trend is not repriced by competitors** (iteration 9 decision kept): home insurance stays the hardest product, by design.
+- **History thinning:** per-product detail kept for 3 years of quarters and 3 years of months; months older than 10 years keep only chart fields. The full yearly records are always kept.
+- **The inbox badge counts only regulator letters.** Decision results and licence notes are records, not tasks.
+- **The "capital has shrunk" warning** needs a 10% fall over 3 years. A gentler rule ("not growing") fired for years in every game during the normal early wait for capital, so it was noise.
+- **Dev fast-forward stops only at floods and pandemics** by default. Stopping at every shock made it useless late in the game.
+
 ## Process
 - **Tags on GitHub.** This environment's GitHub connection refuses tag pushes, so each tag also gets a branch with the same content: `claude/tag-v1`, `claude/tag-iter-01`, and so on. The real git tags exist in the local repository and in the zip.
 - **Screenshots** are JPEG (quality 72). The tool takes all 6 presets × 11 screens × 2 sizes, but only start, level 8 and level 12 are committed.
