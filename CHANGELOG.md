@@ -1,6 +1,38 @@
 # Changelog
 
-## Iteration 20: audits and inspections (tag `iter-20`)
+## Iteration 21: partnerships (tag `iter-21`)
+
+**Problem:** the company did all its business alone. Real insurers share very big risks, sell through banks and car dealers, pay into the industry motor pool, and sometimes buy customers from a struggling rival. The handover asks for all four, kept simple.
+
+**What changed** (all numbers ASSUMED, all names fictional):
+- **Co-insurance offers.** Once you hold marine cargo, plantation, engineering or industrial all risks, a decision card sometimes offers a share of a very big risk (for example "a Pasir Gudang chemical plant wants RM 1.2bn of cover").
+  - Lead: 30% of the risk, plus a fee of 5% of the other insurers' premium.
+  - Follow: 12% on the leader's terms.
+  - Or pass.
+  - A deal lasts 12 months, at most 4 at a time. The price assumes a 62% loss ratio, but each risk is secretly a bit better or worse.
+- **Shared risks list** on the new Partners screen: the risk, your role and share, your cover, your premium and its claims so far. Shared claims show on the Claims desk with a "shared" label. They are kept out of the Pricing desk's figures, because they are not your own customers.
+- **Sales partners:**
+
+  | Partner | Sells | Opens at | New customers | Extra commission on its own sales |
+  |---|---|---|---|---|
+  | Kereta Jaya dealer group | Car | level 25 | +40% | 8 points |
+  | Bank Selatan Makmur | Home & fire, personal accident | level 44 | +40% | 10 points |
+  | PasarPolisi.my | Travel | level 50 | +50% | 10 points |
+
+  - You sign or end each agreement once a quarter.
+  - About every three years a partner asks for 3 more points (twice at most). Agree, or refuse and risk an even chance that it leaves.
+- **Motor pool:** every December, a levy of 0.5% of your yearly motor premium. In about one year in eight, the pool also charges a share of its loss (1.5%). Each comes with an inbox note.
+- **Buying customers:** from level 40, about once in 10 years, a fictional insurer short of capital offers its car, motorcycle, home, accident, travel or medical customers. That is 15–30% of your own number, for 20% of a year's premium. They arrive at 95% of the market price and renew with you in their own month.
+- **Glossary:** co-insurance, sales partner, motor pool, plus two tips.
+- Save version 7. A version 6 save was added to the test saves. Signing and ending agreements go into the replay journal; offers and answers replay like other decision cards.
+
+**Bugs caught:**
+- **The partners made the company poorer.** Found by comparing 100 games with and without the dealer group. At first the extra commission was charged on every car customer, not only on those the dealers sold, so a partner always lost money. Now it is charged on the partner's share of customers (in time, about 29% of the product's customers).
+- **Partner deals came too early.** At level 15 the dealer group brought more cars than a small claims team could handle. The bust rate went from 0% to 1.5%, and inspection warnings more than doubled. It now opens at level 25: 0.5% bust, and warnings are back to normal.
+- **The offer card said "RM 1200m".** It now says "RM 1.2bn". Found in the screenshot.
+- The UI test for the regulator warning relied on the level-50 preset being healthy. The rebuilt preset has thin solvency, which shows a more urgent banner first. The test now gives that company enough cash.
+
+ audits and inspections (tag `iter-20`)
 
 **Problem:** reserves (money set aside for claims you owe but have not paid) were always the honest best estimate, and the regulator only wrote letters about solvency. The handover asks for a choice about how carefully to reserve, a yearly audit, and inspections that can find problems and fine the company.
 

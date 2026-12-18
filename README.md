@@ -42,6 +42,7 @@ The game saves itself in your browser every game quarter (every three turns), so
 | Management report | Quarter-by-quarter and year-by-year results, and which products (or, with many products, which families) make money |
 | Licences | The product ladder (what you have, what is next and what it needs) and the districts you can open |
 | Investments | Choose how the money waiting to pay claims is invested: Safe, or from level 25 Balanced or Bold (more return on average, bigger swings, more capital needed) |
+| Partners | Sign sales partners (car dealers, a bank, a comparison website), see your shared risks (co-insurance), the motor pool levy and customers bought from other insurers |
 | Audit & regulator | Choose how carefully to reserve (Cautious, Normal, Optimistic); see yearly audits, regulator inspections, open warnings with deadlines, and fines |
 | Reinsurance | From level 35: pay a bigger company to take most of any huge claim or disaster. The price follows your products: factories and liability cost far more to reinsure than motorcycles |
 | Inbox | Letters from the regulator, your decisions and licence notes |
@@ -98,6 +99,10 @@ You start with customers in **Johor Bahru** and **Kulai**. The other eight distr
 | Rivals avoid the flood-prone districts, so more customers look for cover there | Its own flood risk: Segamat and Kota Tinggi flood most often and worst |
 
 A monsoon flood reaches some districts and not others. The more your customers are spread out, the smaller the share caught by any one flood. That is **spreading risk** (diversification). Piling into the flood-prone districts for their customers is **accumulation**. Both are in the Glossary.
+
+### Partners
+
+Big business brings co-insurance offers: a very big risk is shared between several insurers. You can lead (biggest share, plus a fee), follow (a smaller share) or pass. Sales partners sell your policies for a bigger cut: more new customers, higher commission on what they sell. Every motor insurer pays a small yearly levy into the industry motor pool. From level 40, a struggling insurer may offer to sell you its customers.
 
 ### Audits and inspections
 
@@ -157,7 +162,7 @@ A time-machine save can also be opened from the address bar, which is handy for 
 index.html#preset=year35&screen=claims
 ```
 
-The preset IDs are in the table above. Screens are `dashboard`, `pricing`, `claims`, `map`, `policies`, `reports`, `licences`, `reinsurance`, `invest`, `oversight` (Audit & regulator), `inbox`, `learn` (Glossary), `saves` and `dev`.
+The preset IDs are in the table above. Screens are `dashboard`, `pricing`, `claims`, `map`, `policies`, `reports`, `licences`, `reinsurance`, `invest`, `oversight` (Audit & regulator), `partners`, `inbox`, `learn` (Glossary), `saves` and `dev`.
 
 ## Testing and changing the balance
 
@@ -167,6 +172,7 @@ Every number that shapes the game (prices, claim sizes, shock odds, licence fees
 node tools/simulate.js --games 200 --years 20   # how often a sensible bot goes bust, how fast levels and districts come, bug flags
                                                  # (add --invest safe|balanced|bold to compare investment styles; the bot uses balanced)
                                                  # (add --reserves cautious|normal|optimistic to compare reserve strengths; the bot uses normal)
+                                                 # (add --partner dealers|bank|online|none to compare sales partners; the bot signs the dealers)
                                                  # (add --no-districts to compare a company that never expands)
 node tools/make-presets.js                       # rebuild the time-machine saves
 node tools/test-saves.js                         # every preset and an old save (tests/fixtures/) still load and play

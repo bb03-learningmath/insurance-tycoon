@@ -79,7 +79,7 @@ const URL = 'file://' + path.join(__dirname, '..', 'index.html');
     await page.click('[data-action="go"][data-screen="policies"]');
     await expectText('.screen', /Price changes and customer reactions/);
   });
-  for (const s of ['policies', 'reports', 'licences', 'reinsurance', 'invest', 'oversight', 'inbox', 'learn', 'saves']) await step('open ' + s, async () => { await page.click(`[data-action="go"][data-screen="${s}"]`); await expectText('.screen-head h1', /\w/); });
+  for (const s of ['policies', 'reports', 'licences', 'reinsurance', 'invest', 'oversight', 'partners', 'inbox', 'learn', 'saves']) await step('open ' + s, async () => { await page.click(`[data-action="go"][data-screen="${s}"]`); await expectText('.screen-head h1', /\w/); });
   await step('manual save', async () => { await page.click('[data-action="go"][data-screen="saves"]'); await page.click('[data-action="save-manual"]'); await expectText('.screen', /Manual save/); });
   await step('download save', async () => {
     const [dl] = await Promise.all([page.waitForEvent('download'), page.click('[data-action="download"]')]);
@@ -209,12 +209,32 @@ const URL = 'file://' + path.join(__dirname, '..', 'index.html');
     await expectText('.ri-option.selected', /Optimistic/);
     await expectText('.screen', /Chance the auditor objects/);
     // a regulator visit finds the optimistic reserves: a warning with a deadline
-    await page.evaluate(() => { const st = IT.App.state, h = st.history.months; IT.oversight.inspect(st, { letters: [] }, h[h.length - 1]); st.dilemma = null; IT.App.render(); });
+    await page.evaluate(() => { const st = IT.App.state, h = st.history.months; st.cash += 1e8;   // a healthy company, so the solvency banner does not take priority
+      IT.oversight.inspect(st, { letters: [] }, h[h.length - 1]); st.dilemma = null; IT.App.render(); });
     if (!(await page.evaluate(() => IT.App.state.oversight.warnings.some(w => w.kind === 'reserves')))) throw new Error('no reserves warning');
     await page.click('[data-action="go"][data-screen="dashboard"]'); await closeAll();
     await expectText('.status-banner', /Regulator warning/);
     await page.click('[data-action="go"][data-screen="oversight"]'); await closeAll();
     await expectText('.screen', /fix by/);
+  });
+  await step('partners: a sales partner, a shared risk led from a decision card', async () => {
+    await page.click('[data-action="go"][data-screen="dev"]');
+    await page.click('[data-action="preset"][data-id="level100"]'); await closeAll();
+    await page.click('[data-action="go"][data-screen="partners"]'); await closeAll();
+    await page.evaluate(() => { IT.App.state.partners.salesChanged = {}; IT.App.render(); });
+    const was = await page.evaluate(() => IT.partners.signed(IT.App.state, 'bank'));
+    await page.click(`[data-action="partner-sales"][data-id="bank"][data-on="${was ? 0 : 1}"]`);
+    if (await page.evaluate(() => IT.partners.signed(IT.App.state, 'bank')) === was) throw new Error('bank agreement did not change');
+    if (await page.locator('[data-action="partner-sales"][data-id="bank"]').count()) throw new Error('agreement can be changed twice in one quarter');
+    // a co-insurance offer arrives as a decision card; lead it
+    await page.evaluate(() => { const A = IT.App, st = A.state; A.prefs.tips = false; st.dilemma = null;
+      IT.partners.coinsCard(st, st.history.months[st.history.months.length - 1]); A.queue.push({ type: 'dilemma' }); A.flush(); });
+    await expectText('.modal', /Share a big risk/);
+    await page.locator('.modal .choice').first().click();
+    await page.locator('.modal [data-action="close"]').click();
+    await page.click('[data-action="go"][data-screen="partners"]'); await closeAll();
+    await expectText('.screen', /Leader/);
+    await expectText('.screen', /Starts/);
   });
   await step('near-bankruptcy preset reaches game over', async () => {
     await page.click('[data-action="go"][data-screen="dev"]');

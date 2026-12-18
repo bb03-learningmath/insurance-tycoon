@@ -102,6 +102,42 @@
       }
     },
 
+    /* ---------- Partnerships (iteration 21) ----------
+       Co-insurance on big risks, sales partners, the motor pool, buying a book of customers.
+       All numbers ASSUMED; all names fictional. */
+    partners: {
+      coins: {
+        products: ['marine', 'plant', 'eng', 'iar'],    // offers come once you hold one of these
+        monthlyChance: 0.08, minGapMonths: 6, maxActive: 4, months: 12,
+        sizeOfCapital: [4, 10], minSize: 20000000, maxSize: 3000000000,   // the whole risk's cover (sum insured)
+        claimsPerYear: 0.5, lossMean: 0.006, lossCv: 2, lossCap: 0.08,     // each loss: a share of the sum insured
+        targetLossRatio: 0.62, hiddenCv: 0.35,          // the price assumes 62%; each risk is secretly better or worse
+        lead: { share: 0.30, feeOnOthers: 0.05 },       // the leader earns 5% of the followers' premium
+        follow: { share: 0.12 },
+        clients: {
+          marine: [['a palm oil exporter shipping from Pasir Gudang', 'jb'], ['a container line calling at Tanjung Pelepas', 'pontian'], ['an electronics maker shipping from Kulai', 'kulai']],
+          plant: [['a 12,000-hectare oil palm estate', 'kluang'], ['a rubber and palm group', 'segamat'], ['a coconut and pineapple estate', 'pontian']],
+          eng: [['a new Pengerang petrochemical unit', 'kt'], ['a Kulai data centre under construction', 'kulai'], ['a coastal highway bridge', 'bp']],
+          iar: [['a Pasir Gudang chemical plant', 'jb'], ['a Tanjung Langsat steel mill', 'jb'], ['a Muar furniture factory group', 'muar']]
+        },
+        insurers: ['Tanjung Assurance', 'Seri Mahkota General', 'Gemilang Insurans', 'Permata Selatan Insurance']
+      },
+      sales: [
+        { id: 'dealers', name: 'Kereta Jaya dealer group', kind: 'Car dealers', products: ['car'], minLevel: 25, newBiz: 1.4, commissionAdd: 0.08,
+          text: 'Showrooms across Johor sell your car cover with every new car.' },
+        { id: 'bank', name: 'Bank Selatan Makmur', kind: 'Bank', products: ['home', 'pa'], minLevel: 44, newBiz: 1.4, commissionAdd: 0.10,
+          text: 'The bank offers your home and accident cover to people taking a home loan.' },
+        { id: 'online', name: 'PasarPolisi.my', kind: 'Online platform', products: ['travel'], minLevel: 50, newBiz: 1.5, commissionAdd: 0.10,
+          text: 'A price comparison website sells your travel cover next to everyone else\'s.' }
+      ],
+      changeEveryMonths: 3,
+      askAfterMonths: 36, askChance: 0.04, askAdd: 0.03, maxAdd: 0.06,   // commission points on the partner's own sales   // partners ask for a bigger cut
+      pool: { products: ['car', 'moto', 'tpo', 'fleet'], levy: 0.005, lossChance: 0.12, lossShare: 0.015 },
+      book: { minLevel: 40, monthlyChance: 0.008, cooldownMonths: 60, products: ['car', 'moto', 'home', 'pa', 'travel', 'health'],
+        share: [0.15, 0.3], minPolicies: 300, priceOfPremium: 0.2, priceVsMarket: 0.95,
+        sellers: ['Delima Insurance Berhad', 'Pelangi General Insurance', 'Cahaya Timur Assurance'] }
+    },
+
     /* ---------- Solvency and regulator (fictional) ---------- */
     regulator: {
       name: 'Lembaga Penyeliaan Insurans',   // fictional regulator
@@ -898,6 +934,22 @@
             mods: [{ k: 'sev', p: 'health', v: 0.8, months: 8 }, { k: 'sev', p: 'travel', v: 0.8, months: 8 }, { k: 'newBiz', p: '*', v: 0.85, months: 6 }],
             result: 'Many claims are refused. The newspapers are not kind.' } ] },
       // Inspection findings (iteration 20): the inspector's warning comes with a choice
+      { id: 'coins_offer', trigger: 'coins', title: 'Share a big risk?',
+        text: '{client} wants {si} of cover. {insurer} invites you to share it. Lead and you take {leadShare} of the risk (about {leadPrem} a year in premium plus a fee from the others), set the terms and handle the claims. Follow and you take {followShare} (about {followPrem} a year) on their terms. Or pass.',
+        def: 1, choices: [
+          { label: 'Lead it', hint: 'The biggest share and a fee, but also the biggest claims.', act: 'partners:lead', result: 'You lead the deal. Your underwriters set the terms and the other insurers follow.' },
+          { label: 'Follow', hint: 'A smaller share on the leader\'s terms. Less risk, less premium.', act: 'partners:follow', result: 'You take a share behind the leading insurer.' },
+          { label: 'Pass', hint: 'Nothing changes.', act: 'partners:pass', result: 'You pass. Another insurer takes your place.' } ] },
+      { id: 'partner_ask', trigger: 'partner', title: 'A sales partner wants a bigger cut',
+        text: '{partner} sells a lot of your policies and asks for 3 more points of commission on the policies it sells. It says a competitor offered more.',
+        def: 0, choices: [
+          { label: 'Agree', hint: 'Commission on the partner\'s sales rises by 3 points. The customers keep coming.', act: 'partners:raise', result: 'The partner is happy and keeps selling your policies.' },
+          { label: 'Refuse', hint: 'About an even chance they leave and stop selling your policies.', chance: 0.5, act: 'partners:leave', result: 'The partner ends the agreement and moves to a competitor.', failResult: 'The partner grumbles but stays on the old terms.' } ] },
+      { id: 'buy_book', trigger: 'book', title: 'Buy another insurer\'s customers?',
+        text: '{seller} is short of capital and wants to sell its {prod} customers: about {n} policies, paying about {prem} a year. The price is {cost}. They come at their old prices, a little below the market, and renew with you as their month comes round.',
+        def: 1, choices: [
+          { label: 'Buy them', hint: 'Pay {cost} now. Some will leave at their first renewal if your price is higher.', act: 'partners:buy', result: 'The customers move over. Welcome letters go out this week.' },
+          { label: 'Decline', hint: 'Nothing changes.', result: 'You decline. Another insurer buys them.' } ] },
       { id: 'insp_reserves', trigger: 'inspection', title: 'The inspector says your reserves are too thin',
         text: 'The regulator\'s inspector found that you hold less for unpaid claims than your own claims records support. You have {deadline} to fix it.',
         def: 0, choices: [

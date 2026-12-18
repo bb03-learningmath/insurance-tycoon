@@ -54,7 +54,7 @@
           <td class="nowrap">${F.monthShort(c.rep)}${c.rep > c.occ ? ` <span class="muted small" title="Happened ${F.month(c.occ)}, reported later">(late)</span>` : ''}</td>
           <td>${F.esc(placeName(c))}</td>
           <td title="${F.esc(prod.items[c.item] || '')}">${F.esc(prod.short)}<span class="muted small item-sub"> &middot; ${F.esc(prod.items[c.item] || '')}</span></td>
-          <td>${F.esc(c.cause)}${c.ev ? ' <span class="chip small warn">event</span>' : ''}</td>
+          <td>${F.esc(c.cause)}${c.ev ? ' <span class="chip small warn">event</span>' : ''}${c.sh ? ' <span class="chip small" title="A shared risk: you pay only your share">shared</span>' : ''}</td>
           <td class="num">${c.st === 'R' ? '<span class="muted">RM 0</span>' : `<b>${F.rm(amt, true)}</b>`}${c.rec ? ` <span class="muted small" title="Reinsurer pays ${F.rm(c.rec, true)}">+RI</span>` : ''}</td>
           <td>${statusPill(c.st)}</td>
           <td class="muted small nowrap">${(c.st === 'O' || c.st === 'I') ? 'due ' + F.monthShort(c.due) : c.paidAt != null ? F.monthShort(c.paidAt) : ''}</td></tr>`;

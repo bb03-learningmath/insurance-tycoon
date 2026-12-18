@@ -15,10 +15,12 @@ const SEED0 = Number(arg('seed', 1));
 const quiet = process.argv.includes('--quiet');
 IT.bot.investStyle = arg('invest', 'balanced');   // safe | balanced | bold
 IT.bot.reserveStrength = arg('reserves', 'normal');   // cautious | normal | optimistic
+IT.bot.salesPartner = arg('partner', 'dealers');      // dealers | bank | online | none
 if (process.argv.includes('--no-districts')) IT.CONFIG.districtPermitLevels = [];   // compare: never expand beyond JB and Kulai
 
 const t0 = Date.now();
-let bust = 0; const invYears = [], invShare = []; const ov = { audits: 0, objections: 0, inspections: 0, clean: 0, warnings: 0, fines: 0, fineGames: 0 }; const bustYears = [], levelMonths = {}, unlockMonths = {}, flags = {}, finalLevels = [], finalCapital = [], crs = [], grades = {};
+let bust = 0; const invYears = [], invShare = []; const pa = { lead: 0, follow: 0, pass: 0, prem: 0, claims: 0, asks: 0, left: 0, books: 0, bookCost: 0, levy: 0, poolLoss: 0, signedEnd: 0 };
+const ov = { audits: 0, objections: 0, inspections: 0, clean: 0, warnings: 0, fines: 0, fineGames: 0 }; const bustYears = [], levelMonths = {}, unlockMonths = {}, flags = {}, finalLevels = [], finalCapital = [], crs = [], grades = {};
 const flagExamples = [], districtMonths = {};
 for (let g = 0; g < GAMES; g++) {
   const s = IT.game.newGame({ seed: SEED0 * 100000 + g });
@@ -35,6 +37,9 @@ for (let g = 0; g < GAMES; g++) {
   Object.keys(s.districts || {}).forEach(k => { const d = s.districts[k]; if (d.open && d.at > 0) (districtMonths[k] = districtMonths[k] || []).push(d.at); });
   if (s.oversight) { const o = s.oversight; ov.audits += o.audits.length; ov.objections += o.audits.filter(a => !a.clean).length; ov.inspections += o.inspections.length;
     ov.clean += o.inspections.filter(i => i.result === 'clean').length; ov.warnings += o.inspections.filter(i => i.result === 'warning').length; ov.fines += o.inspections.filter(i => i.result === 'fine').length; if (o.fines > 0) ov.fineGames++; }
+  if (s.partners) { const q = s.partners, st = q.stats; pa.lead += st.lead; pa.follow += st.follow; pa.pass += st.pass; pa.prem += st.prem; pa.claims += st.claims;
+    pa.asks += st.asks; pa.left += st.left; pa.books += q.books.length; pa.bookCost += q.books.reduce((a, b) => a + b.cost, 0); pa.levy += q.pool.levy; pa.poolLoss += q.pool.losses;
+    if (Object.keys(q.sales).length) pa.signedEnd++; }
   if (s.flags.gameOver) { bust++; bustYears.push(s.flags.gameOverAt / 12); }
   finalLevels.push(s.level); finalCapital.push(s.cash - s.finance.reserves);
 }
@@ -50,6 +55,7 @@ out.push(`Yearly combined ratio: median ${(med(crs) * 100).toFixed(1)}%   grades
 const avg = a => a.reduce((x, y) => x + y, 0) / (a.length || 1);
 out.push(`Final capital: average RM ${(avg(finalCapital) / 1e6).toFixed(1)}m`);
 out.push(`Investments: average yearly return ${(avg(invYears) * 100).toFixed(1)}% (median ${(med(invYears) * 100).toFixed(1)}%), worst year ${(Math.min(...invYears) * 100).toFixed(1)}%; investment income ${(med(invShare) * 100).toFixed(1)}% of premium (median year)`);
+out.push(`Partners: co-insurance ${pa.lead} led, ${pa.follow} followed, ${pa.pass} passed; shared premium RM ${(pa.prem / 1e6).toFixed(1)}m, shared claims RM ${(pa.claims / 1e6).toFixed(1)}m (loss ratio ${pa.prem ? Math.round(pa.claims / pa.prem * 100) : 0}%); sales partner asks ${pa.asks}, left ${pa.left}, still signed at the end in ${pa.signedEnd} games; books bought ${pa.books} (RM ${(pa.bookCost / 1e6).toFixed(1)}m); motor pool levy RM ${(pa.levy / 1e6).toFixed(1)}m + losses RM ${(pa.poolLoss / 1e6).toFixed(1)}m`);
 out.push(`Oversight: ${ov.objections} audit objections in ${ov.audits} audits; ${ov.inspections} inspections (${ov.clean} clean, ${ov.warnings} warnings, ${ov.fines} fined at once); ${ov.fineGames} games paid a fine`);
 out.push('Level reached (games reaching it / median year):');
 // 200 levels: show every 10th, the chapter starts would crowd the list

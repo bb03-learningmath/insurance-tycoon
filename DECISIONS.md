@@ -110,6 +110,16 @@ Choices made where the handover left room. Each one is easy to change.
 - **Career length 40 years**, with rank thresholds scaled up (Legendary CEO 5,600 points, Respected 4,400, Steady hand 3,100).
 - **Board goals** that turn levels into targets are left for iteration 24, as the handover says.
 
+## Partnerships (iteration 21)
+- **Co-insurance sizes follow your capital:** the whole risk is 4–10 times your capital (at least RM 20m, at most RM 3bn). A leader's share therefore matters but cannot sink you alone. The largest single loss is 8% of the whole risk, so 2.4% of the cover for a leader. **Question for the owner:** bigger or smaller?
+- **Prices are fair, not generous.** The price assumes a 62% loss ratio, and each risk is secretly 35% better or worse on average. Following is roughly break-even after commission. Leading earns the fee and carries more risk.
+- **Shared claims go through the normal claims process** (reinsurance, reserves, the claims queue) but not into the Pricing desk's loss ratios.
+- **Sales partners' extra commission applies only to their own sales.** In the game that is the extra share of customers they bring: 1 minus 1 ÷ the new-customer boost.
+- **The car dealers open at level 25, not earlier.** See the bug note in the changelog. **Question for the owner:** how big should a partner be compared with your own business?
+- **The motor pool is flavour:** small, yearly, and kept out of the combined ratio, like other one-off costs.
+- **Buying customers uses a fictional seller.** Rivals arrive in Batch D (iteration 24), and the card can move over to them then.
+- **Bot rules:** follow every co-insurance offer, sign the car dealers, agree when a partner asks for more, and decline to buy customers. `simulate.js --partner dealers|bank|online|none` compares them.
+
 ## Audits and inspections (iteration 20)
 - **Reserve strength is one choice with three steps** (110%, 100%, 88% of the best estimate). It applies to case estimates and IBNR together. Changing it moves profit at once, like a real reserve strengthening or release.
 - **Only Optimistic is ever audited against.** Cautious reserves are allowed: real auditors rarely object to prudence, and the cost (lower profit now) is its own lesson.

@@ -10,7 +10,7 @@
   'use strict';
   const FORMAT = 'insurance-tycoon-save';
   const C = () => IT.CONFIG;
-  const VERSION = 6;
+  const VERSION = 7;
   const AUTO_KEYS = 8;
   const PREFIX = 'insurance-tycoon:';
 
@@ -34,7 +34,9 @@
     // 4 -> 5 (iteration 19): investments. Old games start on the Safe style.
     4: function (state) { IT.investments.ensure(state); return state; },
     // 5 -> 6 (iteration 20): reserve strength (normal), audits and inspections
-    5: function (state) { IT.oversight.ensure(state); return state; }
+    5: function (state) { IT.oversight.ensure(state); return state; },
+    // 6 -> 7 (iteration 21): partnerships (no deals or partners yet)
+    6: function (state) { IT.partners.ensure(state); return state; }
   };
 
   // ---- compact claims (iteration 16) ----

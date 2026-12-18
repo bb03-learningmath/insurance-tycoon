@@ -57,6 +57,9 @@
     // reserve strength: normal (the simulator can test cautious or optimistic)
     const wantRes = IT.bot.reserveStrength || 'normal';
     if (IT.oversight && IT.oversight.strength(state).id !== wantRes && IT.oversight.setStrength(state, wantRes)) { IT.reserves.recompute(state); did.push('reserves:' + wantRes); }
+    // sales partners: sign one (the car dealers) once it is available; 'none' signs nobody
+    const wantP = IT.bot.salesPartner || 'dealers';
+    if (IT.partners && wantP !== 'none' && !Object.keys(IT.partners.ensure(state).sales).length && IT.partners.salesAvailable(state, wantP) && IT.partners.setSales(state, wantP, true)) did.push('partner:' + wantP);
     if (IT.investments && IT.investments.style(state).id !== wantInv && IT.investments.setStyle(state, wantInv)) did.push('invest:' + wantInv);
     for (const prod of P().list().slice().sort((a, b) => a.level - b.level)) {
       if (P().isUnlocked(state, prod.key) || prod.level > state.level) continue;
@@ -76,5 +79,5 @@
     return did;
   }
 
-  IT.bot = { adjustPrices, planActions, segmentLossRatio, investStyle: 'balanced', reserveStrength: 'normal' };
+  IT.bot = { adjustPrices, planActions, segmentLossRatio, investStyle: 'balanced', reserveStrength: 'normal', salesPartner: 'dealers' };
 })(globalThis.IT = globalThis.IT || {});

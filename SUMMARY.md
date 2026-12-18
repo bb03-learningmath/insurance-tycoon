@@ -9,9 +9,10 @@ A browser game about running a small general insurer in Johor, built from the ha
 - 25 products on a 200-level ladder in 12 named chapters (iteration 17), each with a licence fee and a capital requirement, and reinsurance from level 35. Every level gives a reward: a licence, a district permit, a decision card, an office upgrade, a badge or a short boost. The four agriculture products (iteration 14: plantation, smallholder crop, livestock and fish farms, fishing boats) are sold only in their own districts. Six industry and logistics products (iteration 15) add factories, business interruption claims that arrive together with fire claims, warehouses in the Kulai logistics park, lorry loads, machinery, and trade credit that follows an economic cycle. Four liability and financial products (iteration 16: public liability, product liability, cyber, professional indemnity) add claims reported years late and a risk with no history.
 - Investments (iteration 19): the float is invested in a Safe, Balanced or Bold style, with random monthly returns, a rare market crash, and a higher capital requirement for bolder styles. Investment income is kept apart from the insurance result and never earns Company Points.
 - Audits and inspections (iteration 20): reserve strength (Cautious, Normal, Optimistic), a yearly audit that objects to optimistic reserves, and regulator inspections that bring warnings with deadlines and fines.
+- Partnerships (iteration 21): co-insurance offers to lead or follow on very big risks, sales partners (car dealers, a bank, a comparison website), a yearly motor pool levy, and buying customers from a struggling insurer.
 - All 10 districts of Johor (iteration 13). Johor Bahru and Kulai are open from the start; the other eight open with district permits earned at levels 20–96. Each district has its own market size, everyday claim risk and flood risk; each flood reaches some districts and not others.
 - Shocks: floods, a fraud ring, repair cost spikes, dengue, port storms, a construction collapse, haze, a rare pandemic, and for agriculture a dry spell, a farm disease outbreak, east-coast storms, a logistics park fire and a recession. Floods become slowly more likely over the years (climate change), and reinsurance gets dearer after flood years.
-- 10 kinds of decision card, a regulator that writes letters, a map of the whole state drawn from real district boundaries (official open data, simplified), with a zoom into greater JB and a story for each claim, quarterly and year-end reports, Company Points and levels, and a 40-year career ending with a score.
+- 16 kinds of decision card, a regulator that writes letters, a map of the whole state drawn from real district boundaries (official open data, simplified), with a zoom into greater JB and a story for each claim, quarterly and year-end reports, Company Points and levels, and a 40-year career ending with a score.
 - Game over when cash runs out, or when capital is below zero at two quarter-ends in a row.
 
 **Learning**
@@ -22,11 +23,11 @@ A browser game about running a small general insurer in Johor, built from the ha
 - A headless simulator, a preset builder, save and replay tests, a browser click-through test (keyboard included), and a screenshot tool.
 - JSON save files with version migration, and autosave in the browser.
 
-**Balance at the end of iteration 20** (sensible bot, Balanced investments, Normal reserves): 200 games × 20 years give 0% bust and a median combined ratio of 90%. 100 games × 40 years give 0% bust and 89.6%. Level 50 comes at about year 9, level 100 at about 18, every product by year 32, and level 200 by year 38 in 99 careers out of 100. A bot that never changes prices, or prices far below the market, goes bust in every game.
+**Balance at the end of iteration 21** (sensible bot: Balanced investments, Normal reserves, the car dealers signed, every co-insurance offer followed): 200 games × 20 years give 0.5% bust and a median combined ratio of 90%. 100 games × 40 years give 1% bust and 89.7%. Level 50 comes at about year 9, level 100 at about 18.5, every product by year 32, and level 200 by year 38 in 98 careers out of 100. A bot that never changes prices, or prices far below the market, goes bust in every game.
 
 ## What is assumed
 
-Every number that shapes the game is in `js/config.js`. The made-up ones are marked `ASSUMED` (49 lines in `js/config.js` contain "ASSUMED"; one note can cover a block of numbers, such as the district table): claim frequencies and sizes, market prices, licence fees, capital rules, shock odds, the climate trend, reinsurance prices, decision costs, points, investment returns, audit and inspection odds and fines, the level ladder (pace, office upgrades, badges, boosts), and every district number (market size, claim risk, flood chance and depth, office fees, rent, capital and permit levels). None is real market data. The regulator, the companies and the people in claim stories are fictional. The design choices behind the numbers are in `DECISIONS.md`.
+Every number that shapes the game is in `js/config.js`. The made-up ones are marked `ASSUMED` (50 lines in `js/config.js` contain "ASSUMED"; one note can cover a block of numbers, such as the district table): claim frequencies and sizes, market prices, licence fees, capital rules, shock odds, the climate trend, reinsurance prices, decision costs, points, investment returns, audit and inspection odds and fines, partnership sizes and commissions, the level ladder (pace, office upgrades, badges, boosts), and every district number (market size, claim risk, flood chance and depth, office fees, rent, capital and permit levels). None is real market data. The regulator, the companies and the people in claim stories are fictional. The design choices behind the numbers are in `DECISIONS.md`.
 
 ## Where to find things
 
@@ -98,6 +99,11 @@ Proposed by the owner; not built yet. Planned for after iteration 12 (version 2)
   - Shariah committee decision cards.
 - **Products:** start with takaful car cover, then takaful home cover.
 - **Cost:** the biggest change yet. It needs a second fund next to the company's own money, in reports, saves and bug checks. It would be labelled as a simplified version, because the rules vary between operators and scholars.
+
+### Small ideas from Batch C (iterations 19–21)
+- Let the player renew a shared risk at the end of its year instead of waiting for a new offer.
+- A Dashboard card for the Partners screen (open shared risks and signed partners).
+- Show the motor pool levy as its own line in the year-end report.
 
 ### Small ideas from Batch B (iterations 16–18)
 - Let the player choose their own reinsurance retention (the amount kept on each claim) instead of two fixed options, now that the price follows the risk.

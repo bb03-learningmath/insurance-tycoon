@@ -68,6 +68,12 @@
       detail: 'Every December an independent auditor checks the accounts before they are published. If your reserves are too thin, the auditor refuses to sign off until they are topped up, and the regulator hears about it.' },
     inspection: { term: 'Regulator inspection', analogy: 'A surprise health inspection at a restaurant.',
       detail: 'The regulator\'s inspectors visit insurers to check they can pay claims and treat customers fairly. They look at reserves, how quickly claims are handled, and whether prices are too low to be safe. A first problem brings a warning with a deadline; a repeat brings a fine.' },
+    coinsurance: { term: 'Co-insurance', analogy: 'A kenduri too big for one kitchen: several caterers share it, and one of them leads.',
+      detail: 'A very big risk, such as a chemical plant, is shared between several insurers so no single one could be ruined by it. The leader sets the terms, handles the claims and earns a fee from the others; followers take a smaller share on the leader\'s terms. Each pays its share of every claim.' },
+    salesPartner: { term: 'Sales partner', analogy: 'A shop that sells your product for a cut.',
+      detail: 'Banks, car dealers and comparison websites sell insurance alongside what they already sell: a home loan, a new car, a holiday. They bring many new customers, but they take a bigger commission than your own agents (selling through a bank is called bancassurance).' },
+    motorPool: { term: 'Motor pool', analogy: 'The whole street chipping in for the neighbours nobody else will help.',
+      detail: 'Some drivers are so risky that no insurer wants them alone, but the law says every car needs cover. All motor insurers share these drivers through an industry pool, and each pays a yearly levy based on its motor premium. In a bad year the pool asks its members to share the loss too.' },
     seasonality: { term: 'Seasonality', analogy: 'Busy and quiet seasons, like a durian stall.',
       detail: 'Claims rise in the monsoon (Nov-Jan), around Hari Raya and Chinese New Year (balik kampung traffic), and travel claims spike in school holidays.' }
   };
@@ -114,6 +120,8 @@
     'screen:invest': { title: 'Investments', text: GLOSSARY.float.analogy + ' Pick a style: Safe to start with. Bolder styles earn more on average but can lose money in a bad year.' },
     inspection: { title: 'The regulator visited', text: GLOSSARY.inspection.analogy + ' Open "Audit & regulator" to see what they found and the deadline for fixing it.' },
     'screen:oversight': { title: 'Audit & regulator', text: GLOSSARY.reserveStrength.analogy + ' Normal is the honest best estimate. Optimistic makes profit look better for a while, until the auditor objects.' },
+    coins: { title: 'Your first shared risk', text: GLOSSARY.coinsurance.analogy + ' Its claims arrive on the Claims desk marked "shared". See all your shared risks under Partners.' },
+    'screen:partners': { title: 'Partners', text: GLOSSARY.salesPartner.analogy + ' A partner brings more new customers but takes a bigger cut. Shared risks and the motor pool are here too.' },
     'screen:reinsurance': { title: 'Reinsurance', text: GLOSSARY.reinsurance.analogy + ' It costs money every month, so it lowers profit in good years and saves you in bad ones.' },
     firstSteps: { title: 'First steps done', text: 'You know the basic loop now: set prices, play months, read the quarterly report, adjust. From here, grow carefully and level up to unlock new products.' },
     claims: { title: 'Your first claims', text: 'Claims arrive at random. ' + GLOSSARY.frequency.term + ' is how many; ' + GLOSSARY.severity.term + ' is how big. Most are small, a few are very large.' },

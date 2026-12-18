@@ -44,6 +44,7 @@
     if (ev) claim.ev = ev;
     if (fraud) claim.fraud = true;
     if (inv) claim.inv = true;
+    if (opts.shared) claim.sh = opts.shared;   // a shared (co-insurance) risk: not in the pricing desk's figures
     state.claims.open.push(claim);
     // one event, two claims: a big property loss at a customer who also holds business interruption
     if (!opts.linked) linkBI(state, key, claim);
@@ -112,7 +113,7 @@
       c.st = c.inv ? 'I' : 'O';
       j++;
       const seg = state.products[c.p].segments[c.s];
-      seg.monthClaims += c.est + c.rec;     // reported claim cost (gross estimate) for pricing stats
+      if (!c.sh) seg.monthClaims += c.est + c.rec;     // reported claim cost (gross estimate) for pricing stats
       ctx.reported++;
       ctx.byProduct[c.p].claims += c.est + c.rec;
       ctx.byProduct[c.p].count++;

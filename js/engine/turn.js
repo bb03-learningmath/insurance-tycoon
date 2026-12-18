@@ -49,8 +49,13 @@
       ctx.byProduct[key] = { premium: pp, claims: 0, paid: 0, count: 0, policies: pol };
     }
 
+    // 3b. shared risks (co-insurance): our share of their premium, plus the leader's fee
+    const co = IT.partners.premium(state, ctx);
+    premium += co.premium; commission += co.commission;
+
     // 4. claims
     IT.claims.generate(state, ctx);
+    IT.partners.claims(state, ctx);
     IT.claims.report(state, ctx);
     IT.claims.settle(state, ctx);
 
@@ -133,6 +138,8 @@
 
     // 10. regulator: warning deadlines, maybe an inspection (it can bring a decision card)
     IT.oversight.afterMonth(state, out, rec);
+    // 10b. partners: deals end, the motor pool levy in December, maybe an offer (a decision card)
+    IT.partners.afterMonth(state, out, rec);
     // 11. maybe a decision card for the player
     out.dilemma = IT.dilemmas.roll(state, out, rec) || out.dilemma || null;
 

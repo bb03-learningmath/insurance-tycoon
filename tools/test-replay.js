@@ -71,3 +71,23 @@ process.exitCode = (Math.round(r.state.cash) === Math.round(s.cash) && s.rng ===
   console.log('reserve strength changed:', ok1, 'second change refused:', !twice, 'audit', JSON.stringify(g.oversight.audits[0]), 'replay identical:', ok);
   if (!ok) process.exitCode = 1;
 }
+
+// Signing a sales partner and leading a shared risk mid-quarter must replay exactly too (iteration 21)
+{
+  const g = IT.game.newGame({ seed: 51 });
+  g.level = 80; g.cp = IT.CONFIG.levelThresholds[g.level - 1]; g.cash += 3e8;   // enough for the marine cargo licence
+  IT.game.buyLicence(g, 'marine');
+  // play until a co-insurance offer arrives (other decision cards get their default answer)
+  let n = 0;
+  while (n++ < 120 && !(g.dilemma && g.dilemma.id === 'coins_offer')) { if (g.dilemma) IT.game.chooseDilemma(g, IT.dilemmas.def(g.dilemma.id).def || 0); IT.game.playMonth(g); }
+  const offered = !!(g.dilemma && g.dilemma.id === 'coins_offer');
+  if (offered) IT.game.chooseDilemma(g, 0);                 // lead it
+  const ok1 = IT.game.setSalesPartner(g, 'dealers', true);
+  const twice = IT.game.setSalesPartner(g, 'dealers', false);   // not allowed in the same quarter
+  IT.game.playMonth(g);
+  const rr = IT.game.replayQuarter(g);
+  const ok = offered && ok1 && !twice && rr && IT.partners.signed(rr.state, 'dealers') && rr.state.partners.deals.length === g.partners.deals.length &&
+    g.partners.deals.some(d => d.role === 'lead') && Math.round(rr.state.cash) === Math.round(g.cash) && rr.state.rng === g.rng;
+  console.log('offer after', n, 'months:', offered, 'sales partner signed:', ok1, 'second change refused:', !twice, 'replay identical:', ok);
+  if (!ok) process.exitCode = 1;
+}

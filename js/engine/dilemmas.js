@@ -33,8 +33,8 @@
 
   // Combined multiplier of all active modifiers of kind k for a product key ('*' = company-wide)
   function modifier(state, k, key) {
-    if (!state.mods || !state.mods.length) return 1;
-    let v = 1;
+    let v = IT.partners && state.partners ? IT.partners.modifier(state, k, key) : 1;
+    if (!state.mods || !state.mods.length) return v;
     for (const m of state.mods) {
       if (m.k !== k) continue;
       if (m.until >= 0 && state.t >= m.until) continue;
@@ -117,7 +117,7 @@
       if (ch.sat) state.satisfaction = Math.max(0, Math.min(100, state.satisfaction + ch.sat));
       if (ch.cp) (state.pendingAwards = state.pendingAwards || []).push({ reason: 'Decision: ' + d.title.toLowerCase(), cp: ch.cp });
       (ch.mods || []).forEach(m => state.mods.push({ k: m.k, p: m.p, v: m.v, until: m.months ? state.t + m.months : -1, src: d.id }));
-      if (ch.act && IT.oversight) IT.oversight.act(state, ch.act);
+      if (ch.act) { if (ch.act.startsWith('partners:')) IT.partners.act(state, ch.act.slice(9)); else IT.oversight.act(state, ch.act); }
       if (ch.add) {
         const a = ch.add, seg = state.products[a.p].segments[a.si], m = state.t % 12;
         const n = pend.data.n, price = Math.round(seg.price * a.price);
@@ -155,7 +155,7 @@
     const pend = state.dilemma; if (!pend) return null;
     const d = def(pend.id);
     return { id: d.id, title: d.title, text: pend.text, def: d.def || 0,
-      choices: d.choices.map((ch, i) => ({ i, label: ch.label, hint: ch.hint, cost: costOf(state, ch), chance: ch.chance })) };
+      choices: d.choices.map((ch, i) => ({ i, label: ch.label, hint: ch.hint ? fill(ch.hint, pend.data || {}) : ch.hint, cost: costOf(state, ch), chance: ch.chance })) };
   }
 
   // For the UI: modifiers in force, in plain words
