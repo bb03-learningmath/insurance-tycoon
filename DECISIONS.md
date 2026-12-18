@@ -87,7 +87,7 @@ Choices made where the handover left room. Each one is easy to change.
 ## Industry and logistics (iteration 15)
 - **Business interruption is sold only alongside** industrial all risks or warehouse cover (`needsProduct`), as in real life. Its linked claims come from the big claims of those two products at the same customer (`link` in config: at least RM 50k, about 60% of the property claim, at most an 80% chance).
 - **Linked claims are priced in.** The market price and the expected claims of a product with linked claims include the average linked cost, worked out from the property products' claim sizes. Without it, business interruption lost about twice its premium.
-- **Warehouses sit in Kulai** (`where: { kulai: 1 }`), so the logistics park fire hits one district. Kulai is open from the start, so no permit is needed.
+- **Most warehouses sit in Kulai** (the biggest `where` weight), so the logistics park fire hits one district; smaller warehouses in other open districts still claim in the usual way. Kulai is open from the start, so no permit is needed.
 - **The economy** is a slow wave (`economy.periodMonths` 96, `swing` 0.4, ASSUMED) that moves trade credit claims up to 40% above or below normal. Its starting point comes from the game's seed, so replays match. A recession (rare, not before year 3, at most every 7 years) triples credit claims for a year.
 - **Pin shape:** industry uses a slate-grey hexagon.
 
