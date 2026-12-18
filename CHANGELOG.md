@@ -1,5 +1,19 @@
 # Changelog
 
+## Between batches: a real map of Johor
+
+**Problem (raised by the owner after Batch A):** the hand-drawn state map was too simple. Its northern border bent inwards in a way the real border with Pahang does not.
+
+**What changed:**
+- **Real outlines.** The 10 districts now use the official boundaries from the Department of Statistics Malaysia's open data. Singapore, the Indonesian islands and the main roads come from Natural Earth (public domain). Both are simplified so the file stays small (36 KB). `tools/make-map.js` rebuilds `js/ui/geo.js` from the downloaded files.
+- **Neighbours** (Melaka, Negeri Sembilan, Pahang, Singapore, Indonesia) and the main roads are drawn in their real places.
+- **Claim pins** now sit at a spot inside their own district (picked from the claim number, so a claim never moves) instead of in a ring around the district's name. Pins are kept off the names.
+- **Greater JB zoom:** the 14 areas sit at their rough real positions (longitude and latitude in `config.js`) on the real coastline, with the Straits of Johor, Singapore and the Causeway.
+
+**Bug caught:** with pins spread across districts, one pin landed under a district name. The accessibility checker flagged the text as too faint against the green pin. Pins now stay clear of the names.
+
+**Checks:** UI smoke test, save tests, replay and accessibility checker (0 problems) all pass. The game's numbers are unchanged; only the drawing moved.
+
 ## Iteration 15: industry and logistics (tag `iter-15`)
 
 **Problem:** the game had no customers that are businesses losing money in ways a house or a car can't. Kulai and Senai are Johor's logistics parks, yet nothing in the game used them. There was also nothing that followed the economy: every claim depended on weather, roads or luck.

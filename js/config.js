@@ -119,21 +119,21 @@
        The zoomed-in map of greater Johor Bahru. Every area is in the Johor Bahru district
        unless it says otherwise (Kulai and Senai are in Kulai district). */
     areas: [
-      // name, x/y on the stylised map (0-100), weight = share of customers, flood = flood proneness 0-1
-      { name: 'JB City Centre',  x: 52, y: 78, weight: 1.2, flood: 0.5 },
-      { name: 'Larkin',          x: 47, y: 68, weight: 0.8, flood: 0.4 },
-      { name: 'Tampoi',          x: 40, y: 70, weight: 0.8, flood: 0.5 },
-      { name: 'Skudai',          x: 32, y: 58, weight: 1.1, flood: 0.4 },
-      { name: 'Iskandar Puteri', x: 20, y: 76, weight: 1.0, flood: 0.3 },
-      { name: 'Gelang Patah',    x: 10, y: 70, weight: 0.5, flood: 0.3 },
-      { name: 'Kulai',           x: 30, y: 25, weight: 0.8, flood: 0.6, district: 'kulai' },
-      { name: 'Senai',           x: 34, y: 40, weight: 0.5, flood: 0.4, district: 'kulai' },
-      { name: 'Tebrau',          x: 60, y: 60, weight: 0.9, flood: 0.5 },
-      { name: 'Ulu Tiram',       x: 72, y: 42, weight: 0.6, flood: 0.8 },
-      { name: 'Masai',           x: 76, y: 66, weight: 0.7, flood: 0.7 },
-      { name: 'Pasir Gudang',    x: 86, y: 74, weight: 0.8, flood: 0.6 },
-      { name: 'Permas Jaya',     x: 68, y: 76, weight: 0.6, flood: 0.6 },
-      { name: 'Kempas',          x: 44, y: 60, weight: 0.6, flood: 0.5 }
+      // name, lon/lat = rough real position (for the map), weight = share of customers, flood = flood proneness 0-1
+      { name: 'JB City Centre',  lon: 103.7610, lat: 1.4600, weight: 1.2, flood: 0.5 },
+      { name: 'Larkin',          lon: 103.7420, lat: 1.4960, weight: 0.8, flood: 0.4 },
+      { name: 'Tampoi',          lon: 103.7000, lat: 1.4990, weight: 0.8, flood: 0.5 },
+      { name: 'Skudai',          lon: 103.6580, lat: 1.5370, weight: 1.1, flood: 0.4 },
+      { name: 'Iskandar Puteri', lon: 103.6350, lat: 1.4250, weight: 1.0, flood: 0.3 },
+      { name: 'Gelang Patah',    lon: 103.5880, lat: 1.4480, weight: 0.5, flood: 0.3 },
+      { name: 'Kulai',           lon: 103.6020, lat: 1.6620, weight: 0.8, flood: 0.6, district: 'kulai' },
+      { name: 'Senai',           lon: 103.6460, lat: 1.6010, weight: 0.5, flood: 0.4, district: 'kulai' },
+      { name: 'Tebrau',          lon: 103.7880, lat: 1.5430, weight: 0.9, flood: 0.5 },
+      { name: 'Ulu Tiram',       lon: 103.8200, lat: 1.5990, weight: 0.6, flood: 0.8 },
+      { name: 'Masai',           lon: 103.8790, lat: 1.4930, weight: 0.7, flood: 0.7 },
+      { name: 'Pasir Gudang',    lon: 103.9050, lat: 1.4710, weight: 0.8, flood: 0.6 },
+      { name: 'Permas Jaya',     lon: 103.8150, lat: 1.4960, weight: 0.6, flood: 0.6 },
+      { name: 'Kempas',          lon: 103.7240, lat: 1.5300, weight: 0.6, flood: 0.5 }
     ],
 
     /* ---------- The 10 districts of Johor (iteration 13) ----------

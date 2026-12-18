@@ -586,3 +586,7 @@ label.check { display: flex; gap: 8px; align-items: center; font-size: 13px; mar
 .map-tools { flex-wrap: wrap; }
 .pin.agriculture, .dot.agriculture, .lg.pin.agriculture { fill: #8a5a12; background: #8a5a12; }
 .pin.industry, .dot.industry, .lg.pin.industry { fill: #4a5a6a; background: #4a5a6a; }
+.jbmap .land.home { fill: #eef0e6; } .jbmap .land:not(.home) { fill: #e6e8df; }
+.jbmap .land { stroke: #fff; stroke-width: .5; stroke-linejoin: round; }
+.jbmap .road.major { stroke: #cdbf9a; stroke-width: 1.1; }
+.statemap .road { stroke: #c9bc97; stroke-width: .45; opacity: .8; pointer-events: none; }

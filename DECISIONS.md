@@ -91,6 +91,11 @@ Choices made where the handover left room. Each one is easy to change.
 - **The economy** is a slow wave (`economy.periodMonths` 96, `swing` 0.4, ASSUMED) that moves trade credit claims up to 40% above or below normal. Its starting point comes from the game's seed, so replays match. A recession (rare, not before year 3, at most every 7 years) triples credit claims for a year.
 - **Pin shape:** industry uses a slate-grey hexagon.
 
+## Real map (between batches)
+- **Map data:** official district boundaries (Department of Statistics Malaysia open data, on GitHub), plus Natural Earth for Singapore, Indonesia and roads. OpenStreetMap itself isn't reachable from this build environment. The DOSM boundaries are the official ones, which is what a district map needs. The source is named in the README and in `geo.js`. The DOSM repository has no licence file, so I relied on the Malaysian government open data terms (use allowed with the source named). Please check if that matters to you.
+- **Simplified** to corners about 200 m apart. Small islands under about 5 km² are left out.
+- **Area positions** in greater JB are rough real positions (town centres), not exact boundaries. They are geography, not game numbers, so they aren't marked ASSUMED.
+
 ## Process
 - **Tags on GitHub.** This environment's GitHub connection refuses tag pushes, so each tag also gets a branch with the same content: `claude/tag-v1`, `claude/tag-iter-01`, and so on. The real git tags exist in the local repository and in the zip.
 - **Screenshots** are JPEG (quality 72). The tool takes all 6 presets × 11 screens × 2 sizes, but only start, level 8 and level 12 are committed.

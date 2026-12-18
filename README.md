@@ -165,7 +165,7 @@ The simulator uses the same autopilot as Fast-forward. With the current settings
 | `index.html` | Open this to play |
 | `js/config.js` | All the numbers that shape the game |
 | `js/engine/` | The game rules: customers, claims, reserves, districts, shocks, levels, decisions, saving. No screen code. |
-| `js/ui/` | Screens, pop-ups, charts, map, glossary, tips, sounds |
+| `js/ui/` | Screens, pop-ups, charts, map (with its outlines in `geo.js`), glossary, tips, sounds |
 | `css/styles.css` | The look |
 | `presets/` | Generated time-machine saves |
 | `tools/` | Simulator, preset builder, tests, screenshots, accessibility check |
@@ -173,3 +173,12 @@ The simulator uses the same autopilot as Fast-forward. With the current settings
 | `CHANGELOG.md` | What changed in each version, with the bugs found |
 | `DECISIONS.md` | Design choices and the reasons for them |
 | `SUMMARY.md` | Summary of the project and ideas not built yet |
+
+## Map data
+
+The Johor map is drawn from real outlines, simplified (`js/ui/geo.js`, built by `tools/make-map.js`):
+- District and state boundaries: Department of Statistics Malaysia (DOSM) open data, from its `dosm-malaysia/data-open` repository on GitHub. Malaysian government open data is shared on condition that the source is named.
+- Singapore, the Indonesian islands and the main roads: [Natural Earth](https://www.naturalearthdata.com/), public domain.
+
+The 14 areas of greater JB sit at their rough real positions. Everything else in the game (companies, people, numbers) is still made up.
+
