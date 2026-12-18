@@ -25,6 +25,7 @@ let bust = 0; const invYears = [], invShare = []; const pa = { lead: 0, follow: 
 const opx = { months: 0, sat: 0, backlog: 0, salesCap: 0, staff: 0, prem: 0, re: 0, claimsN: 0, salesN: 0, it: 0 };
 const ov = { audits: 0, objections: 0, inspections: 0, clean: 0, warnings: 0, fines: 0, fineGames: 0 }; const bustYears = [], levelMonths = {}, unlockMonths = {}, flags = {}, finalLevels = [], finalCapital = [], crs = [], grades = {};
 const flagExamples = [], districtMonths = {};
+const rv = { overtook: {}, finalRank: {}, goals: 0, met: 0, years: 0, allMet: 0, lifted: 0, kinds: {} };
 for (let g = 0; g < GAMES; g++) {
   const s = IT.game.newGame({ seed: SEED0 * 100000 + g });
   let lastLevel = 1, yrRet = 0;
@@ -34,7 +35,8 @@ for (let g = 0; g < GAMES; g++) {
     if (s.level > lastLevel) { for (let l = lastLevel + 1; l <= s.level; l++) (levelMonths[l] = levelMonths[l] || []).push(s.t); lastLevel = s.level; }
     r.flags.forEach(f => { flags[f.code] = (flags[f.code] || 0) + 1; if (flagExamples.length < 10) flagExamples.push('game ' + g + ' ' + IT.reports.monthLabel(f.t) + ': ' + f.msg); });
     if (r.record) { yrRet = (yrRet || 0) + (r.record.investRate || 0); const m = r.record; opx.months++; opx.sat += m.satisfaction; if (m.backlog > 0) opx.backlog++; if (m.salesFactor < 0.999) opx.salesCap++; opx.staff += m.staff; opx.prem += m.premium; opx.re += m.reCost || 0; }
-    if (r.year) { invYears.push(yrRet); yrRet = 0; if (r.year.premium > 0) invShare.push((r.year.invest || 0) / r.year.premium); crs.push(r.year.cr); grades[r.year.grade.letter] = (grades[r.year.grade.letter] || 0) + 1; }
+    if (r.year) { invYears.push(yrRet); yrRet = 0; if (r.year.premium > 0) invShare.push((r.year.invest || 0) / r.year.premium); crs.push(r.year.cr); grades[r.year.grade.letter] = (grades[r.year.grade.letter] || 0) + 1;
+      const b = r.year.board; if (b) { rv.years++; rv.goals += b.of; rv.met += b.met; if (b.allMet) rv.allMet++; if (b.lifted) rv.lifted++; b.goals.forEach(x => { const k = x.k; const e = rv.kinds[k] || (rv.kinds[k] = [0, 0]); e[0]++; if (x.met) e[1]++; }); } }
   }
   Object.keys(s.products).forEach(k => { const u = s.products[k].unlockedAt; if (s.products[k].active && u > 0) (unlockMonths[k] = unlockMonths[k] || []).push(u); });
   Object.keys(s.districts || {}).forEach(k => { const d = s.districts[k]; if (d.open && d.at > 0) (districtMonths[k] = districtMonths[k] || []).push(d.at); });
@@ -44,6 +46,7 @@ for (let g = 0; g < GAMES; g++) {
   if (s.partners) { const q = s.partners, st = q.stats; pa.lead += st.lead; pa.follow += st.follow; pa.pass += st.pass; pa.prem += st.prem; pa.claims += st.claims;
     pa.asks += st.asks; pa.left += st.left; pa.books += q.books.length; pa.bookCost += q.books.reduce((a, b) => a + b.cost, 0); pa.levy += q.pool.levy; pa.poolLoss += q.pool.losses;
     if (Object.keys(q.sales).length) pa.signedEnd++; }
+  if (s.rivals) { Object.keys(s.rivals.overtaken).forEach(id => (rv.overtook[id] = rv.overtook[id] || []).push(s.rivals.overtaken[id])); const rk = IT.rivals.yourRank(s); rv.finalRank[rk] = (rv.finalRank[rk] || 0) + 1; }
   if (s.flags.gameOver) { bust++; bustYears.push(s.flags.gameOverAt / 12); }
   finalLevels.push(s.level); finalCapital.push(s.cash - s.finance.reserves);
 }
@@ -60,6 +63,8 @@ const avg = a => a.reduce((x, y) => x + y, 0) / (a.length || 1);
 out.push(`Final capital: average RM ${(avg(finalCapital) / 1e6).toFixed(1)}m`);
 out.push(`Investments: average yearly return ${(avg(invYears) * 100).toFixed(1)}% (median ${(med(invYears) * 100).toFixed(1)}%), worst year ${(Math.min(...invYears) * 100).toFixed(1)}%; investment income ${(med(invShare) * 100).toFixed(1)}% of premium (median year)`);
 out.push(`Partners: co-insurance ${pa.lead} led, ${pa.follow} followed, ${pa.pass} passed; shared premium RM ${(pa.prem / 1e6).toFixed(1)}m, shared claims RM ${(pa.claims / 1e6).toFixed(1)}m (loss ratio ${pa.prem ? Math.round(pa.claims / pa.prem * 100) : 0}%); sales partner asks ${pa.asks}, left ${pa.left}, still signed at the end in ${pa.signedEnd} games; books bought ${pa.books} (RM ${(pa.bookCost / 1e6).toFixed(1)}m); motor pool levy RM ${(pa.levy / 1e6).toFixed(1)}m + losses RM ${(pa.poolLoss / 1e6).toFixed(1)}m`);
+out.push(`Rivals: you overtake (games / median year) ${IT.CONFIG.rivals.list.map(r => r.short + ' ' + (rv.overtook[r.id] || []).length + '/' + yrs(med(rv.overtook[r.id] || [])).trim()).join(', ')}; final rank ${JSON.stringify(rv.finalRank)}`);
+out.push(`Board: ${(rv.met / (rv.goals || 1) * 100).toFixed(0)}% of goals met; all met in ${(rv.allMet / (rv.years || 1) * 100).toFixed(0)}% of years (grade lifted in ${rv.lifted}); by goal ${Object.keys(rv.kinds).map(k => k + ' ' + Math.round(rv.kinds[k][1] / rv.kinds[k][0] * 100) + '% of ' + rv.kinds[k][0]).join(', ')}`);
 out.push(`Operations: average satisfaction ${(opx.sat / opx.months).toFixed(1)}; claims queue in ${(opx.backlog / opx.months * 100).toFixed(1)}% of months; sales team full in ${(opx.salesCap / opx.months * 100).toFixed(1)}% of months; staff ${(opx.staff / opx.prem * 100).toFixed(1)}% and reinsurance ${(opx.re / opx.prem * 100).toFixed(1)}% of premium; at the end ${Math.round(opx.claimsN / GAMES)} claims handlers, ${Math.round(opx.salesN / GAMES)} underwriters, IT level ${(opx.it / GAMES).toFixed(1)} (averages)`);
 out.push(`Oversight: ${ov.objections} audit objections in ${ov.audits} audits; ${ov.inspections} inspections (${ov.clean} clean, ${ov.warnings} warnings, ${ov.fines} fined at once); ${ov.fineGames} games paid a fine`);
 out.push('Level reached (games reaching it / median year):');

@@ -10,7 +10,7 @@
   'use strict';
   const FORMAT = 'insurance-tycoon-save';
   const C = () => IT.CONFIG;
-  const VERSION = 8;
+  const VERSION = 9;
   const AUTO_KEYS = 8;
   const PREFIX = 'insurance-tycoon:';
 
@@ -38,7 +38,10 @@
     // 6 -> 7 (iteration 21): partnerships (no deals or partners yet)
     6: function (state) { IT.partners.ensure(state); return state; },
     // 7 -> 8 (iteration 22): staff teams, sized by auto-staff (on)
-    7: function (state) { IT.ops.ensure(state); return state; }
+    7: function (state) { IT.ops.ensure(state); return state; },
+    // 8 -> 9 (iteration 24): rivals (sized to where normal growth puts them by now) and board goals
+    // (a save made in January gets this year's goals; any other, next year's at the end of December)
+    8: function (state) { IT.rivals.ensure(state); IT.board.ensure(state); if (state.t % 12 === 0) IT.board.setGoals(state, true); return state; }
   };
 
   // ---- compact claims (iteration 16) ----

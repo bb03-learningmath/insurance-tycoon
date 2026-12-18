@@ -94,6 +94,13 @@
   }
 
   // claims team capacity from office upgrades
+  // The building on the dashboard: which stage the office upgrades have reached
+  function officeStage(state) {
+    const S = C().ladder.officeStages || [{ at: 0, name: 'Shophouse' }], n = state.office || 0;
+    let i = 0; while (i + 1 < S.length && n >= S[i + 1].at) i++;
+    return { i, name: S[i].name, stages: S, next: S[i + 1] || null };
+  }
+  const officeBoost = state => 1 + officeStage(state).i * (C().ladder.officeStageNewBiz || 0);
   const capacityFactor = state => 1 + (state.office || 0) * C().ladder.officeCapacityStep;
   const officeName = state => state.office ? C().ladder.offices[state.office - 1] : 'A shophouse office in Johor Bahru';
 
@@ -105,5 +112,5 @@
     return out;
   }
 
-  IT.ladder = { max, chapterStart, chapterOf, rewardsAt, describe, grant, ensure, capacityFactor, officeName, upcoming };
+  IT.ladder = { max, chapterStart, chapterOf, rewardsAt, describe, grant, ensure, capacityFactor, officeName, officeStage, officeBoost, upcoming };
 })(globalThis.IT = globalThis.IT || {});

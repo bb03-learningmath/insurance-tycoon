@@ -141,6 +141,8 @@
     IT.oversight.afterMonth(state, out, rec);
     // 10b. partners: deals end, the motor pool levy in December, maybe an offer (a decision card)
     IT.partners.afterMonth(state, out, rec);
+    // 10c. rivals grow; news if you overtake one
+    IT.rivals.afterMonth(state, out);
     // 11. maybe a decision card for the player
     out.dilemma = IT.dilemmas.roll(state, out, rec) || out.dilemma || null;
 
@@ -201,6 +203,7 @@
       q.cpGained = q.levelResult.gained;
       if (q.levelResult.levelUp) out.level = q.levelResult;
     }
+    if (!yearEnd) IT.board.meetingNews(state);
     compact(q);
     state.history.quarters.push(q);
     thinHistory(state);
@@ -214,6 +217,17 @@
     const prev = state.history.years[state.history.years.length - 1];
     y.grade = IT.reports.grade(y, prev);
     y.awards = IT.progression.yearAwards(state, y);
+    // the board's verdict on this year's goals (points for each goal met; all met lifts the grade)
+    const bv = IT.board.verdict(state, y);
+    if (bv) {
+      y.awards = y.awards.concat(bv.awards);
+      if (bv.allMet) y.grade = IT.board.liftGrade(y.grade);
+      y.board = { goals: bv.goals, met: bv.met, of: bv.of, allMet: bv.allMet, lifted: y.grade.lifted || null };
+    }
+    IT.rivals.yearEnd(state, y);
+    // next year: rivals pick their prices, the board writes with its goals (so they show from 1 January)
+    IT.rivals.newYear(state, state.t + 1);
+    IT.board.setGoals(state, false, state.t + 1);
     // the Q4 quarter's points are awarded together with the year's
     const q = out.quarter;
     const all = (q ? q.awards : []).concat(y.awards);

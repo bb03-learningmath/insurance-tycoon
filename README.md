@@ -34,7 +34,7 @@ The game saves itself in your browser every game quarter (every three turns), so
 
 | Screen | What it is for |
 |---|---|
-| Dashboard | Five key numbers (cash, reserves, premiums, claims paid, loss ratio), warning lights, next goal, decisions in effect and news |
+| Dashboard | Five key numbers (cash, reserves, premiums, claims paid, loss ratio), warning lights, your office building, the board's goals for the year, the Johor league table, next goal, decisions in effect and news |
 | Pricing desk | Set premiums per customer group and see what each price would do in a calm year, plus the likely range for a real one. Products are grouped by family |
 | Claims desk | Every claim: where, what happened, how much, and its status |
 | Johor map | The whole state with its 10 districts (open, ready to open, not yet), where your customers live and where claims happen, a story for each claim, a flood-risk layer, buttons to show or hide each product family's pins, and a zoom into greater JB with its 14 areas |
@@ -46,7 +46,7 @@ The game saves itself in your browser every game quarter (every three turns), so
 | Partners | Sign sales partners (car dealers, a bank, a comparison website), see your shared risks (co-insurance), the motor pool levy and customers bought from other insurers |
 | Audit & regulator | Choose how carefully to reserve (Cautious, Normal, Optimistic); see yearly audits, regulator inspections, open warnings with deadlines, and fines |
 | Reinsurance | From level 35: pay a bigger company to take most of any huge claim or disaster. The price follows your products: factories and liability cost far more to reinsure than motorcycles |
-| Inbox | Letters from the regulator, your decisions and licence notes |
+| Inbox | Letters from the regulator and the board, your decisions and licence notes |
 | Glossary | Every term explained, starting with a simple picture |
 | Save & load | Manual save, download a save file, load one, start a new company |
 
@@ -104,6 +104,14 @@ A monsoon flood reaches some districts and not others. The more your customers a
 ### Staff and operations
 
 Two teams run the company day to day. Claims handlers pay claims: too few and a queue builds, customers wait, and some leave at renewal. Underwriters and sales take on new customers: too few and interested customers go elsewhere. New people take a month or two to start. Auto-staff is on by default and keeps both teams about right; turn it off on the Operations screen to run them yourself. IT systems cost a lot up front but make everyone more productive, which pays off for a big company. As the company's capital grows, it keeps more of each claim itself, so reinsurance costs less.
+
+### Rivals, the board and your office
+
+Four other Johor insurers compete with you: Seri Mahkota General, Tanjung Assurance, Permata Selatan Insurance and Delima Insurance Berhad (all made up). They start bigger than you and grow every year. The league table on the Dashboard ranks everyone by premium over the last 12 months, with market share and last year's combined ratio. Each January a rival may cut its prices to win customers (more likely if you took market share from them) or raise them after a bad year. A rival that cuts prices takes a few of your new customers; one that raises prices sends a few your way. A sensible player usually passes Delima in year 5 or 6 and the biggest, Seri Mahkota, in their twenties. A rival that is losing money may offer to sell you its customers, and the co-insurance deals you join are led by rivals. Rivals do not go out of business.
+
+Each January your board of directors writes with three goals for the year: always a combined ratio target, plus two of customer growth, satisfaction, solvency, a new district, a new product or a higher place in the league table. Targets fit the company's size. The Dashboard shows how each goal is going (on track, close, behind). In December the board gives its verdict in the annual report: points for each goal met, and if you meet them all, the year grade goes up one step.
+
+Level-ups bring office upgrades, and the building on the Dashboard grows with them: shophouse, office floor (level 10), own building (level 70), tower (level 110) and landmark tower (level 176). Each stage brings 1% more new customers, because people trust a bigger name.
 
 ### Partners
 

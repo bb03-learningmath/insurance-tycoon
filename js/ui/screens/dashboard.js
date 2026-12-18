@@ -116,6 +116,67 @@
         <span class="small muted">&middot; ${F.num(Math.max(0, u.cp - st.cp))} points to go</span></li>`).join('')}</ol></section>`;
   }
 
+  // ---- iteration 24: the office building, the board's goals, the league table ----
+  const SHAPES = [{ w: 46, h: 34, floors: 2 }, { w: 40, h: 52, floors: 4 }, { w: 44, h: 74, floors: 6 }, { w: 34, h: 104, floors: 10 }, { w: 30, h: 132, floors: 14 }];
+  let officeLevels = null;
+  function officeUpgradeLevels() {
+    if (officeLevels) return officeLevels;
+    officeLevels = [];
+    for (let l = 2; l <= IT.CONFIG.ladder.maxLevel; l++) IT.ladder.rewardsAt(l).forEach(r => { if (r.kind === 'office') officeLevels.push(l); });
+    return officeLevels;
+  }
+  function officeCard(st) {
+    const os = IT.ladder.officeStage(st);
+    let x = 8, svg = '';
+    os.stages.forEach((s, i) => {
+      const sh = SHAPES[Math.min(i, SHAPES.length - 1)], y = 140 - sh.h, done = i <= os.i, here = i === os.i;
+      svg += `<rect x="${x}" y="${y}" width="${sh.w}" height="${sh.h}" rx="2" fill="${here ? '#1f5fa8' : done ? '#9bb7d6' : 'none'}" stroke="${done ? '#1f5fa8' : '#8a96a3'}" stroke-dasharray="${done ? '' : '4 3'}" stroke-width="1.5"/>`;
+      for (let f = 1; f < sh.floors; f++) svg += `<line x1="${x + 4}" x2="${x + sh.w - 4}" y1="${y + f * sh.h / sh.floors}" y2="${y + f * sh.h / sh.floors}" stroke="${here ? '#ffffff66' : done ? '#ffffff99' : '#d5dbe1'}"/>`;
+      svg += `<text x="${x + sh.w / 2}" y="156" text-anchor="middle" font-size="9.5" fill="${here ? '#1f5fa8' : '#4f5a64'}" font-weight="${here ? 700 : 400}">${F.esc(s.short || s.name)}</text>`;
+      if (here) svg += `<text x="${x + sh.w / 2}" y="${y - 5}" text-anchor="middle" font-size="9" fill="#1f5fa8" font-weight="700">You</text>`;
+      x += sh.w + 30;
+    });
+    const staff = st.ops ? st.ops.teams.claims.n + st.ops.teams.sales.n : 0;
+    const boost = Math.round(os.i * (IT.CONFIG.ladder.officeStageNewBiz || 0) * 100);
+    const nextLvl = os.next ? officeUpgradeLevels()[os.next.at - 1] : null;
+    return `<section class="card office-card" aria-label="Your office"><div class="card-head"><h2>Your office</h2><span class="chip info">${F.esc(os.name)}</span></div>
+      <svg viewBox="0 0 350 164" width="100%" role="img" aria-label="Office stages: ${os.stages.map((s, i) => s.name + (i === os.i ? ' (you are here)' : i < os.i ? ' (done)' : '')).join(', ')}">${svg}</svg>
+      <p class="small">${st.office ? `Latest upgrade: <b>${F.esc(IT.ladder.officeName(st).charAt(0).toLowerCase() + IT.ladder.officeName(st).slice(1))}</b>.` : `<b>${F.esc(IT.ladder.officeName(st))}.</b>`} ${F.num(staff)} claims handlers and underwriters.</p>
+      <p class="muted small">${boost ? `A bigger name wins a little trust: +${boost}% new customers. ` : ''}${os.next ? `Next: ${F.esc(os.next.name.toLowerCase())}${nextLvl ? ' at level ' + nextLvl : ''}.` : 'The tallest building in Johor Bahru.'}</p></section>`;
+  }
+
+  const STATUS = { on: ['good', 'On track'], close: ['warn', 'Close'], behind: ['bad', 'Behind'] };
+  function boardCard(st) {
+    const goals = IT.board.view(st);
+    const left = 12 - (st.t % 12);
+    const year = IT.reports.yearLabel(st.t);
+    if (!goals.length) return `<section class="card board-card" aria-label="Board goals"><div class="card-head"><h2>Board goals</h2></div>
+      <p class="muted">The board sets its goals for the year in January. Each goal met earns Company Points; meet them all and the year grade goes up one step.</p></section>`;
+    return `<section class="card board-card" aria-label="Board goals for ${year}"><div class="card-head"><h2>Board goals for ${year}</h2><span class="muted small">${left} month${left > 1 ? 's' : ''} left</span></div>
+      <ul class="plain bg-list">${goals.map(g => `<li><div class="bg-row"><span class="chip ${STATUS[g.status][0]}">${STATUS[g.status][1]}</span> <b>${F.esc(g.text)}</b></div>
+        <div class="bg-bar" aria-hidden="true"><span class="${STATUS[g.status][0]}" style="width:${Math.round(g.frac * 100)}%"></span></div>
+        <div class="muted small">${F.esc(g.now)} &middot; +${g.cp} points if met</div></li>`).join('')}</ul>
+      <p class="muted small">Meet all ${goals.length} and the year grade goes up one step. The board gives its verdict in December.</p></section>`;
+  }
+
+  function leagueCard(st) {
+    if (!st.rivals) return '';
+    const rows = IT.rivals.league(st), start = st.rivals.yourRankStart;
+    const struggling = IT.rivals.struggling(st);
+    const stanceWord = { cheap: 'cutting prices', dear: 'raising prices' };
+    const shortName = n => n.replace(/\s+(Insurance|Insurans|General|Assurance|Takaful)?\s*(Berhad|Bhd\.?)$/i, '').split(' ').slice(0, 2).join(' ');
+    const body = rows.map(r => {
+      const mv = r.you && start ? start - r.rank : 0;
+      const note = r.you ? (mv > 0 ? `<span class="good">&#9650; up ${mv} this year</span>` : mv < 0 ? `<span class="bad">&#9660; down ${-mv} this year</span>` : '')
+        : r.stance && stanceWord[r.stance] ? `<span class="muted">${stanceWord[r.stance]}</span>` : '';
+      return `<tr class="${r.you ? 'lt-you' : ''}"><td class="num">${r.rank}</td><td>${r.you ? `<b>${F.esc(shortName(r.name))} (you)</b>` : F.esc(r.short)}${note ? `<br><span class="small">${note}</span>` : ''}</td><td class="num">${F.pct(r.share)}</td>
+        <td class="num ${r.cr != null && r.cr >= 1 ? 'bad' : ''}">${r.cr == null ? '-' : F.pct(r.cr)}</td></tr>`;
+    }).join('');
+    return `<section class="card league-card" aria-label="Johor league table"><div class="card-head"><h2>Johor league table</h2><span class="muted small">by premium, last 12 months</span></div>
+      <div class="table-scroll"><table class="table compact"><thead><tr><th class="num">#</th><th>Insurer</th><th class="num">Share</th><th class="num"><abbr title="Combined ratio, last full year">CR</abbr></th></tr></thead><tbody>${body}</tbody></table></div>
+      <p class="muted small">Rivals change their prices too: when they cut prices you win a few fewer new customers.${struggling ? ` ${F.esc(struggling)} is losing money and may sell its customers.` : ''}</p></section>`;
+  }
+
   IT.ui.screens.dashboard = {
     title: 'Dashboard',
     subtitle: app => F.esc(app.state.meta.companyName) + ' at the start of ' + F.month(app.state.t),
@@ -212,6 +273,7 @@
         ${firstSteps(app)}
         <section class="hero-grid" aria-label="The five numbers that matter most">${heroes}</section>
         <section class="card light-strip-card" aria-label="Warning lights"><ul class="light-strip">${strip}</ul></section>
+        <div class="grid-3 lively">${officeCard(st)}${boardCard(st)}${leagueCard(st)}</div>
         <div class="grid-2 wide-left">
           <section class="card"><h2>Premium vs claims</h2>${chart}</section>
           <section class="card"><h2>Company health</h2>${health}</section>

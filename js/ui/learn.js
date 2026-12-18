@@ -78,6 +78,10 @@
       detail: 'Claims handlers pay claims; underwriters and sales take on new customers. Too few handlers and a queue builds, customers wait for their money and some leave at renewal. Too few underwriters and interested customers go elsewhere. Too many of either and you pay salaries for nothing. Auto-staff keeps both about right.' },
     economiesOfScale: { term: 'Economies of scale', analogy: 'A big kitchen with good equipment cooks each meal more cheaply than a small one.',
       detail: 'Systems cost a lot up front, but once they run, every person gets more done and each customer costs less to look after. That pays off for a big company and rarely for a small one.' },
+    marketShare: { term: 'Market share', analogy: 'Your slice of the cake: out of every RM 100 of premium paid to Johor insurers, how much comes to you.',
+      detail: 'The league table ranks you and four rival insurers by premium over the last 12 months. Rivals grow every year and sometimes cut prices to win customers, which takes a few of yours. Size is not everything: a rival with a combined ratio over 100% is buying customers at a loss.' },
+    boardGoals: { term: 'Board goals', analogy: 'A school report with three targets set in January.',
+      detail: 'Each January your board of directors sets three goals that fit the company\'s size: always a combined ratio target, plus two of growth, satisfaction, solvency, a new district, a new product or a higher place in the league table. Each goal met earns Company Points in December, and meeting them all lifts the year grade one step.' },
     seasonality: { term: 'Seasonality', analogy: 'Busy and quiet seasons, like a durian stall.',
       detail: 'Claims rise in the monsoon (Nov-Jan), around Hari Raya and Chinese New Year (balik kampung traffic), and travel claims spike in school holidays.' }
   };

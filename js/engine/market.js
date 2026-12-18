@@ -16,11 +16,21 @@
   function reach(state) { return 1 + C().market.reachPerLevel * (state.level - 1); }
 
   // Expected new customers per month at this price (before seasonal swings)
+  // Rivals' prices and the size of your office: the same for every product, so worked out once a month
+  const outsideMemo = new WeakMap();
+  function outside(state) {
+    const m = outsideMemo.get(state), office = state.office || 0;
+    if (m && m.t === state.t && m.office === office && m.rv === state.rivals) return m.v;
+    const v = IT.rivals.newBizFactor(state) * IT.ladder.officeBoost(state);
+    outsideMemo.set(state, { t: state.t, office, rv: state.rivals, v });
+    return v;
+  }
+
   function newRate(state, key, si, price) {
     const prod = P().get(key), seg = prod.segments[si];
     const mkt = P().marketPrice(state, key, si);
     const priceEffect = Math.pow(mkt / Math.max(1, price), prod.elasticity);
-    return prod.newPerMonth * seg.share * reach(state) * priceEffect * satFactor(state, C().satisfaction.newBusinessEffect) * IT.dilemmas.modifier(state, 'newBiz', key) * IT.events.newBizFactor(state, key) * IT.districts.reach(state, key) * (state.ops ? state.ops.salesFactor : 1);
+    return prod.newPerMonth * seg.share * reach(state) * priceEffect * satFactor(state, C().satisfaction.newBusinessEffect) * IT.dilemmas.modifier(state, 'newBiz', key) * IT.events.newBizFactor(state, key) * IT.districts.reach(state, key) * (state.ops ? state.ops.salesFactor : 1) * outside(state);
   }
 
   // Chance an existing customer renews at this price

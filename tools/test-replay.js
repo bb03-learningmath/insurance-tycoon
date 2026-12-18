@@ -108,3 +108,16 @@ process.exitCode = (Math.round(r.state.cash) === Math.round(s.cash) && s.rng ===
   console.log('auto-staff off:', a, 'claims team grown:', b, 'IT bought:', c, 'handlers', g.ops.teams.claims.n, 'replay identical:', ok);
   if (!ok) process.exitCode = 1;
 }
+
+// A December (rivals pick next year's prices, the board sets its goals) must replay exactly too
+{
+  const g = IT.game.newGame({ seed: 31 });
+  while (g.t < 21) { if (g.t % 3 === 0) IT.bot.adjustPrices(g, 'sensible'); IT.game.playMonth(g); }   // snapshot at t=21 (October)
+  IT.game.setPrice(g, 'car', 0, g.products.car.segments[0].price + 50);
+  IT.game.playMonth(g); IT.game.playMonth(g); IT.game.playMonth(g); IT.game.playMonth(g);
+  const rr = IT.game.replayQuarter(g);
+  const goals = s => JSON.stringify(s.board) + JSON.stringify(s.rivals.list);
+  const ok = rr && Math.round(rr.state.cash) === Math.round(g.cash) && rr.state.rng === g.rng && goals(rr.state) === goals(g) && g.board.goals.length === 3 && g.board.year === 2;
+  console.log('December: board goals', g.board.goals.map(x => x.k).join('/'), 'rival stances', g.rivals.list.map(r => r.stance).join('/'), 'replay identical:', ok);
+  if (!ok) process.exitCode = 1;
+}

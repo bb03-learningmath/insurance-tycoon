@@ -110,6 +110,17 @@ Choices made where the handover left room. Each one is easy to change.
 - **Career length 40 years**, with rank thresholds scaled up (Legendary CEO 5,600 points, Respected 4,400, Steady hand 3,100).
 - **Board goals** that turn levels into targets are left for iteration 24, as the handover says.
 
+## Rivals, board goals and the office (iteration 24)
+- **Four rivals, all fictional:** Seri Mahkota General, Tanjung Assurance, Permata Selatan Insurance and Delima Insurance Berhad. They start at RM 60m, 45m, 30m and 12m of yearly premium (the player starts near RM 4m). Their growth is fast early and slower later, tuned so a sensible player passes Delima in year 5–6 and Seri Mahkota around year 23. Their results are not simulated claim by claim: each January they pick a price stance and a planned combined ratio with some luck, and a flood year adds to it. This keeps the game fast (no change in simulation time).
+- **Rivals react to you, gently.** If you took market share last year, each rival is more likely to cut prices. A rival losing money is likely to raise them. The effect on your new customers is weighted by size and stays within ±5%. It is meant to be felt in the news and the league table, not to swing results.
+- **Rivals never go out of business** (default; the owner is asked in the Batch D report). A rival with two loss years in a row grows more slowly instead. The rival losing the most money is the one that offers to sell its customers, and selling shrinks it.
+- **Co-insurance deals are led by the rivals.** "Gemilang Insurans" in the co-insurer list is replaced by Delima.
+- **The board always sets a combined ratio goal**, at last year's ratio plus 1 point, between 88% and 97%. The first year's goal is 98%, because a new company carries the same rent and staff on little premium. The other two goals are picked at random from those that fit: growth (10% while small, 4% late), satisfaction (today's level), solvency (today's level, 160–250%), a district (only when a permit is free), a licence (only when the next product is within 3 levels), a league place (only when the next insurer is at most 1.6x your size). The sensible bot meets about half of all goals and all three in about 15% of years.
+- **Points: 8–12 per goal met**, so a good year earns 25–35 more points. To keep levels on time, every level now needs 6% more points. Without that, level 100 came at year 17.8 and level 200 at 36.5.
+- **All goals met lifts the year grade one step** (C to B); an A stays an A.
+- **The office building has 5 stages** reached by office upgrades (levels 10, 70, 110, 176). Each stage brings 1% more new customers. The handover said this boost was optional; it is kept because it is small and makes the building mean something.
+- **Overtaking a rival is a news line**, not a pop-up, so the monthly flow is not interrupted.
+
 ## Owner's answers after Batch C (December 2026)
 - **Balanced and Bold investing stay at level 25.**
 - **Pricing preview:** the owner wants more randomness shown. Default chosen: the preview shows a likely range (seasons and shocks) next to the calm average (iteration 23). **Asked in the report whether this is what was meant.**

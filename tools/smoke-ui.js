@@ -253,6 +253,27 @@ const URL = 'file://' + path.join(__dirname, '..', 'index.html');
     await page.click('[data-action="ops-auto"]');
     if (!(await page.evaluate(() => IT.App.state.ops.auto))) throw new Error('auto-staff did not come back on');
   });
+  await step('rivals and board: league table, goals, the December verdict', async () => {
+    await page.click('[data-action="go"][data-screen="dev"]');
+    await page.click('[data-action="preset"][data-id="level50"]'); await closeAll();
+    await page.click('[data-action="go"][data-screen="dashboard"]'); await closeAll();
+    await expectText('.league-card', /\(you\)/);
+    await expectText('.board-card', /Board goals/);
+    await expectText('.office-card', /Your office/);
+    let seen = false;
+    for (let i = 0; i < 14 && !seen; i++) {   // shocks and decision cards can stop a quarter early
+      await page.click('[data-action="play"][data-kind="quarter"]');
+      for (let k = 0; k < 30; k++) {
+        if (await page.locator('.modal .board-verdict').count()) { seen = true; break; }
+        const ch = page.locator('.modal .choice'); if (await ch.count()) { await ch.first().click(); continue; }
+        const b = page.locator('.modal [data-action="close"]'); if (await b.count() === 0) break; await b.first().click();
+      }
+    }
+    if (!seen) throw new Error('no board verdict in the annual report');
+    await expectText('.modal .board-verdict', /goals met/);
+    await closeAll();
+    await expectText('.board-card', /Board goals/);
+  });
   await step('near-bankruptcy preset reaches game over', async () => {
     await page.click('[data-action="go"][data-screen="dev"]');
     await page.click('[data-action="preset"][data-id="nearbust"]');

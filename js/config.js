@@ -149,7 +149,7 @@
           eng: [['a new Pengerang petrochemical unit', 'kt'], ['a Kulai data centre under construction', 'kulai'], ['a coastal highway bridge', 'bp']],
           iar: [['a Pasir Gudang chemical plant', 'jb'], ['a Tanjung Langsat steel mill', 'jb'], ['a Muar furniture factory group', 'muar']]
         },
-        insurers: ['Tanjung Assurance', 'Seri Mahkota General', 'Gemilang Insurans', 'Permata Selatan Insurance']
+        insurers: ['Tanjung Assurance', 'Seri Mahkota General', 'Delima Insurance Berhad', 'Permata Selatan Insurance']   // the rivals (below)
       },
       sales: [
         { id: 'dealers', name: 'Kereta Jaya dealer group', kind: 'Car dealers', products: ['car'], minLevel: 25, newBiz: 1.4, commissionAdd: 0.08,
@@ -165,6 +165,49 @@
       book: { minLevel: 40, monthlyChance: 0.008, cooldownMonths: 60, products: ['car', 'moto', 'home', 'pa', 'travel', 'health'],
         share: [0.15, 0.3], minPolicies: 300, priceOfPremium: 0.2, priceVsMarket: 0.95,
         sellers: ['Delima Insurance Berhad', 'Pelangi General Insurance', 'Cahaya Timur Assurance'] }
+    },
+
+    /* ---------- Rivals (iteration 24) ----------
+       Four fictional Johor insurers. Each starts bigger than you (yearly premium, RM) and grows
+       fast while the market is young, slower later:
+         growth = gLate + (gEarly - gLate) x e^(-year / growthFade)
+       Tuned (ASSUMED) so a sensible player passes Delima around year 7, Permata around 14,
+       Tanjung around 19 and Seri Mahkota around year 25. crBase = their usual combined ratio. */
+    rivals: {
+      list: [
+        { id: 'seri', name: 'Seri Mahkota General', short: 'Seri Mahkota', start: 60e6, gEarly: 0.21, gLate: 0.09, crBase: 0.93 },     // ASSUMED
+        { id: 'tanjung', name: 'Tanjung Assurance', short: 'Tanjung', start: 45e6, gEarly: 0.20, gLate: 0.08, crBase: 0.96 },          // ASSUMED
+        { id: 'permata', name: 'Permata Selatan Insurance', short: 'Permata Selatan', start: 30e6, gEarly: 0.17, gLate: 0.07, crBase: 0.97 }, // ASSUMED
+        { id: 'delima', name: 'Delima Insurance Berhad', short: 'Delima', start: 12e6, gEarly: 0.12, gLate: 0.05, crBase: 1.00 }      // ASSUMED: often struggling
+      ],
+      growthFade: 10,
+      growthNoise: 0.03, crNoise: 0.03,               // ASSUMED: year-to-year luck
+      floodYearCr: 0.06,                              // ASSUMED: a flood year adds 3-9 points to their combined ratio
+      shrinkAfterLosses: 0.04,                        // two loss years in a row: they grow 4 points slower
+      // Each January a rival picks its prices. If you took market share last year, they are more
+      // likely to cut prices (reactToShare x your share gain, at most reactMax more chance).
+      cheapChance: 0.15, dearChance: 0.12, cheapAfterLoss: 0.05, dearAfterLoss: 0.5, reactToShare: 8, reactMax: 0.3,   // ASSUMED
+      stance: {
+        cheap: { growth: 0.03, cr: 0.04 },            // cutting prices: they grow faster and earn less
+        normal: { growth: 0, cr: 0 },
+        dear: { growth: -0.03, cr: -0.03 }
+      },
+      // your new customers: x0.95 if every rival cuts prices, x1.05 if every rival raises them (weighted by size)
+      stanceNewBiz: { cheap: 0.95, normal: 1, dear: 1.05 }   // ASSUMED: subtle on purpose
+    },
+
+    /* ---------- Board goals (iteration 24) ----------
+       Each January the board sets goalsPerYear goals; each met earns its points in December, and
+       all met lifts the year grade one step. Targets scale with the company. */
+    board: {
+      goalsPerYear: 3,
+      cp: { cr: 12, growth: 10, sat: 8, solv: 8, district: 10, licence: 10, rank: 12 },   // ASSUMED: a year's normal points are about 250-320
+      cr: { firstYear: 0.98, slack: 0.01, min: 0.88, max: 0.97 },   // target: last year's combined ratio + 1 point, between 88% and 97%
+      growth: [{ belowLevel: 30, rate: 0.10 }, { belowLevel: 60, rate: 0.07 }, { belowLevel: 100, rate: 0.05 }, { belowLevel: 999, rate: 0.04 }],   // ASSUMED
+      sat: { add: 0, min: 65, max: 85 },               // target: today's satisfaction, between 65 and 85
+      solv: { min: 1.6, max: 2.5, recover: 1.5 },     // below 160% today: the goal is to get back to 150%
+      licenceLevelsAhead: 3,                          // a product within 3 levels can be a goal
+      rankGap: 1.6                                    // climbing a place is a goal only if the next insurer is at most 1.6x your size
     },
 
     /* ---------- Solvency and regulator (fictional) ---------- */
@@ -220,12 +263,15 @@
        else an office upgrade, a badge or a small one-off boost (lists below, all ASSUMED). */
     ladder: {
       maxLevel: 200,
-      pace: [[1, 0], [30, 1190], [50, 1980], [100, 4600], [175, 8200], [200, 9700]],
+      pace: [[1, 0], [30, 1260], [50, 2100], [100, 4880], [175, 8700], [200, 10280]],   // +6% in iteration 24, for the board's points
       // chapter names fit what each chapter unlocks (chapters start at levels 1, 18, 34, 51, 68, 84, 101, 118, 134, 151, 168, 184)
       chapters: ['Opening the doors', 'Beyond private cars', 'A safety net', 'Families and farms', 'Ports and boats',
         'Weathering the monsoon', 'Building Johor', 'Big business', 'The long tail', 'A household name', 'The specialists', 'Mastery'],
       // each office upgrade: the claims team handles 2% more (ASSUMED), and the company moves up in the world
       officeCapacityStep: 0.02,
+      // the building on the dashboard: a new stage after this many office upgrades (levels 10, 70, 110, 176)
+      officeStages: [{ at: 0, name: 'Shophouse', short: 'Shophouse' }, { at: 1, name: 'Office floor', short: 'One floor' }, { at: 2, name: 'Own building', short: 'Own block' }, { at: 4, name: 'Tower', short: 'Tower' }, { at: 9, name: 'Landmark tower', short: 'Landmark' }],
+      officeStageNewBiz: 0.01,                        // ASSUMED: each stage, 1% more new customers (people trust a bigger name)
       offices: ['A second desk in the shophouse', 'The whole shophouse floor', 'A claims counter in Taman Molek', 'A bigger IT room',
         'An office in Mount Austin', 'A customer lounge', 'A training room for agents', 'A call centre in Tebrau', 'A floor in a city-centre tower',
         'A data centre in Senai', 'A second floor in the tower', 'A regional hub in Batu Pahat', 'A conference hall', 'A rooftop sign over the city',

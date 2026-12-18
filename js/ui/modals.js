@@ -169,7 +169,7 @@
       if (y.growth > 0.05 && y.cr < 1) why.push('profitable growth');
       if (y.satisfaction >= 75) why.push('happy customers');
       return `<div class="report-head sticky"><div><div class="kicker">Year-end report</div><h2>Annual report ${F.esc(y.label)}</h2>
-          <p class="muted small">Grade ${g.letter} for ${why.length ? why.join(', ') : 'a mixed year'}.</p></div>
+          <p class="muted small">Grade ${g.letter} for ${why.length ? why.join(', ') : 'a mixed year'}.${g.lifted ? ` The board lifted it from ${g.lifted} because you met every goal.` : ''}</p></div>
           <div class="grade g${g.letter}" aria-label="Grade ${g.letter}"><b>${g.letter}</b><span>${g.words}</span></div></div>
         <div class="kpi-row">
           ${tile('Premium', F.rm(y.premium), '', prev ? 'was ' + F.rm(prev.premium) : '')}
@@ -185,6 +185,9 @@
         ${ratioRows(y, prev)}
         <p class="muted small">*Loss ratio by product uses claims as first reported (estimates), before later changes.</p>
         <div class="grid-2 report-grid">${q ? awardsList(q.awards, 'Fourth quarter points (' + q.label + ')') : '<div></div>'}${awardsList(y.awards, 'Year-end points')}</div>
+        ${y.board ? `<div class="callout board-verdict"><b>The board's verdict: ${y.board.met} of ${y.board.of} goals met${y.board.allMet ? ', the grade goes up one step' : ''}.</b>
+          <ul class="plain">${y.board.goals.map(x => `<li><span class="chip ${x.met ? 'good' : 'bad'}">${x.met ? 'Met' : 'Missed'}</span> ${F.esc(x.text)} <span class="muted small">(${F.esc(x.now)}${x.met ? ', +' + x.cp + ' points' : ''})</span></li>`).join('')}</ul></div>` : ''}
+        ${y.league ? `<p class="small">Johor league table: you finish the year <b>number ${y.league.rank} of ${y.league.of}</b> with ${F.pct(y.league.share)} of the market${y.league.from && y.league.from !== y.league.rank ? ` (number ${y.league.from} in January)` : ''}.${y.league.top ? ` ${F.esc(y.league.top)} is still the biggest.` : ' You are the biggest insurer in Johor.'}</p>` : ''}
         ${y.audit ? `<p class="callout">${y.audit.clean ? '<span class="chip good">Clean audit</span> The external auditor signed off this year\'s accounts.' : '<span class="chip bad">Audit objection</span> The auditor found reserves about ' + F.rm(y.audit.topUp) + ' too thin. They are back to Normal and the top-up is in this year\'s results.'}</p>` : ''}
         <p>Now <b>${F.num(st.cp)} CP</b>, level <b>${st.level}</b>.</p>
         ${avail.length ? `<p class="callout">Licences you can apply for: <b>${avail.map(p => F.esc(p.short)).join(', ')}</b></p>` : ''}

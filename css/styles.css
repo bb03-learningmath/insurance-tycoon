@@ -624,3 +624,16 @@ label.check { display: flex; gap: 8px; align-items: center; font-size: 13px; mar
 ol.chain { margin: 0 0 var(--s3); padding-left: 1.4em; }
 ol.chain li { margin-bottom: var(--s2); }
 .lr-range { position: absolute; top: 2px; bottom: 2px; background: repeating-linear-gradient(45deg, rgba(196,138,18,.35) 0 4px, rgba(196,138,18,.15) 4px 8px); border-radius: 3px; }
+
+/* iteration 24: office, board goals, league table */
+.lively .card h2 { margin-bottom: 4px; }
+.bg-list li { margin: 0 0 12px; }
+.bg-row { display: flex; gap: 8px; align-items: baseline; }
+.bg-bar { height: 7px; border-radius: 4px; background: #e4e8ec; margin: 6px 0 3px; overflow: hidden; }
+.bg-bar span { display: block; height: 100%; background: var(--info); }
+.bg-bar span.good { background: var(--good); } .bg-bar span.warn { background: #c48a12; } .bg-bar span.bad { background: var(--bad); }
+.lt-you td { background: var(--info-soft); }
+.league-card td.num { white-space: nowrap; }
+.board-verdict li { margin: 2px 0; }
+.office-card svg { max-height: 180px; display: block; margin: 0 auto; }
+@media (max-width: 1150px) { .lively .league-card { grid-column: span 2; } }

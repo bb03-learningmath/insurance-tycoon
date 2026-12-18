@@ -145,7 +145,8 @@
     const s = ensure(state), b = PC().book;
     const prods = b.products.filter(k => held(state, k) && P().productPolicies(state, k) > 0);
     if (!prods.length) return null;
-    const p = R().pick(state, prods), seller = R().pick(state, b.sellers);
+    const p = R().pick(state, prods), any = R().pick(state, b.sellers);
+    const seller = (IT.rivals && IT.rivals.struggling(state)) || any;   // a rival losing money sells first
     const own = P().productPolicies(state, p);
     const n = Math.max(b.minPolicies, Math.round(own * (b.share[0] + R().next(state) * (b.share[1] - b.share[0]))));
     let w = 0, mp = 0;
@@ -179,6 +180,7 @@
     });
     IT.districts.mixIn(state, o.p, before, o.n);
     s.books.push({ t: state.t, p: o.p, seller: o.seller, n: o.n, cost: o.cost });
+    if (IT.rivals) IT.rivals.sold(state, o.seller, o.prem);
     return true;
   }
 

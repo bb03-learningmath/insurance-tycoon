@@ -11,6 +11,7 @@ A browser game about running a small general insurer in Johor, built from the ha
 - Audits and inspections (iteration 20): reserve strength (Cautious, Normal, Optimistic), a yearly audit that objects to optimistic reserves, and regulator inspections that bring warnings with deadlines and fines.
 - Partnerships (iteration 21): co-insurance offers to lead or follow on very big risks, sales partners (car dealers, a bank, a comparison website), a yearly motor pool levy, and buying customers from a struggling insurer.
 - Staff teams (iteration 22): claims handlers and underwriters with salaries and hiring delays, IT systems that make everyone more productive, and auto-staff on by default, on a new Operations screen (iteration 23). The Pricing desk shows a likely range for a real year. Reinsurance gets cheaper as the company grows, because it keeps more of each claim.
+- Rivals, board goals and an office building (iteration 24): four fictional rival insurers in a league table on the Dashboard, whose prices react to yours; three goals from the board each January, with points in December and a better grade if all are met; and a building that grows from a shophouse to a landmark tower as the company levels up.
 - All 10 districts of Johor (iteration 13). Johor Bahru and Kulai are open from the start; the other eight open with district permits earned at levels 20–96. Each district has its own market size, everyday claim risk and flood risk; each flood reaches some districts and not others.
 - Shocks: floods, a fraud ring, repair cost spikes, dengue, port storms, a construction collapse, haze, a rare pandemic, and for agriculture a dry spell, a farm disease outbreak, east-coast storms, a logistics park fire and a recession. Floods become slowly more likely over the years (climate change), and reinsurance gets dearer after flood years.
 - 16 kinds of decision card, a regulator that writes letters, a map of the whole state drawn from real district boundaries (official open data, simplified), with a zoom into greater JB and a story for each claim, quarterly and year-end reports, Company Points and levels, and a 40-year career ending with a score.
@@ -24,11 +25,11 @@ A browser game about running a small general insurer in Johor, built from the ha
 - A headless simulator, a preset builder, save and replay tests, a browser click-through test (keyboard included), and a screenshot tool.
 - JSON save files with version migration, and autosave in the browser.
 
-**Balance at the end of iteration 22** (sensible bot: auto-staff, Balanced investments, Normal reserves, the car dealers signed, every co-insurance offer followed): 200 games × 20 years give 0% bust and a median combined ratio of 90.6%. 100 games × 40 years give 0% bust and 89.4%. Level 50 comes at about year 9, level 100 at about 19, every product by year 33, and level 200 by year 39 in 95 careers out of 100. A bot that never changes prices, or prices far below the market, goes bust in every game.
+**Balance at the end of iteration 24** (sensible bot: auto-staff, Balanced investments, Normal reserves, the car dealers signed, every co-insurance offer followed): 200 games × 20 years give 1% bust and a median combined ratio of 90.6%. 100 games × 40 years give 1% bust and 89.2%. Level 50 comes at about year 9, level 100 at about 18.5, every product by year 32, and level 200 by year 38 in 91 careers out of 100. The bot passes the smallest rival in year 5–6 and the biggest around year 23, and meets about 58% of the board's goals. A bot that never changes prices, or prices far below the market, goes bust in every game.
 
 ## What is assumed
 
-Every number that shapes the game is in `js/config.js`. The made-up ones are marked `ASSUMED` (53 lines in `js/config.js` contain "ASSUMED"; one note can cover a block of numbers, such as the district table): claim frequencies and sizes, market prices, licence fees, capital rules, shock odds, the climate trend, reinsurance prices, decision costs, points, investment returns, audit and inspection odds and fines, partnership sizes and commissions, salaries and team sizes, the level ladder (pace, office upgrades, badges, boosts), and every district number (market size, claim risk, flood chance and depth, office fees, rent, capital and permit levels). None is real market data. The regulator, the companies and the people in claim stories are fictional. The design choices behind the numbers are in `DECISIONS.md`.
+Every number that shapes the game is in `js/config.js`. The made-up ones are marked `ASSUMED` (65 lines in `js/config.js` contain "ASSUMED"; one note can cover a block of numbers, such as the district table): claim frequencies and sizes, market prices, licence fees, capital rules, shock odds, the climate trend, reinsurance prices, decision costs, points, investment returns, audit and inspection odds and fines, partnership sizes and commissions, salaries and team sizes, rivals' sizes, growth and price moves, board goal targets and points, the level ladder (pace, office upgrades, badges, boosts), and every district number (market size, claim risk, flood chance and depth, office fees, rent, capital and permit levels). None is real market data. The regulator, the companies and the people in claim stories are fictional. The design choices behind the numbers are in `DECISIONS.md`.
 
 ## Where to find things
 
@@ -83,10 +84,11 @@ The plan for building these is in `HANDOVER_V2.md` (iterations 13–27). Where t
 Raised by the owner. Districts were built in iteration 13. Agriculture was built in iteration 14, industry and logistics in iteration 15, liability and financial in iteration 16. Still to come: a ladder of about 200 levels in 12 chapters. Details in `HANDOVER_V2.md`, section 5.
 
 ### More liveliness
-Suggested during iteration planning; decision cards, the map, claim stories, the climate trend and the career ending were built in iterations 7–9. Not built yet:
-- rival insurers whose prices react to yours;
-- an office that grows as the company grows;
-- yearly goals from a board of directors.
+Suggested during iteration planning. Decision cards, the map, claim stories, the climate trend and the career ending came in iterations 7–9; rivals, the office building and board goals in iteration 24. Not built yet:
+- rivals that can go out of business, merge, or try to buy you;
+- a rival's price cut that hits only the product it cut (today it is a small overall effect);
+- a celebration pop-up when you overtake a rival (today it is a news line);
+- board goals you can choose from a short list, with a bigger reward for a harder goal.
 
 ### Takaful (Islamic insurance)
 Proposed by the owner; not built yet. Planned for after iteration 12 (version 2).

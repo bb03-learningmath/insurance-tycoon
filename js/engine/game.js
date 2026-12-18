@@ -36,6 +36,8 @@
       for (let m = 0; m < 12; m++) car.segments[si].counts[m] = Math.floor(n / 12) + (m < n % 12 ? 1 : 0);
     });
     IT.ops.ensure(state);   // staff teams sized for the starting book (auto-staff)
+    IT.rivals.ensure(state);
+    IT.board.setGoals(state);   // the board's goals for the first year
     IT.events.addNews(state, 'Welcome to Johor Bahru: ' + state.meta.companyName + ' opens for business', 'season');
     state.inbox.push({ t: 0, kind: 'welcome', title: 'Welcome, CEO', tip: 'welcome' });
     return state;

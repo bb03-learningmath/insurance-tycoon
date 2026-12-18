@@ -1,5 +1,37 @@
 # Changelog
 
+## Iteration 24: rivals, the board and your office (tag `iter-24`)
+
+**Problem:** the company grew alone in an empty market. Nobody competed with it, nobody set it targets, and getting bigger changed nothing you could see. This was the "more lively" part of Batch D.
+
+**What changed:**
+- **Four rival insurers** (all made up): Seri Mahkota General, Tanjung Assurance, Permata Selatan Insurance and Delima Insurance Berhad.
+  - They start 3 to 15 times your size and grow every year, fast at first and slower later.
+  - Each January a rival may cut its prices (more likely if you took market share from it last year) or raise them after a loss. Cuts take a few of your new customers; rises send a few your way (at most ±5%).
+  - Their yearly results have luck in them, and a flood year hurts them too.
+  - A rival losing money is the one that offers to sell you its customers; co-insurance deals are led by the rivals.
+  - News: price moves, losses, and "you overtake …" when you pass one.
+- **Johor league table** on the Dashboard: rank, market share and last year's combined ratio for everyone, what each rival is doing with its prices, and how far you moved this year. The annual report says where you finished.
+- **Board goals.** Each December the board writes (in the Inbox) with three goals for next year:
+  - always a combined ratio target;
+  - plus two of growth, satisfaction, solvency, a new district, a new product or a higher league place.
+  - Targets fit the company's size.
+  - A Dashboard card shows each goal's progress with *On track*, *Close* or *Behind* (words and colour).
+  - In the annual report, the board's verdict gives 8–12 points per goal met. Meeting all of them lifts the year grade one step.
+  - A quarterly news line: "Board meeting: two of three goals on track".
+- **Your office:** a Dashboard card with a building that grows from a shophouse to a landmark tower as office upgrades arrive (levels 10, 70, 110, 176). Each stage brings 1% more new customers.
+- **Level pace:** every level needs 6% more points, because the board's points would otherwise bring levels about a year early.
+- **Glossary:** market share and board goals.
+- **Saves:** version 9. Older saves get rivals sized to where normal growth puts them by now; a save made in January gets this year's goals, any other gets next year's in December. New fixture `save-v8-level100.json`.
+- **Tests:** a replay test across a December (rivals' price moves and the board's goals must replay exactly), and a click-through step that checks the league table, the goals and the board's verdict in the annual report.
+
+**Bugs caught:**
+- **Goals were missing for a whole January.** The board set its goals when January was played, so a game (or preset) at the start of January showed an empty card. Found in a screenshot. The board now writes at the end of December.
+- **The league table spilled over its card.** The full company name ("Tebrau General Insurance Berhad (you)") pushed the numbers out of view. Found in a screenshot. Names are shortened, and each rival's price move sits under its name.
+- **Unfair goals.** A company at 96% solvency was asked to end the year at 160%; the satisfaction goal (today's level + 2) was met in only 1 year in 4; a league-place goal showed *Behind* on 1 January. Found in a test run and the simulator. The solvency goal is now "get back to 150%", the satisfaction goal is today's level (met about half the time), and the league goal shows *Close* in the first half of the year.
+- **10% slower simulation.** The rival and office effects were worked out every time a price was checked (the bot checks thousands). Found by timing old and new code side by side: 519 vs 468 ms per game. They are now worked out once a month: 437 ms, with identical results.
+- **Bust rate looked higher** (2% against 0% on the usual 200 games). Turning the new effects off did not remove it. Over 800 games the old code went bust in 0.75% and the new in 1.25%: the dice simply fall differently. No change made.
+
 ## Iteration 23: the Operations screen (tag `iter-23`)
 
 **Problem:** iteration 22 put staff teams into the game's maths, but the player could not see or change them. Two of the owner's answers also landed here: show more of the randomness in the pricing preview, and credit the map data.

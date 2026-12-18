@@ -118,7 +118,8 @@
       const rows = shown.map(m => {
         const body = m.kind === 'letter' ? `<div class="letter ${m.level} small-letter"><div class="letterhead"><b>${F.esc(m.from)}</b></div><p>${F.esc(m.body)}</p></div>`
           : m.kind === 'unlock' ? `<p>${F.esc(m.district ? IT.districts.get(m.district).character + ' ' + IT.learn.TIPS.district.text : IT.learn.PRODUCT_TIPS[m.product])}</p>`
-          : m.kind === 'welcome' ? `<p>${F.esc(IT.learn.TIPS.welcome.text)}</p>` : `<p>${F.esc(m.body || '')}</p>`;
+          : m.kind === 'welcome' ? `<p>${F.esc(IT.learn.TIPS.welcome.text)}</p>`
+          : m.goals ? `<p>${F.esc(m.body || '')}</p><ul class="plain board-goals-letter">${m.goals.map(g => `<li>${F.esc(g)}</li>`).join('')}</ul>` : `<p>${F.esc(m.body || '')}</p>`;
         const y = F.month(m.t).slice(-4);
         const head = y !== year ? `<h2 class="inbox-year">${y}</h2>` : ''; year = y;
         const open = (m.kind === 'letter' && !m.read) || m === newestLetter || m === all[0];
