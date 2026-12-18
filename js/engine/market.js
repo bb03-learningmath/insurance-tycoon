@@ -102,7 +102,14 @@
     const claims = cost * policyMonths / 12;
     const expenses = premium * prod.commission + policyMonths * C().expenses.staffPerPolicyPerMonth;
     const policiesEnd = counts.reduce((a, b) => a + b, 0);
+    // a likely range for a real year (two years in three): seasons and shocks lift the average,
+    // and chance spreads it - more for small groups with few, big claims
+    const M = C().market, sev = P().expectedSeverity(prod) * state.market[key].claimIndex;
+    const nClaims = Math.max(0.5, claims / Math.max(1, sev));
+    const spread = Math.sqrt((1 + Math.pow(prod.sev.cv * (M.previewSevSpread || 1), 2)) / nClaims + Math.pow(M.previewBaseSpread || 0, 2));
+    const lr = premium > 0 ? claims / premium : 0, mid = lr * (1 + (M.previewShock || 0));
     return {
+      lrLow: Math.max(0, mid * (1 - spread)), lrMid: mid, lrHigh: mid * (1 + spread), expectedClaims: nClaims,
       policiesNow: P().policiesIn(seg), policiesEnd: Math.round(policiesEnd),
       newPerMonth: nr, retention: r, premium, claims, expenses, profit: premium - claims - expenses,
       lossRatio: premium > 0 ? claims / premium : 0, market: P().marketPrice(state, key, si), costPerPolicy: cost

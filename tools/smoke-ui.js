@@ -79,7 +79,7 @@ const URL = 'file://' + path.join(__dirname, '..', 'index.html');
     await page.click('[data-action="go"][data-screen="policies"]');
     await expectText('.screen', /Price changes and customer reactions/);
   });
-  for (const s of ['policies', 'reports', 'licences', 'reinsurance', 'invest', 'oversight', 'partners', 'inbox', 'learn', 'saves']) await step('open ' + s, async () => { await page.click(`[data-action="go"][data-screen="${s}"]`); await expectText('.screen-head h1', /\w/); });
+  for (const s of ['ops', 'policies', 'reports', 'licences', 'reinsurance', 'invest', 'oversight', 'partners', 'inbox', 'learn', 'saves']) await step('open ' + s, async () => { await page.click(`[data-action="go"][data-screen="${s}"]`); await expectText('.screen-head h1', /\w/); });
   await step('manual save', async () => { await page.click('[data-action="go"][data-screen="saves"]'); await page.click('[data-action="save-manual"]'); await expectText('.screen', /Manual save/); });
   await step('download save', async () => {
     const [dl] = await Promise.all([page.waitForEvent('download'), page.click('[data-action="download"]')]);
@@ -235,6 +235,23 @@ const URL = 'file://' + path.join(__dirname, '..', 'index.html');
     await page.click('[data-action="go"][data-screen="partners"]'); await closeAll();
     await expectText('.screen', /Leader/);
     await expectText('.screen', /Starts/);
+  });
+  await step('operations: auto-staff off, hire by hand, order an IT system', async () => {
+    await page.click('[data-action="go"][data-screen="dev"]');
+    await page.click('[data-action="preset"][data-id="level50"]'); await closeAll();
+    await page.click('[data-action="go"][data-screen="ops"]'); await closeAll();
+    if (await page.locator('[data-action="ops-team"]').count()) throw new Error('team buttons shown while auto-staff is on');
+    await page.click('[data-action="ops-auto"]');
+    if (await page.evaluate(() => IT.App.state.ops.auto)) throw new Error('auto-staff still on');
+    const before = await page.evaluate(() => IT.App.state.ops.teams.claims.n + IT.ops.pending(IT.App.state, 'claims'));
+    await page.click('[data-action="ops-team"][data-k="claims"][data-d="5"]');
+    const after = await page.evaluate(() => IT.App.state.ops.teams.claims.n + IT.ops.pending(IT.App.state, 'claims'));
+    if (after !== before + 5) throw new Error('hiring did not add 5: ' + before + ' -> ' + after);
+    await expectText('.ops-team', /hired/);
+    await page.evaluate(() => { IT.App.state.cash += 1e7; IT.App.render(); });
+    if (await page.locator('[data-action="ops-it"]').count()) { await page.click('[data-action="ops-it"]'); await expectText('.screen', /Ready/); }
+    await page.click('[data-action="ops-auto"]');
+    if (!(await page.evaluate(() => IT.App.state.ops.auto))) throw new Error('auto-staff did not come back on');
   });
   await step('near-bankruptcy preset reaches game over', async () => {
     await page.click('[data-action="go"][data-screen="dev"]');

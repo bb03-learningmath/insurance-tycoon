@@ -22,7 +22,7 @@
     const last = st.history.months[st.history.months.length - 1];
     const backlog = last ? last.backlog : 0;
     out.push({ name: 'Claims desk', level: backlog === 0 ? 'ok' : backlog < (last.capacity || 1) * 0.5 ? 'amber' : 'red',
-      text: backlog ? backlog + ' claims over capacity last month: payments will be slower.' : 'Keeping up with new claims.' });
+      text: backlog ? F.num(backlog) + ' claims\' worth of work over what the team can handle: payments will be slower.' + (st.ops && !st.ops.auto ? ' See Operations.' : '') : 'Keeping up with new claims.' });
     out.push({ name: 'Customer satisfaction', level: st.satisfaction >= 70 ? 'ok' : st.satisfaction >= 55 ? 'amber' : 'red',
       text: Math.round(st.satisfaction) + '/100. ' + (st.satisfaction >= 70 ? 'Customers are happy with claims service.' : 'Slow claim payments push customers away.') });
     return out;
@@ -48,6 +48,8 @@
     if (lvl === 'breach' || lvl === 'red') return { level: 'danger', title: 'Solvency ' + F.pct(sol) + ': the regulator is watching', text: 'Your capital cushion is too thin. Rebuild it with profitable prices; avoid new licences until it recovers.' + fix, btn: ['pricing', 'Open Pricing desk'] };
     const ow = st.oversight && st.oversight.warnings.length ? st.oversight.warnings.slice().sort((a, b) => a.deadline - b.deadline)[0] : null;
     if (ow) return { level: 'watch', title: 'Regulator warning: ' + F.esc(IT.oversight.KIND[ow.kind]), text: 'Fix it by <b>' + F.esc(IT.reports.monthLabel(ow.deadline)) + '</b> or pay a fine of about ' + F.rm(IT.oversight.fine(st)) + '.' + (st.oversight.warnings.length > 1 ? ' You have ' + st.oversight.warnings.length + ' open warnings.' : ''), btn: ['oversight', 'Open Audit & regulator'] };
+    const lm = st.history.months[st.history.months.length - 1];
+    if (lm && lm.salesFactor != null && lm.salesFactor < 0.95) return { level: 'watch', title: 'Customers turned away', text: 'Your underwriters and sales team could serve only ' + F.pct(lm.salesFactor) + ' of the customers who wanted to buy last month. The rest went to other insurers.' + (st.ops && st.ops.auto ? ' Auto-staff is hiring; new people start next month.' : ' Hire more on the Operations screen.'), btn: ['ops', 'Open Operations'] };
     if (m.length && cr > 1.05) return { level: 'watch', title: 'Losing money on insurance', text: 'Over the last 3 months you paid out ' + F.pct(cr) + ' of premium in claims and costs.' + fix, btn: ['pricing', 'Review prices'] };
     if (lvl === 'amber') return { level: 'watch', title: 'Solvency ' + F.pct(sol) + ': below the comfort level', text: 'Above 150% the regulator leaves you alone. Keep prices profitable and consider reinsurance.', btn: ['reports', 'See the trend'] };
     // stuck: allowed a new product by level, but capital has shrunk over 3 years so the licence stays out of reach

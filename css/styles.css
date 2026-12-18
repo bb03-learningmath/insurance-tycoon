@@ -612,3 +612,15 @@ label.check { display: flex; gap: 8px; align-items: center; font-size: 13px; mar
 .chapter-line { font-size: 1.05rem; color: var(--c1, #0f4c81); }
 .badge-list { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: .35rem; }
 .badge-chip { background: #f4efd9; border: 1px solid #d9c98d; color: #5a4710; border-radius: 999px; padding: .1rem .6rem; font-size: .82rem; }
+
+/* Operations (iteration 23) */
+.ops-head { display: flex; gap: var(--s4); align-items: flex-start; justify-content: space-between; }
+.ops-head > div { flex: 1; }
+.ops-count { font-size: 1.1rem; margin: 0 0 var(--s2); }
+.ops-count b { font-size: 1.6rem; }
+.ops-meter { height: 10px; border-radius: 5px; background: #e4e8ec; overflow: hidden; margin: var(--s2) 0; }
+.ops-meter span { display: block; height: 100%; }
+.ops-meter .good { background: var(--good); } .ops-meter .warn { background: #c48a12; } .ops-meter .bad { background: var(--bad); }
+ol.chain { margin: 0 0 var(--s3); padding-left: 1.4em; }
+ol.chain li { margin-bottom: var(--s2); }
+.lr-range { position: absolute; top: 2px; bottom: 2px; background: repeating-linear-gradient(45deg, rgba(196,138,18,.35) 0 4px, rgba(196,138,18,.15) 4px 8px); border-radius: 3px; }

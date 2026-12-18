@@ -33,7 +33,7 @@ const AXE = fs.readFileSync(axePath, 'utf8');
   };
   await page.goto(URL + '#preset=year35&screen=dashboard');
   await page.evaluate(() => { IT.App.prefs.tips = false; document.querySelectorAll('.tipcard').forEach(e => e.remove()); });
-  for (const s of ['dashboard', 'pricing', 'claims', 'map', 'policies', 'reports', 'licences', 'reinsurance', 'invest', 'oversight', 'partners', 'inbox', 'learn', 'saves', 'dev']) {
+  for (const s of ['dashboard', 'pricing', 'claims', 'ops', 'map', 'policies', 'reports', 'licences', 'reinsurance', 'invest', 'oversight', 'partners', 'inbox', 'learn', 'saves', 'dev']) {
     await page.click(`nav [data-screen="${s}"]`); await page.waitForTimeout(150); await run(s);
   }
   const modal = async (label, fn) => { await page.evaluate(fn); await page.waitForTimeout(400); await run(label); await page.evaluate(() => IT.App.closeModal()); };

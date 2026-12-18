@@ -1,6 +1,31 @@
 # Changelog
 
-## Iteration 22: staff teams in the engine (tag `iter-22`)
+## Iteration 23: the Operations screen (tag `iter-23`)
+
+**Problem:** iteration 22 put staff teams into the game's maths, but the player could not see or change them. Two of the owner's answers also landed here: show more of the randomness in the pricing preview, and credit the map data.
+
+**What changed:**
+- **A new Operations screen** (after the Claims desk in the menu):
+  - The auto-staff switch.
+  - A card for each team: headcount, people on their way, last month's workload bar (green, amber when stretched, red when overloaded, with the words too), salaries, and the recommended size.
+  - With auto-staff off: buttons to add 1 or 5 people, remove 1, or jump to the recommended size.
+- **"Why the claims team matters":** the chain from claims arriving, to a queue, to satisfaction, to renewals, with this month's numbers and a 2-year chart of claims work against what the team can handle.
+- **IT systems:** a table with each system's cost, set-up time and status, and a button for the next one.
+- **Dashboard:**
+  - A banner "Customers turned away" when the sales team is full.
+  - The claims desk light now talks about work, not just number of claims.
+- **Pricing desk: a likely range for a real year.**
+  - The big loss-ratio number stays as the calm-year average.
+  - A striped band on the bar and a line "A real year: likely 58–83%" add seasons, shocks and chance.
+  - Small groups with few claims get a wider range and a note that they swing a lot.
+- **Map data credit** on the map screen and at the bottom of the Glossary: Department of Statistics Malaysia (DOSM) open data, plus Natural Earth.
+- **Glossary:** staff teams and economies of scale, plus a tip.
+
+**Bugs caught:**
+- **The first range was wrong most of the time.** Found by checking 628 customer-group years in 30 simulated careers: only 39% of real years landed inside it. It was set too low and too narrow. After refitting (seasons and shocks +20% on average, plus a spread every year has), 67% land inside, which is what "two years in three" promises.
+- **The workload bar mixed two months.** It compared last month's claims with this month's bigger team. Found in a screenshot. It now compares like with like, and says what the team can handle now.
+
+ staff teams in the engine (tag `iter-22`)
 
 **Problem:** staff costs grew by themselves with the number of customers, and the claims desk grew by itself. The player had no say, so the chain from a claims queue to unhappy customers to lost renewals almost never mattered. Separately, the owner asked for reinsurance to cost less late in the game: it had reached 35–48% of premium.
 

@@ -13,6 +13,7 @@
     { id: 'dashboard', label: 'Dashboard' },
     { id: 'pricing', label: 'Pricing desk' },
     { id: 'claims', label: 'Claims desk' },
+    { id: 'ops', label: 'Operations' },
     { id: 'map', label: 'Johor map' },
     { id: 'policies', label: 'Policy register' },
     { id: 'reports', label: 'Management report' },

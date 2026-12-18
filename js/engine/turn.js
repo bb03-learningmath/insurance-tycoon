@@ -94,7 +94,7 @@
       capital, required, solvency: required > 0 ? capital / required : 99,
       policiesStart, policies, joined, left,
       happened: ctx.happened, reported: ctx.reported, settled: ctx.settled, rejected: ctx.rejected,
-      backlog: ctx.backlog, capacity: ctx.capacity, work: ctx.work || 0, salesFactor: state.ops.salesFactor, demand: Math.round(state.ops.demand), satisfaction: state.satisfaction,
+      backlog: ctx.backlog, capacity: ctx.capacity, work: ctx.work || 0, salesFactor: state.ops.salesFactor, salesCap: IT.ops.capacity(state, 'sales'), demand: Math.round(state.ops.demand), satisfaction: state.satisfaction,
       lr: premium > 0 ? incurred / premium : 0, er: premium > 0 ? expenses / premium : 0,
       cr: premium > 0 ? (incurred + expenses) / premium : 0,
       capitalStart, byProduct: ctx.byProduct, events: out.events.map(e => e.id)

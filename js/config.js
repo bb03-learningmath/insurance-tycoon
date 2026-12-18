@@ -85,7 +85,11 @@
       reachPerLevel: 0.0066,     // ASSUMED: each level makes you better known (+0.66% new customers; level 200 = 2.3 times level 1, as level 12 was on the old 12-level ladder)
       maxRetention: 0.97,
       priceSliderMin: 0.5,       // slider range as a multiple of market price
-      priceSliderMax: 2.0
+      priceSliderMax: 2.0,
+      // Pricing preview range (iteration 23): seasons, shocks and claims inflation add about this much to a calm year's
+      // claims on average, and chance spreads the result: a part that shrinks with more claims, and a part every year has
+      // (shocks, seasons). Fitted to 30 simulated careers so the range holds about two years in three.
+      previewShock: 0.2, previewSevSpread: 1.3, previewBaseSpread: 0.17
     },
 
     /* ---------- Investments (iteration 19) ----------

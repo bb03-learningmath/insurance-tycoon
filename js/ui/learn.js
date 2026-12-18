@@ -74,6 +74,10 @@
       detail: 'Banks, car dealers and comparison websites sell insurance alongside what they already sell: a home loan, a new car, a holiday. They bring many new customers, but they take a bigger commission than your own agents (selling through a bank is called bancassurance).' },
     motorPool: { term: 'Motor pool', analogy: 'The whole street chipping in for the neighbours nobody else will help.',
       detail: 'Some drivers are so risky that no insurer wants them alone, but the law says every car needs cover. All motor insurers share these drivers through an industry pool, and each pays a yearly levy based on its motor premium. In a bad year the pool asks its members to share the loss too.' },
+    staffTeams: { term: 'Staff teams', analogy: 'A restaurant needs enough cooks for the orders and enough waiters for the guests.',
+      detail: 'Claims handlers pay claims; underwriters and sales take on new customers. Too few handlers and a queue builds, customers wait for their money and some leave at renewal. Too few underwriters and interested customers go elsewhere. Too many of either and you pay salaries for nothing. Auto-staff keeps both about right.' },
+    economiesOfScale: { term: 'Economies of scale', analogy: 'A big kitchen with good equipment cooks each meal more cheaply than a small one.',
+      detail: 'Systems cost a lot up front, but once they run, every person gets more done and each customer costs less to look after. That pays off for a big company and rarely for a small one.' },
     seasonality: { term: 'Seasonality', analogy: 'Busy and quiet seasons, like a durian stall.',
       detail: 'Claims rise in the monsoon (Nov-Jan), around Hari Raya and Chinese New Year (balik kampung traffic), and travel claims spike in school holidays.' }
   };
@@ -122,6 +126,7 @@
     'screen:oversight': { title: 'Audit & regulator', text: GLOSSARY.reserveStrength.analogy + ' Normal is the honest best estimate. Optimistic makes profit look better for a while, until the auditor objects.' },
     coins: { title: 'Your first shared risk', text: GLOSSARY.coinsurance.analogy + ' Its claims arrive on the Claims desk marked "shared". See all your shared risks under Partners.' },
     'screen:partners': { title: 'Partners', text: GLOSSARY.salesPartner.analogy + ' A partner brings more new customers but takes a bigger cut. Shared risks and the motor pool are here too.' },
+    'screen:ops': { title: 'Operations', text: GLOSSARY.staffTeams.analogy + ' Auto-staff is on, so you can leave this alone. Turn it off to run the teams yourself.' },
     'screen:reinsurance': { title: 'Reinsurance', text: GLOSSARY.reinsurance.analogy + ' It costs money every month, so it lowers profit in good years and saves you in bad ones.' },
     firstSteps: { title: 'First steps done', text: 'You know the basic loop now: set prices, play months, read the quarterly report, adjust. From here, grow carefully and level up to unlock new products.' },
     claims: { title: 'Your first claims', text: 'Claims arrive at random. ' + GLOSSARY.frequency.term + ' is how many; ' + GLOSSARY.severity.term + ' is how big. Most are small, a few are very large.' },

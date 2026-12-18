@@ -276,7 +276,7 @@
 
   IT.ui.screens.map = {
     title: 'Johor map',
-    subtitle: () => 'Where your customers live, where claims come from, and where you can open next. Boundaries from official open data, simplified.',
+    subtitle: () => 'Where your customers live, where claims come from, and where you can open next. Boundaries: Department of Statistics Malaysia (DOSM) open data, simplified.',
     render(app) {
       const st = app.state;
       const v = app.view.map || (app.view.map = { zoom: 'state', district: null, area: null, months: 1, risk: false });

@@ -145,7 +145,9 @@
     render() {
       const G = IT.learn.GLOSSARY;
       return '<div class="glossary">' + Object.keys(G).map(k => `<article class="card"><h2>${F.esc(G[k].term)}</h2><p class="analogy">${F.esc(G[k].analogy)}</p><p>${F.esc(G[k].detail)}</p></article>`).join('') + '</div>'
-        + '<p class="muted small">All numbers in this game are invented for learning. They are not real market data.</p>';
+        + '<p class="muted small">All numbers in this game are invented for learning. They are not real market data.</p>'
+        + '<section class="card credits"><h2>Map data</h2><p class="small">District and state boundaries: <b>Department of Statistics Malaysia (DOSM)</b> open data, simplified. '
+        + 'Singapore, the Indonesian islands and the main roads: <b>Natural Earth</b> (public domain). The companies, people and numbers in the game are made up.</p></section>';
     }
   };
 

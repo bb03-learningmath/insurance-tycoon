@@ -35,13 +35,14 @@ The game saves itself in your browser every game quarter (every three turns), so
 | Screen | What it is for |
 |---|---|
 | Dashboard | Five key numbers (cash, reserves, premiums, claims paid, loss ratio), warning lights, next goal, decisions in effect and news |
-| Pricing desk | Set premiums per customer group and see what each price would do. Products are grouped by family |
+| Pricing desk | Set premiums per customer group and see what each price would do in a calm year, plus the likely range for a real one. Products are grouped by family |
 | Claims desk | Every claim: where, what happened, how much, and its status |
 | Johor map | The whole state with its 10 districts (open, ready to open, not yet), where your customers live and where claims happen, a story for each claim, a flood-risk layer, buttons to show or hide each product family's pins, and a zoom into greater JB with its 14 areas |
 | Policy register | Customers per group and when they renew, month by month |
 | Management report | Quarter-by-quarter and year-by-year results, and which products (or, with many products, which families) make money |
 | Licences | The product ladder (what you have, what is next and what it needs) and the districts you can open |
 | Investments | Choose how the money waiting to pay claims is invested: Safe, or from level 25 Balanced or Bold (more return on average, bigger swings, more capital needed) |
+| Operations | Your claims handlers and underwriters: how busy they are, hiring (or leave it to auto-staff), and IT systems that make everyone more productive |
 | Partners | Sign sales partners (car dealers, a bank, a comparison website), see your shared risks (co-insurance), the motor pool levy and customers bought from other insurers |
 | Audit & regulator | Choose how carefully to reserve (Cautious, Normal, Optimistic); see yearly audits, regulator inspections, open warnings with deadlines, and fines |
 | Reinsurance | From level 35: pay a bigger company to take most of any huge claim or disaster. The price follows your products: factories and liability cost far more to reinsure than motorcycles |
@@ -99,6 +100,10 @@ You start with customers in **Johor Bahru** and **Kulai**. The other eight distr
 | Rivals avoid the flood-prone districts, so more customers look for cover there | Its own flood risk: Segamat and Kota Tinggi flood most often and worst |
 
 A monsoon flood reaches some districts and not others. The more your customers are spread out, the smaller the share caught by any one flood. That is **spreading risk** (diversification). Piling into the flood-prone districts for their customers is **accumulation**. Both are in the Glossary.
+
+### Staff and operations
+
+Two teams run the company day to day. Claims handlers pay claims: too few and a queue builds, customers wait, and some leave at renewal. Underwriters and sales take on new customers: too few and interested customers go elsewhere. New people take a month or two to start. Auto-staff is on by default and keeps both teams about right; turn it off on the Operations screen to run them yourself. IT systems cost a lot up front but make everyone more productive, which pays off for a big company. As the company's capital grows, it keeps more of each claim itself, so reinsurance costs less.
 
 ### Partners
 
@@ -162,7 +167,7 @@ A time-machine save can also be opened from the address bar, which is handy for 
 index.html#preset=year35&screen=claims
 ```
 
-The preset IDs are in the table above. Screens are `dashboard`, `pricing`, `claims`, `map`, `policies`, `reports`, `licences`, `reinsurance`, `invest`, `oversight` (Audit & regulator), `partners`, `inbox`, `learn` (Glossary), `saves` and `dev`.
+The preset IDs are in the table above. Screens are `dashboard`, `pricing`, `claims`, `map`, `policies`, `reports`, `licences`, `reinsurance`, `invest`, `oversight` (Audit & regulator), `partners`, `ops` (Operations), `inbox`, `learn` (Glossary), `saves` and `dev`.
 
 ## Testing and changing the balance
 
@@ -173,6 +178,7 @@ node tools/simulate.js --games 200 --years 20   # how often a sensible bot goes 
                                                  # (add --invest safe|balanced|bold to compare investment styles; the bot uses balanced)
                                                  # (add --reserves cautious|normal|optimistic to compare reserve strengths; the bot uses normal)
                                                  # (add --partner dealers|bank|online|none to compare sales partners; the bot signs the dealers)
+                                                 # (add --staff auto|lean|generous to compare staffing, --it no to never buy IT systems)
                                                  # (add --no-districts to compare a company that never expands)
 node tools/make-presets.js                       # rebuild the time-machine saves
 node tools/test-saves.js                         # every preset and an old save (tests/fixtures/) still load and play
@@ -204,7 +210,7 @@ The simulator uses the same autopilot as Fast-forward. With the current settings
 ## Map data
 
 The Johor map is drawn from real outlines, simplified (`js/ui/geo.js`, built by `tools/make-map.js`):
-- District and state boundaries: Department of Statistics Malaysia (DOSM) open data, from its `dosm-malaysia/data-open` repository on GitHub. Malaysian government open data is shared on condition that the source is named.
+- District and state boundaries: Department of Statistics Malaysia (DOSM) open data, from its `dosm-malaysia/data-open` repository on GitHub. Malaysian government open data is shared on condition that the source is named. The game names it on the map screen and at the bottom of the Glossary.
 - Singapore, the Indonesian islands and the main roads: [Natural Earth](https://www.naturalearthdata.com/), public domain.
 
 The 14 areas of greater JB sit at their rough real positions. Everything else in the game (companies, people, numbers) is still made up.

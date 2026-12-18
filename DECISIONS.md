@@ -118,6 +118,11 @@ Choices made where the handover left room. Each one is easy to change.
 - **Reinsurance late in the game:** tone it down (iteration 22, below).
 - **Co-insurance and partner sizes:** unchanged. **Regulator review card:** kept next to inspections.
 
+## Operations screen and the pricing range (iteration 23)
+- **Team buttons only show with auto-staff off,** so a beginner can't half-manage a team that auto-staff would then undo.
+- **The pricing range is a range for one real year, two years in three.** It was fitted to simulated careers, not invented. The calm-year number stays the headline, because it is what a price is "worth" on average.
+- **The owner's "increase the stochasticity" was read as "show the randomness".** The game itself is no more random. **Asked in the report.**
+
 ## Staff teams (iteration 22)
 - **Two teams, not three.** IT and systems is a one-off purchase with four levels, not a team, as the handover describes it.
 - **Work is weighted by size.** A factory claim takes a loss adjuster far longer than a scratched car, and a factory policy takes far longer to underwrite. Without weights, staff costs were almost nothing in the late game.

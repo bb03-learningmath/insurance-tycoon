@@ -39,10 +39,13 @@
         <b>${F.num(pv.policiesNow)} &rarr; ${F.num(pv.policiesEnd)}</b> <span class="${change >= 0 ? 'good' : 'bad'} small">(${F.signed(change)})</span>
         <span class="muted small">&middot; ${pv.newPerMonth.toFixed(pv.newPerMonth < 10 ? 1 : 0)} new/month &middot; ${F.pct(pv.retention)} renew</span></div>
       <div class="pv-line"><span class="pv-label">Loss ratio</span>
-        <div class="lr-bar" role="img" aria-label="Expected loss ratio ${F.pct(pv.lossRatio)}; target 60 to 70 percent">
+        <div class="lr-bar" role="img" aria-label="Expected loss ratio ${F.pct(pv.lossRatio)} in a calm year; a typical real year ${F.pct(pv.lrLow)} to ${F.pct(pv.lrHigh)}; target 60 to 70 percent">
+          <span class="lr-range" style="left:${pos(pv.lrLow)}%;width:${Math.max(1, pos(pv.lrHigh) - pos(pv.lrLow))}%"></span>
           <span class="lr-band" style="left:${pos(0.6)}%;width:${pos(0.7) - pos(0.6)}%"></span>
           <span class="lr-mark ${lrCls}" style="left:${pos(pv.lossRatio)}%"></span></div>
         <b class="lr-val ${lrCls}">${F.pct(pv.lossRatio)}</b></div>
+      <div class="pv-line small"><span class="pv-label">A real year</span><span>likely <b>${F.pct(pv.lrLow)}–${F.pct(pv.lrHigh)}</b>
+        <span class="muted">(two years in three; seasons, floods and bad luck included${pv.expectedClaims < 30 ? '. Few claims, so it swings a lot' : ''})</span></span></div>
       <div class="pv-line"><span class="pv-label">Profit (12 mo)</span><b class="${pv.profit >= 0 ? 'good' : 'bad'}">${F.rm(pv.profit)}</b>
         <span class="muted small">${words}</span></div>`;
   }
@@ -118,7 +121,7 @@
       const tabs = keys.length <= 6 ? keys.map(tab).join('')
         : fams.map(g => `<div class="ptab-row"><span class="ptab-fam">${F.esc(FAMN[g.f] || g.f)}</span><div class="ptab-chips">${g.keys.map(tab).join('')}</div></div>`).join('');
       return `<div class="callout small"><b>Rule of thumb:</b> keep the expected loss ratio inside the shaded <b>60-70%</b> band. Running costs take another 25-35%, so the combined ratio stays under 100%.
-          Previews are averages for a quiet year. They leave out busy seasons (monsoon, Hari Raya) and shocks like floods and fraud rings, so real loss ratios usually run 10-30% above them.</div>
+          The big number is the average for a calm year. The striped band and "A real year" add busy seasons (monsoon, Hari Raya), shocks like floods and fraud rings, and plain chance: small groups with few claims swing the most.</div>
         <div class="ptabs ${keys.length > 6 ? 'grouped' : ''}" role="toolbar" aria-label="Products (percent = expected loss ratio)">${tabs}</div>
         <section class="card product-card">
           <div class="card-head"><h2>${F.esc(prod.name)}</h2>
