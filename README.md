@@ -1,6 +1,6 @@
 # Insurance Tycoon: Johor
 
-A single-player game about running a small general insurer in Johor. You set premiums, pay claims, keep enough money aside for claims that haven't been paid yet, and grow from one product (private car cover) to twenty-five, and from Johor Bahru and Kulai into all 10 districts of the state. Along the way it teaches how general insurance works.
+A single-player game about running a small general insurer in Johor. You set premiums, pay claims, keep enough money aside for claims that haven't been paid yet, and grow from one product (private car cover) to twenty-seven (two of them takaful), and from Johor Bahru and Kulai into all 10 districts of the state. Along the way it teaches how general insurance works.
 
 All companies, people, the regulator and every number in the game are made up for learning. None of it is real market data. Every invented number in the settings file (`js/config.js`) is marked `ASSUMED`.
 
@@ -35,7 +35,7 @@ The game saves itself in your browser every game quarter (every three turns), so
 | Screen | What it is for |
 |---|---|
 | Dashboard | Five key numbers (cash, reserves, premiums, claims paid, loss ratio), warning lights, your office building, the board's goals for the year, the Johor league table, next goal, decisions in effect and news |
-| Pricing desk | Set premiums per customer group and see what each price would do in a calm year, plus the likely range for a real one. Products are grouped by family |
+| Pricing desk | Set premiums per customer group and see what each price would do in a calm year, plus the likely range for a real one. Products are grouped by family. A note says when the market is soft or hard, or a kind of claim has just become dearer |
 | Claims desk | Every claim: where, what happened, how much, and its status |
 | Johor map | The whole state with its 10 districts (open, ready to open, not yet), where your customers live and where claims happen, a story for each claim, a flood-risk layer, buttons to show or hide each product family's pins, and a zoom into greater JB with its 14 areas |
 | Policy register | Customers per group and when they renew, month by month |
@@ -69,8 +69,10 @@ A sensible player reaches level 50 after about 9 years, level 100 after about 19
 | 38 | 1,505 | Warehouse and stock (sold mainly in Kulai) | RM 1m | RM 7m |
 | 44 | 1,745 | Home & fire | RM 0.8m | RM 8m |
 | 50 | 1,980 | Travel | RM 0.4m | RM 9m |
+| 50, and from 2037 | – | Takaful car (Islamic car cover) | RM 1m | RM 15m |
 | 56 | 2,295 | Smallholder crop cover (needs a branch in Pontian or Tangkak) | RM 0.5m | RM 10m |
 | 62 | 2,610 | Medical card | RM 1.2m | RM 12m |
+| 62 | – | Takaful home (needs takaful car) | RM 0.8m | RM 18m |
 | 68 | 2,925 | Fishing boats (Mersing or Pontian) | RM 0.6m | RM 13m |
 | 74 | 3,240 | Public liability | RM 0.8m | RM 14m |
 | 80 | 3,550 | Marine cargo | RM 1.5m | RM 16m |
@@ -135,6 +137,9 @@ Customers pay upfront and claims are paid later, so there is always money waitin
 - **Shocks:** monsoon floods (each one reaches some districts and not others; the news says which), a motor fraud ring, repair cost spikes, dengue, port storms, a construction site collapse, haze, and (rarely) a pandemic. Agriculture brings a dry spell, a farm disease outbreak and east-coast storms. Industry brings a logistics park fire and a rare recession, and the economy moves in a slow cycle. A rare market crash hits Balanced and Bold investments. Floods hit low-lying areas of Johor hardest.
 - **Climate change:** floods become a little more likely and a little more costly every year. The market price shown on the Pricing desk (what competing insurers charge) doesn't include this, so following the market on home insurance slowly loses money.
 - **Disaster reinsurance** gets dearer after a year with a flood and eases back in quiet years.
+- **The market's mood** changes every few years. In a *soft market* rival insurers cut prices to win customers (about 5% below normal), so at the same price you win fewer new customers. In a *hard market*, often after floods, everyone charges about 7% more. The Pricing desk says which mood you are in.
+- **Claim cost jumps:** about once every 7 years one kind of claim suddenly costs 5–14% more for good: imported car parts when the ringgit weakens, hospital bills, or building materials. Rival insurers raise their prices over the following year, so the company that reprices first loses least: check your prices when the news reports a jump.
+- **Good and bad years:** each product's claims come up to 13% less or 15% more often than usual in any one year, by chance. Nobody can see it coming; the annual report says which products were lucky. Many products together smooth this out.
 - **The regulator** writes when your solvency gets thin. Once you reach level 50 it also tests whether you would survive a very large flood and tells you the result. Failing the test brings no penalty, only a warning to buy more reinsurance or build capital.
 
 ### Sounds and tips
@@ -167,7 +172,7 @@ Tick **Developer menu** at the bottom left (or press Ctrl+Shift+D). Using any of
   | `level20` | About level 20, year 4: three motor products, first district permit coming |
   | `level50` | Level 50, year 9: eight products and reinsurance |
   | `level100` | Level 100, year 18: sixteen products, all 10 districts |
-  | `year35` | Year 35 of a career (about level 190): all 25 products |
+  | `year35` | Year 35 of a career (about level 190): all 27 products |
   | `nearbust` | Prices far too low; the next quarter ends the game |
 - **Set values:** level, cash, extra reserves (money set aside for claims), or jump to a month.
 - **Unlock** any product, **open** any district and **trigger** any shock.
@@ -193,6 +198,7 @@ node tools/simulate.js --games 200 --years 20   # how often a sensible bot goes 
                                                  # (add --partner dealers|bank|online|none to compare sales partners; the bot signs the dealers)
                                                  # (add --staff auto|lean|generous to compare staffing, --it no to never buy IT systems)
                                                  # (add --no-districts to compare a company that never expands)
+                                                 # (add --luck off to switch off market moods, claim cost jumps and good/bad years)
 node tools/make-presets.js                       # rebuild the time-machine saves
 node tools/test-saves.js                         # every preset and an old save (tests/fixtures/) still load and play
 node tools/test-replay.js                        # replaying a quarter gives exactly the same result

@@ -93,16 +93,16 @@
       }
       case 'growth': {
         const v = g.start > 0 ? P().totalPolicies(state) / g.start - 1 : 0, f = Math.max(0, Math.min(1, v / g.target));
-        return { now: 'So far ' + (v >= 0 ? '+' : '') + (Math.round(v * 1000) / 10) + '%', frac: f,
+        return { now: 'So far ' + (v >= 0 ? '+' : '') + (Math.floor(v * 1000) / 10) + '%', frac: f,   // rounded down: a miss never reads as the target
           status: f >= done - 0.05 ? 'on' : f >= done * 0.6 ? 'close' : 'behind', met: v >= g.target };
       }
       case 'sat': {
         const v = state.satisfaction;
-        return { now: 'Now ' + Math.round(v), frac: Math.max(0, Math.min(1, v / g.target)), status: v >= g.target ? 'on' : v >= g.target - 3 ? 'close' : 'behind', met: v >= g.target };
+        return { now: 'Now ' + Math.floor(v), frac: Math.max(0, Math.min(1, v / g.target)), status: v >= g.target ? 'on' : v >= g.target - 3 ? 'close' : 'behind', met: v >= g.target };
       }
       case 'solv': {
         const v = IT.reserves.solvencyRatio(state);
-        return { now: 'Now ' + pct(v), frac: Math.max(0, Math.min(1, v / g.target)), status: v >= g.target ? 'on' : v >= g.target - 0.1 ? 'close' : 'behind', met: v >= g.target };
+        return { now: 'Now ' + (Math.floor(v * 1000) / 10) + '%', frac: Math.max(0, Math.min(1, v / g.target)), status: v >= g.target ? 'on' : v >= g.target - 0.1 ? 'close' : 'behind', met: v >= g.target };
       }
       case 'district': {
         const ok = districtsOpen(state) > g.start;

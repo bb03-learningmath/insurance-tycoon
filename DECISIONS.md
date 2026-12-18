@@ -110,6 +110,15 @@ Choices made where the handover left room. Each one is easy to change.
 - **Career length 40 years**, with rank thresholds scaled up (Legendary CEO 5,600 points, Respected 4,400, Steady hand 3,100).
 - **Board goals** that turn levels into targets are left for iteration 24, as the handover says.
 
+## More luck (iteration 27)
+- **Three kinds of luck, as the owner chose:** the market's mood (price cycle), claim cost jumps, and good and bad years per product. All three are drawn each January from the game's own dice, so replays stay exact.
+- **Soft −5%, hard +7%.** At −7% the soft market added busts without teaching more. The mood moves one point a month so it is never a sudden cliff.
+- **Jumps hit new claims only, from year 6, and rivals follow within 12 months.** Raising open claims too, with no catch-up and from year 3, almost tripled the bust rate (see CHANGELOG). The lesson "reprice when costs jump" survives: for a year the company that waits is underpriced.
+- **Year luck is independent per product, ±13–15%.** A company with many products barely notices it overall, a young one does: that is diversification, and the annual report points it out.
+- **The autopilot reacts to a jump** at its next quarterly review, like a sensible player reading the Pricing desk note. Without that, the bot would make the jumps look harsher than they are for a real player.
+- **The pricing preview widens a little** (the year-luck spread added to its "A real year" range) but still does not show moods or jumps in advance: nobody knows them.
+- **Balance after the change:** 1,200 games × 20 years: 1.3% bust, median combined ratio 91.2%, level 50 at year 9.0, level 100 at 18.5. 100 games × 40 years: 1% bust, 90.1%, level 200 at year 38.0 (90 careers), every product by year 32. The middle 80% of yearly combined ratios spread from 84.9–102.7% (no luck) to 84.5–104.0%.
+
 ## Takaful home and the Shariah committee (iteration 26)
 - **Takaful home needs Takaful car first** (and level 62), so the player meets the fund with one simple product before a flood-exposed one.
 - **Takaful home's market loss ratio is 56%** (Home & fire: 57%, with a fee taken out first), so a fund with standard retakaful still shares a surplus in most years after floods. Over 20 years the fund shared a surplus in 87% of years and lent a qard in 15%.

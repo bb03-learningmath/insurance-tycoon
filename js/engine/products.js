@@ -63,7 +63,7 @@
   function marketPrice(state, key, segIndex) {
     const prod = get(key), seg = prod.segments[segIndex];
     const cost = (prod.freq * expectedSeverity(prod) + linkedCost(prod)) * seg.risk;
-    return Math.round(cost / prod.marketLossRatio * state.market[key].priceIndex);
+    return Math.round(cost / prod.marketLossRatio * state.market[key].priceIndex * (IT.luck ? IT.luck.priceFactor(state) : 1));
   }
 
   // What one policy is expected to cost in claims this year (an actuary's estimate).

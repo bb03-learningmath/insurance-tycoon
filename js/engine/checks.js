@@ -69,6 +69,8 @@
 
     // 6b. the takaful fund
     if (IT.takaful) IT.takaful.check(state, flag);
+    // 6c. the market mood and the year's luck
+    if (IT.luck) IT.luck.check(state, flag);
 
     // 7. other ranges
     if (state.satisfaction < 0 || state.satisfaction > 100) flag('RANGE', 'Satisfaction outside 0-100');

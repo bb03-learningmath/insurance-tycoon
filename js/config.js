@@ -894,6 +894,41 @@
        Each game starts at a different point of the cycle (taken from its seed). */
     economy: { periodMonths: 96, swing: 0.4 },
 
+    /* ---------- More luck (iteration 27) ----------
+       Three kinds of chance the owner asked for, all ASSUMED and illustrative. All three are drawn
+       each December for the coming year, from the game's own dice (so replays stay exact).
+       1. cycle: the market's mood. In a SOFT market rivals chase customers and charge less; in a
+          HARD market (often after big losses) everyone charges more. The market price moves
+          1 point a month towards the new level, so a change takes about half a year to arrive.
+          `move` = the chance each December of moving from one mood to another.
+       2. jumps: once in a while one kind of claim suddenly costs more for good (dearer car parts,
+          hospital bills, building materials). New claims cost more; open claims keep their agreed
+          quotes. Rivals' prices follow over
+          the next 12 months, so a company that reprices at once suffers least.
+       3. yearLuck: every product has a good or bad year: claims come 0.87 to 1.15 times as often as
+          usual. Nobody knows it in advance; the annual report says which products were lucky. */
+    luck: {
+      cycle: {
+        firstYear: 2,
+        price: { soft: 0.95, normal: 1, hard: 1.07 },                     // ASSUMED: market price vs. normal
+        move: { normal: { soft: 0.18, hard: 0.12 }, soft: { normal: 0.4, hard: 0.05 }, hard: { normal: 0.45, soft: 0.05 } }, // ASSUMED
+        stepPerMonth: 0.01,
+        afterBadYearHard: 0.08    // ASSUMED: extra chance of a hard market after a flood year
+      },
+      jumps: {
+        firstYear: 6, chance: 0.15, catchUpMonths: 12,                        // ASSUMED: about one jump every 7 years from year 6; rivals' prices follow within a year
+        groups: [
+          { id: 'parts', keys: ['car', 'moto', 'fleet', 'tpo', 'tcar'], min: 0.05, max: 0.12, // ASSUMED
+            news: 'The ringgit weakens: imported car parts cost {pct} more', why: 'imported car parts cost more' },
+          { id: 'medical', keys: ['health', 'pa', 'travel'], min: 0.06, max: 0.14,             // ASSUMED
+            news: 'Private hospitals raise their charges: medical claims cost {pct} more', why: 'hospital charges rose' },
+          { id: 'building', keys: ['home', 'thome', 'ware', 'iar', 'eng', 'plantm'], min: 0.05, max: 0.1, // ASSUMED
+            news: 'Steel and cement prices jump: repairing buildings costs {pct} more', why: 'building materials cost more' }
+        ]
+      },
+      yearLuck: { sd: 0.06, min: 0.87, max: 1.15, noteAbove: 0.06 }               // ASSUMED
+    },
+
     /* ---------- Shock events ----------
        prob = ASSUMED chance per month (inSeasonProb used during the listed months)
        effects: per product key, multiply claim frequency (freq) and size (sev) while active

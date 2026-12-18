@@ -116,7 +116,8 @@
     // and chance spreads it - more for small groups with few, big claims
     const M = C().market, sev = P().expectedSeverity(prod) * state.market[key].claimIndex;
     const nClaims = Math.max(0.5, claims / Math.max(1, sev));
-    const spread = Math.sqrt((1 + Math.pow(prod.sev.cv * (M.previewSevSpread || 1), 2)) / nClaims + Math.pow(M.previewBaseSpread || 0, 2));
+    const spread = Math.sqrt((1 + Math.pow(prod.sev.cv * (M.previewSevSpread || 1), 2)) / nClaims + Math.pow(M.previewBaseSpread || 0, 2)
+      + Math.pow(C().luck ? C().luck.yearLuck.sd : 0, 2));   // a good or bad year (iteration 27)
     const lr = premium > 0 ? claims / premium : 0, mid = lr * (1 + (M.previewShock || 0));
     return {
       lrLow: Math.max(0, mid * (1 - spread)), lrMid: mid, lrHigh: mid * (1 + spread), expectedClaims: nClaims,

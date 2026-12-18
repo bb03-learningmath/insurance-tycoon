@@ -35,10 +35,15 @@
         let price = seg.price;
         if (lr > target * 1.08) price *= 1.05;
         else if (lr < target * 0.85) price *= 0.98;
+        // the news said claim costs jumped (since the last review): raise the price by the same amount
+        if (state.luck) IT.luck.recentJumps(state, key, 12).forEach(j => { if (j.t > (state.luck.botSeen == null ? -1 : state.luck.botSeen)) price *= 1 + j.pct; });
         price = Math.max(mkt * 0.9, Math.min(mkt * 1.35, price));
         seg.price = Math.round(price);
       });
     }
+    // remember which claim cost jumps the bot has already priced in
+    const lk = state.luck;
+    if (lk && lk.jumps.length) lk.botSeen = lk.jumps[lk.jumps.length - 1].t;
   }
 
   // Licences and reinsurance (used by simulator and preset generator, not by autopilot)

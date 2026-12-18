@@ -28,6 +28,8 @@
 
     // 1. events and news
     out.events = IT.events.roll(state);
+    // 1b. luck: the market's mood moves; in January a new year's luck (and maybe a claim cost jump)
+    IT.luck.beginMonth(state, out);
     IT.events.flavour(state);
 
     // 2. staff start or leave (auto-staff), then customers
@@ -256,6 +258,9 @@
       if (floodYear && IT.reinsurance.isAvailable(state)) IT.events.addNews(state, 'Reinsurers raise disaster cover prices after another flood year', 'shock');
     }
     if (out.takafulYear) y.takaful = out.takafulYear;
+    // luck: the market's mood, which products had a good or bad year, any claim cost jump
+    const ln = IT.luck.yearNote(state);
+    if (ln) y.luck = ln;
     if (out.audit) y.audit = { clean: out.audit.clean, topUp: out.audit.topUp, strength: out.audit.strength };
     compact(y);
     state.history.years.push(y);

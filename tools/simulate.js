@@ -20,6 +20,15 @@ IT.bot.buyIT = arg('it', 'yes') !== 'no';             // --it no: never buy IT s
 IT.bot.tkFee = arg('tk-fee') ? Number(arg('tk-fee')) : null;          // takaful wakalah fee, e.g. 0.35
 IT.bot.tkShare = arg('tk-share') ? Number(arg('tk-share')) : null;    // participants' share of a surplus, e.g. 0.9
 IT.bot.retakaful = arg('retakaful', null);                             // none | standard | strong
+// --luck off: no market moods, cost jumps or good/bad years; --luck mood|jumps|years: only that one (to compare)
+const LUCK = arg('luck', 'on');
+if (LUCK === 'off') IT.CONFIG.luck = null;
+else if (LUCK !== 'on') {
+  const Lk = IT.CONFIG.luck;
+  if (LUCK !== 'mood') Lk.cycle.firstYear = 1e9;
+  if (LUCK !== 'jumps') Lk.jumps.chance = 0;
+  if (LUCK !== 'years') Lk.yearLuck = Object.assign({}, Lk.yearLuck, { sd: 0 });
+}
 IT.bot.staff = arg('staff', 'auto');                   // auto | lean | generous      // dealers | bank | online | none
 if (process.argv.includes('--no-districts')) IT.CONFIG.districtPermitLevels = [];   // compare: never expand beyond JB and Kulai
 
@@ -29,6 +38,7 @@ const opx = { months: 0, sat: 0, backlog: 0, salesCap: 0, staff: 0, prem: 0, re:
 const ov = { audits: 0, objections: 0, inspections: 0, clean: 0, warnings: 0, fines: 0, fineGames: 0 }; const bustYears = [], levelMonths = {}, unlockMonths = {}, flags = {}, finalLevels = [], finalCapital = [], crs = [], grades = {};
 const flagExamples = [], districtMonths = {};
 const tk = { games: 0, at: [], contrib: 0, fees: 0, refund: 0, opShare: 0, lent: 0, repaid: 0, qardEnd: 0, years: 0, surplusYears: 0, lentYears: 0, customers: 0 };
+const lk = { moods: { soft: [], normal: [], hard: [] }, jumps: 0, years: 0, luckyNotes: 0, unluckyNotes: 0 };
 const rv = { overtook: {}, finalRank: {}, goals: 0, met: 0, years: 0, allMet: 0, lifted: 0, kinds: {} };
 for (let g = 0; g < GAMES; g++) {
   const s = IT.game.newGame({ seed: SEED0 * 100000 + g });
@@ -39,7 +49,7 @@ for (let g = 0; g < GAMES; g++) {
     if (s.level > lastLevel) { for (let l = lastLevel + 1; l <= s.level; l++) (levelMonths[l] = levelMonths[l] || []).push(s.t); lastLevel = s.level; }
     r.flags.forEach(f => { flags[f.code] = (flags[f.code] || 0) + 1; if (flagExamples.length < 10) flagExamples.push('game ' + g + ' ' + IT.reports.monthLabel(f.t) + ': ' + f.msg); });
     if (r.record) { yrRet = (yrRet || 0) + (r.record.investRate || 0); const m = r.record; opx.months++; opx.sat += m.satisfaction; if (m.backlog > 0) opx.backlog++; if (m.salesFactor < 0.999) opx.salesCap++; opx.staff += m.staff; opx.prem += m.premium; opx.re += m.reCost || 0; }
-    if (r.year) { invYears.push(yrRet); yrRet = 0; if (r.year.premium > 0) invShare.push((r.year.invest || 0) / r.year.premium); crs.push(r.year.cr); grades[r.year.grade.letter] = (grades[r.year.grade.letter] || 0) + 1;
+    if (r.year) { invYears.push(yrRet); yrRet = 0; if (r.year.premium > 0) invShare.push((r.year.invest || 0) / r.year.premium); crs.push(r.year.cr); if (r.year.luck) { const L = r.year.luck; lk.years++; (lk.moods[L.mood] || []).push(r.year.cr); lk.jumps += L.jumps.length; lk.luckyNotes += L.lucky.length; lk.unluckyNotes += L.unlucky.length; } grades[r.year.grade.letter] = (grades[r.year.grade.letter] || 0) + 1;
       const b = r.year.board; if (b) { rv.years++; rv.goals += b.of; rv.met += b.met; if (b.allMet) rv.allMet++; if (b.lifted) rv.lifted++; b.goals.forEach(x => { const k = x.k; const e = rv.kinds[k] || (rv.kinds[k] = [0, 0]); e[0]++; if (x.met) e[1]++; }); } }
   }
   Object.keys(s.products).forEach(k => { const u = s.products[k].unlockedAt; if (s.products[k].active && u > 0) (unlockMonths[k] = unlockMonths[k] || []).push(u); });
@@ -59,6 +69,7 @@ for (let g = 0; g < GAMES; g++) {
 }
 const ms = Date.now() - t0;
 const med = a => { if (!a.length) return NaN; const b = a.slice().sort((x, y) => x - y); return b[Math.floor(b.length / 2)]; };
+const pct = (a, q) => { if (!a.length) return NaN; const b = a.slice().sort((x, y) => x - y); return b[Math.floor((b.length - 1) * q)]; };
 const yrs = m => isNaN(m) ? '  -  ' : (m / 12).toFixed(1).padStart(5);
 const out = [];
 out.push(`Games: ${GAMES} x ${YEARS} years, bot style "${STYLE}", investing ${IT.bot.investStyle}, reserves ${IT.bot.reserveStrength}, ${ms} ms (${(ms / GAMES).toFixed(0)} ms/game)`);
@@ -73,6 +84,7 @@ out.push(`Partners: co-insurance ${pa.lead} led, ${pa.follow} followed, ${pa.pas
 out.push(`Rivals: you overtake (games / median year) ${IT.CONFIG.rivals.list.map(r => r.short + ' ' + (rv.overtook[r.id] || []).length + '/' + yrs(med(rv.overtook[r.id] || [])).trim()).join(', ')}; final rank ${JSON.stringify(rv.finalRank)}`);
 out.push(`Board: ${(rv.met / (rv.goals || 1) * 100).toFixed(0)}% of goals met; all met in ${(rv.allMet / (rv.years || 1) * 100).toFixed(0)}% of years (grade lifted in ${rv.lifted}); by goal ${Object.keys(rv.kinds).map(k => k + ' ' + Math.round(rv.kinds[k][1] / rv.kinds[k][0] * 100) + '% of ' + rv.kinds[k][0]).join(', ')}`);
 out.push(`Takaful: licensed in ${tk.games} games (median ${yrs(med(tk.at)).trim()} yrs); per game: contributions RM ${(tk.contrib / (tk.games || 1) / 1e6).toFixed(1)}m, your fees RM ${(tk.fees / (tk.games || 1) / 1e6).toFixed(1)}m, surplus share RM ${(tk.opShare / (tk.games || 1) / 1e6).toFixed(1)}m, refunds to customers RM ${(tk.refund / (tk.games || 1) / 1e6).toFixed(1)}m, qard lent RM ${(tk.lent / (tk.games || 1) / 1e6).toFixed(2)}m (repaid ${(tk.repaid / (tk.games || 1) / 1e6).toFixed(2)}m, still owed at the end ${(tk.qardEnd / (tk.games || 1) / 1e6).toFixed(2)}m); surplus shared in ${Math.round(tk.surplusYears / (tk.years || 1) * 100)}% of years, qard lent in ${Math.round(tk.lentYears / (tk.years || 1) * 100)}%; ${Math.round(tk.customers / (tk.games || 1))} takaful customers at the end`);
+out.push(`Luck: ${lk.years} years: soft market ${lk.moods.soft.length} (median CR ${(med(lk.moods.soft) * 100).toFixed(1)}%), normal ${lk.moods.normal.length} (${(med(lk.moods.normal) * 100).toFixed(1)}%), hard ${lk.moods.hard.length} (${(med(lk.moods.hard) * 100).toFixed(1)}%); claim cost jumps ${lk.jumps} (one per ${(lk.years / (lk.jumps || 1)).toFixed(1)} years); product-years noted lucky ${lk.luckyNotes}, unlucky ${lk.unluckyNotes}; middle 80% of yearly CRs ${(pct(crs, 0.1) * 100).toFixed(1)}-${(pct(crs, 0.9) * 100).toFixed(1)}%`);
 out.push(`Operations: average satisfaction ${(opx.sat / opx.months).toFixed(1)}; claims queue in ${(opx.backlog / opx.months * 100).toFixed(1)}% of months; sales team full in ${(opx.salesCap / opx.months * 100).toFixed(1)}% of months; staff ${(opx.staff / opx.prem * 100).toFixed(1)}% and reinsurance ${(opx.re / opx.prem * 100).toFixed(1)}% of premium; at the end ${Math.round(opx.claimsN / GAMES)} claims handlers, ${Math.round(opx.salesN / GAMES)} underwriters, IT level ${(opx.it / GAMES).toFixed(1)} (averages)`);
 out.push(`Oversight: ${ov.objections} audit objections in ${ov.audits} audits; ${ov.inspections} inspections (${ov.clean} clean, ${ov.warnings} warnings, ${ov.fines} fined at once); ${ov.fineGames} games paid a fine`);
 out.push('Level reached (games reaching it / median year):');

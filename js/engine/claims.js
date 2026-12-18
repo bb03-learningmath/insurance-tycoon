@@ -78,11 +78,12 @@
       const eff = IT.events.effectFor(state, key);
       const season = P().seasonFactor(prod, month, yearIndex);
       const sevIndex = state.market[key].claimIndex * eff.sev * IT.dilemmas.modifier(state, 'sev', key);
+      const luck = IT.luck.freqFactor(state, key);   // a good or bad year for this product
       const where = IT.districts.claimFactor(state, key, month) * (prod.economy ? IT.events.economyIndex(state) : 1) * (prod.uncertain ? P().trueRisk(state, key) : 1);
       pr.segments.forEach((seg, si) => {
         const n = P().policiesIn(seg);
         if (n <= 0) return;
-        const lambda = n * prod.freq * prod.segments[si].risk / 12 * season * eff.freq * where;
+        const lambda = n * prod.freq * prod.segments[si].risk / 12 * season * eff.freq * where * luck;
         const k = R().poisson(state, lambda);
         for (let j = 0; j < k; j++) {
           // Event-driven claims get the event's cause and flood locations
@@ -104,8 +105,10 @@
     // capacity and work in "standard claims": a big factory claim is several claims' worth of work (operations)
     const capacity = IT.ops.capacity(state, 'claims');
     let j = 0;
-    for (const c of state.claims.open) {
-      if (c.st !== 'U' || c.rep > state.t) continue;
+    const open = state.claims.open, t = state.t;
+    for (let i = 0; i < open.length; i++) {
+      const c = open[i];
+      if (c.st !== 'U' || c.rep > t) continue;
       const prod = P().get(c.p);
       let delay = Math.min(R().geometric(state, prod.settleMonths), prod.settleMonths * 4 + 3);
       if (c.inv) delay += cfg.investigationExtraMonths;
@@ -126,8 +129,9 @@
 
   // Step 3: claims whose settle date has come are paid or rejected.
   function settle(state, ctx) {
-    const cfg = C().claimsDesk, keep = [];
-    for (const c of state.claims.open) {
+    const cfg = C().claimsDesk, keep = [], open = state.claims.open;
+    for (let i = 0; i < open.length; i++) {
+      const c = open[i];
       if ((c.st === 'O' || c.st === 'I') && c.due <= state.t) {
         const rejected = c.fraud && c.inv && R().next(state) < cfg.fraudRejectChance;
         if (rejected) { c.st = 'R'; ctx.rejected++; }
@@ -166,7 +170,8 @@
   function caseReserves(state) {
     let s = 0;
     const tk = IT.takaful && IT.takaful.keys().length ? IT.takaful.isTakaful : null;
-    for (const c of state.claims.open) if ((c.st === 'O' || c.st === 'I') && !(tk && tk(c.p))) s += c.est;
+    const open = state.claims.open;
+    for (let i = 0; i < open.length; i++) { const c = open[i]; if ((c.st === 'O' || c.st === 'I') && !(tk && tk(c.p))) s += c.est; }
     return s;
   }
 

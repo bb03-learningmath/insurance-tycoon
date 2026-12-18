@@ -18,7 +18,7 @@ const STAGES = [
   { id: 'level20', level: 20, name: 'Level 20: first district permit', desc: 'Motor products sold, a permit to open Pontian.', when: s => s.level >= 20 && P.isUnlocked(s, 'tpo') },
   { id: 'level50', level: 50, name: 'Level 50: reinsurance, home and travel', desc: 'Reinsurance on, home and travel cover available, a few districts open.', when: s => s.level >= 50 && s.reinsurance !== 'none' && P.isUnlocked(s, 'home') },
   { id: 'level100', level: 100, name: 'Level 100: mid-career', desc: 'About 17 products, most districts open, engineering available.', when: s => s.level >= 100 && P.isUnlocked(s, 'marine') },
-  { id: 'year35', level: 200, name: 'Year 35: late career', desc: 'All 25 products sold, the last levels of the ladder.', when: s => s.t >= 35 * 12 && P.activeKeys(s).length === P.list().length }
+  { id: 'year35', level: 200, name: 'Year 35: late career', desc: 'All 27 products sold, the last levels of the ladder.', when: s => s.t >= 35 * 12 && P.activeKeys(s).length === P.list().length }
 ];
 
 function playUntil(seed, stage, style) {

@@ -5,6 +5,25 @@
    ===================================================================== */
 (function (IT) {
   'use strict';
+
+  // Luck (iteration 27): the market's mood, which products had a good or bad year, any claim cost jump
+  function luckYearHTML(y) {
+    const L = y.luck;
+    if (!L) return '';
+    const P = IT.products, name = k => F.esc(P.get(k).short);
+    const bits = [`<b>${F.esc(IT.luck.MOODS[L.mood] || L.mood)}</b> at year end.`];
+    // the biggest swings first, at most four of each, so the note stays short
+    const list = (arr, sign) => {
+      const top = arr.slice().sort((a, b) => Math.abs(b.f - 1) - Math.abs(a.f - 1));
+      const shown = top.slice(0, 4).map(x => `${name(x.k)} ${sign}${Math.round(Math.abs(x.f - 1) * 100)}%`).join(', ');
+      return shown + (top.length > 4 ? ` and ${top.length - 4} more` : '');
+    };
+    if (L.unlucky.length) bits.push(`Bad year (more claims than usual): ${list(L.unlucky, '+')}.`);
+    if (L.lucky.length) bits.push(`Good year (fewer claims): ${list(L.lucky, '−')}.`);
+    (L.jumps || []).forEach(j => { const g = IT.luck.groupOf(j.id); if (g) bits.push(`Claim costs jumped ${Math.round(j.pct * 100)}%: ${F.esc(g.why)}.`); });
+    if (bits.length === 1 && L.mood === 'normal') return '';
+    return `<div class="callout luck-year"><b>Luck this year:</b> ${bits.join(' ')} <span class="muted">Nobody can see this coming; next year's luck is new. Judge a price by several years, not one.</span></div>`;
+  }
   const F = IT.fmt;
   const closeBtn = (label) => `<div class="btn-row end"><button class="btn primary" data-action="close">${label || 'Continue'}</button></div>`;
 
@@ -189,6 +208,7 @@
         ${y.board ? `<div class="callout board-verdict"><b>The board's verdict: ${y.board.met} of ${y.board.of} goals met${y.board.allMet ? ', the grade goes up one step' : ''}.</b>
           <ul class="plain">${y.board.goals.map(x => `<li><span class="chip ${x.met ? 'good' : 'bad'}">${x.met ? 'Met' : 'Missed'}</span> ${F.esc(x.text)} <span class="muted small">(${F.esc(x.now)}${x.met ? ', +' + x.cp + ' points' : ''})</span></li>`).join('')}</ul></div>` : ''}
         ${y.league ? `<p class="small">Johor league table: you finish the year <b>number ${y.league.rank} of ${y.league.of}</b> with ${F.pct(y.league.share)} of the market${y.league.from && y.league.from !== y.league.rank ? ` (number ${y.league.from} in January)` : ''}.${y.league.top ? ` ${F.esc(y.league.top)} is still the biggest.` : ' You are the biggest insurer in Johor.'}</p>` : ''}
+        ${luckYearHTML(y)}
         ${y.takaful ? `<div class="callout takaful-year"><b>Takaful fund:</b> contributions ${F.rm(y.takaful.contrib)}, claims ${F.rm(y.takaful.paid)}, your wakalah fees ${F.rm(y.takaful.fee)}.
           ${y.takaful.refund > 0 ? `A surplus was shared: <b>${F.rm(y.takaful.refund)}</b> back to the customers and ${F.rm(y.takaful.opShare)} to you.` : y.takaful.lent > 0 ? `The fund ran short: you lent it a qard of <b>${F.rm(y.takaful.lent)}</b>.` : 'No surplus to share this year.'}
           ${y.takaful.repaid > 0 ? ` The fund repaid ${F.rm(y.takaful.repaid)} of its qard.` : ''}${y.takaful.qard > 0 ? ` It still owes you ${F.rm(y.takaful.qard)}.` : ''}

@@ -10,7 +10,7 @@
   'use strict';
   const FORMAT = 'insurance-tycoon-save';
   const C = () => IT.CONFIG;
-  const VERSION = 10;
+  const VERSION = 11;
   const AUTO_KEYS = 8;
   const PREFIX = 'insurance-tycoon:';
 
@@ -43,7 +43,10 @@
     // (a save made in January gets this year's goals; any other, next year's at the end of December)
     8: function (state) { IT.rivals.ensure(state); IT.board.ensure(state); if (state.t % 12 === 0) IT.board.setGoals(state, true); return state; },
     // 9 -> 10 (iteration 25): the takaful fund (empty; the licence opens in year 11 of play)
-    9: function (state) { IT.takaful.ensure(state); return state; }
+    9: function (state) { IT.takaful.ensure(state); return state; },
+    // 10 -> 11 (iteration 27): luck. Old games carry on in a normal market; this year counts as a normal year
+    // (its luck was never drawn) and next January draws the first year of luck.
+    10: function (state) { IT.luck.ensure(state).drawn = Math.floor(state.t / 12); return state; }
   };
 
   // ---- compact claims (iteration 16) ----

@@ -30,6 +30,7 @@
     IT.oversight.ensure(state);
     IT.partners.ensure(state);
     IT.takaful.ensure(state);
+    IT.luck.ensure(state);
     // Starting book: private car customers spread across the 12 renewal months
     const car = state.products.car; car.active = true; car.unlockedAt = 0;
     P().get('car').segments.forEach((sd, si) => {

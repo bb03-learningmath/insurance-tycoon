@@ -105,6 +105,22 @@
     return `<span class="ptab-lr ${t.lr > 0.8 ? 'bad' : t.lr <= 0.72 ? 'good' : 'warn'}">${F.pct(t.lr)}</span>`;
   }
 
+  // Luck (iteration 27): the market's mood and any recent jump in claim costs for this product
+  function luckHTML(st, key) {
+    if (!IT.luck || !IT.CONFIG.luck) return '';
+    const mv = IT.luck.moodView(st), out = [];
+    const off = Math.round((mv.idx - 1) * 100);
+    if (mv.mood !== 'normal' || off !== 0) {
+      const dir = off < 0 ? `about <b>${-off}% less</b> than usual` : off > 0 ? `about <b>${off}% more</b> than usual` : 'the usual price';
+      const what = mv.mood === 'soft' ? 'Rivals are chasing customers with cheaper prices. At the same price you win fewer new customers; cutting your price wins them back but thins your margin.'
+        : mv.mood === 'hard' ? 'Everyone is charging more after losses. A good time to rebuild your margin: customers find dearer prices everywhere.'
+        : 'Prices are drifting back to normal.';
+      out.push(`<b>${F.esc(mv.label)}</b> since ${F.month(mv.since)}: market prices are ${dir}${mv.idx !== mv.target ? ' and still moving' : ''}. ${what} Moods usually last two or three years.`);
+    }
+    IT.luck.recentJumps(st, key, 12).forEach(j => out.push(`<b>Claim costs jumped ${Math.round(j.pct * 100)}%</b> in ${F.month(j.t)}: ${F.esc(j.why)}. The costs below already include it; rivals' prices follow over the next year, so repricing now protects your margin.`));
+    return out.length ? `<div class="callout small luck-callout" role="note"><b>The market:</b> ${out.join(' ')}</div>` : '';
+  }
+
   IT.ui.screens.pricing = {
     title: 'Pricing desk',
     subtitle: () => 'Set a yearly premium for each customer group. New prices apply to new customers now and to existing ones when they renew.',
@@ -128,6 +144,7 @@
             <span class="muted small">Agent commission ${F.pct(prod.commission)} &middot; about ${(prod.freq * 100).toFixed(prod.freq < 0.1 ? 1 : 0)} claims per 100 ${F.esc(prod.unit)}s a year &middot; average claim ${F.rm(P.expectedSeverity(prod) * st.market[key].claimIndex)}</span>
             <div class="card-actions"><button class="btn small" data-action="price-market" data-key="${key}">Set all to market</button></div></div>
           ${prod.takaful ? `<p class="callout small"><b>Takaful:</b> customers pay a <i>contribution</i> into their own fund. You keep the wakalah fee (${F.pct(IT.takaful.ensure(st).fee, 0)}); the loss ratio here is the fund's. A low loss ratio means a surplus to share in December. <button class="btn small" data-action="go" data-screen="takaful">Open Takaful</button></p>` : ''}
+          ${luckHTML(st, key)}
           <div class="summary-row" data-totals>${totalsHTML(st, key)}</div>
           <div class="price-head"><span>Customer group</span><span>Your yearly ${prod.takaful ? 'contribution' : 'premium'}</span><span>What this price will do</span></div>
           ${prod.segments.map((_, si) => rowHTML(st, key, si)).join('')}

@@ -1,5 +1,41 @@
 # Changelog
 
+## Iteration 27: more luck, and final polish (tag `iter-27`)
+
+**Problem:** once a player found good prices, every year looked much like the last. The owner asked for more randomness, built from the three factors that matter most in real insurance: the market's price cycle, sudden jumps in claim costs, and good and bad years for each product.
+
+**What changed:**
+- **The market's mood.** Each January the market may turn *soft* (rivals cut prices to about 5% below normal, so you win fewer new customers at the same price) or *hard* (everyone charges about 7% more, often after a flood year). Market prices move a point a month towards the new level. A mood usually lasts two or three years, and the news says when it changes.
+- **Claim cost jumps.** From year 6, about one year in seven brings a permanent jump in one kind of claim:
+  - imported car parts (+5–12%) for the motor products and takaful car;
+  - hospital charges (+6–14%) for medical card, personal accident and travel;
+  - building materials (+5–10%) for home, takaful home, warehouse, industrial all risks, engineering and plant & machinery.
+  Rivals' prices follow over the next 12 months, so the company that reprices at once loses least.
+- **Good and bad years.** Each January every product gets a hidden luck factor for the year: claims come 13% less to 15% more often than usual. The annual report then says which products were lucky.
+- **Where the player sees it:**
+  - a "The market" note on the Pricing desk (the mood, and any jump that hit this product in the last year);
+  - a "Luck this year" box in the annual report;
+  - news lines;
+  - Glossary entries for claims inflation and good and bad years, and a longer "Hard and soft market" entry;
+  - a slightly wider "A real year" range on the Pricing desk.
+- **The autopilot reads the news:** after a claim cost jump it raises that product's price by the same amount at its next review, as the Pricing desk note tells a player to.
+- **Final polish:**
+  - The README counts 27 products, lists the takaful licences in the level table, and has a section on the new luck.
+  - The simulator has `--luck off|mood|jumps|years` to compare.
+  - A 20-year game is faster (about 455 ms instead of about 500), from leaner loops over open claims.
+- **Saves:** version 11 (fixture `save-v10-level50.json`). Old games carry on in a normal market; their first luck is drawn the next January.
+
+**Bugs caught:**
+- **Claim cost jumps nearly tripled the bust rate.** With all luck on, 2.5% of 2,000 test games went bust instead of 0.9%. Switching each kind of luck on alone showed the jumps were the cause (3.3–4.5% bust on their own; the other two about 1%). There were three reasons:
+  - rival prices never caught up after a jump, so the whole market slowly became less profitable;
+  - a jump also raised claims already open, taking a big bite of a young company's capital at once;
+  - jumps could hit a company in its fragile years 3–5.
+  Now rivals follow within a year, only new claims cost more (the court-ruling shock still teaches rising open claims), and jumps start in year 6. Bust is back to 1.3% (16 of 1,200 games).
+- **Hard markets came twice as often as soft ones,** because almost every year has a flood somewhere and each flood made a hard market much more likely. The extra chance after a flood year is cut from 25% to 8%; the moods are now about equally common.
+- **The year-end luck note listed seven products in one long sentence.** Seen in the annual report screenshot. It now names the four biggest swings and says how many more.
+- **"Missed: solvency of at least 230% (ended at 230%)".** The board goal check was right (the real figure was 229.6%), but the display rounded it up. Found in the same screenshot. Solvency, growth and satisfaction now round down in the board's verdict, so a miss never reads as the target.
+- **A slow bug check from iteration 25:** every month, the takaful check walked through every open claim with a slow lookup, even in games with no takaful. It now skips the scan until a takaful product is licensed.
+
 ## Iteration 26: takaful home, the Shariah committee and learning (tag `iter-26`)
 
 **Problem:** takaful had one product and no Shariah side. In real takaful the Shariah committee's rulings shape what the operator may do, and a beginner had nowhere to read what takaful words mean.

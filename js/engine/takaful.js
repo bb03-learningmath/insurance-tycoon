@@ -25,10 +25,11 @@
   // Which products are takaful (cached per config)
   let keyCache = null, keySrc = null;
   function keys() {
-    if (keySrc !== C().products) { keySrc = C().products; keyCache = C().products.filter(p => p.takaful).map(p => p.key); }
+    if (keySrc !== C().products) { keySrc = C().products; keyCache = C().products.filter(p => p.takaful).map(p => p.key); keySet = {}; keyCache.forEach(k => { keySet[k] = true; }); }
     return keyCache;
   }
-  function isTakaful(key) { return keys().indexOf(key) >= 0; }
+  let keySet = {};
+  function isTakaful(key) { keys(); return keySet[key] === true; }
 
   function ensure(state) {
     if (!state.takaful) state.takaful = { fee: TC().fee, share: TC().share, re: TC().retakafulDefault, fund: 0, reserves: 0, qard: 0,
@@ -77,8 +78,10 @@
 
   // The fund owes: estimates on reported takaful claims (these products have no reporting delay)
   function claimsOwed(state) {
+    if (!keys().some(k => state.products[k] && state.products[k].active)) return 0;   // no takaful licence: nothing to scan
     let s = 0;
-    for (const c of state.claims.open) if ((c.st === 'O' || c.st === 'I') && isTakaful(c.p)) s += c.est;
+    const open = state.claims.open;
+    for (let i = 0; i < open.length; i++) { const c = open[i]; if ((c.st === 'O' || c.st === 'I') && keySet[c.p] === true) s += c.est; }
     return s;
   }
 
