@@ -30,7 +30,8 @@
     const prod = P().get(key), cfg = C().claimsDesk;
     const fraud = opts.fraud !== undefined ? opts.fraud : R().next(state) < (prod.fraudRate + (opts.fraudShare || 0));
     const lag = R().geometric(state, prod.reportLagMonths);
-    const place = IT.districts.pickPlace(state, key, !!opts.flood, opts.eventUid ? state.events.active.find(e => e.uid === opts.eventUid) : null);
+    const place = opts.district ? IT.districts.placeIn(state, opts.district, !!opts.flood)
+      : IT.districts.pickPlace(state, key, !!opts.flood, opts.eventUid ? state.events.active.find(e => e.uid === opts.eventUid) : null);
     const amt = Math.max(50, Math.round(gross)), ev = opts.eventUid || 0;
     const loc = place.loc, item = R().int(state, prod.items.length), cause = opts.cause || R().pick(state, prod.causes);
     const rec = IT.reinsurance.recover(state, { amt, ev });
@@ -44,8 +45,29 @@
     if (fraud) claim.fraud = true;
     if (inv) claim.inv = true;
     state.claims.open.push(claim);
+    // one event, two claims: a big property loss at a customer who also holds business interruption
+    if (!opts.linked) linkBI(state, key, claim);
     return claim;
   }
+
+  // Business interruption: profit lost while a damaged factory or warehouse is shut.
+  // Chance = how many of the property customers also hold BI (capped); size = a share of the property loss.
+  function linkBI(state, key, src) {
+    const bi = BI();
+    if (!bi || !bi.link.from.includes(key) || src.amt < bi.link.min || !P().isUnlocked(state, bi.key)) return;
+    const holders = P().productPolicies(state, bi.key);
+    if (holders <= 0) return;
+    const base = bi.link.from.reduce((a, k) => a + P().productPolicies(state, k), 0);
+    const chance = Math.min(bi.link.maxChance, holders / Math.max(1, base));
+    if (R().next(state) >= chance) return;
+    const si = R().int(state, bi.segments.length);
+    const flood = /flood/i.test(src.cause || '');
+    create(state, bi.key, si, src.amt * bi.link.ratio * R().lognormal(state, 1, bi.link.spread), {
+      linked: true, eventUid: src.ev || 0, fraud: false, district: IT.districts.ofClaim(src),
+      cause: flood ? 'Business shut after a flood' : 'Business shut after a fire' });
+  }
+  let biCache = null;
+  function BI() { if (biCache === null || biCache.src !== C().products) biCache = { src: C().products, p: C().products.find(p => p.link) || null }; return biCache.p; }
 
   // Step 1: new claims happen this month.
   function generate(state, ctx) {
@@ -55,7 +77,7 @@
       const eff = IT.events.effectFor(state, key);
       const season = P().seasonFactor(prod, month, yearIndex);
       const sevIndex = state.market[key].claimIndex * eff.sev * IT.dilemmas.modifier(state, 'sev', key);
-      const where = IT.districts.claimFactor(state, key, month);
+      const where = IT.districts.claimFactor(state, key, month) * (prod.economy ? IT.events.economyIndex(state) : 1);
       pr.segments.forEach((seg, si) => {
         const n = P().policiesIn(seg);
         if (n <= 0) return;

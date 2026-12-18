@@ -1,5 +1,60 @@
 # Changelog
 
+## Iteration 15: industry and logistics (tag `iter-15`)
+
+**Problem:** the game had no customers that are businesses losing money in ways a house or a car can't. Kulai and Senai are Johor's logistics parks, yet nothing in the game used them. There was also nothing that followed the economy: every claim depended on weather, roads or luck.
+
+**What changed:**
+- **Six products in a new Industry and logistics family** (all numbers ASSUMED), unlocked at level 12 until the longer ladder (iteration 17):
+
+  | Product | What it teaches |
+  |---|---|
+  | Industrial all risks | Few, very large factory policies; rare, huge fires |
+  | Business interruption | Lost income while a business is shut. Sold only alongside industrial all risks or warehouse cover, and claims *together with* them |
+  | Warehouse and stock | Most warehouses sit in the Kulai logistics park: one fire can spread to neighbours |
+  | Goods in transit | Frequent, small to medium claims on lorry loads; cross-border loads are riskier |
+  | Plant and machinery | Cranes and excavators: rare collapses, common breakdowns |
+  | Trade credit | Claims follow the economy, not the weather |
+- **Linked claims:** each big industrial or warehouse claim (RM 50k or more) can bring a business interruption claim at the same customer, worth about 60% of it.
+- **An economic cycle** (about 8 years from good to bad and back) and a rare **recession** (12 months; trade credit claims triple, fewer new business customers). The news says when the economy peaks and bottoms out.
+- **A logistics park fire:** one fire reaches about 4% of your warehouse customers in Kulai at once.
+- **Map:** an industry pin (a slate-grey hexagon) and claim stories for factories, warehouses, lorries, cranes and unpaid invoices ("A customer of a food wholesaler in Kulai went bust owing months of invoices").
+- **Licences:** a "Sold alongside ..." line on the business interruption card.
+- **Glossary:** "Business interruption", "Economic cycle", and a licence tip for each new product.
+
+**Bugs caught:**
+- **Business interruption paid out about twice its premium** (loss ratio 207%). Found by a script that plays 30 games with every product open and prints each product's loss ratio. The market price counted only the product's own claims, not the linked ones arriving with each big fire. The price (and the pricing desk's expected claims) now includes the linked claims, worked out from the property products' claim sizes. Its loss ratio is now 56%.
+
+**Balance (sensible bot, 200 games):**
+| | 20 years | 25 years |
+|---|---|---|
+| Went bust | 0.5% | 0.5% |
+| Median yearly combined ratio | 90.6% | 86.4% |
+| Industry products bought (of 200 games) | 140–169 | |
+| Time per game | 250 ms | 590 ms |
+
+- With every product open, long-run loss ratios at bot prices: industrial all risks 60%, business interruption 56%, warehouse 63%, goods in transit 65%, plant and machinery 57%, trade credit 50%.
+- The "hold" and "reckless" bots still go bust in every game (100 of 100).
+
+**Scores (clarity / professional / easy / fun):**
+| Screen | Before | After |
+|---|---|---|
+| Johor map (six pin shapes now) | 8 / 8 / 8 / 9 | 8 / 8 / 8 / 9 |
+| Licences (22 cards) | 8 / 8 / 8 / 8 | 8 / 8 / 7 / 8 |
+| Pricing desk (21 product tabs) | 7 / 8 / 7 / 7 | 6 / 7 / 6 / 7 |
+| Claims desk | 8 / 8 / 8 / 8 | 8 / 8 / 8 / 8 |
+
+The pricing desk now has too many product tabs; grouping them by family belongs with the longer ladder (iteration 17).
+
+**Checks:**
+- Presets rebuilt.
+- Simulator: no bug flags.
+- All saves load, play, and take every product and district.
+- Replay exact.
+- UI smoke test passes.
+- 144 screenshots plus 4 of the industry products, with no JavaScript errors.
+- Accessibility checker: 0 problems.
+
 ## Iteration 14: agriculture (tag `iter-14`)
 
 **Problem:** the districts opened in iteration 13 had nothing of their own to sell. Pontian's pineapple farms, Kluang's estates and Mersing's fishing fleet were only flavour text. The game had no example of *correlated* risk (one cause hitting many customers at once) except floods.

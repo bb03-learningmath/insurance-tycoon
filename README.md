@@ -66,10 +66,16 @@ The game saves itself in your browser every game quarter (every three turns), so
 | 12 | 3,280 | Smallholder crop cover (Pontian or Tangkak) | RM 0.5m | RM 25m | |
 | 12 | 3,280 | Livestock and fish farms (Kluang, Pontian or Muar) | RM 0.8m | RM 27m | |
 | 12 | 3,280 | Fishing boats (Mersing or Pontian) | RM 0.6m | RM 26m | |
+| 12 | 3,280 | Industrial all risks | RM 2.5m | RM 40m | |
+| 12 | 3,280 | Business interruption (needs industrial all risks or warehouse cover) | RM 1.5m | RM 42m | |
+| 12 | 3,280 | Warehouse and stock (sold mainly in Kulai) | RM 1m | RM 32m | |
+| 12 | 3,280 | Goods in transit | RM 0.5m | RM 26m | |
+| 12 | 3,280 | Plant and machinery | RM 0.8m | RM 30m | |
+| 12 | 3,280 | Trade credit | RM 1.5m | RM 38m | |
 
-The four agriculture products wait at level 12 until the longer ladder arrives (planned for iteration 17). Each is sold only in the districts it belongs to, so you need a branch office there first.
+The four agriculture and six industry products wait at level 12 until the longer ladder arrives (planned for iteration 17). Each is sold only in the districts it belongs to, so you need a branch office there first.
 
-"Medical card" is the Malaysian name for individual health insurance that pays hospital bills. Each product behaves differently. Motorcycles claim often but cheaply. Fleets are a few big customers. Home & fire is quiet for months, then a flood brings hundreds of claims at once. Medical costs rise faster than prices. Engineering and workmen's comp claims take years to settle. The agriculture products teach *correlated risk*: one dry spell hits every crop farmer at once, a disease spreads from farm to farm, and the monsoon brings most fishing-boat claims in a few months.
+"Medical card" is the Malaysian name for individual health insurance that pays hospital bills. Each product behaves differently. Motorcycles claim often but cheaply. Fleets are a few big customers. Home & fire is quiet for months, then a flood brings hundreds of claims at once. Medical costs rise faster than prices. Engineering and workmen's comp claims take years to settle. The agriculture products teach *correlated risk*: one dry spell hits every crop farmer at once, a disease spreads from farm to farm, and the monsoon brings most fishing-boat claims in a few months. The industry products teach *linked* and *economic* risk: a factory fire brings a business interruption claim with it, one fire in the Kulai logistics park can reach several warehouses, and trade credit claims rise when the economy turns down.
 
 ### Districts
 
@@ -85,7 +91,7 @@ A monsoon flood reaches some districts and not others. The more your customers a
 
 ### Things that happen to you
 
-- **Shocks:** monsoon floods (each one reaches some districts and not others; the news says which), a motor fraud ring, repair cost spikes, dengue, port storms, a construction site collapse, haze, and (rarely) a pandemic. Agriculture brings a dry spell, a farm disease outbreak and east-coast storms. Floods hit low-lying areas of Johor hardest.
+- **Shocks:** monsoon floods (each one reaches some districts and not others; the news says which), a motor fraud ring, repair cost spikes, dengue, port storms, a construction site collapse, haze, and (rarely) a pandemic. Agriculture brings a dry spell, a farm disease outbreak and east-coast storms. Industry brings a logistics park fire and a rare recession, and the economy moves in a slow cycle. Floods hit low-lying areas of Johor hardest.
 - **Climate change:** floods become a little more likely and a little more costly every year. The market price shown on the Pricing desk (what competing insurers charge) doesn't include this, so following the market on home insurance slowly loses money.
 - **Reinsurance prices** rise after a year with a flood and ease back in quiet years.
 - **The regulator** writes when your solvency gets thin. Once you reach level 8 it also tests whether you would survive a very large flood and tells you the result. Failing the test brings no penalty, only a warning to buy more reinsurance or build capital.
@@ -97,7 +103,7 @@ Sounds are off at the start; tick **Sounds** at the bottom of the menu. Short ti
 ### Accessibility
 
 - **Keyboard:** everything works without a mouse. Tab moves between buttons, Enter or Space presses them, Escape closes a pop-up, N plays a month and Q a quarter. The first Tab offers "Skip to main content".
-- **Colour:** the colours were chosen to work for colour-blind players. Warning lights show a symbol as well as a colour: ✓ fine, ! watch, ✕ act now. Map pins have a different shape for each product family (motor circle, property square, people diamond, business triangle, agriculture plus sign).
+- **Colour:** the colours were chosen to work for colour-blind players. Warning lights show a symbol as well as a colour: ✓ fine, ! watch, ✕ act now. Map pins have a different shape for each product family (motor circle, property square, people diamond, business triangle, agriculture plus sign, industry hexagon).
 - **Text:** nothing is smaller than 12 px, and every text colour meets the WCAG AA contrast guideline (4.5:1).
 - **Motion:** animations are toned down if your computer asks for reduced motion.
 

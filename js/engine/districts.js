@@ -162,6 +162,13 @@
     return { d: dk, loc: t.idx[R().weighted(state, flood ? t.wf : t.w)] };
   }
 
+  // A place inside one given district (used by events that strike one spot, and linked claims)
+  function placeIn(state, dk, flood) {
+    const t = areasOf(dk);
+    if (!t) return { d: dk, loc: -1 };
+    return { d: dk, loc: t.idx[R().weighted(state, flood ? t.wf : t.w)] };
+  }
+
   // The district of a claim (old claims have only an area)
   function ofClaim(c) {
     if (c.d) return c.d;
@@ -233,6 +240,6 @@
   }
 
   IT.districts = { list, get, startKeys, isOpen, openKeys, weight, reach, newMix, shares, mixIn, claimFactor, riskFactor,
-    drawFloodHits, floodExposure, pickPlace, ofClaim, permits, earliest, nextPermitLevel, extraCapital, rent, canOpen, open,
+    drawFloodHits, floodExposure, pickPlace, placeIn, ofClaim, permits, earliest, nextPermitLevel, extraCapital, rent, canOpen, open,
     initState, canSell, needsText, customersByDistrict };
 })(globalThis.IT = globalThis.IT || {});

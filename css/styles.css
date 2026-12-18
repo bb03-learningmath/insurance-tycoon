@@ -585,3 +585,4 @@ label.check { display: flex; gap: 8px; align-items: center; font-size: 13px; mar
 .lg.dist.locked { background: #e4e5e1; }
 .map-tools { flex-wrap: wrap; }
 .pin.agriculture, .dot.agriculture, .lg.pin.agriculture { fill: #8a5a12; background: #8a5a12; }
+.pin.industry, .dot.industry, .lg.pin.industry { fill: #4a5a6a; background: #4a5a6a; }

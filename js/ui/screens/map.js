@@ -17,19 +17,22 @@
   // product families share a pin colour
   const FAMILY0 = { car: 'motor', moto: 'motor', tpo: 'motor', fleet: 'motor', home: 'property', eng: 'property', marine: 'business', wc: 'business',
     pa: 'people', travel: 'people', health: 'people' };
-  const FAMILY_NAME = { motor: 'Motor', property: 'Home and property', people: 'People and health', business: 'Business', agriculture: 'Agriculture' };
+  const FAMILY_NAME = { motor: 'Motor', property: 'Home and property', people: 'People and health', business: 'Business', agriculture: 'Agriculture', industry: 'Industry and logistics' };
   // a product's family comes from the config (new products) or this table (the first 11)
   const FAMILY = Object.assign({}, FAMILY0);
   IT.CONFIG.products.forEach(p => { if (p.family) FAMILY[p.key] = p.family; });
   IT.ui.FAMILY = FAMILY; IT.ui.FAMILY_NAME = FAMILY_NAME;
   // each family has its own shape as well as its own colour (colour-blind friendly):
-  // motor = circle, home and property = square, people and health = diamond, business = triangle, agriculture = plus sign
+  // motor = circle, home and property = square, people and health = diamond, business = triangle, agriculture = plus sign,
+  // industry and logistics = hexagon
   function pinShape(fam, cx, cy, r, cls, inner) {
     const f = n => n.toFixed(2);
     if (fam === 'property') return `<rect class="${cls}" x="${f(cx - r * 0.9)}" y="${f(cy - r * 0.9)}" width="${f(r * 1.8)}" height="${f(r * 1.8)}">${inner}</rect>`;
     if (fam === 'people') return `<path class="${cls}" d="M${f(cx)} ${f(cy - r * 1.25)}L${f(cx + r * 1.25)} ${f(cy)}L${f(cx)} ${f(cy + r * 1.25)}L${f(cx - r * 1.25)} ${f(cy)}Z">${inner}</path>`;
     if (fam === 'agriculture') { const a = r * 1.25, b = r * 0.45;
       return `<path class="${cls}" d="M${f(cx - b)} ${f(cy - a)}H${f(cx + b)}V${f(cy - b)}H${f(cx + a)}V${f(cy + b)}H${f(cx + b)}V${f(cy + a)}H${f(cx - b)}V${f(cy + b)}H${f(cx - a)}V${f(cy - b)}H${f(cx - b)}Z">${inner}</path>`; }
+    if (fam === 'industry') { const pts = []; for (let i = 0; i < 6; i++) { const a = Math.PI / 6 + i * Math.PI / 3; pts.push(f(cx + r * 1.2 * Math.cos(a)) + ' ' + f(cy + r * 1.2 * Math.sin(a))); }
+      return `<path class="${cls}" d="M${pts.join('L')}Z">${inner}</path>`; }
     if (fam === 'business') return `<path class="${cls}" d="M${f(cx)} ${f(cy - r * 1.3)}L${f(cx + r * 1.2)} ${f(cy + r * 0.9)}L${f(cx - r * 1.2)} ${f(cy + r * 0.9)}Z">${inner}</path>`;
     return `<circle class="${cls}" cx="${f(cx)}" cy="${f(cy)}" r="${f(r)}">${inner}</circle>`;
   }

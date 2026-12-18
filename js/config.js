@@ -443,8 +443,123 @@
         ],
         items: ['inshore sampan', 'fibreglass boat', 'trawler', 'nets and engine'],
         causes: ['Boat wrecked in storm', 'Engine failure at sea', 'Collision at sea', 'Nets lost']
+      },
+
+      /* ---------- Industry and logistics (iteration 15) ----------
+         Every number in this family is ASSUMED. Johor Bahru and Kulai are the industrial heart of
+         the state, so most of these can be sold from the start; other districts add customers.
+         Until the 200-level ladder (iteration 17) they all unlock at level 12. */
+      {
+        key: 'iar', family: 'industry', name: 'Industrial all risks', short: 'Industrial all risks', level: 12, licenceFee: 2500000, minCapital: 40000000,
+        unit: 'plant', freq: 0.12,
+        sev: { mean: 70000, cv: 1.4, largeProb: 0.07, largeMin: 1000000, alpha: 1.7, cap: 20000000 },
+        marketLossRatio: 0.55, marketInflation: 0.03, claimInflation: 0.035,
+        settleMonths: 6, reportLagMonths: 1, elasticity: 1.4, retention: 0.86, newPerMonth: 1.4,
+        commission: 0.10, fraudRate: 0.01,
+        seasonality: { monsoon: 1.2, raya: 1.0, cny: 1.0, school: 1.0 },
+        where: { jb: 1.0, kulai: 0.4, muar: 0.5, bp: 0.5, kluang: 0.2, kt: 0.3 },
+        segments: [
+          { name: 'Factories', risk: 1.0, share: 0.65 },
+          { name: 'Petrochemical and heavy plants', risk: 1.4, share: 0.35 }
+        ],
+        items: ['electronics factory', 'food processing plant', 'furniture factory', 'refinery unit'],
+        causes: ['Factory fire', 'Explosion', 'Machinery breakdown', 'Flood damage to factory']
+      },
+      {
+        // Sold alongside property cover: a big fire or flood at an insured factory or warehouse
+        // often brings a second claim, for the profit lost while the business is shut.
+        key: 'bi', family: 'industry', name: 'Business interruption', short: 'Business interruption', level: 12, licenceFee: 1500000, minCapital: 42000000,
+        unit: 'business', freq: 0.02,
+        sev: { mean: 60000, cv: 1.2, largeProb: 0.05, largeMin: 800000, alpha: 1.8, cap: 10000000 },
+        marketLossRatio: 0.5, marketInflation: 0.03, claimInflation: 0.035,
+        settleMonths: 8, reportLagMonths: 2, elasticity: 1.5, retention: 0.86, newPerMonth: 1.2,
+        commission: 0.10, fraudRate: 0.01,
+        seasonality: { monsoon: 1.0, raya: 1.0, cny: 1.0, school: 1.0 },
+        needsProduct: ['iar', 'ware'],
+        // linked claims: a property claim of at least `min` brings a BI claim with this chance
+        // (scaled by how many property customers also hold BI), sized at `ratio` x the property loss
+        link: { from: ['iar', 'ware'], min: 50000, ratio: 0.6, spread: 0.5, maxChance: 0.8 },
+        where: { jb: 1.0, kulai: 0.6, muar: 0.4, bp: 0.4, kluang: 0.2, kt: 0.2 },
+        segments: [
+          { name: 'Manufacturers', risk: 1.0, share: 0.6 },
+          { name: 'Logistics and trading firms', risk: 0.9, share: 0.4 }
+        ],
+        items: ['factory', 'warehouse operation', 'trading business'],
+        causes: ['Business shut after a fire', 'Business shut after a flood', 'Supplier fire', 'Power grid failure']
+      },
+      {
+        key: 'ware', family: 'industry', name: 'Warehouse and stock', short: 'Warehouse & stock', level: 12, licenceFee: 1000000, minCapital: 32000000,
+        unit: 'warehouse', freq: 0.09,
+        sev: { mean: 30000, cv: 1.3, largeProb: 0.05, largeMin: 500000, alpha: 1.7, cap: 8000000 },
+        marketLossRatio: 0.55, marketInflation: 0.03, claimInflation: 0.035,
+        settleMonths: 4, reportLagMonths: 0, elasticity: 1.6, retention: 0.85, newPerMonth: 3.5,
+        commission: 0.10, fraudRate: 0.02,
+        seasonality: { monsoon: 1.2, raya: 1.0, cny: 1.0, school: 1.0 },
+        where: { kulai: 1.0, jb: 0.8, bp: 0.3, muar: 0.3, kluang: 0.2 },
+        segments: [
+          { name: 'Logistics hubs', risk: 1.0, share: 0.6 },
+          { name: 'Retail and food stores', risk: 1.1, share: 0.4 }
+        ],
+        items: ['logistics warehouse', 'cold store', 'distribution centre', 'stock room'],
+        causes: ['Warehouse fire', 'Stock theft', 'Roof collapse', 'Flood damage to stock']
+      },
+      {
+        key: 'git', family: 'industry', name: 'Goods in transit', short: 'Goods in transit', level: 12, licenceFee: 500000, minCapital: 26000000,
+        unit: 'haulier', freq: 0.8,
+        sev: { mean: 6000, cv: 1.3, largeProb: 0.02, largeMin: 80000, alpha: 2.2, cap: 1000000 },
+        marketLossRatio: 0.62, marketInflation: 0.03, claimInflation: 0.04,
+        settleMonths: 2, reportLagMonths: 0, elasticity: 2.2, retention: 0.8, newPerMonth: 10,
+        commission: 0.10, fraudRate: 0.04,
+        seasonality: { monsoon: 1.15, raya: 1.15, cny: 1.1, school: 1.0 },
+        where: { jb: 1.0, kulai: 0.8, bp: 0.25, muar: 0.25, kluang: 0.25, segamat: 0.15, pontian: 0.1, tangkak: 0.1, kt: 0.1, mersing: 0.05 },
+        segments: [
+          { name: 'Local hauliers', risk: 1.0, share: 0.6 },
+          { name: 'Cross-border hauliers (Causeway)', risk: 1.3, share: 0.4 }
+        ],
+        items: ['lorry load', 'container load', 'van load'],
+        causes: ['Cargo theft', 'Lorry accident', 'Goods damaged in handling', 'Hijacked lorry']
+      },
+      {
+        key: 'plantm', family: 'industry', name: 'Plant and machinery', short: 'Plant & machinery', level: 12, licenceFee: 800000, minCapital: 30000000,
+        unit: 'machine fleet', freq: 0.28,
+        sev: { mean: 35000, cv: 1.3, largeProb: 0.06, largeMin: 400000, alpha: 1.7, cap: 5000000 },
+        marketLossRatio: 0.56, marketInflation: 0.03, claimInflation: 0.04,
+        settleMonths: 5, reportLagMonths: 1, elasticity: 1.5, retention: 0.82, newPerMonth: 3,
+        commission: 0.10, fraudRate: 0.02,
+        seasonality: { monsoon: 1.2, raya: 1.0, cny: 1.0, school: 1.0 },
+        where: { jb: 1.0, kulai: 0.4, bp: 0.3, muar: 0.3, kluang: 0.3, kt: 0.3 },
+        segments: [
+          { name: 'Construction plant hire', risk: 1.2, share: 0.5 },
+          { name: 'Port and factory machinery', risk: 0.9, share: 0.5 }
+        ],
+        items: ['tower crane', 'excavator', 'mobile crane', 'forklift fleet'],
+        causes: ['Crane collapse', 'Excavator overturned', 'Machinery breakdown', 'Theft of equipment']
+      },
+      {
+        // Claims follow the economy, not the weather: see `economy` below and the recession shock.
+        key: 'credit', family: 'industry', name: 'Trade credit', short: 'Trade credit', level: 12, licenceFee: 1500000, minCapital: 38000000,
+        unit: 'trader', freq: 0.05,
+        sev: { mean: 40000, cv: 1.5, largeProb: 0.05, largeMin: 400000, alpha: 1.8, cap: 6000000 },
+        marketLossRatio: 0.5, marketInflation: 0.03, claimInflation: 0.03,
+        settleMonths: 6, reportLagMonths: 2, elasticity: 1.6, retention: 0.8, newPerMonth: 3.5,
+        commission: 0.10, fraudRate: 0.02,
+        seasonality: { monsoon: 1.0, raya: 1.0, cny: 1.0, school: 1.0 },
+        economy: true,
+        where: { jb: 1.0, bp: 1.0, muar: 0.7, kulai: 0.3, kluang: 0.2 },
+        segments: [
+          { name: 'Exporters', risk: 1.1, share: 0.5 },
+          { name: 'Wholesalers', risk: 1.0, share: 0.5 }
+        ],
+        items: ['furniture exporter', 'electronics supplier', 'food wholesaler', 'textile trader'],
+        causes: ['Buyer went bust', 'Buyer paid very late', 'Overseas buyer defaulted']
       }
     ],
+
+    /* ---------- The economy (iteration 15) ----------
+       ASSUMED, illustrative: a slow boom-and-bust cycle of about 8 years. Trade credit claims rise
+       and fall with it (up to 40% above or below normal); a recession shock makes things worse.
+       Each game starts at a different point of the cycle (taken from its seed). */
+    economy: { periodMonths: 96, swing: 0.4 },
 
     /* ---------- Shock events ----------
        prob = ASSUMED chance per month (inSeasonProb used during the listed months)
@@ -476,7 +591,8 @@
         headline: 'Flash floods hit Johor after days of heavy rain; low-lying areas under water',
         effects: { car: { freq: 2.2, sev: 1.4 }, moto: { freq: 1.6, sev: 1.2 }, fleet: { freq: 2.0, sev: 1.3 },
                    home: { freq: 6.0, sev: 1.4 }, eng: { freq: 2.0, sev: 1.3 }, marine: { freq: 1.5, sev: 1.2 },
-                   plant: { freq: 3.0, sev: 1.3 }, crop: { freq: 4.0, sev: 1.2 }, stock: { freq: 2.5, sev: 1.2 }, boat: { freq: 2.0, sev: 1.2 } }
+                   plant: { freq: 3.0, sev: 1.3 }, crop: { freq: 4.0, sev: 1.2 }, stock: { freq: 2.5, sev: 1.2 }, boat: { freq: 2.0, sev: 1.2 },
+                   iar: { freq: 2.0, sev: 1.3 }, ware: { freq: 2.5, sev: 1.3 }, git: { freq: 1.3, sev: 1.1 }, plantm: { freq: 1.5, sev: 1.2 } }
       },
       {
         // ASSUMED: a rare, long shock. Bad for medical and travel, but fewer cars on the road.
@@ -535,6 +651,21 @@
         id: 'storm', name: 'East-coast storm', prob: 0.004, months: [10, 11, 0], inSeasonProb: 0.08, duration: 1, cooldownMonths: 4, cause: 'Boat wrecked in storm', needs: ['boat'],
         headline: 'Storm lashes the east coast; fishing boats damaged at Mersing and Endau',
         effects: { boat: { freq: 3.0, sev: 1.3 }, plant: { freq: 1.2, sev: 1.0 } }
+      },
+      // Industry shocks (iteration 15), all ASSUMED.
+      // Many customers in one place: a fire spreads through a logistics park (accumulation).
+      {
+        id: 'hubfire', name: 'Logistics park fire', prob: 0.006, duration: 1, cooldownMonths: 24, cause: 'Warehouse fire', needs: ['ware'],
+        headline: 'Fire spreads through warehouses at a logistics park near Senai',
+        cluster: { product: 'ware', share: 0.04, min: 3, sevMult: 2.0, district: 'kulai' },
+        effects: { ware: { freq: 1.0, sev: 1.0 } }
+      },
+      // Claims follow the economy, not the weather
+      {
+        id: 'recession', name: 'Recession', prob: 0.004, minMonth: 36, duration: 12, cooldownMonths: 84, cause: 'Buyer went bust', needs: ['credit', 'git', 'ware'],
+        headline: 'Exports slump and factories cut shifts; economists say Johor has entered a recession',
+        effects: { credit: { freq: 3.0, sev: 1.2 }, git: { freq: 1.1, sev: 1.0 }, ware: { freq: 1.1, sev: 1.0 }, bi: { freq: 1.2, sev: 1.0 } },
+        newBiz: { '*': 0.9 }
       }
     ],
 

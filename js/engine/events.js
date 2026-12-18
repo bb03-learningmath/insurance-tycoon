@@ -26,6 +26,18 @@
     if (state.events.log.length > 60) state.events.log.shift();
     addNews(state, e.headline, 'shock');
     if (ev.hit) addNews(state, 'Worst hit: ' + listNames(ev.hit.map(k => IT.districts.get(k).name)), 'shock');
+    // Some events hit many customers in one place at once (e.g. a fire through a logistics park)
+    if (e.cluster && P().isUnlocked(state, e.cluster.product)) {
+      const c = e.cluster, n = P().productPolicies(state, c.product);
+      const k = n > 0 ? Math.max(c.min, Math.round(n * c.share)) : 0;
+      const prod = P().get(c.product), pr = state.products[c.product];
+      for (let j = 0; j < k; j++) {
+        const si = R().int(state, pr.segments.length);
+        IT.claims.create(state, c.product, si, IT.claims.drawSeverity(state, prod) * c.sevMult * state.market[c.product].claimIndex,
+          { eventUid: ev.uid, cause: e.cause, fraud: false, district: c.district });
+      }
+      ev.claims = k;
+    }
     // Some events bring a single huge claim with them (e.g. site collapse)
     (e.bigClaims || []).forEach(b => {
       if (!P().isUnlocked(state, b.product)) return;
@@ -52,6 +64,14 @@
       if (R().next(state) < p) { started.push(start(state, e.id)); break; }
     }
     return started;
+  }
+
+  // The economy: a slow boom-and-bust wave (1 = normal). Each game starts at a different point,
+  // taken from its seed, so no random number is drawn.
+  function economyIndex(state, t) {
+    const e = C().economy; if (!e) return 1;
+    const at = t == null ? state.t : t;
+    return 1 + e.swing * Math.sin(2 * Math.PI * (at + (state.meta.seed % e.periodMonths)) / e.periodMonths);
   }
 
   // Climate trend: 1.0 in year 1, growing a little each year
@@ -108,7 +128,11 @@
     const m = state.t % 12, yi = Math.floor(state.t / 12);
     if ((m + 1) % 12 === P().rayaMonth(yi)) addNews(state, 'Hari Raya next month: balik kampung traffic and travel expected to surge', 'season');
     if (m === 9) addNews(state, 'Meteorological department warns northeast monsoon season is near', 'season');
+    // the economy turns: news at the top and bottom of the cycle
+    const a = economyIndex(state, state.t - 1), b = economyIndex(state, state.t), c = economyIndex(state, state.t + 1);
+    if (b >= a && b > c) addNews(state, 'Business groups say the economy has peaked: orders are slowing', 'flavour');
+    if (b <= a && b < c) addNews(state, 'Factories in Johor hiring again as the economy picks up', 'flavour');
   }
 
-  IT.events = { listNames, climateFactor, newBizFactor, def, start, roll, effectFor, expire, addNews, flavour, isRelevant };
+  IT.events = { economyIndex, listNames, climateFactor, newBizFactor, def, start, roll, effectFor, expire, addNews, flavour, isRelevant };
 })(globalThis.IT = globalThis.IT || {});

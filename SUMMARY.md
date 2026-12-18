@@ -6,9 +6,9 @@ A browser game about running a small general insurer in Johor, built from the ha
 
 **The game**
 - One turn is one month, from January 2027. Customers renew in monthly groups and react to price. Claims arrive at random (how often and how big depend on the product and customer group), many take months or years to settle, and the company must hold reserves for them, including claims not yet reported.
-- 15 products on a 12-level ladder, each with a licence fee and a capital requirement, and reinsurance from level 5. The four agriculture products (iteration 14: plantation, smallholder crop, livestock and fish farms, fishing boats) are sold only in their own districts.
+- 21 products on a 12-level ladder, each with a licence fee and a capital requirement, and reinsurance from level 5. The four agriculture products (iteration 14: plantation, smallholder crop, livestock and fish farms, fishing boats) are sold only in their own districts. Six industry and logistics products (iteration 15) add factories, business interruption claims that arrive together with fire claims, warehouses in the Kulai logistics park, lorry loads, machinery, and trade credit that follows an economic cycle.
 - All 10 districts of Johor (iteration 13). Johor Bahru and Kulai are open from the start; the other eight open with district permits earned at levels 3–12. Each district has its own market size, everyday claim risk and flood risk; each flood reaches some districts and not others.
-- Shocks: floods, a fraud ring, repair cost spikes, dengue, port storms, a construction collapse, haze, a rare pandemic, and for agriculture a dry spell, a farm disease outbreak and east-coast storms. Floods become slowly more likely over the years (climate change), and reinsurance gets dearer after flood years.
+- Shocks: floods, a fraud ring, repair cost spikes, dengue, port storms, a construction collapse, haze, a rare pandemic, and for agriculture a dry spell, a farm disease outbreak, east-coast storms, a logistics park fire and a recession. Floods become slowly more likely over the years (climate change), and reinsurance gets dearer after flood years.
 - 10 kinds of decision card, a regulator that writes letters, a stylised map of the whole state with a zoom into greater JB and a story for each claim, quarterly and year-end reports, Company Points and levels, and a 20-year career ending with a score.
 - Game over when cash runs out, or when capital is below zero at two quarter-ends in a row.
 
@@ -24,7 +24,7 @@ A browser game about running a small general insurer in Johor, built from the ha
 
 ## What is assumed
 
-Every number that shapes the game is in `js/config.js`. The made-up ones are marked `ASSUMED` (33 lines in `js/config.js` contain "ASSUMED"; one note can cover a block of numbers, such as the district table): claim frequencies and sizes, market prices, licence fees, capital rules, shock odds, the climate trend, reinsurance prices, decision costs, points, and every district number (market size, claim risk, flood chance and depth, office fees, rent, capital and permit levels). None is real market data. The regulator, the companies and the people in claim stories are fictional. The design choices behind the numbers are in `DECISIONS.md`.
+Every number that shapes the game is in `js/config.js`. The made-up ones are marked `ASSUMED` (36 lines in `js/config.js` contain "ASSUMED"; one note can cover a block of numbers, such as the district table): claim frequencies and sizes, market prices, licence fees, capital rules, shock odds, the climate trend, reinsurance prices, decision costs, points, and every district number (market size, claim risk, flood chance and depth, office fees, rent, capital and permit levels). None is real market data. The regulator, the companies and the people in claim stories are fictional. The design choices behind the numbers are in `DECISIONS.md`.
 
 ## Where to find things
 
@@ -76,7 +76,7 @@ The plan for building these is in `HANDOVER_V2.md` (iterations 13–27). Where t
 **Recommendation:** build it after iteration 12 as its own milestone, with auto-staff on by default. Then balance, saves and replay can be tested properly, without rushing it into a polish iteration.
 
 ### More products (towards 25) and about 200 levels
-Raised by the owner. Districts were built in iteration 13. Agriculture was built in iteration 14. Still to come: 10 more products in two new families (industry and logistics; liability and financial, including cyber) and a ladder of about 200 levels in 12 chapters. Details in `HANDOVER_V2.md`, section 5.
+Raised by the owner. Districts were built in iteration 13. Agriculture was built in iteration 14, industry and logistics in iteration 15. Still to come: 4 more products in the liability and financial family (including cyber) and a ladder of about 200 levels in 12 chapters. Details in `HANDOVER_V2.md`, section 5.
 
 ### More liveliness
 Suggested during iteration planning; decision cards, the map, claim stories, the climate trend and the career ending were built in iterations 7–9. Not built yet:

@@ -84,6 +84,13 @@ Choices made where the handover left room. Each one is easy to change.
 - **Pin shape:** agriculture uses a plus sign in brown, so it differs from the circle, square, diamond and triangle by shape as well as colour.
 - **Products added after a save was made** are added to the save on loading, unsold. No save-version change is needed because nothing old changes. The save test now unlocks every product and opens every district in every old save.
 
+## Industry and logistics (iteration 15)
+- **Business interruption is sold only alongside** industrial all risks or warehouse cover (`needsProduct`), as in real life. Its linked claims come from the big claims of those two products at the same customer (`link` in config: at least RM 50k, about 60% of the property claim, at most an 80% chance).
+- **Linked claims are priced in.** The market price and the expected claims of a product with linked claims include the average linked cost, worked out from the property products' claim sizes. Without it, business interruption lost about twice its premium.
+- **Warehouses sit in Kulai** (`where: { kulai: 1 }`), so the logistics park fire hits one district. Kulai is open from the start, so no permit is needed.
+- **The economy** is a slow wave (`economy.periodMonths` 96, `swing` 0.4, ASSUMED) that moves trade credit claims up to 40% above or below normal. Its starting point comes from the game's seed, so replays match. A recession (rare, not before year 3, at most every 7 years) triples credit claims for a year.
+- **Pin shape:** industry uses a slate-grey hexagon.
+
 ## Process
 - **Tags on GitHub.** This environment's GitHub connection refuses tag pushes, so each tag also gets a branch with the same content: `claude/tag-v1`, `claude/tag-iter-01`, and so on. The real git tags exist in the local repository and in the zip.
 - **Screenshots** are JPEG (quality 72). The tool takes all 6 presets × 11 screens × 2 sizes, but only start, level 8 and level 12 are committed.

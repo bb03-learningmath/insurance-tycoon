@@ -44,6 +44,10 @@
       detail: 'An insurer with customers in many districts and products is hit less hard by any one flood or bad season. One flood in Segamat hurts a company that sells all over Johor much less than one that sells only in Segamat.' },
     accumulation: { term: 'Accumulation (concentration of risk)', analogy: 'Many eggs in one basket: one accident breaks all of them at once.',
       detail: 'Many customers who can all claim from the same event, such as every house along one flood-prone river. Flood-prone districts often have fewer competing insurers and more customers looking for cover, which is tempting, but the claims all arrive together.' },
+    bizInterruption: { term: 'Business interruption', analogy: 'A stall owner whose stall burns down loses the stall AND every day of sales until it is rebuilt.',
+      detail: 'Cover for the income a business loses while it is shut after damage. It is sold alongside property cover, and it claims when the property claims: a big factory fire brings a property claim and an interruption claim together.' },
+    economicCycle: { term: 'Economic cycle', analogy: 'Good harvest years and lean years, but for the whole economy.',
+      detail: 'The economy moves through good years and bad years, roughly every eight years in this game. In bad years more businesses fail to pay their bills, so trade credit claims rise. A recession makes it much worse for a year.' },
     seasonality: { term: 'Seasonality', analogy: 'Busy and quiet seasons, like a durian stall.',
       detail: 'Claims rise in the monsoon (Nov-Jan), around Hari Raya and Chinese New Year (balik kampung traffic), and travel claims spike in school holidays.' }
   };
@@ -64,6 +68,12 @@
     crop: 'Crop cover pays smallholders when a harvest fails. The catch: one bad season (a drought, a flood) hits every farmer at once, so claims all arrive together. That is why real crop insurance is rare in Malaysia and mostly government-backed. Sold once you have a branch in Pontian or Tangkak.',
     stock: 'Livestock and aquaculture cover pays poultry, fish and prawn farmers for stock lost to disease, floods or power cuts. Disease spreads from farm to farm, so one outbreak brings many claims. Sold once you have a branch in Kluang, Pontian or Muar.',
     boat: 'Fishing boat cover pays for boats, engines and nets. Most claims come in the monsoon, when storms catch boats at sea or at their moorings, so expect a quiet year and a busy few months. Sold once you have a branch in Mersing or Pontian.',
+    iar: 'Industrial all risks covers factories and plants against fire, explosion, flood and breakdown. Few customers, very large policies, and rare but huge claims: one refinery fire can cost more than a year of premium. Reinsurance matters here.',
+    bi: 'Business interruption pays the income a factory or warehouse loses while it is shut after damage. It only sells alongside industrial all risks or warehouse cover, and it claims together with them: a big fire brings both claims at once. Needs one of those licences first.',
+    ware: 'Warehouse and stock cover protects logistics warehouses and the goods inside. Most warehouses sit in the Senai and Kulai logistics parks, so one big fire there can spread to neighbours: several claims from one event. Sold best with a branch in Kulai.',
+    git: 'Goods in transit covers loads on lorries: theft, accidents and damage in handling. Claims are frequent and small to medium. Cross-border loads over the Causeway are riskier and pay more.',
+    plantm: 'Plant and machinery covers cranes, excavators and factory machines. A crane collapse is rare and expensive; breakdowns are more common and smaller.',
+    credit: 'Trade credit pays a business when its customer does not pay its bills. Claims follow the economy: quiet in good years, then a wave of unpaid invoices in a downturn. A recession can turn a profitable year into a loss.',
     wc: 'Workmen\'s compensation pays workers injured on the job. It is regulated and long-tailed: injuries can take years to settle, so you hold reserves for a long time.'
   };
 

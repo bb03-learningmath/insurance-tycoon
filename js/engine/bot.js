@@ -55,6 +55,7 @@
     for (const prod of P().list()) {
       if (P().isUnlocked(state, prod.key) || prod.level > state.level) continue;
       if (!IT.districts.canSell(state, prod.key)) continue;   // its districts aren't open yet
+      if (prod.needsProduct && !prod.needsProduct.some(k => P().isUnlocked(state, k))) continue;
       const chk = IT.progression.canUnlock(state, prod.key);
       const capAfter = IT.reserves.capital(state) - prod.licenceFee;
       if (chk.ok && capAfter >= prod.minCapital * 1.1) { IT.progression.unlock(state, prod.key); did.push('unlock:' + prod.key); }

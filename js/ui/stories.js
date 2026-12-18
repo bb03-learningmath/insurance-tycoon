@@ -16,7 +16,13 @@
     marine: ['an electronics exporter', 'a palm oil trader', 'a frozen food importer', 'a rubber goods maker'],
     eng: ['a property developer', 'a road contractor', 'a factory builder', 'a port contractor'],
     wc: ['a construction contractor', 'a furniture factory', 'an oil palm estate', 'a food processing plant'],
-    plant: ['an oil palm estate', 'a rubber estate', 'a family estate', 'an estate cooperative'] };
+    plant: ['an oil palm estate', 'a rubber estate', 'a family estate', 'an estate cooperative'],
+    iar: ['an electronics maker', 'a food processor', 'a furniture manufacturer', 'a chemical plant'],
+    bi: ['a glove maker', 'a snack factory', 'a logistics company', 'a trading house'],
+    ware: ['a logistics company', 'a supermarket chain', 'a cold-chain operator', 'an online retailer'],
+    git: ['a haulier', 'a Causeway freight firm', 'a courier company', 'a removals firm'],
+    plantm: ['a crane hire firm', 'a road builder', 'a port operator', 'a quarry'],
+    credit: ['a furniture exporter', 'an electronics supplier', 'a food wholesaler', 'a textile trader'] };
 
   // phrases by cause; {who} {item} {area}
   const CAUSE = {
@@ -76,7 +82,28 @@
     'Boat wrecked in storm': ["{who}'s {item} was wrecked at its mooring in {area}", "A storm drove {who}'s {item} onto the rocks off {area}"],
     'Engine failure at sea': ["{who}'s {item} broke down at sea and was towed back to {area}"],
     'Collision at sea': ["{who}'s {item} collided with another boat off {area}"],
-    'Nets lost': ["{who} lost a full set of nets off {area}"]
+    'Nets lost': ["{who} lost a full set of nets off {area}"],
+    'Factory fire': ["A fire gutted the production line at {who} in {area}", "Fire broke out in the {item} of {who} in {area}"],
+    'Explosion': ["A boiler explosion damaged the {item} of {who} in {area}"],
+    'Flood damage to factory': ["Floodwater stopped the machines at {who} in {area}"],
+    'Business shut after a fire': ["{who} in {area} lost three months of sales after a fire closed its {item}"],
+    'Business shut after a flood': ["{who} in {area} could not open for weeks after a flood"],
+    'Supplier fire': ["A fire at a key supplier stopped production at {who} in {area}"],
+    'Power grid failure': ["A long power cut shut {who} in {area} for days"],
+    'Warehouse fire': ["Fire destroyed the stock in {who}'s {item} in {area}", "A forklift battery fire spread through {who}'s {item} in {area}"],
+    'Stock theft': ["Thieves emptied part of {who}'s {item} in {area} overnight"],
+    'Roof collapse': ["The roof of {who}'s {item} in {area} gave way in heavy rain"],
+    'Flood damage to stock': ["Floodwater ruined the stock in {who}'s {item} in {area}"],
+    'Cargo theft': ["A {item} belonging to {who} was stolen from a lay-by near {area}"],
+    'Lorry accident': ["A lorry carrying a {item} for {who} overturned near {area}"],
+    'Goods damaged in handling': ["A {item} for {who} was dropped while loading in {area}"],
+    'Hijacked lorry': ["A lorry with a {item} for {who} was hijacked on the road out of {area}"],
+    'Crane collapse': ["A {item} owned by {who} collapsed on a site in {area}"],
+    'Excavator overturned': ["An {item} from {who} rolled over on a slope near {area}"],
+    'Theft of equipment': ["An {item} belonging to {who} vanished from a site in {area}"],
+    'Buyer went bust': ["A customer of {who} in {area} went bust owing months of invoices"],
+    'Buyer paid very late': ["A buyer of {who} in {area} stopped paying for six months"],
+    'Overseas buyer defaulted': ["An overseas buyer never paid {who} for a shipment from {area}"]
   };
   const FLOOD = ["Floodwater reached {who}'s {item} in {area}", "{who}'s {item} was caught in floodwater in {area}"];
 

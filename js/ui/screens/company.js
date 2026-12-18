@@ -22,6 +22,7 @@
           <ul class="checklist small">
             <li class="${st.level >= p.level ? 'done' : ''}">Company level ${p.level}</li>
             ${p.needs ? `<li class="${IT.districts.canSell(st, p.key) ? 'done' : ''}">A branch in ${F.esc(IT.districts.needsText(p))}</li>` : ''}
+            ${p.needsProduct ? `<li class="${p.needsProduct.some(k => P.isUnlocked(st, k)) ? 'done' : ''}">Sold alongside ${F.esc(p.needsProduct.map(k => IT.products.get(k).name).join(' or '))}</li>` : ''}
             <li class="${st.cash >= p.licenceFee ? 'done' : ''}">Licence fee ${F.rm(p.licenceFee)}</li>
             <li class="${cap - p.licenceFee >= p.minCapital ? 'done' : ''}">Capital after fee at least ${F.rm(p.minCapital)} <span class="muted">(you: ${F.rm(cap - p.licenceFee)})</span></li>
           </ul>
