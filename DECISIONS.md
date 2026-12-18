@@ -110,6 +110,14 @@ Choices made where the handover left room. Each one is easy to change.
 - **Career length 40 years**, with rank thresholds scaled up (Legendary CEO 5,600 points, Respected 4,400, Steady hand 3,100).
 - **Board goals** that turn levels into targets are left for iteration 24, as the handover says.
 
+## Owner's choices for Batch F (December 2026)
+The owner found the game "still very corporate-y with blocks of text" and asked for a more graphic look. Mock-ups are in `mockups/batch-f/`.
+- **The map panel slides in from the right** (chosen over a strip from the bottom): a satellite-style painted map of Johor ("Johor from above") with forest-green land, deep-blue sea and drifting clouds, a live claims list under it, and a handle on the right edge so it can be opened from any screen. It is drawn in code, not from satellite photos, so the game still works offline.
+- **Breaking news in the bright, flat comic style** (chosen over ink-drawn editorial cartoons): thick outlines, comic-book dots, speech bubbles. It plays as in the demos:
+  - a red BREAKING NEWS ribbon for shocks, or a green GOOD NEWS ribbon for big wins;
+  - a cartoon with the headline and a "What it means for you" box;
+  - "See it on the map" for shocks, then a thumbnail in the news ticker.
+
 ## More luck (iteration 27)
 - **Three kinds of luck, as the owner chose:** the market's mood (price cycle), claim cost jumps, and good and bad years per product. All three are drawn each January from the game's own dice, so replays stay exact.
 - **Soft −5%, hard +7%.** At −7% the soft market added busts without teaching more. The mood moves one point a month so it is never a sudden cliff.
