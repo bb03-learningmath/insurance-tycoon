@@ -1,0 +1,51 @@
+/* =====================================================================
+   HEADLESS SIMULATION
+   Plays many complete games with the bot, no screens, and reports:
+   how often the company goes bust, how fast levels are reached, and any
+   bug flags. Use it after changing js/config.js.
+     node tools/simulate.js --games 200 --years 20 [--style sensible|reckless|hold] [--seed 1]
+   ===================================================================== */
+'use strict';
+const { load } = require('./load-engine');
+const IT = load();
+
+function arg(name, d) { const i = process.argv.indexOf('--' + name); return i > 0 ? process.argv[i + 1] : d; }
+const GAMES = Number(arg('games', 200)), YEARS = Number(arg('years', 20)), STYLE = arg('style', 'sensible');
+const SEED0 = Number(arg('seed', 1));
+const quiet = process.argv.includes('--quiet');
+
+const t0 = Date.now();
+let bust = 0; const bustYears = [], levelMonths = {}, unlockMonths = {}, flags = {}, finalLevels = [], finalCapital = [], crs = [], grades = {};
+const flagExamples = [];
+for (let g = 0; g < GAMES; g++) {
+  const s = IT.game.newGame({ seed: SEED0 * 100000 + g });
+  let lastLevel = 1;
+  while (s.t < YEARS * 12 && !s.flags.gameOver) {
+    if (s.t % 3 === 0) { IT.bot.adjustPrices(s, STYLE); IT.bot.planActions(s, STYLE); }
+    const r = IT.turn.playMonth(s);
+    if (s.level > lastLevel) { for (let l = lastLevel + 1; l <= s.level; l++) (levelMonths[l] = levelMonths[l] || []).push(s.t); lastLevel = s.level; }
+    r.flags.forEach(f => { flags[f.code] = (flags[f.code] || 0) + 1; if (flagExamples.length < 10) flagExamples.push('game ' + g + ' ' + IT.reports.monthLabel(f.t) + ': ' + f.msg); });
+    if (r.year) { crs.push(r.year.cr); grades[r.year.grade.letter] = (grades[r.year.grade.letter] || 0) + 1; }
+  }
+  Object.keys(s.products).forEach(k => { const u = s.products[k].unlockedAt; if (s.products[k].active && u > 0) (unlockMonths[k] = unlockMonths[k] || []).push(u); });
+  if (s.flags.gameOver) { bust++; bustYears.push(s.flags.gameOverAt / 12); }
+  finalLevels.push(s.level); finalCapital.push(s.cash - s.finance.reserves);
+}
+const ms = Date.now() - t0;
+const med = a => { if (!a.length) return NaN; const b = a.slice().sort((x, y) => x - y); return b[Math.floor(b.length / 2)]; };
+const yrs = m => isNaN(m) ? '  -  ' : (m / 12).toFixed(1).padStart(5);
+const out = [];
+out.push(`Games: ${GAMES} x ${YEARS} years, bot style "${STYLE}", ${ms} ms (${(ms / GAMES).toFixed(0)} ms/game)`);
+out.push(`Went bust: ${bust} (${(100 * bust / GAMES).toFixed(1)}%)` + (bust ? `, median year ${med(bustYears).toFixed(1)}` : ''));
+out.push(`Final level: median ${med(finalLevels)}, min ${Math.min(...finalLevels)}, max ${Math.max(...finalLevels)}`);
+out.push(`Final capital: median RM ${(med(finalCapital) / 1e6).toFixed(1)}m`);
+out.push(`Yearly combined ratio: median ${(med(crs) * 100).toFixed(1)}%   grades: ${JSON.stringify(grades)}`);
+out.push('Level reached (games reaching it / median year):');
+for (let l = 2; l <= IT.CONFIG.levelThresholds.length; l++) { const a = levelMonths[l] || []; out.push(`  L${String(l).padStart(2)}: ${String(a.length).padStart(4)} games  ${yrs(med(a))} yrs`); }
+out.push('Product bought (games / median year):');
+IT.CONFIG.products.forEach(p => { if (p.key === 'car') return; const a = unlockMonths[p.key] || []; out.push(`  ${p.short.padEnd(18)} ${String(a.length).padStart(4)}  ${yrs(med(a))} yrs`); });
+const fl = Object.keys(flags);
+out.push('Bug flags: ' + (fl.length ? JSON.stringify(flags) : 'none'));
+flagExamples.forEach(e => out.push('   ' + e));
+console.log(out.join('\n'));
+process.exitCode = fl.length ? 1 : 0;

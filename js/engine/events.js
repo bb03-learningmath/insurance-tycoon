@@ -1,0 +1,84 @@
+/* =====================================================================
+   EVENTS - shocks and news
+   Analogy: weather for the business. Most months are calm; sometimes a
+   storm (flood, fraud ring, cost spike) makes claims jump for a while.
+   An active event multiplies claim frequency/size for the products it
+   touches until it ends.
+   ===================================================================== */
+(function (IT) {
+  'use strict';
+  const C = () => IT.CONFIG, P = () => IT.products, R = () => IT.rng;
+
+  function def(id) { return C().events.find(e => e.id === id); }
+
+  function isRelevant(state, e) {
+    if (!e.needs) return true;
+    return e.needs.some(k => P().isUnlocked(state, k));
+  }
+
+  function start(state, id) {
+    const e = def(id);
+    if (!e) throw new Error('Unknown event ' + id);
+    const ev = { uid: state.events.nextUid++, id, start: state.t, end: state.t + e.duration - 1, gross: 0, recovered: 0 };
+    state.events.active.push(ev);
+    state.events.log.push({ uid: ev.uid, id, t: state.t });
+    if (state.events.log.length > 60) state.events.log.shift();
+    addNews(state, e.headline, 'shock');
+    // Some events bring a single huge claim with them (e.g. site collapse)
+    (e.bigClaims || []).forEach(b => {
+      if (!P().isUnlocked(state, b.product)) return;
+      const pr = state.products[b.product];
+      const si = R().int(state, pr.segments.length);
+      IT.claims.create(state, b.product, si, b.amount * state.market[b.product].claimIndex, { eventUid: ev.uid, cause: e.cause, fraud: false });
+    });
+    return ev;
+  }
+
+  // Roll for at most one new shock this month
+  function roll(state) {
+    const month = state.t % 12, started = [];
+    for (const e of C().events) {
+      if (!isRelevant(state, e)) continue;
+      if (state.events.active.some(a => a.id === e.id)) continue;
+      // cooldown: e.g. at most one big flood per monsoon season
+      const cd = e.cooldownMonths || 0;
+      if (cd && state.events.log.some(l => l.id === e.id && state.t - l.t < cd)) continue;
+      const p = (e.months && e.months.includes(month)) ? (e.inSeasonProb || e.prob) : e.prob;
+      if (R().next(state) < p) { started.push(start(state, e.id)); break; }
+    }
+    return started;
+  }
+
+  // Combined effect of all active events on one product
+  function effectFor(state, key) {
+    const out = { freq: 1, sev: 1, fraudShare: 0, eventUid: 0, cause: null, flood: false };
+    for (const a of state.events.active) {
+      if (a.end < state.t) continue;
+      const e = def(a.id), fx = e.effects[key];
+      if (!fx) continue;
+      out.freq *= fx.freq; out.sev *= fx.sev;
+      out.fraudShare = Math.max(out.fraudShare, e.fraudShare || 0);
+      if (!out.eventUid && e.cause) { out.eventUid = a.uid; out.cause = e.cause; out.flood = !!e.flood; }
+    }
+    return out;
+  }
+
+  function expire(state) {
+    state.events.active = state.events.active.filter(a => a.end > state.t);
+  }
+
+  function addNews(state, text, kind) {
+    state.news.push({ t: state.t, text, kind: kind || 'flavour' });
+    if (state.news.length > 40) state.news.shift();
+  }
+
+  function flavour(state) {
+    if (R().next(state) < 0.6) addNews(state, R().pick(state, C().flavourNews), 'flavour');
+    // seasonal hints
+    const m = state.t % 12, yi = Math.floor(state.t / 12);
+    if ((m + 1) % 12 === P().rayaMonth(yi)) addNews(state, 'Hari Raya next month: balik kampung traffic and travel expected to surge', 'season');
+    if (m === 9) addNews(state, 'Meteorological department warns northeast monsoon season is near', 'season');
+  }
+
+  IT.events = { def, start, roll, effectFor, expire, addNews, flavour, isRelevant };
+})(globalThis.IT = globalThis.IT || {});

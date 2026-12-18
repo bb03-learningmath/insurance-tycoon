@@ -1,0 +1,142 @@
+/* =====================================================================
+   GAME - the public "buttons" of the engine
+   The UI, the simulator and the tests only talk to the engine through
+   these functions. Developer actions always stamp the save as a dev run.
+   ===================================================================== */
+(function (IT) {
+  'use strict';
+  const C = () => IT.CONFIG, P = () => IT.products;
+
+  function newGame(opts) {
+    opts = opts || {};
+    const seed = opts.seed != null ? (typeof opts.seed === 'number' ? opts.seed >>> 0 : IT.rng.seedFrom(opts.seed)) : (Date.now() ^ (Math.random() * 1e9)) >>> 0;
+    const state = {
+      meta: { version: IT.save.VERSION, seed, createdAt: new Date().toISOString(), companyName: opts.companyName || C().start.companyName,
+        dev: false, devActions: [], ironman: !!opts.ironman },
+      rng: seed, t: 0,
+      cash: C().start.cash, cp: 0, level: 1, satisfaction: C().satisfaction.start, reinsurance: 'none',
+      finance: { reserves: 0, caseReserves: 0, ibnr: 0, reserveMargin: 0, oneOffThisMonth: 0 },
+      market: {}, products: {},
+      claims: { nextId: 1, open: [], closed: [] },
+      events: { nextUid: 1, active: [], log: [] },
+      history: { months: [], quarters: [], years: [] },
+      inbox: [], news: [], checks: [], tipsSeen: {},
+      flags: { gameOver: false, gameOverReason: '', negCapitalQuarters: 0 }
+    };
+    P().list().forEach(p => {
+      state.market[p.key] = { priceIndex: 1, claimIndex: 1 };
+      state.products[p.key] = {
+        active: false, unlockedAt: null,
+        segments: p.segments.map(() => ({ price: 0, counts: new Array(12).fill(0), prices: new Array(12).fill(0),
+          joined: 0, left: 0, renewed: 0, due: 0, joinedTotal: 0, leftTotal: 0, hist: { prem: [], claims: [] } }))
+      };
+      state.products[p.key].segments.forEach((seg, si) => { seg.price = P().marketPrice(state, p.key, si); seg.prices.fill(seg.price); });
+    });
+    // Starting book: private car customers spread across the 12 renewal months
+    const car = state.products.car; car.active = true; car.unlockedAt = 0;
+    P().get('car').segments.forEach((sd, si) => {
+      const n = Math.round(C().start.carPolicies * sd.share);
+      for (let m = 0; m < 12; m++) car.segments[si].counts[m] = Math.floor(n / 12) + (m < n % 12 ? 1 : 0);
+    });
+    IT.events.addNews(state, 'Welcome to Johor Bahru: ' + state.meta.companyName + ' opens for business', 'season');
+    state.inbox.push({ t: 0, kind: 'welcome', title: 'Welcome, CEO', tip: 'welcome' });
+    return state;
+  }
+
+  // ---- replay support: remember the state at the start of each quarter ----
+  let quarterSnapshot = null;
+
+  function playMonth(state) {
+    if (state.t % 3 === 0) quarterSnapshot = { t: state.t, text: IT.save.serialize(state) };
+    return IT.turn.playMonth(state);
+  }
+
+  // Play until the end of the current quarter
+  function playQuarter(state) {
+    const reports = [];
+    do { reports.push(playMonth(state)); } while (state.t % 3 !== 0 && !state.flags.gameOver);
+    return reports;
+  }
+
+  function setPrice(state, key, si, price) {
+    const mkt = P().marketPrice(state, key, si), M = C().market;
+    const p = Math.round(Math.max(mkt * M.priceSliderMin, Math.min(mkt * M.priceSliderMax, Number(price) || mkt)));
+    state.products[key].segments[si].price = p;
+    return p;
+  }
+
+  function setReinsurance(state, id) {
+    if (!IT.reinsurance.isAvailable(state)) return false;
+    if (!C().reinsurance.options.some(o => o.id === id)) return false;
+    state.reinsurance = id; return true;
+  }
+
+  function buyLicence(state, key) { return IT.progression.unlock(state, key); }
+
+  // ---------------- developer tools ----------------
+  function markDev(state, action) {
+    state.meta.dev = true;
+    state.meta.devActions.push({ t: state.t, action });
+    if (state.meta.devActions.length > 100) state.meta.devActions.shift();
+  }
+
+  // Autopilot: keep prices, nudge them sensibly each quarter, stop when something big happens.
+  function fastForward(state, quarters, opts) {
+    opts = opts || {};
+    if (!opts.noMark) markDev(state, 'fast-forward ' + quarters + ' quarters');
+    const log = { quartersPlayed: 0, stopReason: null, months: [], quarters: [], events: [], levelUps: [], letters: [], startT: state.t };
+    const stopOn = opts.stopOn || { event: true, level: true, gameOver: true };
+    for (let q = 0; q < quarters; q++) {
+      IT.bot.adjustPrices(state, opts.style || 'sensible');
+      if (opts.planActions) IT.bot.planActions(state, opts.style);
+      let stop = null;
+      do {
+        const r = playMonth(state);
+        log.months.push(r.record);
+        if (r.quarter) log.quarters.push(r.quarter);
+        r.events.forEach(e => log.events.push({ t: r.t, id: e.id }));
+        r.letters.forEach(l => log.letters.push(l));
+        if (r.level) log.levelUps.push(r.level);
+        if (r.gameOver && stopOn.gameOver) stop = 'gameover';
+        else if (r.events.length && stopOn.event) stop = 'event';
+        else if (r.level && stopOn.level) stop = 'level';
+        if (stop || state.flags.gameOver) break;
+      } while (state.t % 3 !== 0);
+      if (state.t % 3 === 0) log.quartersPlayed++;
+      if (stop || state.flags.gameOver) { log.stopReason = stop || 'gameover'; break; }
+    }
+    return log;
+  }
+
+  function replayQuarter(state) {
+    if (!quarterSnapshot) return null;
+    const target = state.t;
+    const replay = IT.save.deserialize(quarterSnapshot.text);
+    markDev(replay, 'replayed quarter from ' + IT.reports.monthLabel(quarterSnapshot.t));
+    const reports = [];
+    while (replay.t < target && !replay.flags.gameOver) reports.push(IT.turn.playMonth(replay));
+    return { state: replay, reports, from: quarterSnapshot.t };
+  }
+
+  const dev = {
+    setLevel(state, level) {
+      level = Math.max(1, Math.min(C().levelThresholds.length, level | 0));
+      state.level = level; state.cp = Math.max(state.cp, C().levelThresholds[level - 1]);
+      markDev(state, 'set level ' + level);
+    },
+    setCash(state, cash) { state.cash = Number(cash); markDev(state, 'set cash ' + cash); IT.reserves.recompute(state); },
+    setReserveMargin(state, margin) { state.finance.reserveMargin = Math.max(0, Number(margin)); IT.reserves.recompute(state); markDev(state, 'set extra reserves ' + margin); },
+    unlock(state, key) { IT.progression.unlock(state, key, true); markDev(state, 'unlock ' + key); },
+    triggerEvent(state, id) { IT.events.start(state, id); markDev(state, 'trigger ' + id); },
+    jumpTo(state, t) {
+      markDev(state, 'jump to ' + IT.reports.monthLabel(t));
+      while (state.t < t && !state.flags.gameOver) {
+        if (state.t % 3 === 0) IT.bot.adjustPrices(state, 'sensible');
+        playMonth(state);
+      }
+    }
+  };
+
+  IT.game = { newGame, playMonth, playQuarter, setPrice, setReinsurance, buyLicence, fastForward, replayQuarter, markDev, dev,
+    hasReplay: () => !!quarterSnapshot, clearReplay: () => { quarterSnapshot = null; } };
+})(globalThis.IT = globalThis.IT || {});

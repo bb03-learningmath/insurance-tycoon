@@ -1,0 +1,387 @@
+/* =====================================================================
+   INSURANCE TYCOON - CONFIG
+   ---------------------------------------------------------------------
+   Every number you might want to tweak for balance lives here.
+   Nothing in this file is real market data. Every made-up number is
+   marked ASSUMED. Change a number, reload the page, and the game uses it.
+
+   After changing numbers, regenerate the preset saves:
+       node tools/make-presets.js
+   and check balance with:
+       node tools/simulate.js --games 200 --years 20
+   ===================================================================== */
+(function (IT) {
+  'use strict';
+
+  IT.CONFIG = {
+    version: 1,
+
+    /* ---------- Company start ---------- */
+    start: {
+      year: 2027,                 // calendar year shown for month 1 (fictional timeline)
+      cash: 6000000,              // ASSUMED starting cash, RM
+      companyName: 'Tebrau General Insurance Berhad', // fictional company
+      carPolicies: 3000           // ASSUMED starting private car book
+    },
+
+    /* ---------- Expenses (all RM, ASSUMED) ---------- */
+    expenses: {
+      staffBasePerMonth: 30000,       // core team: CEO, finance, underwriter
+      staffPerPolicyPerMonth: 2.2,    // more customers, more staff
+      rentBasePerMonth: 15000,        // office in JB
+      perProductLinePerMonth: 6000,   // each product line needs specialists
+      claimHandlingPerClaim: 120      // admin cost of handling one claim
+    },
+
+    /* ---------- Claims handling capacity ---------- */
+    claimsDesk: {
+      baseCapacityPerMonth: 40,        // ASSUMED claims a minimum team can process monthly
+      capacityHeadroom: 1.4,           // ASSUMED team is staffed for 140% of a normal month's claims
+      fraudInvestigateChance: 0.75,    // ASSUMED share of fraud claims flagged
+      fraudRejectChance: 0.85,         // ASSUMED share of flagged fraud that is rejected
+      randomInvestigateChance: 0.04,   // ASSUMED honest claims checked anyway
+      investigationExtraMonths: 2,
+      estimateNoise: 0.25              // ASSUMED how wrong a claim estimate can be (cv)
+    },
+
+    /* ---------- Customer satisfaction ---------- */
+    satisfaction: {
+      start: 75,
+      target: 85,                // satisfaction drifts towards this when claims are paid on time
+      delayPenalty: 25,          // points lost per extra "normal settlement time" of delay
+      smoothing: 0.25,           // how fast satisfaction moves each month
+      retentionEffect: 0.10,     // +/-10% retention swing between 0 and 100 satisfaction
+      newBusinessEffect: 0.30    // +/-30% new customers swing
+    },
+
+    /* ---------- Market ---------- */
+    market: {
+      reachPerLevel: 0.12,       // ASSUMED: each level makes you better known (+12% new customers)
+      maxRetention: 0.97,
+      priceSliderMin: 0.5,       // slider range as a multiple of market price
+      priceSliderMax: 2.0
+    },
+
+    /* ---------- Solvency and regulator (fictional) ---------- */
+    regulator: {
+      name: 'Lembaga Penyeliaan Insurans',   // fictional regulator
+      short: 'LPI',
+      capitalFloor: 2000000,      // ASSUMED minimum required capital, RM
+      premiumCharge: 0.20,        // ASSUMED required capital = 20% of yearly premium...
+      reserveCharge: 0.15,        // ...plus 15% of claim reserves
+      amberRatio: 1.5,            // below 150% solvency: warning letter
+      redRatio: 1.2,              // below 120%: formal letter
+      breachRatio: 1.0,           // below 100%: breach (cannot buy new licences)
+      quartersNegativeCapitalToClose: 2  // capital below zero this many quarter-ends -> licence revoked
+    },
+
+    /* ---------- Reinsurance (unlocks at level 5) ---------- */
+    reinsurance: {
+      unlockLevel: 5,
+      options: [
+        { id: 'none',   name: 'No reinsurance', retention: 0, limit: 0, share: 0, catRetention: 0, catLimit: 0, rate: 0 },
+        // ASSUMED: per claim, the reinsurer pays share x (claim - retention), up to limit.
+        // For a disaster (flood etc.) it also pays share x (event total - catRetention), up to catLimit.
+        { id: 'basic',  name: 'Basic cover',  retention: 250000, limit: 5000000,  share: 0.9, catRetention: 3000000, catLimit: 20000000, rate: 0.035 },
+        { id: 'strong', name: 'Strong cover', retention: 100000, limit: 10000000, share: 0.9, catRetention: 1500000, catLimit: 40000000, rate: 0.065 }
+      ]
+    },
+
+    /* ---------- Company Points and levels ---------- */
+    points: {
+      surviveQuarter: 10,
+      surviveYear: 30,
+      profitableQuarter: 20,       // combined ratio < 100%
+      veryProfitableQuarter: 10,   // extra if combined ratio < 90%
+      profitableGrowth: 15,        // customers grew >= growthThreshold AND profitable
+      growthThreshold: 0.02,
+      recklessGrowthPenalty: -15,  // grew > 10% while combined ratio > 110%
+      fastClaims: 10,              // satisfaction >= 70
+      fastClaimsSatisfaction: 70,
+      solvencyStrongYear: 30,      // year-end solvency >= 200%
+      solvencyOkYear: 15,          // year-end solvency >= 150%
+      lossQuarterPenalty: -10      // combined ratio > 115%
+    },
+    // CP needed to REACH each level (index 0 = level 1)
+    levelThresholds: [0, 90, 220, 400, 620, 880, 1180, 1520, 1900, 2320, 2780, 3280],
+
+    /* ---------- Seasons (Malaysia flavour) ---------- */
+    seasons: {
+      monsoonMonths: [10, 11, 0],   // Nov, Dec, Jan (0 = Jan)
+      cnyMonth: 1,                  // Chinese New Year, roughly Feb (simplified)
+      rayaStartMonth: 2,            // Hari Raya Aidilfitri ~March in 2027...
+      rayaDriftDaysPerYear: 11,     // ...and moves ~11 days earlier each year
+      schoolHolidayMonths: [5, 11]  // Jun, Dec
+    },
+
+    /* ---------- Johor areas (all fictional weights) ---------- */
+    areas: [
+      // name, x/y on the stylised map (0-100), weight = share of customers, flood = flood proneness 0-1
+      { name: 'JB City Centre',  x: 52, y: 78, weight: 1.2, flood: 0.5 },
+      { name: 'Larkin',          x: 47, y: 68, weight: 0.8, flood: 0.4 },
+      { name: 'Tampoi',          x: 40, y: 70, weight: 0.8, flood: 0.5 },
+      { name: 'Skudai',          x: 32, y: 58, weight: 1.1, flood: 0.4 },
+      { name: 'Iskandar Puteri', x: 20, y: 76, weight: 1.0, flood: 0.3 },
+      { name: 'Gelang Patah',    x: 10, y: 70, weight: 0.5, flood: 0.3 },
+      { name: 'Kulai',           x: 30, y: 25, weight: 0.8, flood: 0.6 },
+      { name: 'Senai',           x: 34, y: 40, weight: 0.5, flood: 0.4 },
+      { name: 'Tebrau',          x: 60, y: 60, weight: 0.9, flood: 0.5 },
+      { name: 'Ulu Tiram',       x: 72, y: 42, weight: 0.6, flood: 0.8 },
+      { name: 'Masai',           x: 76, y: 66, weight: 0.7, flood: 0.7 },
+      { name: 'Pasir Gudang',    x: 86, y: 74, weight: 0.8, flood: 0.6 },
+      { name: 'Permas Jaya',     x: 68, y: 76, weight: 0.6, flood: 0.6 },
+      { name: 'Kempas',          x: 44, y: 60, weight: 0.6, flood: 0.5 }
+    ],
+
+    /* ---------- Products ----------
+       freq      = ASSUMED claims per policy per year (before segment risk)
+       sev       = ASSUMED claim size: most claims lognormal around `mean` (cv = spread);
+                   with chance `largeProb` a claim is large: at least `largeMin`, heavy-tailed (Pareto alpha)
+       marketLossRatio = ASSUMED the share of premium competitors expect to pay out in claims.
+                   The market price is worked out from this, so changing freq/sev keeps prices sensible.
+       settleMonths = ASSUMED average months from report to payment
+       reportLagMonths = ASSUMED average months from accident to the claim being reported (long tail)
+       elasticity = how strongly customers react to price (higher = more price-sensitive)
+       retention  = ASSUMED share renewing each year at market price
+       newPerMonth = ASSUMED new customers per month at market price, level 1
+       unit       = what one "policy" means
+    */
+    products: [
+      {
+        key: 'car', name: 'Private car (comprehensive)', short: 'Car', level: 1, licenceFee: 0, minCapital: 0,
+        unit: 'car', freq: 0.12,
+        sev: { mean: 4500, cv: 1.0, largeProb: 0.02, largeMin: 40000, alpha: 2.5, cap: 600000 },
+        marketLossRatio: 0.67, marketInflation: 0.03, claimInflation: 0.035,
+        settleMonths: 2, reportLagMonths: 0, elasticity: 2.5, retention: 0.85, newPerMonth: 95,
+        commission: 0.10, fraudRate: 0.02,
+        seasonality: { monsoon: 1.25, raya: 1.15, cny: 1.1, school: 1.05 },
+        segments: [
+          { name: 'Young drivers (under 26)', risk: 1.6, share: 0.25 },
+          { name: 'Family drivers', risk: 1.0, share: 0.5 },
+          { name: 'Experienced drivers (50+)', risk: 0.8, share: 0.25 }
+        ],
+        items: ['Compact hatchback', 'Sedan', 'MPV', 'SUV', 'Pickup'],
+        causes: ['Collision', 'Collision', 'Collision', 'Windscreen', 'Theft', 'Fire']
+      },
+      {
+        key: 'moto', name: 'Motorcycle', short: 'Motorcycle', level: 2, licenceFee: 150000, minCapital: 4000000,
+        unit: 'motorcycle', freq: 0.20,
+        sev: { mean: 900, cv: 1.5, largeProb: 0.012, largeMin: 25000, alpha: 2.3, cap: 400000 },
+        marketLossRatio: 0.69, marketInflation: 0.03, claimInflation: 0.04,
+        settleMonths: 3, reportLagMonths: 0, elasticity: 3.0, retention: 0.80, newPerMonth: 180,
+        commission: 0.10, fraudRate: 0.03,
+        seasonality: { monsoon: 1.3, raya: 1.2, cny: 1.05, school: 1.0 },
+        segments: [
+          { name: 'Delivery riders', risk: 1.7, share: 0.3 },
+          { name: 'Commuters', risk: 1.0, share: 0.5 },
+          { name: 'Weekend riders', risk: 0.7, share: 0.2 }
+        ],
+        items: ['Kapcai 110cc', 'Scooter', 'Sport bike 250cc', 'Delivery bike'],
+        causes: ['Collision', 'Collision', 'Rider injury', 'Theft', 'Skid']
+      },
+      {
+        key: 'tpo', name: 'Third-party-only car cover', short: 'Third-party car', level: 3, licenceFee: 200000, minCapital: 5500000,
+        unit: 'car', freq: 0.05,
+        sev: { mean: 3000, cv: 1.2, largeProb: 0.02, largeMin: 50000, alpha: 2.2, cap: 1500000 },
+        marketLossRatio: 0.69, marketInflation: 0.03, claimInflation: 0.04,
+        settleMonths: 5, reportLagMonths: 1, elasticity: 4.0, retention: 0.78, newPerMonth: 120,
+        commission: 0.08, fraudRate: 0.04,
+        seasonality: { monsoon: 1.1, raya: 1.2, cny: 1.1, school: 1.05 },
+        segments: [
+          { name: 'Older cars (10+ years)', risk: 1.2, share: 0.6 },
+          { name: 'Budget drivers', risk: 1.0, share: 0.4 }
+        ],
+        items: ['Older sedan', 'Older hatchback', 'Older MPV'],
+        causes: ['Third-party vehicle damage', 'Third-party injury', 'Property damage']
+      },
+      {
+        key: 'fleet', name: 'Commercial vehicles and fleets', short: 'Fleets', level: 4, licenceFee: 400000, minCapital: 6500000,
+        unit: 'fleet', freq: 1.5,
+        sev: { mean: 8000, cv: 1.1, largeProb: 0.03, largeMin: 80000, alpha: 2.0, cap: 3000000 },
+        marketLossRatio: 0.70, marketInflation: 0.03, claimInflation: 0.04,
+        settleMonths: 3, reportLagMonths: 0, elasticity: 1.8, retention: 0.88, newPerMonth: 7,
+        commission: 0.12, fraudRate: 0.02,
+        seasonality: { monsoon: 1.3, raya: 1.1, cny: 1.05, school: 1.0 },
+        segments: [
+          { name: 'Logistics fleets', risk: 1.3, share: 0.5 },
+          { name: 'Company car fleets', risk: 0.9, share: 0.5 }
+        ],
+        items: ['Lorry', 'Van', 'Prime mover', 'Company sedan'],
+        causes: ['Collision', 'Cargo-vehicle accident', 'Third-party injury', 'Theft']
+      },
+      {
+        key: 'pa', name: 'Personal accident', short: 'Personal accident', level: 6, licenceFee: 300000, minCapital: 11000000,
+        unit: 'person', freq: 0.03,
+        sev: { mean: 5000, cv: 0.8, largeProb: 0.05, largeMin: 50000, alpha: 3.0, cap: 500000 },
+        marketLossRatio: 0.57, marketInflation: 0.02, claimInflation: 0.03,
+        settleMonths: 2, reportLagMonths: 0, elasticity: 2.0, retention: 0.85, newPerMonth: 160,
+        commission: 0.20, fraudRate: 0.02,
+        seasonality: { monsoon: 1.05, raya: 1.1, cny: 1.05, school: 1.1 },
+        segments: [
+          { name: 'Office workers', risk: 0.8, share: 0.6 },
+          { name: 'Manual workers', risk: 1.5, share: 0.4 }
+        ],
+        items: ['Individual plan', 'Family plan'],
+        causes: ['Accidental injury', 'Fracture', 'Hospitalisation', 'Permanent disability']
+      },
+      {
+        key: 'home', name: 'Householder / fire', short: 'Home & fire', level: 7, licenceFee: 800000, minCapital: 14000000,
+        unit: 'home', freq: 0.015,
+        sev: { mean: 6000, cv: 1.0, largeProb: 0.08, largeMin: 150000, alpha: 1.8, cap: 2500000 },
+        marketLossRatio: 0.57, marketInflation: 0.03, claimInflation: 0.04,
+        settleMonths: 3, reportLagMonths: 0, elasticity: 2.0, retention: 0.88, newPerMonth: 110,
+        commission: 0.15, fraudRate: 0.02,
+        seasonality: { monsoon: 1.4, raya: 1.0, cny: 1.15, school: 1.0 },
+        segments: [
+          { name: 'Landed houses', risk: 1.2, share: 0.5 },
+          { name: 'Condominiums', risk: 0.7, share: 0.5 }
+        ],
+        items: ['Terrace house', 'Semi-D', 'Condominium', 'Shophouse'],
+        causes: ['Fire', 'Burst pipe', 'Burglary', 'Storm damage', 'Electrical fire']
+      },
+      {
+        key: 'travel', name: 'Travel', short: 'Travel', level: 8, licenceFee: 400000, minCapital: 16000000,
+        unit: 'traveller (annual)', freq: 0.05,
+        sev: { mean: 1500, cv: 1.2, largeProb: 0.01, largeMin: 50000, alpha: 2.5, cap: 1000000 },
+        marketLossRatio: 0.57, marketInflation: 0.03, claimInflation: 0.05,
+        settleMonths: 2, reportLagMonths: 0, elasticity: 3.0, retention: 0.70, newPerMonth: 220,
+        commission: 0.25, fraudRate: 0.03,
+        // travel is strongly seasonal: both sales and claims spike in holidays
+        seasonality: { monsoon: 1.0, raya: 1.8, cny: 1.7, school: 1.6 },
+        salesSeasonal: true,
+        segments: [
+          { name: 'Families', risk: 1.0, share: 0.5 },
+          { name: 'Business travellers', risk: 0.8, share: 0.3 },
+          { name: 'Seniors', risk: 1.8, share: 0.2 }
+        ],
+        items: ['Asia trip', 'Worldwide trip', 'Umrah trip', 'Singapore day trips'],
+        causes: ['Flight delay', 'Lost baggage', 'Overseas medical', 'Trip cancellation']
+      },
+      {
+        key: 'health', name: 'Health / medical card', short: 'Medical card', level: 9, licenceFee: 1200000, minCapital: 20000000,
+        unit: 'member', freq: 0.25,
+        sev: { mean: 3500, cv: 1.0, largeProb: 0.03, largeMin: 60000, alpha: 2.5, cap: 1500000 },
+        // medical inflation: costs climb faster than the market raises prices
+        marketLossRatio: 0.77, marketInflation: 0.07, claimInflation: 0.10,
+        settleMonths: 1, reportLagMonths: 1, elasticity: 1.6, retention: 0.88, newPerMonth: 90,
+        commission: 0.12, fraudRate: 0.03,
+        seasonality: { monsoon: 1.15, raya: 1.0, cny: 1.0, school: 1.0 },
+        segments: [
+          { name: 'Young adults', risk: 0.6, share: 0.4 },
+          { name: 'Families', risk: 1.0, share: 0.4 },
+          { name: 'Over 55', risk: 2.0, share: 0.2 }
+        ],
+        items: ['Basic medical card', 'Premium medical card'],
+        causes: ['Hospital admission', 'Surgery', 'Dengue treatment', 'Outpatient cancer care']
+      },
+      {
+        key: 'marine', name: 'Marine cargo (port of Johor)', short: 'Marine cargo', level: 10, licenceFee: 1500000, minCapital: 25000000,
+        unit: 'shipper', freq: 0.2,
+        sev: { mean: 20000, cv: 1.2, largeProb: 0.1, largeMin: 300000, alpha: 1.6, cap: 8000000 },
+        marketLossRatio: 0.62, marketInflation: 0.03, claimInflation: 0.03,
+        settleMonths: 4, reportLagMonths: 1, elasticity: 1.5, retention: 0.85, newPerMonth: 6,
+        commission: 0.12, fraudRate: 0.02,
+        seasonality: { monsoon: 1.4, raya: 1.0, cny: 1.0, school: 1.0 },
+        segments: [
+          { name: 'Electronics exporters', risk: 1.2, share: 0.4 },
+          { name: 'Palm oil & commodities', risk: 0.9, share: 0.6 }
+        ],
+        items: ['Container cargo', 'Bulk cargo', 'Tanker cargo'],
+        causes: ['Cargo damage', 'Container lost', 'Water damage', 'Theft at port']
+      },
+      {
+        key: 'eng', name: 'Engineering / construction', short: 'Engineering', level: 11, licenceFee: 2000000, minCapital: 30000000,
+        unit: 'project', freq: 0.3,
+        sev: { mean: 30000, cv: 1.3, largeProb: 0.08, largeMin: 500000, alpha: 1.7, cap: 12000000 },
+        marketLossRatio: 0.62, marketInflation: 0.03, claimInflation: 0.04,
+        settleMonths: 18, reportLagMonths: 6, elasticity: 1.5, retention: 0.6, newPerMonth: 4,
+        commission: 0.10, fraudRate: 0.01,
+        seasonality: { monsoon: 1.3, raya: 1.0, cny: 1.0, school: 1.0 },
+        segments: [
+          { name: 'Residential projects', risk: 0.9, share: 0.6 },
+          { name: 'Industrial & port works', risk: 1.3, share: 0.4 }
+        ],
+        items: ['Condo tower', 'Factory build', 'Road works', 'Port extension'],
+        causes: ['Structural collapse', 'Flood on site', 'Machinery breakdown', 'Third-party damage']
+      },
+      {
+        key: 'wc', name: "Workmen's compensation", short: "Workmen's comp", level: 12, licenceFee: 2000000, minCapital: 34000000,
+        unit: 'employer', freq: 0.8,
+        sev: { mean: 8000, cv: 1.0, largeProb: 0.04, largeMin: 150000, alpha: 2.2, cap: 2000000 },
+        marketLossRatio: 0.67, marketInflation: 0.03, claimInflation: 0.05,
+        settleMonths: 24, reportLagMonths: 3, elasticity: 1.4, retention: 0.88, newPerMonth: 8,
+        commission: 0.10, fraudRate: 0.02,
+        seasonality: { monsoon: 1.1, raya: 1.0, cny: 1.0, school: 1.0 },
+        segments: [
+          { name: 'Construction contractors', risk: 1.6, share: 0.4 },
+          { name: 'Factories', risk: 1.0, share: 0.4 },
+          { name: 'Plantations', risk: 1.2, share: 0.2 }
+        ],
+        items: ['Construction crew', 'Factory workforce', 'Estate workers'],
+        causes: ['Workplace injury', 'Fall from height', 'Machinery injury', 'Occupational illness']
+      }
+    ],
+
+    /* ---------- Shock events ----------
+       prob = ASSUMED chance per month (inSeasonProb used during the listed months)
+       effects: per product key, multiply claim frequency (freq) and size (sev) while active
+    */
+    events: [
+      {
+        id: 'flood', name: 'Monsoon flood', months: [10, 11, 0], inSeasonProb: 0.2, prob: 0.008, duration: 1, cooldownMonths: 6,
+        cause: 'Flood damage', flood: true,
+        headline: 'Flash floods hit Johor after days of heavy rain; low-lying areas under water',
+        effects: { car: { freq: 2.2, sev: 1.4 }, moto: { freq: 1.6, sev: 1.2 }, fleet: { freq: 2.0, sev: 1.3 },
+                   home: { freq: 6.0, sev: 1.4 }, eng: { freq: 2.0, sev: 1.3 }, marine: { freq: 1.5, sev: 1.2 } }
+      },
+      {
+        id: 'fraud', name: 'Motor fraud ring', prob: 0.018, duration: 3, cooldownMonths: 12, cause: 'Staged accident', fraudShare: 0.3,
+        headline: 'Police probe syndicate staging road accidents for insurance payouts in Johor',
+        effects: { car: { freq: 1.35, sev: 1.0 }, moto: { freq: 1.35, sev: 1.0 }, tpo: { freq: 1.5, sev: 1.0 } }
+      },
+      {
+        id: 'repair', name: 'Repair cost spike', prob: 0.015, duration: 6, cause: null,
+        headline: 'Spare parts shortage pushes up workshop repair bills across the state',
+        effects: { car: { freq: 1.0, sev: 1.3 }, fleet: { freq: 1.0, sev: 1.3 }, moto: { freq: 1.0, sev: 1.2 } }
+      },
+      {
+        id: 'dengue', name: 'Dengue outbreak', prob: 0.02, duration: 2, cause: 'Dengue treatment', needs: ['health', 'pa'],
+        headline: 'Dengue cases surge in Johor; hospitals report busy wards',
+        effects: { health: { freq: 1.5, sev: 1.0 }, pa: { freq: 1.2, sev: 1.0 } }
+      },
+      {
+        id: 'port', name: 'Port storm and congestion', prob: 0.02, duration: 1, cause: 'Storm damage at port', needs: ['marine'],
+        headline: 'Storm and congestion at the port leave cargo damaged and delayed',
+        effects: { marine: { freq: 3.0, sev: 1.3 } }
+      },
+      {
+        id: 'collapse', name: 'Construction site collapse', prob: 0.012, duration: 1, cause: 'Structural collapse', needs: ['eng', 'wc'],
+        headline: 'Partial collapse at a construction site; investigators on scene',
+        bigClaims: [ { product: 'eng', amount: 4000000 }, { product: 'wc', amount: 600000 } ],
+        effects: { eng: { freq: 1.2, sev: 1.0 }, wc: { freq: 1.5, sev: 1.0 } }
+      },
+      {
+        id: 'haze', name: 'Haze season', prob: 0.02, months: [5, 6, 7, 8], inSeasonProb: 0.06, duration: 2, cause: 'Respiratory illness', needs: ['health'],
+        headline: 'Haze returns; air quality index in unhealthy range',
+        effects: { health: { freq: 1.25, sev: 1.0 } }
+      }
+    ],
+
+    /* Flavour headlines with no effect, shown in the news ticker */
+    flavourNews: [
+      'Heavy rain forecast in Johor this week',
+      'Causeway traffic heavy ahead of the long weekend',
+      'New highway interchange opens near Iskandar Puteri',
+      'Used car sales steady in Johor Bahru, dealers say',
+      'Motorcycle delivery riders call for safer road lanes',
+      'Workshop association warns of rising labour costs',
+      'Property launches pick up in Tebrau corridor',
+      'Johor port handles record container volume',
+      'Balik kampung exodus expected ahead of Hari Raya',
+      'Chinese New Year travel bookings rise',
+      'School holidays: families plan trips across the region',
+      'Regulator reminds insurers to settle claims promptly',
+      'Industry group launches road safety campaign in JB'
+    ]
+  };
+})(globalThis.IT = globalThis.IT || {});

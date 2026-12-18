@@ -1,0 +1,201 @@
+/* =====================================================================
+   TURN - one month of business, step by step (the heart of the game)
+   Order matters, like a recipe:
+     1. roll for shock events, add news
+     2. customers join and leave (pricing reaction)
+     3. collect premium, pay agent commission
+     4. claims happen, get reported, get paid (or rejected)
+     5. pay running costs and reinsurance
+     6. update reserves, capital, solvency, satisfaction
+     7. at quarter-end: report, Company Points, regulator letters
+     8. at year-end: annual report and grade
+     9. automatic bug checks
+   ===================================================================== */
+(function (IT) {
+  'use strict';
+  const C = () => IT.CONFIG, P = () => IT.products;
+
+  function playMonth(state) {
+    const out = { t: state.t, events: [], quarter: null, year: null, level: null, letters: [], gameOver: false, flags: [] };
+    if (state.flags.gameOver) { out.gameOver = true; return out; }
+
+    const f = state.finance;
+    const reservesStart = f.reserves;
+    const policiesStart = P().totalPolicies(state);
+    const capitalStart = state.cash - f.reserves;
+
+    // 1. events and news
+    out.events = IT.events.roll(state);
+    IT.events.flavour(state);
+
+    // 2. customers
+    IT.market.step(state);
+
+    // 3. premium
+    const ctx = { happened: 0, reported: 0, settled: 0, rejected: 0, paidNet: 0, paidGross: 0, recovered: 0,
+      delayExcess: 0, capacity: 0, backlog: 0, byProduct: {} };
+    let premium = 0, commission = 0, joined = 0, left = 0;
+    for (const key of P().activeKeys(state)) {
+      const prod = P().get(key), pr = state.products[key];
+      let pp = 0, pol = 0;
+      pr.segments.forEach(seg => {
+        const sp = IT.market.segmentPremium(seg);
+        seg.monthPremium = sp; seg.monthClaims = 0;
+        pp += sp; pol += P().policiesIn(seg); joined += seg.joined || 0; left += seg.left || 0;
+      });
+      premium += pp; commission += pp * prod.commission;
+      ctx.byProduct[key] = { premium: pp, claims: 0, paid: 0, count: 0, policies: pol };
+    }
+
+    // 4. claims
+    IT.claims.generate(state, ctx);
+    IT.claims.report(state, ctx);
+    IT.claims.settle(state, ctx);
+
+    // 5. costs
+    const E = C().expenses, policies = P().totalPolicies(state), lines = P().activeKeys(state).length;
+    const staff = E.staffBasePerMonth + E.staffPerPolicyPerMonth * policies;
+    const rent = E.rentBasePerMonth + E.perProductLinePerMonth * lines;
+    const handling = E.claimHandlingPerClaim * ctx.reported;
+    const reCost = IT.reinsurance.monthlyCost(state, premium);
+    const expenses = commission + staff + rent + handling + reCost;
+    state.cash += premium - expenses - ctx.paidNet;
+
+    // 6. reserves, capital, satisfaction
+    IT.reserves.recompute(state);
+    const incurred = ctx.paidNet + (f.reserves - reservesStart);
+    const uw = premium - incurred - expenses;
+    const oneOff = f.oneOffThisMonth || 0;
+    const S = C().satisfaction;
+    const avgExcess = ctx.settled > 0 ? ctx.delayExcess / ctx.settled : 0;
+    const backlogShare = ctx.capacity > 0 ? ctx.backlog / ctx.capacity : 0;
+    const targetSat = Math.max(0, Math.min(100, S.target - S.delayPenalty * avgExcess - 20 * backlogShare));
+    state.satisfaction += S.smoothing * (targetSat - state.satisfaction);
+
+    const capital = IT.reserves.capital(state);
+    const required = IT.reserves.requiredCapital(state);
+    const rec = {
+      t: state.t, premium, commission, staff, rent, handling, reCost, expenses,
+      paidNet: ctx.paidNet, paidGross: ctx.paidGross, recovered: ctx.recovered, incurred, uw, oneOff,
+      profit: uw - oneOff, // capital change apart from dev edits
+      cash: state.cash, reserves: f.reserves, caseReserves: f.caseReserves, ibnr: f.ibnr,
+      capital, required, solvency: required > 0 ? capital / required : 99,
+      policiesStart, policies, joined, left,
+      happened: ctx.happened, reported: ctx.reported, settled: ctx.settled, rejected: ctx.rejected,
+      backlog: ctx.backlog, capacity: ctx.capacity, satisfaction: state.satisfaction,
+      lr: premium > 0 ? incurred / premium : 0, er: premium > 0 ? expenses / premium : 0,
+      cr: premium > 0 ? (incurred + expenses) / premium : 0,
+      capitalStart, byProduct: ctx.byProduct, events: out.events.map(e => e.id)
+    };
+    compact(rec);
+    state.history.months.push(rec);
+    // keep per-product detail only for the last 36 months (keeps saves small)
+    const old = state.history.months[state.history.months.length - 37];
+    if (old && old.byProduct) delete old.byProduct;
+    f.oneOffThisMonth = 0;
+
+    // per-segment rolling stats (last 12 months) for the pricing desk and bot
+    for (const key of P().activeKeys(state)) {
+      state.products[key].segments.forEach(seg => {
+        seg.hist.prem.push(Math.round(seg.monthPremium || 0)); seg.hist.claims.push(Math.round(seg.monthClaims || 0));
+        if (seg.hist.prem.length > 12) { seg.hist.prem.shift(); seg.hist.claims.shift(); }
+      });
+    }
+
+    // Game over: out of cash
+    if (state.cash < 0) endGame(state, out, 'Cash ran out: the company could not pay its bills and is insolvent.');
+
+    // 7. quarter-end
+    const month = state.t % 12;
+    if (month % 3 === 2 && !state.flags.gameOver) quarterEnd(state, out);
+    // 8. year-end
+    if (month === 11 && !state.flags.gameOver) yearEnd(state, out);
+
+    // markets drift: competitors' prices and claim costs rise each month
+    P().list().forEach(p => {
+      const m = state.market[p.key];
+      m.priceIndex *= Math.pow(1 + p.marketInflation, 1 / 12);
+      m.claimIndex *= Math.pow(1 + p.claimInflation, 1 / 12);
+    });
+
+    IT.events.expire(state);
+
+    // 9. automatic bug checks
+    out.flags = IT.checks.run(state, rec);
+
+    state.t++;
+    out.record = rec;
+    return out;
+  }
+
+  // Round money to whole RM and ratios to 4 decimals so saves stay small
+  function compact(obj) {
+    for (const k of Object.keys(obj)) {
+      const v = obj[k];
+      if (typeof v === 'number') obj[k] = Math.abs(v) < 50 && !Number.isInteger(v) ? Math.round(v * 10000) / 10000 : Math.round(v);
+      else if (v && typeof v === 'object' && !Array.isArray(v)) compact(v);
+    }
+    return obj;
+  }
+
+  function quarterEnd(state, out) {
+    const months = state.history.months.slice(-3);
+    const q = IT.reports.aggregate(months);
+    q.label = IT.reports.quarterLabel(state.t);
+    q.awards = IT.progression.quarterAwards(state, q);
+    let awards = q.awards.slice();
+    // regulator
+    const lvl = IT.reserves.solvencyLevel(q.solvency);
+    if (q.capital < 0) {
+      state.flags.negCapitalQuarters++;
+      if (state.flags.negCapitalQuarters >= C().regulator.quartersNegativeCapitalToClose) {
+        endGame(state, out, 'The regulator revoked your licence: capital stayed below zero for ' + state.flags.negCapitalQuarters + ' quarter-ends in a row.');
+      } else out.letters.push(IT.reports.regulatorLetter(state, 'negative', q.solvency));
+    } else {
+      state.flags.negCapitalQuarters = 0;
+      if (lvl !== 'ok') out.letters.push(IT.reports.regulatorLetter(state, lvl, q.solvency));
+    }
+    out.letters.forEach(l => state.inbox.push(l));
+    if (state.flags.gameOver) return;
+
+    const yearEnd = state.t % 12 === 11;
+    if (!yearEnd) {
+      q.levelResult = IT.progression.applyPoints(state, awards);
+      q.cpGained = q.levelResult.gained;
+      if (q.levelResult.levelUp) out.level = q.levelResult;
+    }
+    compact(q);
+    state.history.quarters.push(q);
+    out.quarter = q;
+  }
+
+  function yearEnd(state, out) {
+    const months = state.history.months.slice(-12);
+    const y = IT.reports.aggregate(months);
+    y.label = IT.reports.yearLabel(state.t);
+    const prev = state.history.years[state.history.years.length - 1];
+    y.grade = IT.reports.grade(y, prev);
+    y.awards = IT.progression.yearAwards(state, y);
+    // the Q4 quarter's points are awarded together with the year's
+    const q = out.quarter;
+    const all = (q ? q.awards : []).concat(y.awards);
+    const res = IT.progression.applyPoints(state, all);
+    if (q) { q.cpGained = res.gained; q.levelResult = res; }
+    y.cpGained = res.gained; y.levelResult = res;
+    if (res.levelUp) out.level = res;
+    y.level = state.level; y.cp = state.cp;
+    compact(y);
+    state.history.years.push(y);
+    out.year = y;
+  }
+
+  function endGame(state, out, reason) {
+    state.flags.gameOver = true;
+    state.flags.gameOverReason = reason;
+    state.flags.gameOverAt = state.t;
+    out.gameOver = true;
+    state.inbox.push({ t: state.t, kind: 'gameover', title: 'Game over', body: reason });
+  }
+
+  IT.turn = { playMonth };
+})(globalThis.IT = globalThis.IT || {});

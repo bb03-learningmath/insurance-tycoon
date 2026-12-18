@@ -1,0 +1,60 @@
+/* =====================================================================
+   BOT - simple rules a sensible manager would follow
+   Used by: fast-forward autopilot (prices only), the headless simulator
+   and the preset generator (prices + licences + reinsurance).
+   Pricing rule in plain words:
+     "Look at the claims we've seen (trusting them more when there are
+      lots), blend with what the actuary expects, and nudge the price
+      up if claims eat too much of the premium, down if we are fat."
+   ===================================================================== */
+(function (IT) {
+  'use strict';
+  const P = () => IT.products;
+
+  function segmentLossRatio(state, key, si) {
+    const prod = P().get(key), seg = state.products[key].segments[si];
+    const prem = seg.hist.prem.reduce((a, b) => a + b, 0);
+    const claims = seg.hist.claims.reduce((a, b) => a + b, 0);
+    const expected = P().expectedClaimCost(state, key, si) / Math.max(1, seg.price);
+    const expectedCount = P().policiesIn(seg) * prod.freq * prod.segments[si].risk * seg.hist.prem.length / 12;
+    const w = prem > 0 ? Math.min(0.7, Math.sqrt(expectedCount / 400)) : 0;
+    const observed = prem > 0 ? claims / prem : expected;
+    return { blended: w * observed + (1 - w) * expected, observed, expected, weight: w };
+  }
+
+  function adjustPrices(state, style) {
+    style = style || 'sensible';
+    for (const key of P().activeKeys(state)) {
+      const prod = P().get(key);
+      state.products[key].segments.forEach((seg, si) => {
+        const mkt = P().marketPrice(state, key, si);
+        if (style === 'reckless') { seg.price = Math.round(mkt * 0.72); return; }
+        if (style === 'hold') return;
+        const lr = segmentLossRatio(state, key, si).blended;
+        const target = prod.marketLossRatio;
+        let price = seg.price;
+        if (lr > target * 1.08) price *= 1.05;
+        else if (lr < target * 0.85) price *= 0.98;
+        price = Math.max(mkt * 0.9, Math.min(mkt * 1.35, price));
+        seg.price = Math.round(price);
+      });
+    }
+  }
+
+  // Licences and reinsurance (used by simulator and preset generator, not by autopilot)
+  function planActions(state, style) {
+    const did = [];
+    if (style === 'reckless') return did;
+    if (IT.reinsurance.isAvailable(state) && state.reinsurance === 'none') { state.reinsurance = 'basic'; did.push('reinsurance:basic'); }
+    for (const prod of P().list()) {
+      if (P().isUnlocked(state, prod.key) || prod.level > state.level) continue;
+      const chk = IT.progression.canUnlock(state, prod.key);
+      const capAfter = IT.reserves.capital(state) - prod.licenceFee;
+      if (chk.ok && capAfter >= prod.minCapital * 1.1) { IT.progression.unlock(state, prod.key); did.push('unlock:' + prod.key); }
+      break; // buy in ladder order, one at a time
+    }
+    return did;
+  }
+
+  IT.bot = { adjustPrices, planActions, segmentLossRatio };
+})(globalThis.IT = globalThis.IT || {});

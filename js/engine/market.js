@@ -1,0 +1,86 @@
+/* =====================================================================
+   MARKET - how customers react to your prices
+   Analogy: a food stall. Charge less than the stall next door and the
+   queue grows; charge more and regulars drift away when their meal
+   (policy) comes up for renewal.
+   Customers are kept in 12 "renewal month" groups (cohorts) per segment.
+   Each cohort pays the price it signed up / renewed at, so a price change
+   only reaches everyone after a full year of renewals - like real life.
+   ===================================================================== */
+(function (IT) {
+  'use strict';
+  const C = () => IT.CONFIG, P = () => IT.products, R = () => IT.rng;
+
+  function satFactor(state, effect) { return 1 + effect * (state.satisfaction - 50) / 50; }
+
+  function reach(state) { return 1 + C().market.reachPerLevel * (state.level - 1); }
+
+  // Expected new customers per month at this price (before seasonal swings)
+  function newRate(state, key, si, price) {
+    const prod = P().get(key), seg = prod.segments[si];
+    const mkt = P().marketPrice(state, key, si);
+    const priceEffect = Math.pow(mkt / Math.max(1, price), prod.elasticity);
+    return prod.newPerMonth * seg.share * reach(state) * priceEffect * satFactor(state, C().satisfaction.newBusinessEffect);
+  }
+
+  // Chance an existing customer renews at this price
+  function retentionRate(state, key, si, price) {
+    const prod = P().get(key);
+    const mkt = P().marketPrice(state, key, si);
+    const priceEffect = Math.pow(mkt / Math.max(1, price), prod.elasticity * 0.6);
+    const r = prod.retention * priceEffect * satFactor(state, C().satisfaction.retentionEffect);
+    return Math.max(0, Math.min(C().market.maxRetention, r));
+  }
+
+  // One month of customers joining and leaving, for every active product.
+  function step(state) {
+    const month = state.t % 12, yearIndex = Math.floor(state.t / 12);
+    for (const key of P().activeKeys(state)) {
+      const prod = P().get(key), pr = state.products[key];
+      const salesSeason = prod.salesSeasonal ? P().seasonFactor(prod, month, yearIndex) : 1;
+      pr.segments.forEach((seg, si) => {
+        const price = seg.price;
+        // 1) renewals: this month's cohort decides whether to stay
+        const due = seg.counts[month];
+        const stay = R().binomial(state, due, retentionRate(state, key, si, price));
+        // 2) new customers
+        const joined = R().poisson(state, newRate(state, key, si, price) * salesSeason);
+        seg.counts[month] = stay + joined;
+        seg.prices[month] = price;               // everyone in this cohort now pays today's price
+        seg.joined = joined; seg.left = due - stay; seg.renewed = stay; seg.due = due;
+        seg.joinedTotal = (seg.joinedTotal || 0) + joined;
+        seg.leftTotal = (seg.leftTotal || 0) + (due - stay);
+      });
+    }
+  }
+
+  // Premium collected this month for one segment (customers pay monthly)
+  function segmentPremium(seg) {
+    let s = 0; for (let i = 0; i < 12; i++) s += seg.counts[i] * seg.prices[i];
+    return s / 12;
+  }
+
+  // Live preview for the pricing desk: a calm, average projection of the next 12 months.
+  function preview(state, key, si, price) {
+    const prod = P().get(key), seg = state.products[key].segments[si];
+    const counts = seg.counts.slice(), prices = seg.prices.slice();
+    const r = retentionRate(state, key, si, price), nr = newRate(state, key, si, price);
+    const cost = P().expectedClaimCost(state, key, si);
+    let premium = 0, policyMonths = 0;
+    for (let k = 0; k < 12; k++) {
+      const m = (state.t + k) % 12;
+      counts[m] = counts[m] * r + nr; prices[m] = price;
+      for (let i = 0; i < 12; i++) { premium += counts[i] * prices[i] / 12; policyMonths += counts[i]; }
+    }
+    const claims = cost * policyMonths / 12;
+    const expenses = premium * prod.commission + policyMonths * C().expenses.staffPerPolicyPerMonth;
+    const policiesEnd = counts.reduce((a, b) => a + b, 0);
+    return {
+      policiesNow: P().policiesIn(seg), policiesEnd: Math.round(policiesEnd),
+      newPerMonth: nr, retention: r, premium, claims, expenses, profit: premium - claims - expenses,
+      lossRatio: premium > 0 ? claims / premium : 0, market: P().marketPrice(state, key, si), costPerPolicy: cost
+    };
+  }
+
+  IT.market = { step, newRate, retentionRate, segmentPremium, preview };
+})(globalThis.IT = globalThis.IT || {});
