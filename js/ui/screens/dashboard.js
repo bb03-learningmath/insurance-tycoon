@@ -24,72 +24,127 @@
     out.push({ name: 'Claims desk', level: backlog === 0 ? 'ok' : backlog < (last.capacity || 1) * 0.5 ? 'amber' : 'red',
       text: backlog ? backlog + ' claims over capacity last month: payments will be slower.' : 'Keeping up with new claims.' });
     out.push({ name: 'Customer satisfaction', level: st.satisfaction >= 70 ? 'ok' : st.satisfaction >= 55 ? 'amber' : 'red',
-      text: Math.round(st.satisfaction) + '/100. Slow claim payments push customers away.' });
+      text: Math.round(st.satisfaction) + '/100. ' + (st.satisfaction >= 70 ? 'Customers are happy with claims service.' : 'Slow claim payments push customers away.') });
     return out;
+  }
+
+  // The single most urgent thing to say, with a button to fix it
+  function advice(st) {
+    const cap = IT.reserves.capital(st), sol = IT.reserves.solvencyRatio(st), lvl = IT.reserves.solvencyLevel(sol);
+    const m = st.history.months.slice(-3);
+    const prem = m.reduce((a, r) => a + r.premium, 0), cost = m.reduce((a, r) => a + r.incurred + r.expenses, 0);
+    const cr = prem > 0 ? cost / prem : 0;
+    // worst-priced customer group (highest actual loss ratio with enough premium)
+    let worst = null;
+    P.activeKeys(st).forEach(k => st.products[k].segments.forEach((seg, si) => {
+      const p = seg.hist.prem.reduce((a, b) => a + b, 0), c = seg.hist.claims.reduce((a, b) => a + b, 0);
+      // only groups with enough claims to be meaningful (one big claim is luck, not pricing)
+      const expectedClaims = P.policiesIn(seg) * P.get(k).freq * P.get(k).segments[si].risk;
+      if (p > 50000 && expectedClaims >= 15 && (!worst || c / p > worst.lr)) worst = { lr: c / p, name: P.get(k).segments[si].name, prod: P.get(k).short };
+    }));
+    const fix = worst && worst.lr > 0.75 ? ` The worst group is <b>${F.esc(worst.prod)}: ${F.esc(worst.name)}</b> (loss ratio ${F.pct(worst.lr)}).` : '';
+    if (st.flags.gameOver) return { level: 'danger', title: 'Game over', text: F.esc(st.flags.gameOverReason), btn: ['saves', 'Load a save'] };
+    if (cap < 0) return { level: 'danger', title: 'Capital is below zero', text: 'You owe claimants more than you hold. If capital is still negative at a quarter-end ' + (st.flags.negCapitalQuarters ? 'again, your licence is revoked.' : 'twice in a row, your licence is revoked.') + ' Raise prices and stop chasing growth.' + fix, btn: ['pricing', 'Open Pricing desk'] };
+    if (lvl === 'breach' || lvl === 'red') return { level: 'danger', title: 'Solvency ' + F.pct(sol) + ': the regulator is watching', text: 'Your capital cushion is too thin. Rebuild it with profitable prices; avoid new licences until it recovers.' + fix, btn: ['pricing', 'Open Pricing desk'] };
+    if (m.length && cr > 1.05) return { level: 'watch', title: 'Losing money on insurance', text: 'Over the last 3 months you paid out ' + F.pct(cr) + ' of premium in claims and costs.' + fix, btn: ['pricing', 'Review prices'] };
+    if (lvl === 'amber') return { level: 'watch', title: 'Solvency ' + F.pct(sol) + ': below the comfort level', text: 'Above 150% the regulator leaves you alone. Keep prices profitable and consider reinsurance.', btn: ['reports', 'See the trend'] };
+    const avail = P.list().find(p => !P.isUnlocked(st, p.key) && IT.progression.canUnlock(st, p.key).ok);
+    if (avail) return { level: 'info', title: 'Licence available: ' + F.esc(avail.name), text: 'You meet the level and capital rules. Fee ' + F.rm(avail.licenceFee) + '.', btn: ['licences', 'Open Licences'] };
+    if (!st.history.months.length) return { level: 'info', title: 'Your first month', text: 'You start with 3,000 private car customers and ' + F.rm(st.cash) + '. Check your prices, then press <b>Next month</b>.', btn: ['pricing', 'Open Pricing desk'] };
+    return { level: 'good', title: 'Healthy', text: 'Combined ratio ' + F.pct(cr) + ' over the last 3 months, solvency ' + F.pct(sol) + '. Keep claims paid on time and grow steadily.' };
+  }
+
+  function delta(now, prev, invert) {
+    if (prev == null || !isFinite(prev) || prev === 0 || now == null) return '';
+    const d = now / prev - 1;
+    if (Math.abs(d) < 0.005) return '<span class="delta flat">no change</span>';
+    const good = invert ? d < 0 : d > 0;
+    return `<span class="delta ${good ? 'good' : 'bad'}">${d > 0 ? '&#9650;' : '&#9660;'} ${F.pct(Math.abs(d))}</span>`;
+  }
+
+  function gauge(sol) {
+    const max = 3, pos = v => Math.max(0, Math.min(100, v / max * 100));
+    const lvl = IT.reserves.solvencyLevel(sol);
+    return `<div class="gauge" role="img" aria-label="Solvency ${F.pct(sol)}">
+      <div class="gauge-track"><div class="gauge-fill ${lvl}" style="width:${pos(sol)}%"></div>
+        <span class="mark" style="left:${pos(1)}%"><i>100%</i></span><span class="mark" style="left:${pos(1.5)}%"><i>150%</i></span></div></div>`;
   }
 
   IT.ui.screens.dashboard = {
     title: 'Dashboard',
-    subtitle: app => 'A snapshot of ' + F.esc(app.state.meta.companyName) + ' at the start of ' + F.month(app.state.t),
+    subtitle: app => F.esc(app.state.meta.companyName) + ' at the start of ' + F.month(app.state.t),
     render(app) {
-      const st = app.state, H = st.history.months, last = H[H.length - 1];
+      const st = app.state, H = st.history.months, last = H[H.length - 1], prev = H[H.length - 2];
+      const Q = st.history.quarters, q = Q[Q.length - 1], pq = Q[Q.length - 2];
       const cap = IT.reserves.capital(st), sol = IT.reserves.solvencyRatio(st);
-      const q = st.history.quarters[st.history.quarters.length - 1];
       const recent = H.slice(-12);
-      const kpi = (label, value, sub, sparkVals, cls, help) => `<div class="card kpi-card ${cls || ''}">
-          <div class="kpi-label">${label}${help ? ` <span class="help" title="${F.esc(help)}">?</span>` : ''}</div>
-          <div class="kpi-value">${value}</div><div class="kpi-sub muted">${sub || ''}</div>${sparkVals ? IT.charts.spark(sparkVals) : ''}</div>`;
-      const kpis = [
-        kpi('Cash', F.rm(st.cash), 'Money in the bank', recent.map(r => r.cash)),
-        kpi('Reserves', F.rm(st.finance.reserves), 'Promised to claimants', recent.map(r => r.reserves), '', IT.learn.GLOSSARY.reserves.analogy),
-        kpi('Capital', F.rm(cap), 'Cash minus reserves', recent.map(r => r.capital), cap < 0 ? 'bad' : '', IT.learn.GLOSSARY.capital.analogy),
-        kpi('Premiums in', last ? F.rm(last.premium) : '-', 'Last month', recent.map(r => r.premium)),
-        kpi('Claims paid', last ? F.rm(last.paidNet) : '-', 'Last month' + (last && last.recovered ? ', after ' + F.rm(last.recovered) + ' from reinsurers' : ''), recent.map(r => r.paidNet)),
-        kpi('Loss ratio', q ? F.pct(q.lr) : '-', q ? 'Last quarter (' + F.esc(q.label) + ')' : 'After your first quarter', st.history.quarters.slice(-8).map(x => x.lr), '', IT.learn.GLOSSARY.lossRatio.analogy),
-        kpi('Combined ratio', q ? F.pct(q.cr) : '-', q ? (q.cr < 1 ? 'Under 100%: profit' : 'Over 100%: loss') : 'After your first quarter', st.history.quarters.slice(-8).map(x => x.cr), q ? (q.cr < 1 ? 'good' : 'bad') : '', IT.learn.GLOSSARY.combinedRatio.analogy),
-        kpi('Customers', F.num(P.totalPolicies(st)), last ? F.signed(last.joined) + ' joined, ' + F.num(last.left) + ' left last month' : '', recent.map(r => r.policies))
+      const lt = lights(st);
+      const lightOf = name => lt.find(l => l.name === name);
+      const a = advice(st);
+
+      const hero = (label, value, sub, d, sparkVals, opts) => {
+        opts = opts || {};
+        return `<div class="card hero-card ${opts.cls || ''}">
+          <div class="kpi-label">${opts.light ? `<span class="light ${opts.light}" aria-hidden="true"></span>` : ''}${label}${opts.help ? ` <span class="help" title="${F.esc(opts.help)}">?</span>` : ''}</div>
+          <div class="kpi-value ${opts.placeholder ? 'placeholder' : ''}">${value}</div>
+          <div class="kpi-sub">${d || ''} <span class="muted">${sub || ''}</span></div>
+          ${sparkVals ? IT.charts.spark(sparkVals) : ''}</div>`;
+      };
+      const coverLight = lightOf('Reserves covered by cash').level;
+      const lrCls = q ? (q.lr > 0.8 ? 'bad' : q.lr < 0.68 ? 'good' : '') : '';
+      const heroes = [
+        hero('Cash', F.rm(st.cash), prev ? 'vs last month' : 'money in the bank', prev ? delta(st.cash, prev.cash) : '', recent.map(r => r.cash)),
+        hero('Reserves', F.rm(st.finance.reserves), 'promised to claimants', '', recent.map(r => r.reserves), { light: coverLight, help: IT.learn.GLOSSARY.reserves.analogy }),
+        hero('Premiums in', last ? F.rm(last.premium) : 'After month 1', last ? 'last month' : '', prev ? delta(last.premium, prev.premium) : '', recent.map(r => r.premium), { placeholder: !last }),
+        hero('Claims out', last ? F.rm(last.paidNet) : 'After month 1', last ? 'paid last month' : '', prev ? delta(last.paidNet, prev.paidNet, true) : '', recent.map(r => r.paidNet), { placeholder: !last }),
+        hero('Loss ratio', q ? F.pct(q.lr) : 'After March', q ? 'last quarter' : 'first quarterly report', pq ? delta(q.lr, pq.lr, true) : '', Q.slice(-8).map(x => x.lr), { cls: lrCls, help: IT.learn.GLOSSARY.lossRatio.analogy, placeholder: !q })
       ].join('');
 
-      const L = lights(st).map(l => `<li class="light-row"><span class="light ${l.level}" aria-label="${l.level === 'ok' ? 'green' : l.level}"></span><div><b>${l.name}</b><div class="muted small">${F.esc(l.text)}</div></div></li>`).join('');
+      const strip = lt.map(l => `<li class="pill-light ${l.level}" title="${F.esc(l.text)}"><span class="light ${l.level}" aria-hidden="true"></span><span><b>${l.name}</b><span class="small muted">${F.esc(l.text)}</span></span></li>`).join('');
 
       const chart = IT.charts.lineChart({
-        title: 'Premium and claims, last 24 months',
+        title: 'Premium and claims, last 24 months', width: 680, height: 230,
         labels: H.slice(-24).map(r => F.month(r.t).slice(0, 3)),
         series: [
           { name: 'Premium in', values: H.slice(-24).map(r => r.premium), color: 'var(--c1)' },
           { name: 'Claims cost', values: H.slice(-24).map(r => r.incurred), color: 'var(--c2)' },
           { name: 'Running costs', values: H.slice(-24).map(r => r.expenses), color: 'var(--c3)', dash: '4 3' }
         ],
-        yFormat: v => F.rmAxis(v), height: 210
+        yFormat: v => F.rmAxis(v)
       });
+
+      const health = `<dl class="health">
+          <div><dt>Capital <span class="help" title="${F.esc(IT.learn.GLOSSARY.capital.analogy)}">?</span></dt><dd class="${cap < 0 ? 'bad' : ''}">${F.rm(cap)}</dd></div>
+          <div><dt>Combined ratio (last quarter)</dt><dd class="${q ? (q.cr < 1 ? 'good' : 'bad') : ''}">${q ? F.pct(q.cr) : '-'}</dd></div>
+          <div><dt>Customers</dt><dd>${F.num(P.totalPolicies(st))} <small class="muted">${last ? F.signed(last.joined - last.left) + ' last month' : ''}</small></dd></div>
+          <div><dt>Satisfaction</dt><dd>${Math.round(st.satisfaction)}<small class="muted">/100</small></dd></div>
+        </dl>
+        <div class="kpi-label">Solvency ratio <b>${F.pct(sol)}</b> <span class="help" title="${F.esc(IT.learn.GLOSSARY.solvency.analogy)}">?</span></div>${gauge(sol)}`;
 
       const prodRows = P.activeKeys(st).map(k => {
         const p = P.get(k), b = last && last.byProduct && last.byProduct[k];
         return `<tr><td>${F.esc(p.short)}</td><td class="num">${F.num(P.productPolicies(st, k))}</td><td class="num">${b ? F.rm(b.premium) : '-'}</td><td class="num">${b ? F.num(b.count) : '-'}</td></tr>`;
       }).join('');
-
-      const active = st.events.active.map(a => `<li><b>${F.esc(IT.events.def(a.id).name)}</b> <span class="muted small">until ${F.month(a.end)}</span></li>`).join('');
-      const next = IT.progression.nextThreshold(st.level);
+      const active = st.events.active.map(e => `<li><span class="chip warn">active</span> <b>${F.esc(IT.events.def(e.id).name)}</b> <span class="muted small">until ${F.month(e.end)}</span></li>`).join('');
       const nextProd = P.list().find(p => !P.isUnlocked(st, p.key));
-      const goal = nextProd ? (() => {
-        const chk = IT.progression.canUnlock(st, nextProd.key);
-        return `<p>Next product: <b>${F.esc(nextProd.name)}</b> (level ${nextProd.level})</p>
+      const goal = nextProd ? `<p>Next product: <b>${F.esc(nextProd.name)}</b></p>
           <ul class="checklist">
-            <li class="${st.level >= nextProd.level ? 'done' : ''}">Reach level ${nextProd.level}${next ? ` (${F.num(st.cp)} / ${F.num(IT.CONFIG.levelThresholds[nextProd.level - 1])} CP)` : ''}</li>
-            <li class="${IT.reserves.capital(st) - nextProd.licenceFee >= nextProd.minCapital ? 'done' : ''}">Capital of ${F.rm(nextProd.minCapital)} after the ${F.rm(nextProd.licenceFee)} fee</li>
-          </ul>${chk.ok ? '<button class="btn small primary" data-action="go" data-screen="licences">Apply for licence</button>' : ''}`;
-      })() : '<p>All products licensed. Keep the company healthy.</p>';
+            <li class="${st.level >= nextProd.level ? 'done' : ''}">Reach level ${nextProd.level} <span class="muted small">(${F.num(st.cp)} / ${F.num(IT.CONFIG.levelThresholds[nextProd.level - 1])} CP)</span></li>
+            <li class="${cap - nextProd.licenceFee >= nextProd.minCapital ? 'done' : ''}">Capital ${F.rm(nextProd.minCapital)} after the ${F.rm(nextProd.licenceFee)} fee</li>
+          </ul>` : '<p>All products licensed. Keep the company healthy.</p>';
 
-      return `<section class="kpi-grid" aria-label="Key numbers">${kpis}</section>
-        <div class="grid-2">
-          <section class="card"><h2>Warning lights</h2><ul class="lights">${L}</ul></section>
-          <section class="card"><h2>Trend</h2>${chart}</section>
+      return `<section class="status-banner ${a.level}" role="status"><div><b>${a.title}</b><p>${a.text}</p></div>${a.btn ? `<button class="btn ${a.level === 'danger' ? 'primary' : ''}" data-action="go" data-screen="${a.btn[0]}">${a.btn[1]}</button>` : ''}</section>
+        <section class="hero-grid" aria-label="The five numbers that matter most">${heroes}</section>
+        <section class="card light-strip-card" aria-label="Warning lights"><ul class="light-strip">${strip}</ul></section>
+        <div class="grid-2 wide-left">
+          <section class="card"><h2>Premium vs claims</h2>${chart}</section>
+          <section class="card"><h2>Company health</h2>${health}</section>
         </div>
         <div class="grid-3">
           <section class="card"><h2>Products</h2><table class="table compact"><thead><tr><th>Product</th><th class="num">Customers</th><th class="num">Premium/mo</th><th class="num">Claims/mo</th></tr></thead><tbody>${prodRows}</tbody></table></section>
-          <section class="card"><h2>Goals</h2>${goal}</section>
-          <section class="card"><h2>Events</h2>${active ? '<ul class="plain">' + active + '</ul>' : '<p class="muted">No active shocks. Calm seas.</p>'}
-            <h3 class="small">Latest news</h3><ul class="plain small">${st.news.slice(-4).reverse().map(n => `<li>${F.esc(n.text)}</li>`).join('')}</ul></section>
+          <section class="card"><h2>Next goal</h2>${goal}</section>
+          <section class="card"><h2>Events and news</h2>${active ? '<ul class="plain">' + active + '</ul>' : '<p class="muted">No active shocks.</p>'}
+            <ul class="plain small news-list">${st.news.slice(-4).reverse().map(n => `<li><span class="muted">${F.month(n.t)}</span> ${F.esc(n.text)}</li>`).join('')}</ul></section>
         </div>`;
     }
   };

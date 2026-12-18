@@ -1,5 +1,31 @@
 # Changelog
 
+## Iteration 2: home dashboard (tag `iter-02`)
+
+**Problems found:**
+1. Eight numbers of equal weight, so the five that matter (cash, reserves, premiums in, claims out, loss ratio) didn't stand out.
+2. In a crisis (near-bankruptcy save) nothing told you what was wrong or what to do.
+3. Sparklines showed shape but not direction (no "up/down vs last month").
+4. The tall warning-lights panel pushed products, goals and events below the fold.
+5. The loss ratio wasn't coloured even at 105%; solvency had no picture of how close it was to the 100% / 150% lines. The satisfaction light read like a warning even when all was fine.
+
+**What changed:**
+- **Status banner** at the top with the single most urgent message and a button to fix it: capital below zero, solvency warnings, losing money, a licence you can now buy, your first month, or "Healthy". When pricing is the problem it names the worst-priced customer group, but only groups with enough claims (about 15+ a year) to be meaningful.
+- **Five hero numbers** (cash, reserves, premiums in, claims out, loss ratio), each with a coloured ▲/▼ change and a sparkline. "Up" is green for money in and red for claims.
+- **Warning lights** in one compact strip of five.
+- **Company health** panel: capital, combined ratio, customers, satisfaction, and a solvency gauge with 100% and 150% markers.
+- Blank values at the start now say when they will fill in ("After month 1", "After March").
+
+**Bugs caught:** the "worst group" advice blamed a low-volume marine group (loss ratio 398%) for one unlucky large claim. Fixed with the claim-count filter above.
+
+**Scores (clarity / professional / easy / fun):** Dashboard 8 / 8 / 7 / 6 -> 9 / 8 / 9 / 7. No other screen changed.
+
+**Decisions:** dashboard advice shows only the most urgent issue, not a list, so it stays readable.
+
+**Known issues left:** pricing table scrolls sideways at 1024 px (iteration 4).
+
+**Checks:** simulator 200 games: 0 busts, 0 bug flags. Presets and old save load. UI smoke test passes. No JavaScript errors.
+
 ## Iteration 1: visual foundation (tag `iter-01`)
 
 **Problems found (looking first):**
