@@ -8,26 +8,50 @@
   const F = IT.fmt;
   const closeBtn = (label) => `<div class="btn-row end"><button class="btn primary" data-action="close">${label || 'Continue'}</button></div>`;
 
-  function ratioRows(r) {
-    return ['lr', 'er', 'cr'].map(k => {
-      const v = r[k], cls = k === 'cr' ? (v < 1 ? 'good' : 'bad') : '';
-      return `<tr><th>${{ lr: 'Loss ratio', er: 'Expense ratio', cr: 'Combined ratio' }[k]}</th><td class="num ${cls}"><b>${F.pct(v, 1)}</b></td><td class="muted">${F.esc(IT.reports.explain(k, v))}</td></tr>`;
-    }).join('');
+  // Ratio rows: value, a small bar with the 100% line, and one plain sentence
+  function ratioRows(r, prev) {
+    const names = { lr: 'Loss ratio', er: 'Expense ratio', cr: 'Combined ratio' };
+    const sentence = (k, v) => k === 'lr' ? `RM ${Math.round(v * 100)} of every RM 100 of premium went to claims.`
+      : k === 'er' ? `RM ${Math.round(v * 100)} of every RM 100 went on staff, rent, commission and reinsurance.`
+      : v < 1 ? 'Under 100%: the insurance itself made a profit.' : 'Over 100%: claims and costs were more than the premium.';
+    return '<table class="table compact ratios"><tbody>' + ['lr', 'er', 'cr'].map(k => {
+      const v = r[k], cls = k === 'cr' ? (v < 1 ? 'good' : 'bad') : k === 'lr' && v > 0.8 ? 'bad' : '';
+      const w = Math.min(100, v / 1.5 * 100), ref = 1 / 1.5 * 100;
+      return `<tr><th>${names[k]}</th><td class="num ${cls}"><b>${F.pct(v, 1)}</b>${prev ? `<div class="small muted">was ${F.pct(prev[k], 1)}</div>` : ''}</td>
+        <td class="ratio-bar-cell"><span class="ratio-bar"><i class="ratio-ref" style="left:${ref}%"></i><span class="${cls || 'neutral'}" style="width:${w}%"></span></span></td>
+        <td class="muted small">${sentence(k, v)}</td></tr>`;
+    }).join('') + '</tbody></table>';
   }
 
-  function awardsList(awards) {
-    return '<ul class="awards">' + awards.map(a => `<li class="${a.cp < 0 ? 'bad' : 'good'}"><b>${a.cp > 0 ? '+' : ''}${a.cp} CP</b> ${F.esc(a.reason)}</li>`).join('') + '</ul>';
+  function awardsList(awards, title) {
+    if (!awards || !awards.length) return '';
+    const total = awards.reduce((a, x) => a + x.cp, 0);
+    return `<div class="awards-block"><div class="awards-title">${F.esc(title)} <b class="${total >= 0 ? 'good' : 'bad'}">${total >= 0 ? '+' : ''}${total} CP</b></div><ul class="awards">` +
+      awards.map(a => `<li class="${a.cp < 0 ? 'bad' : 'good'}"><b>${a.cp > 0 ? '+' : ''}${a.cp}</b> ${F.esc(a.reason)}</li>`).join('') + '</ul></div>';
   }
 
-  function pnl(r) {
-    return `<table class="table compact pnl">
-      <tr><th>Premium earned</th><td class="num">${F.rm(r.premium)}</td></tr>
-      <tr><th>Claims cost (paid + change in reserves)</th><td class="num">-${F.rm(r.incurred).replace('RM ', 'RM ')}</td></tr>
-      <tr><th>Running costs (staff, rent, commission, handling, reinsurance)</th><td class="num">-${F.rm(r.expenses)}</td></tr>
-      <tr class="total"><th>Underwriting result</th><td class="num ${r.uw >= 0 ? 'good' : 'bad'}">${F.rm(r.uw)}</td></tr>
-      ${r.oneOff ? `<tr><th>One-off licence fees</th><td class="num">-${F.rm(r.oneOff)}</td></tr>` : ''}
-    </table>`;
+  // Profit and loss with an optional comparison column
+  function pnl(r, prev, labels) {
+    labels = labels || ['This period', 'Previous'];
+    // Costs are shown as negative numbers. "Change" is the change in size of the amount;
+    // green means it helped profit (more premium, smaller costs, bigger result).
+    const row = (name, k, sign, cls) => {
+      const v = r[k] * sign, pv = prev ? prev[k] * sign : null;
+      const cost = sign < 0;
+      const ch = prev && Math.abs(pv) > 0 ? (cost ? (Math.abs(v) - Math.abs(pv)) / Math.abs(pv) : (v - pv) / Math.abs(pv)) : null;
+      const helped = prev ? v >= pv : null;
+      return `<tr class="${cls || ''}"><th>${name}</th><td class="num ${k === 'uw' ? (v >= 0 ? 'good' : 'bad') : ''}">${F.rm(v)}</td>${prev ? `<td class="num muted">${F.rm(pv)}</td><td class="num small ${ch == null ? '' : helped ? 'good' : 'bad'}">${ch == null ? '' : (ch > 0 ? '+' : '') + F.pct(ch)}</td>` : ''}</tr>`;
+    };
+    return `<table class="table compact pnl"><thead><tr><th></th><th class="num">${labels[0]}</th>${prev ? `<th class="num">${labels[1]}</th><th class="num">Change</th>` : ''}</tr></thead><tbody>
+      ${row('Premium earned', 'premium', 1)}
+      ${row('Claims cost <span class="muted small">(paid + change in reserves)</span>', 'incurred', -1)}
+      ${row('Running costs <span class="muted small">(staff, rent, commission, handling, reinsurance)</span>', 'expenses', -1)}
+      ${row('Underwriting result', 'uw', 1, 'total')}
+      ${r.oneOff ? `<tr><th>One-off licence fees</th><td class="num">-${F.rm(r.oneOff)}</td>${prev ? '<td></td><td></td>' : ''}</tr>` : ''}
+    </tbody></table>`;
   }
+
+  function tile(label, value, cls, sub) { return `<div class="kpi"><span>${label}</span><b class="${cls || ''}">${value}</b>${sub ? `<small>${sub}</small>` : ''}</div>`; }
 
   IT.ui.modals = {
     event(app, item) {
@@ -51,39 +75,56 @@
     },
 
     quarter(app, item) {
-      const q = item.q;
+      const q = item.q, Q = app.state.history.quarters;
+      const prev = Q[Q.indexOf(q) - 1];
       if (!app.state.tipsSeen.lossRatio) app.tip('lossRatio');
       const sol = IT.reserves.solvencyLevel(q.solvency);
-      return `<h2>Quarterly report &middot; ${F.esc(q.label)}</h2>
+      return `<div class="report-head"><div><div class="kicker">Quarterly report</div><h2>${F.esc(q.label)}</h2></div></div>
         <div class="kpi-row">
-          <div class="kpi"><span>Combined ratio</span><b class="${q.cr < 1 ? 'good' : 'bad'}">${F.pct(q.cr, 1)}</b></div>
-          <div class="kpi"><span>Underwriting result</span><b class="${q.uw >= 0 ? 'good' : 'bad'}">${F.rm(q.uw)}</b></div>
-          <div class="kpi"><span>Customers</span><b>${F.num(q.policies)}</b><small>${F.signed(q.policies - q.policiesStart)}</small></div>
-          <div class="kpi"><span>Solvency</span><b><span class="light ${sol}"></span>${F.pct(q.solvency)}</b></div>
+          ${tile('Combined ratio', F.pct(q.cr, 1), q.cr < 1 ? 'good' : 'bad', prev ? 'was ' + F.pct(prev.cr, 1) : '')}
+          ${tile('Underwriting result', F.rm(q.uw), q.uw >= 0 ? 'good' : 'bad', prev ? 'was ' + F.rm(prev.uw) : '')}
+          ${tile('Customers', F.num(q.policies), '', F.signed(q.policies - q.policiesStart) + ' this quarter')}
+          ${tile('Solvency', `<span class="light ${sol}"></span>${F.pct(q.solvency)}`, '', prev ? 'was ' + F.pct(prev.solvency) : '')}
         </div>
-        <table class="table compact">${ratioRows(q)}</table>
-        <h3>Company Points this quarter: ${q.cpGained >= 0 ? '+' : ''}${q.cpGained}</h3>${awardsList(q.awards)}
+        ${ratioRows(q, prev)}
+        ${pnl(q, prev, ['This quarter', 'Last quarter'])}
+        ${awardsList(q.awards, 'Company Points this quarter')}
         ${closeBtn()}`;
     },
 
     year(app, item) {
-      const y = item.y, q = item.q, g = y.grade, st = app.state;
-      const prods = Object.keys(y.byProduct).map(k => {
-        const b = y.byProduct[k], p = IT.products.get(k);
-        return `<tr><td>${F.esc(p.short)}</td><td class="num">${F.num(b.policies)}</td><td class="num">${F.rm(b.premium)}</td><td class="num">${F.num(b.count)}</td><td class="num ${b.lr > 0.8 ? 'bad' : ''}">${F.pct(b.lr)}</td></tr>`;
-      }).join('');
+      const y = item.y, q = item.q, g = y.grade, st = app.state, Y = st.history.years;
+      const prev = Y[Y.indexOf(y) - 1];
+      const yq = st.history.quarters.filter(x => x.from >= y.from && x.to <= y.to);
+      const totP = Object.keys(y.byProduct).reduce((a, k) => a + y.byProduct[k].premium, 0) || 1;
+      const prods = Object.keys(y.byProduct).map(k => ({ label: IT.products.get(k).short, value: y.byProduct[k].lr, note: F.rm(y.byProduct[k].premium) + (y.byProduct[k].premium / totP < 0.03 ? ' · small, jumpy' : ' premium') }))
+        .sort((a, b) => b.value - a.value);
       const avail = IT.products.list().filter(p => p.level <= st.level && !IT.products.isUnlocked(st, p.key));
-      return `<div class="year-head"><div><div class="kicker">Year-end report</div><h2>Annual report ${F.esc(y.label)}</h2></div>
+      const why = [];
+      if (y.cr < 0.97) why.push('profitable underwriting'); else if (y.cr >= 1) why.push('an underwriting loss');
+      if (y.solvency >= 2) why.push('a very strong capital cushion'); else if (y.solvency < 1.5) why.push('a thin capital cushion');
+      if (y.growth > 0.05 && y.cr < 1) why.push('profitable growth');
+      if (y.satisfaction >= 75) why.push('happy customers');
+      return `<div class="report-head sticky"><div><div class="kicker">Year-end report</div><h2>Annual report ${F.esc(y.label)}</h2>
+          <p class="muted small">Grade ${g.letter} for ${why.length ? why.join(', ') : 'a mixed year'}.</p></div>
           <div class="grade g${g.letter}" aria-label="Grade ${g.letter}"><b>${g.letter}</b><span>${g.words}</span></div></div>
-        ${pnl(y)}
-        <table class="table compact">${ratioRows(y)}</table>
-        <h3>By product</h3>
-        <table class="table compact"><thead><tr><th>Product</th><th class="num">Customers</th><th class="num">Premium</th><th class="num">Claims reported</th><th class="num">Loss ratio*</th></tr></thead><tbody>${prods}</tbody></table>
+        <div class="kpi-row">
+          ${tile('Premium', F.rm(y.premium), '', prev ? 'was ' + F.rm(prev.premium) : '')}
+          ${tile('Combined ratio', F.pct(y.cr, 1), y.cr < 1 ? 'good' : 'bad', prev ? 'was ' + F.pct(prev.cr, 1) : '')}
+          ${tile('Customers', F.num(y.policies), '', F.signed(y.policies - y.policiesStart) + ' this year')}
+          ${tile('Solvency', F.pct(y.solvency), y.solvency < 1.5 ? 'bad' : '', prev ? 'was ' + F.pct(prev.solvency) : '')}
+        </div>
+        <div class="grid-2 report-grid">
+          <div><h3>Combined ratio by quarter</h3>${IT.charts.columns(yq.map(x => ({ label: x.label.slice(0, 2), value: x.cr })), { ref: 1, refLabel: '100%', format: v => F.pct(v), classify: v => v < 1 ? 'good' : 'bad' })}</div>
+          <div><h3>Loss ratio by product*</h3>${IT.charts.hbars(prods, { ref: 0.7, refLabel: '70% target ceiling', format: v => F.pct(v), classify: v => v > 0.8 ? 'bad' : v <= 0.7 ? 'good' : 'warn' })}</div>
+        </div>
+        ${pnl(y, prev, ['This year', 'Last year'])}
+        ${ratioRows(y, prev)}
         <p class="muted small">*Loss ratio by product uses claims as first reported (estimates), before later changes.</p>
-        <h3>Company Points: ${y.cpGained >= 0 ? '+' : ''}${y.cpGained} (now ${F.num(st.cp)}, level ${st.level})</h3>
-        ${awardsList((q ? q.awards : []).concat(y.awards))}
+        <div class="grid-2 report-grid">${q ? awardsList(q.awards, 'Fourth quarter points (' + q.label + ')') : '<div></div>'}${awardsList(y.awards, 'Year-end points')}</div>
+        <p>Now <b>${F.num(st.cp)} CP</b>, level <b>${st.level}</b>.</p>
         ${avail.length ? `<p class="callout">Licences you can apply for: <b>${avail.map(p => F.esc(p.short)).join(', ')}</b></p>` : ''}
-        ${closeBtn()}`;
+        <div class="btn-row end"><button class="btn" data-action="print">Print or save as PDF</button><button class="btn primary" data-action="close">Continue</button></div>`;
     },
 
     level(app, item) {

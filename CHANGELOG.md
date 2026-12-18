@@ -1,5 +1,40 @@
 # Changelog
 
+## Iteration 5: charts and reports (tag `iter-05`)
+
+**Problems found:**
+1. The year-end report scrolled, and it opened scrolled down: the focus jumped to the Continue button, so the title and grade were off-screen.
+2. The reports had no comparison with the previous quarter or year. A real management report always shows "this period vs last".
+3. The reports had no charts, just a plain profit-and-loss list. Nothing showed which products made or lost money.
+4. The ratio explanations repeated the number ("Loss ratio 67%: … RM 67 …") and had nothing visual.
+5. The reports couldn't be printed or kept as a PDF.
+
+**What changed:**
+- **Quarterly report:** four headline tiles, each with last quarter's figure. The ratios now have bars with the 100% line marked. There's a profit-and-loss table with *This quarter / Last quarter / Change*, and the points list is in its own box with the total.
+- **Year-end report:**
+  - The header with the grade stays pinned while you scroll, and the grade now says why ("Grade B for profitable underwriting, profitable growth").
+  - New charts: **combined ratio by quarter** (columns, red above 100%) and **loss ratio by product** (bars against a 70% line).
+  - Profit and loss vs last year. The fourth-quarter points and year-end points sit side by side.
+  - **Print or save as PDF** button; the report fits on one A4 page.
+- **Management report screen:** new "Loss ratio by product, last 4 quarters" chart.
+- Products with under 3% of the premium are marked "small, jumpy", so a tiny line's 100%+ ratio doesn't cause panic.
+- The "Change" column colours by whether the change helped profit. Costs show the change in size, so claims going up 44% is red "+44%", not a confusing green "-44%".
+
+**Bugs caught:**
+- Modals opened scrolled to the bottom (focus scrolling).
+- The first version of the Change column coloured rising claims green.
+
+**Scores (clarity / professional / easy / fun):**
+- Quarterly report: 6 / 6 / 7 / 6 -> 8 / 8 / 8 / 7.
+- Year-end report: 5 / 6 / 5 / 6 -> 9 / 9 / 8 / 8.
+- Management report: 7 / 7 / 7 / 6 -> 8 / 8 / 8 / 6.
+
+**Decisions:** the product chart uses claims as first reported (an estimate), and says so in a footnote. Re-estimating every claim per product would need more saved history.
+
+**Known issues left:** the Management report's small ratio chart has tightly packed x-axis labels when there are 20+ quarters.
+
+**Checks:** simulator 200 games: 0 busts, 0 bug flags. Saves load. Replay exact. UI smoke test passes (selector updated for the new report header). No JavaScript errors on any screen.
+
 ## Iteration 4: pricing desk (tag `iter-04`)
 
 **Problems found:**

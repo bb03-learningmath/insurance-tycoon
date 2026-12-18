@@ -174,7 +174,7 @@
       this.modalOpen = true;
       const root = document.getElementById('modal-root');
       root.innerHTML = `<div class="modal-back"><div class="modal ${kind || ''}" role="dialog" aria-modal="true">${html}</div></div>`;
-      const btn = root.querySelector('.modal [data-action]'); if (btn) btn.focus();
+      const btn = root.querySelector('.modal [data-action]'); if (btn) btn.focus({ preventScroll: true }); const m = root.querySelector('.modal'); if (m) m.scrollTop = 0;
     },
     closeModal() {
       document.getElementById('modal-root').innerHTML = '';
@@ -271,6 +271,7 @@
   // Actions shared by all screens
   IT.ui.actions = {
     play(app, el) { app.play(el.dataset.kind); },
+    print() { window.print(); },
     go(app, el) { app.screen = el.dataset.screen; app.render(); const s = document.getElementById('screen'); if (s) s.focus(); if (app.screen === 'pricing') app.tip('premium'); },
     close(app) { app.closeModal(); },
     'dismiss-tip'(app, el) { el.closest('.tipcard').remove(); app.showTip(); },

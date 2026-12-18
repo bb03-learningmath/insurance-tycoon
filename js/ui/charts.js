@@ -64,5 +64,32 @@
     return `<svg class="spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><polyline fill="none" stroke="${color || 'currentColor'}" stroke-width="1.6" points="${pts}"/></svg>`;
   }
 
-  IT.charts = { lineChart, spark };
+  // Horizontal bars in plain HTML: rows = [{label, value, note}], ref = reference value (e.g. 1 for 100%)
+  function hbars(rows, o) {
+    o = o || {};
+    if (!rows.length) return '<div class="chart-empty">No data yet.</div>';
+    const max = Math.max(o.max || 0, ...rows.map(r => r.value), o.ref || 0) * 1.05 || 1;
+    const fmt = o.format || (v => v);
+    const refPos = o.ref != null ? (o.ref / max * 100) : null;
+    return '<div class="hbars">' + rows.map(r => {
+      const w = Math.max(0, r.value) / max * 100;
+      const cls = o.classify ? o.classify(r.value) : '';
+      return `<div class="hbar-row"><span class="hbar-label">${esc(r.label)}</span>
+        <span class="hbar-track">${refPos != null ? `<i class="hbar-ref" style="left:${refPos}%"></i>` : ''}<span class="hbar-fill ${cls}" style="width:${w}%"></span></span>
+        <span class="hbar-val ${cls}">${esc(fmt(r.value))}</span>${r.note ? `<span class="hbar-note muted small">${esc(r.note)}</span>` : ''}</div>`;
+    }).join('') + (o.refLabel ? `<div class="hbar-foot muted small">Dashed line: ${esc(o.refLabel)}</div>` : '') + '</div>';
+  }
+
+  // Mini column chart for a handful of values (e.g. 4 quarters)
+  function columns(items, o) {
+    o = o || {};
+    const max = Math.max(...items.map(i => i.value), o.ref || 0) * 1.1 || 1;
+    const fmt = o.format || (v => v);
+    return `<div class="cols">${o.ref != null ? `<i class="cols-ref" style="bottom:${o.ref / max * 100}%"><span>${esc(o.refLabel || '')}</span></i>` : ''}` + items.map(i => {
+      const cls = o.classify ? o.classify(i.value) : '';
+      return `<div class="col"><span class="col-val ${cls}">${esc(fmt(i.value))}</span><span class="col-bar ${cls}" style="height:${Math.max(2, i.value / max * 100)}%"></span><span class="col-label">${esc(i.label)}</span></div>`;
+    }).join('') + '</div>';
+  }
+
+  IT.charts = { lineChart, spark, hbars, columns };
 })(globalThis.IT = globalThis.IT || {});

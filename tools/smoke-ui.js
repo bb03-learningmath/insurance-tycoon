@@ -22,7 +22,7 @@ const URL = 'file://' + path.join(__dirname, '..', 'index.html');
   await step('welcome tip appears', () => expectText('.tipcard', /Welcome/));
   await step('next month', async () => { await page.click('[data-action="play"][data-kind="month"]'); await closeAll(); await expectText('.date .big', /Feb 2027/); });
   await step('next quarter shows report', async () => {
-    for (let i = 0; i < 4; i++) { await page.click('[data-action="play"][data-kind="quarter"]'); const m = await page.locator('.modal h2').allInnerTexts(); if (m.some(t => /Quarterly report/.test(t))) return; await closeAll(); }
+    for (let i = 0; i < 4; i++) { await page.click('[data-action="play"][data-kind="quarter"]'); const m = await page.locator('.modal .kicker').allInnerTexts(); if (m.some(t => /Quarterly report/i.test(t))) return; await closeAll(); }
     throw new Error('no quarterly report');
   });
   await closeAll();

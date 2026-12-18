@@ -38,12 +38,23 @@
         <td class="num">${F.pct(y.lr, 1)}</td><td class="num">${F.pct(y.er, 1)}</td><td class="num ${y.cr < 1 ? 'good' : 'bad'}"><b>${F.pct(y.cr, 1)}</b></td><td class="num ${y.uw >= 0 ? 'good' : 'bad'}">${F.rm(y.uw)}</td>
         <td class="num">${F.num(y.policies)}</td><td class="num">${F.pct(y.solvency)}</td><td class="num">${y.level}</td></tr>`).join('');
       const lastQ = Q[Q.length - 1];
+      // results by product over the last 4 quarters
+      const byP = {};
+      Q.slice(-4).forEach(q => Object.keys(q.byProduct || {}).forEach(k => {
+        const b = byP[k] || (byP[k] = { premium: 0, claims: 0 }); b.premium += q.byProduct[k].premium; b.claims += q.byProduct[k].claims;
+      }));
+      const totP = Object.keys(byP).reduce((a, k) => a + byP[k].premium, 0) || 1;
+      const prodRows = Object.keys(byP).filter(k => byP[k].premium > 0).map(k => ({ label: IT.products.get(k).short, value: byP[k].claims / byP[k].premium, note: F.rm(byP[k].premium) + (byP[k].premium / totP < 0.03 ? ' · small, jumpy' : '') }))
+        .sort((a, b) => b.value - a.value);
+      const prodBars = IT.charts.hbars(prodRows, { ref: 0.7, refLabel: '70%: above this a product struggles to make money after running costs', format: v => F.pct(v), classify: v => v > 0.8 ? 'bad' : v <= 0.7 ? 'good' : 'warn' });
       const explain = lastQ ? `<ul class="explain">${['lr', 'er', 'cr'].map(k => `<li>${F.esc(IT.reports.explain(k, lastQ[k]))}</li>`).join('')}</ul>` : '<p class="muted">Your first quarterly report arrives at the end of March.</p>';
       return `<div class="grid-2">
           <section class="card"><h2>Ratios</h2>${ratios}${explain}</section>
           <section class="card"><h2>Capital and reserves</h2>${capChart}
             <p class="muted small">Capital is your safety cushion: cash minus money promised to claimants. Reserves rise when many claims are waiting to be paid.</p></section>
         </div>
+        <section class="card"><h2>Loss ratio by product, last 4 quarters</h2>
+          <p class="muted small">Which products earn their keep. Uses claims as first reported. Numbers after each bar are premium. Products marked "small" have too few customers for the ratio to mean much yet.</p>${prodBars}</section>
         <section class="card">
           <div class="tabs" role="tablist">
             <button class="tab ${v.tab === 'quarters' ? 'active' : ''}" role="tab" aria-selected="${v.tab === 'quarters'}" data-action="tab" data-tab="quarters">Quarters</button>
