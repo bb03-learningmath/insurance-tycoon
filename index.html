@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Insurance Tycoon: Johor</title>
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<div id="app"></div>
+<div id="modal-root"></div>
+<div id="toast-root" aria-live="polite"></div>
+<noscript>This game needs JavaScript switched on.</noscript>
+
+<!-- Engine: all game rules (also loaded by the Node tools) -->
+<script src="js/config.js"></script>
+<script src="js/engine/rng.js"></script>
+<script src="js/engine/products.js"></script>
+<script src="js/engine/market.js"></script>
+<script src="js/engine/claims.js"></script>
+<script src="js/engine/reinsurance.js"></script>
+<script src="js/engine/reserves.js"></script>
+<script src="js/engine/events.js"></script>
+<script src="js/engine/progression.js"></script>
+<script src="js/engine/reports.js"></script>
+<script src="js/engine/checks.js"></script>
+<script src="js/engine/save.js"></script>
+<script src="js/engine/bot.js"></script>
+<script src="js/engine/turn.js"></script>
+<script src="js/engine/game.js"></script>
+<!-- Ready-made test saves (generated) -->
+<script src="presets/presets.js"></script>
+<!-- Screens -->
+<script src="js/ui/format.js"></script>
+<script src="js/ui/charts.js"></script>
+<script src="js/ui/learn.js"></script>
+<script src="js/ui/app.js"></script>
+<script src="js/ui/modals.js"></script>
+<script src="js/ui/screens/dashboard.js"></script>
+<script src="js/ui/screens/pricing.js"></script>
+<script src="js/ui/screens/claims.js"></script>
+<script src="js/ui/screens/reports.js"></script>
+<script src="js/ui/screens/company.js"></script>
+<script src="js/ui/screens/dev.js"></script>
+<script>IT.App.init();</script>
+</body>
+</html>

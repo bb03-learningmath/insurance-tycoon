@@ -1,0 +1,307 @@
+/* =====================================================================
+   APP - the "dining room": draws screens, takes the player's orders and
+   passes them to the engine. It never calculates game results itself.
+   Screens live in js/ui/screens/*.js and register themselves in
+   IT.ui.screens. Buttons use data-action="name" and are handled here.
+   ===================================================================== */
+(function (IT) {
+  'use strict';
+  const F = IT.fmt;
+  IT.ui = IT.ui || { screens: {} };
+
+  const NAV = [
+    { id: 'dashboard', label: 'Dashboard' },
+    { id: 'pricing', label: 'Pricing desk' },
+    { id: 'claims', label: 'Claims desk' },
+    { id: 'policies', label: 'Policy register' },
+    { id: 'reports', label: 'Management report' },
+    { id: 'licences', label: 'Licences' },
+    { id: 'reinsurance', label: 'Reinsurance' },
+    { id: 'inbox', label: 'Inbox' },
+    { id: 'learn', label: 'Glossary' },
+    { id: 'saves', label: 'Save & load' },
+    { id: 'dev', label: 'Developer', dev: true }
+  ];
+
+  const App = {
+    state: null, screen: 'dashboard', queue: [], modalOpen: false,
+    prefs: { dev: false, tips: true, sound: false },
+    view: {},            // per-screen UI memory (filters, sorting, selected tab)
+    lastFastForward: null,
+
+    init() {
+      this.prefs.dev = IT.save.getPref('dev', false);
+      this.prefs.tips = IT.save.getPref('tips', true);
+      document.addEventListener('click', e => this.onClick(e));
+      document.addEventListener('keydown', e => this.onKey(e));
+      document.addEventListener('input', e => this.onInput(e));
+      document.addEventListener('change', e => this.onChange(e));
+      const hash = (location.hash || '').replace('#', '');
+      // screenshot / test hook: index.html#preset=level8&screen=claims
+      const params = new URLSearchParams(hash);
+      if (params.get('preset') && IT.PRESETS) {
+        const p = IT.PRESETS.find(x => x.id === params.get('preset'));
+        if (p) { this.prefs.dev = params.get('dev') !== '0'; const st = IT.save.deserialize(JSON.parse(JSON.stringify(p.save))); IT.game.markDev(st, 'loaded preset ' + p.id); this.loadState(st, true); this.screen = params.get('screen') || 'dashboard'; this.render(); return; }
+      }
+      this.showStart();
+    },
+
+    // ---------------- state ----------------
+    loadState(st, quiet) {
+      this.state = st; this.queue = []; IT.game.clearReplay();
+      this.view = {};
+      this.render();
+      if (!quiet) this.toast('Loaded: ' + st.meta.companyName + ', ' + F.month(st.t));
+    },
+
+    newGame(name, seed) {
+      const st = IT.game.newGame({ companyName: name || undefined, seed: seed === '' || seed == null ? undefined : (isNaN(Number(seed)) ? seed : Number(seed)) });
+      this.loadState(st, true);
+      this.screen = 'dashboard';
+      this.render();
+      this.tip('welcome');
+    },
+
+    // ---------------- turns ----------------
+    play(kind) {
+      const st = this.state;
+      if (!st || st.flags.gameOver || this.modalOpen) return;
+      const reports = [];
+      do {
+        const r = IT.game.playMonth(st);
+        reports.push(r);
+        if (r.quarter || r.year) IT.save.autosave(st);
+        if (r.gameOver || r.events.length) break;  // stop to show the news
+      } while (kind === 'quarter' && st.t % 3 !== 0);
+      this.handleReports(reports);
+      this.render();
+    },
+
+    handleReports(reports) {
+      const st = this.state;
+      reports.forEach(r => {
+        r.events.forEach(e => {
+          const d = IT.events.def(e.id);
+          this.queue.push({ type: 'event', ev: e, def: d });
+        });
+        r.letters.forEach(l => this.queue.push({ type: 'letter', letter: l }));
+        if (r.year) this.queue.push({ type: 'year', y: r.year, q: r.quarter });
+        else if (r.quarter) this.queue.push({ type: 'quarter', q: r.quarter });
+        if (r.level) this.queue.push({ type: 'level', res: r.level });
+        if (r.gameOver) this.queue.push({ type: 'gameover' });
+      });
+      // just-in-time tips
+      const last = st.history.months[st.history.months.length - 1];
+      if (last && last.reported > 0) this.tip('claims');
+      if (st.finance.reserves > 0 && st.t >= 2) this.tip('reserves');
+      if (IT.reinsurance.isAvailable(st)) this.tip('reinsurance');
+      this.flush();
+    },
+
+    flush() {
+      if (this.modalOpen || !this.queue.length) return;
+      const item = this.queue.shift();
+      const M = IT.ui.modals;
+      const html = M[item.type](this, item);
+      if (html) this.modal(html, item.type); else this.flush();
+    },
+
+    // ---------------- drawing ----------------
+    render() {
+      const root = document.getElementById('app');
+      if (!this.state) { root.innerHTML = ''; return; }
+      const st = this.state;
+      const scr = IT.ui.screens[this.screen] || IT.ui.screens.dashboard;
+      root.innerHTML = `
+        ${this.topbar()}
+        <div class="layout">
+          <nav class="sidenav" aria-label="Main">${this.nav()}</nav>
+          <main id="screen" class="screen" tabindex="-1">
+            <header class="screen-head"><h1>${F.esc(scr.title)}</h1>${scr.subtitle ? `<p class="muted">${scr.subtitle(this)}</p>` : ''}</header>
+            ${scr.render(this)}
+          </main>
+        </div>
+        ${this.ticker()}`;
+      if (scr.after) scr.after(this, document.getElementById('screen'));
+    },
+
+    topbar() {
+      const st = this.state, F2 = F;
+      const cap = IT.reserves.capital(st), sol = IT.reserves.solvencyRatio(st), lvl = IT.reserves.solvencyLevel(sol);
+      const next = IT.progression.nextThreshold(st.level), prev = IT.CONFIG.levelThresholds[st.level - 1];
+      const prog = next ? Math.max(0, Math.min(1, (st.cp - prev) / (next - prev))) : 1;
+      const q = Math.floor((st.t % 12) / 3) + 1;
+      return `<header class="topbar">
+        <div class="brand"><div class="logo" aria-hidden="true">${IT.ui.logo()}</div>
+          <div><div class="company">${F2.esc(st.meta.companyName)}</div><div class="muted small">General insurer, Johor Bahru</div></div></div>
+        <div class="date"><div class="big">${F2.month(st.t)}</div><div class="muted small">Quarter ${q} &middot; month ${st.t + 1}</div></div>
+        <div class="level" title="Company Points: ${F2.num(st.cp)}${next ? ' / ' + F2.num(next) + ' for next level' : ''}">
+          <div class="small">Level <b>${st.level}</b>${next ? '' : ' (max)'}</div>
+          <div class="bar" role="progressbar" aria-valuenow="${Math.round(prog * 100)}" aria-valuemin="0" aria-valuemax="100" aria-label="Progress to next level"><i style="width:${(prog * 100).toFixed(0)}%"></i></div>
+          <div class="muted small">${F2.num(st.cp)} CP${next ? ' of ' + F2.num(next) : ''}</div></div>
+        <div class="kpis">
+          <div><span class="muted small">Cash</span><b>${F2.rm(st.cash)}</b></div>
+          <div><span class="muted small">Capital</span><b class="${cap < 0 ? 'neg' : ''}">${F2.rm(cap)}</b></div>
+          <div><span class="muted small">Solvency</span><b><span class="light ${lvl}" aria-hidden="true"></span>${F2.pct(sol)}</b></div>
+        </div>
+        <div class="actions">
+          ${st.meta.dev ? '<span class="chip dev" title="Developer tools were used in this game">DEV RUN</span>' : ''}
+          ${st.flags.gameOver ? '<span class="chip bad">GAME OVER</span>'
+            : `<button class="btn" data-action="play" data-kind="month" title="Shortcut: N">Next month</button>
+               <button class="btn primary" data-action="play" data-kind="quarter" title="Shortcut: Q">Next quarter</button>`}
+        </div>
+      </header>`;
+    },
+
+    nav() {
+      const st = this.state;
+      const unread = st.inbox.filter(m => !m.read).length;
+      return '<ul>' + NAV.filter(n => !n.dev || this.prefs.dev).map(n => {
+        const badge = n.id === 'inbox' && unread ? `<span class="badge">${unread}</span>` : n.id === 'dev' && st.checks.length ? `<span class="badge warn">${st.checks.length}</span>` : '';
+        return `<li><a href="#" class="${this.screen === n.id ? 'active' : ''}" data-action="go" data-screen="${n.id}" ${this.screen === n.id ? 'aria-current="page"' : ''}>${n.label}${badge}</a></li>`;
+      }).join('') + `</ul><div class="nav-foot"><label class="switch small"><input type="checkbox" data-pref="dev" ${this.prefs.dev ? 'checked' : ''}> Developer menu</label>
+        <label class="switch small"><input type="checkbox" data-pref="tips" ${this.prefs.tips ? 'checked' : ''}> Show tips</label></div>`;
+    },
+
+    ticker() {
+      const items = this.state.news.slice(-10).reverse();
+      const html = items.map(n => `<span class="news ${n.kind}"><b>${F.month(n.t)}</b> ${F.esc(n.text)}</span>`).join('');
+      return `<footer class="ticker" aria-label="News"><span class="ticker-label">NEWS</span><div class="ticker-track"><div class="ticker-move">${html}${html}</div></div></footer>`;
+    },
+
+    // ---------------- modals, toasts, tips ----------------
+    modal(html, kind) {
+      this.modalOpen = true;
+      const root = document.getElementById('modal-root');
+      root.innerHTML = `<div class="modal-back"><div class="modal ${kind || ''}" role="dialog" aria-modal="true">${html}</div></div>`;
+      const btn = root.querySelector('.modal [data-action]'); if (btn) btn.focus();
+    },
+    closeModal() {
+      document.getElementById('modal-root').innerHTML = '';
+      this.modalOpen = false;
+      this.render();
+      this.flush();
+    },
+    toast(text, kind) {
+      const root = document.getElementById('toast-root');
+      const el = document.createElement('div');
+      el.className = 'toast ' + (kind || ''); el.textContent = text;
+      root.appendChild(el);
+      setTimeout(() => el.remove(), 3500);
+    },
+    // Tips: shown one at a time; others wait their turn so they never pile up
+    tipQueue: [],
+    tip(key) {
+      const st = this.state; if (!st || !this.prefs.tips || st.tipsSeen[key]) return;
+      if (!IT.learn.TIPS[key]) return;
+      st.tipsSeen[key] = true;
+      this.tipQueue.push(key);
+      this.showTip();
+    },
+    showTip() {
+      const root = document.getElementById('toast-root');
+      if (root.querySelector('.tipcard') || !this.tipQueue.length) return;
+      const t = IT.learn.TIPS[this.tipQueue.shift()];
+      const el = document.createElement('div');
+      el.className = 'tipcard'; el.setAttribute('role', 'status');
+      el.innerHTML = `<div class="tip-title">${F.esc(t.title)}</div><p>${F.esc(t.text)}</p><div class="btn-row"><button class="btn small" data-action="dismiss-tip">Got it</button>${this.tipQueue.length ? `<span class="muted small">${this.tipQueue.length} more tip${this.tipQueue.length > 1 ? 's' : ''}</span>` : ''}</div>`;
+      root.appendChild(el);
+    },
+
+    // ---------------- input handling ----------------
+    onClick(e) {
+      const el = e.target.closest('[data-action]');
+      if (!el) return;
+      e.preventDefault();
+      const name = el.dataset.action;
+      const scr = IT.ui.screens[this.screen];
+      const handler = (scr && scr.actions && scr.actions[name]) || IT.ui.actions[name];
+      if (handler) handler.call(this, this, el, e);
+      else console.warn('No handler for action', name);
+    },
+    onInput(e) {
+      const scr = IT.ui.screens[this.screen];
+      if (scr && scr.onInput) scr.onInput(this, e.target, e);
+    },
+    onChange(e) {
+      const t = e.target;
+      if (t.dataset.pref) {
+        this.prefs[t.dataset.pref] = t.checked; IT.save.setPref(t.dataset.pref, t.checked);
+        if (t.dataset.pref === 'dev' && !t.checked && this.screen === 'dev') this.screen = 'dashboard';
+        this.render(); return;
+      }
+      const scr = IT.ui.screens[this.screen];
+      if (scr && scr.onChange) scr.onChange(this, t, e);
+    },
+    onKey(e) {
+      if (e.ctrlKey && e.shiftKey && (e.key === 'D' || e.key === 'd')) {
+        this.prefs.dev = !this.prefs.dev; IT.save.setPref('dev', this.prefs.dev); this.render(); e.preventDefault(); return;
+      }
+      if (e.key === 'Escape' && this.modalOpen) { const c = document.querySelector('.modal [data-action="close"]'); if (c) this.closeModal(); return; }
+      const tag = (e.target.tagName || '').toLowerCase();
+      if (tag === 'input' || tag === 'select' || tag === 'textarea' || this.modalOpen || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.key === 'n' || e.key === 'N') this.play('month');
+      if (e.key === 'q' || e.key === 'Q') this.play('quarter');
+    },
+
+    // ---------------- files ----------------
+    download(filename, text) {
+      const blob = new Blob([text], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob); a.download = filename;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    },
+
+    showStart() {
+      const slots = IT.save.listSlots();
+      this.modal(`<h2>Insurance Tycoon: Johor</h2>
+        <p>Run a small general insurer in Johor Bahru. Price your policies, survive the claims, keep enough reserves and grow into new products.</p>
+        <p class="muted small">A learning game. All companies, numbers and the regulator are made up.</p>
+        <label class="field">Company name <input id="start-name" value="${F.esc(IT.CONFIG.start.companyName)}" maxlength="60"></label>
+        ${this.prefs.dev ? '<label class="field">Seed (optional, developer) <input id="start-seed" placeholder="random"></label>' : ''}
+        <div class="btn-row">
+          <button class="btn primary" data-action="start-new">Start new company</button>
+          ${slots.length ? `<button class="btn" data-action="start-continue" data-slot="${slots[0].slot}">Continue (${F.esc(slots[0].label || slots[0].slot)}, ${F.month(slots[0].month || 0)})</button>` : ''}
+          <button class="btn" data-action="upload">Load save file</button>
+        </div>`, 'start');
+    }
+  };
+
+  // Actions shared by all screens
+  IT.ui.actions = {
+    play(app, el) { app.play(el.dataset.kind); },
+    go(app, el) { app.screen = el.dataset.screen; app.render(); const s = document.getElementById('screen'); if (s) s.focus(); if (app.screen === 'pricing') app.tip('premium'); },
+    close(app) { app.closeModal(); },
+    'dismiss-tip'(app, el) { el.closest('.tipcard').remove(); app.showTip(); },
+    'start-new'(app) {
+      const name = (document.getElementById('start-name') || {}).value;
+      const seedEl = document.getElementById('start-seed');
+      document.getElementById('modal-root').innerHTML = ''; app.modalOpen = false;
+      app.newGame(name, seedEl ? seedEl.value : undefined);
+    },
+    'start-continue'(app, el) {
+      document.getElementById('modal-root').innerHTML = ''; app.modalOpen = false;
+      try { app.loadState(IT.save.loadSlot(el.dataset.slot)); } catch (err) { app.toast('Could not load: ' + err.message, 'bad'); app.showStart(); }
+    },
+    upload(app) {
+      const inp = document.createElement('input'); inp.type = 'file'; inp.accept = '.json,application/json';
+      inp.onchange = () => {
+        const file = inp.files[0]; if (!file) return;
+        const r = new FileReader();
+        r.onload = () => {
+          try { const st = IT.save.deserialize(r.result); document.getElementById('modal-root').innerHTML = ''; app.modalOpen = false; app.loadState(st); }
+          catch (err) { app.toast('Could not load: ' + err.message, 'bad'); }
+        };
+        r.readAsText(file);
+      };
+      inp.click();
+    },
+    'goto-licences'(app) { app.closeModal(); app.screen = 'licences'; app.render(); }
+  };
+
+  // Simple original logo: a shield with a wave (no real brand)
+  IT.ui.logo = () => '<svg viewBox="0 0 32 32" width="32" height="32"><path d="M16 2 L28 7 V15 C28 23 22 28 16 30 C10 28 4 23 4 15 V7 Z" fill="var(--brand)"/><path d="M8 17 C11 14 13 20 16 17 C19 14 21 20 24 17" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>';
+
+  IT.App = App;
+})(globalThis.IT = globalThis.IT || {});

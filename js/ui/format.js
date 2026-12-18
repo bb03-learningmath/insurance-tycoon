@@ -1,0 +1,24 @@
+/* =====================================================================
+   FORMAT - turning numbers into friendly text (RM 1.2m, 85%, Mar 2027)
+   ===================================================================== */
+(function (IT) {
+  'use strict';
+  const F = {};
+  F.esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  F.num = n => Math.round(n).toLocaleString('en-MY');
+  // RM with sensible rounding: RM 950, RM 12.4k, RM 3.25m
+  F.rm = (n, exact) => {
+    if (n == null || !isFinite(n)) return 'RM -';
+    const neg = n < 0, a = Math.abs(n);
+    let s;
+    if (exact || a < 10000) s = Math.round(a).toLocaleString('en-MY');
+    else if (a < 1e6) s = (a / 1e3).toFixed(a < 1e5 ? 1 : 0) + 'k';
+    else s = (a / 1e6).toFixed(a < 1e7 ? 2 : 1) + 'm';
+    return (neg ? '-' : '') + 'RM ' + s;
+  };
+  F.pct = (x, d) => (x == null || !isFinite(x)) ? '-' : (x * 100).toFixed(d == null ? 0 : d) + '%';
+  F.month = t => IT.reports.monthLabel(t);
+  F.signed = n => (n > 0 ? '+' : '') + F.num(n);
+  F.claimNo = id => 'CLM-' + String(id).padStart(6, '0');
+  IT.fmt = F;
+})(globalThis.IT = globalThis.IT || {});

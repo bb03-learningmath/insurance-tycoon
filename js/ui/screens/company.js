@@ -1,0 +1,126 @@
+/* =====================================================================
+   COMPANY SCREENS - Licences, Reinsurance, Inbox, Glossary, Save & load
+   ===================================================================== */
+(function (IT) {
+  'use strict';
+  const F = IT.fmt, P = IT.products;
+
+  /* ---------------- Licences ---------------- */
+  IT.ui.screens.licences = {
+    title: 'Licences',
+    subtitle: () => 'To sell a product you need the company level, a one-off licence fee, and enough capital to satisfy the regulator.',
+    render(app) {
+      const st = app.state, cap = IT.reserves.capital(st);
+      const cards = P.list().map(p => {
+        const on = P.isUnlocked(st, p.key), chk = IT.progression.canUnlock(st, p.key);
+        const status = on ? 'licensed' : st.level >= p.level ? 'available' : 'locked';
+        return `<article class="card licence ${status}">
+          <div class="lic-head"><span class="lic-level">L${p.level}</span><h2>${F.esc(p.name)}</h2>
+            <span class="chip ${status === 'licensed' ? 'good' : status === 'available' ? 'info' : ''}">${{ licensed: 'Licensed', available: 'Available', locked: 'Locked' }[status]}</span></div>
+          <p class="small">${F.esc(IT.learn.PRODUCT_TIPS[p.key])}</p>
+          ${on ? `<p class="muted small">Selling since ${F.month(p.key === 'car' ? 0 : st.products[p.key].unlockedAt)} &middot; ${F.num(P.productPolicies(st, p.key))} customers</p>` : `
+          <ul class="checklist small">
+            <li class="${st.level >= p.level ? 'done' : ''}">Company level ${p.level}</li>
+            <li class="${st.cash >= p.licenceFee ? 'done' : ''}">Licence fee ${F.rm(p.licenceFee)}</li>
+            <li class="${cap - p.licenceFee >= p.minCapital ? 'done' : ''}">Capital after fee at least ${F.rm(p.minCapital)} <span class="muted">(you: ${F.rm(cap - p.licenceFee)})</span></li>
+          </ul>
+          ${chk.ok ? `<button class="btn primary" data-action="buy" data-key="${p.key}">Buy licence for ${F.rm(p.licenceFee)}</button>` : st.level >= p.level ? `<p class="muted small">${chk.reasons.map(F.esc).join('. ')}</p>` : ''}`}
+        </article>`;
+      });
+      // reinsurance sits at level 5 in the ladder
+      const ri = `<article class="card licence ${IT.reinsurance.isAvailable(st) ? 'licensed' : 'locked'}"><div class="lic-head"><span class="lic-level">L5</span><h2>Reinsurance</h2>
+        <span class="chip ${IT.reinsurance.isAvailable(st) ? 'good' : ''}">${IT.reinsurance.isAvailable(st) ? 'Available' : 'Locked'}</span></div>
+        <p class="small">${F.esc(IT.learn.GLOSSARY.reinsurance.detail)}</p>${IT.reinsurance.isAvailable(st) ? '<button class="btn small" data-action="go" data-screen="reinsurance">Set up reinsurance</button>' : ''}</article>`;
+      cards.splice(4, 0, ri);
+      return `<div class="licence-grid">${cards.join('')}</div>`;
+    },
+    actions: {
+      buy(app, el) {
+        const res = IT.game.buyLicence(app.state, el.dataset.key);
+        if (res.ok) { app.queue.push({ type: 'unlock', key: el.dataset.key }); app.render(); app.flush(); }
+        else app.toast(res.reasons.join('. '), 'bad');
+      }
+    }
+  };
+
+  /* ---------------- Reinsurance ---------------- */
+  IT.ui.screens.reinsurance = {
+    title: 'Reinsurance',
+    subtitle: () => IT.learn.GLOSSARY.reinsurance.analogy,
+    render(app) {
+      const st = app.state;
+      if (!IT.reinsurance.isAvailable(st)) return `<section class="card"><p>Reinsurance becomes available at <b>level ${IT.CONFIG.reinsurance.unlockLevel}</b>. Until then, every large claim and every flood comes straight out of your own capital.</p></section>`;
+      const prem = IT.reserves.premium12(st);
+      const opts = IT.CONFIG.reinsurance.options.map(o => `<article class="card ri-option ${st.reinsurance === o.id ? 'selected' : ''}">
+        <h2>${F.esc(o.name)}</h2>
+        ${o.id === 'none' ? '<p>Keep all premium, carry all risk yourself.</p>' : `
+        <ul class="plain small">
+          <li>Each claim: reinsurer pays <b>${F.pct(o.share)}</b> of the part above <b>${F.rm(o.retention)}</b> (up to ${F.rm(o.limit)})</li>
+          <li>Disasters: pays ${F.pct(o.share)} of one event's total above <b>${F.rm(o.catRetention)}</b> (up to ${F.rm(o.catLimit)})</li>
+          <li>Cost: <b>${F.pct(o.rate, 1)}</b> of premium, about <b>${F.rm(prem * o.rate)}</b> a year</li></ul>`}
+        ${st.reinsurance === o.id ? '<span class="chip good">Current</span>' : `<button class="btn" data-action="ri" data-id="${o.id}">Choose</button>`}
+      </article>`).join('');
+      const recov = st.history.months.slice(-12).reduce((a, m) => a + m.recovered, 0), cost = st.history.months.slice(-12).reduce((a, m) => a + m.reCost, 0);
+      return `<div class="ri-grid">${opts}</div><section class="card"><h2>Last 12 months</h2><p>You paid reinsurers <b>${F.rm(cost)}</b> and they paid back <b>${F.rm(recov)}</b> on claims settled.
+        Like any insurance, in most years you pay more than you get back. It is there for the bad year.</p></section>`;
+    },
+    actions: { ri(app, el) { IT.game.setReinsurance(app.state, el.dataset.id); app.toast('Reinsurance updated'); app.render(); } }
+  };
+
+  /* ---------------- Inbox ---------------- */
+  IT.ui.screens.inbox = {
+    title: 'Inbox',
+    subtitle: () => 'Letters from the regulator and company news.',
+    render(app) {
+      const st = app.state;
+      const items = st.inbox.slice().reverse().slice(0, 60);
+      const html = items.map(m => {
+        const body = m.kind === 'letter' ? `<div class="letter ${m.level} small-letter"><div class="letterhead"><b>${F.esc(m.from)}</b></div><h3>${F.esc(m.title)}</h3><p>${F.esc(m.body)}</p></div>`
+          : m.kind === 'unlock' ? `<p>${F.esc(IT.learn.PRODUCT_TIPS[m.product])}</p>`
+          : m.kind === 'welcome' ? `<p>${F.esc(IT.learn.TIPS.welcome.text)}</p>` : `<p>${F.esc(m.body || '')}</p>`;
+        return `<article class="card inbox-item ${m.kind}"><div class="muted small">${F.month(m.t)}</div><h2>${F.esc(m.title)}</h2>${body}</article>`;
+      }).join('');
+      st.inbox.forEach(m => { m.read = true; });
+      return html || '<p class="muted">Nothing yet.</p>';
+    }
+  };
+
+  /* ---------------- Glossary ---------------- */
+  IT.ui.screens.learn = {
+    title: 'Glossary',
+    subtitle: () => 'Plain-language explanations. Each starts with a simple picture, then the detail.',
+    render() {
+      const G = IT.learn.GLOSSARY;
+      return '<div class="glossary">' + Object.keys(G).map(k => `<article class="card"><h2>${F.esc(G[k].term)}</h2><p class="analogy">${F.esc(G[k].analogy)}</p><p>${F.esc(G[k].detail)}</p></article>`).join('') + '</div>'
+        + '<p class="muted small">All numbers in this game are invented for learning. They are not real market data.</p>';
+    }
+  };
+
+  /* ---------------- Save & load ---------------- */
+  IT.ui.screens.saves = {
+    title: 'Save & load',
+    subtitle: () => 'The game autosaves every quarter in this browser (last 8 kept). Download a file to keep a save safe or move it to another computer.',
+    render(app) {
+      const st = app.state, slots = IT.save.listSlots();
+      const rows = slots.map(s => `<tr><td>${F.esc(s.slot === 'manual' ? 'Manual save' : s.label || s.slot)}</td><td>${F.month(s.month || 0)}</td><td class="muted small">${F.esc(new Date(s.savedAt).toLocaleString())}</td>
+        <td>${s.dev ? '<span class="chip dev">DEV</span>' : ''}</td><td><button class="btn small" data-action="load-slot" data-slot="${s.slot}">Load</button></td></tr>`).join('');
+      return `<div class="grid-2">
+        <section class="card"><h2>This game</h2>
+          <p>${F.esc(st.meta.companyName)} &middot; ${F.month(st.t)} &middot; level ${st.level}${st.meta.dev ? ' &middot; <span class="chip dev">DEV RUN</span>' : ''}</p>
+          <div class="btn-row"><button class="btn primary" data-action="save-manual">Save to manual slot</button><button class="btn" data-action="download">Download save file</button></div>
+          <div class="btn-row"><button class="btn" data-action="upload">Load save file</button><button class="btn" data-action="new-game">New company</button></div>
+        </section>
+        <section class="card"><h2>Saved in this browser</h2><table class="table compact"><tbody>${rows || '<tr><td class="muted">No saves yet.</td></tr>'}</tbody></table></section>
+      </div>`;
+    },
+    actions: {
+      'save-manual'(app) { IT.save.saveSlot(app.state, 'manual') ? app.toast('Saved') : app.toast('Browser storage not available', 'bad'); app.render(); },
+      download(app) {
+        const st = app.state;
+        app.download('insurance-tycoon-' + IT.reports.monthLabel(st.t).replace(' ', '-') + (st.meta.dev ? '-DEV' : '') + '.json', IT.save.serialize(st, 'Download'));
+      },
+      'load-slot'(app, el) { try { app.loadState(IT.save.loadSlot(el.dataset.slot)); } catch (e) { app.toast('Could not load: ' + e.message, 'bad'); } },
+      'new-game'(app) { app.showStart(); }
+    }
+  };
+})(globalThis.IT = globalThis.IT || {});

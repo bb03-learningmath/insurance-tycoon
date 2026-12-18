@@ -1,0 +1,28 @@
+# Decisions taken without asking
+
+Choices made where the handover left room. Each one is easy to change.
+
+## Design
+- **Plain script files, no modules.** Browsers block ES modules and `fetch` when a page is opened from a local file, so every file adds itself to one global `IT` object. For the same reason, the config and presets are `.js` files, not `.json`.
+- **Preset levels.** The brief says "Level 3 (motorcycle unlocked)", but motorcycle is level 2 in the ladder. Each preset means "reached level N, with the products up to N bought". The bot needs capital to buy licences, so a preset can be one or two levels above its name.
+- **11 products, 12 levels.** Level 5 unlocks reinsurance, not a product.
+- **Fictional regulator** named "Lembaga Penyeliaan Insurans (LPI)". Letters are clearly marked as fictional.
+
+## Rules
+- **Monthly premiums.** Customers pay monthly, which keeps cash flow simple. There is no unearned premium reserve.
+- **Prices change at renewal.** Customers are kept in 12 renewal-month groups. A new price applies to new customers at once and to existing ones when they renew, so a price change takes a year to reach everyone.
+- **Game over.** Cash below zero (as in the brief), or capital below zero at two quarter-ends in a row ("licence revoked"). Without the second rule a company could stay technically insolvent forever while cash lasted.
+- **Solvency.** Required capital = max(RM 2m, 20% of yearly premium + 15% of reserves). Below 150% the regulator sends a warning, below 120% a formal notice, below 100% no new licences.
+- **Reinsurance** has three fixed options (none / basic / strong). Each has per-claim cover plus disaster cover for a whole event such as a flood. The reinsurer's share is worked out when a claim is created, so reserves are held net of reinsurance.
+- **Reinsurance cost** counts as a running cost in the expense ratio, which keeps the ratios easy to read.
+- **Claims desk capacity** is sized for 140% of a normal month's claims. Surges such as floods create a backlog, slower payments and lower satisfaction.
+- **IBNR** (claims not yet reported) = expected monthly claims × the product's average reporting delay.
+- **Floods**: at most one per monsoon season, so the game is hard but survivable.
+- **Hari Raya** moves about 11 days earlier each year, so its month drifts across the calendar. Chinese New Year is treated as February.
+- **Levels never go down**, but points can, so bad quarters delay the next level.
+- **Autopilot** adjusts prices only. It never buys licences or reinsurance, because those are your decisions. The simulator's bot does buy them.
+- **Replay quarter** restores the state at the start of the current quarter and replays to now with the same seed. Price changes made mid-quarter are not replayed.
+
+## Balance (V1 baseline, tuned properly in iteration 9)
+- Market prices are worked out from expected claims ÷ a market loss ratio, so changing claim frequency or size keeps prices sensible.
+- First tuning: the sensible bot's yearly combined ratio is about 92%, with roughly 0–1% busts in 20 years. A reckless bot pricing 28% under market goes bust within about 3 years.

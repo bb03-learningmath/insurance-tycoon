@@ -1,0 +1,93 @@
+/* UI smoke test: clicks through a real game in a headless browser.
+     node tools/smoke-ui.js        (exit code 1 if anything fails) */
+'use strict';
+const path = require('path');
+const { chromium } = require('playwright');
+const URL = 'file://' + path.join(__dirname, '..', 'index.html');
+
+(async () => {
+  const browser = await chromium.launch();
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  const errors = [], fails = [];
+  page.on('pageerror', e => errors.push(e.message));
+  page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
+  page.setDefaultTimeout(5000);
+  const step = async (name, fn) => { try { await fn(); console.log('ok   ', name); } catch (e) { await page.screenshot({ path: path.join(__dirname, '..', 'screenshots', 'smoke-fail-' + name.replace(/\W+/g, '-') + '.png') }).catch(() => {}); fails.push(name + ': ' + e.message.split('\n')[0]); console.log('FAIL ', name, e.message.split('\n')[0]); } };
+  const closeAll = async () => { for (let i = 0; i < 30; i++) { const b = page.locator('.modal [data-action="close"]'); if (await b.count() === 0) break; await b.first().click(); } };
+  const expectText = async (sel, re) => { const t = await page.locator(sel).first().innerText(); if (!re.test(t)) throw new Error(`"${sel}" text did not match ${re}: ${t.slice(0, 80)}`); };
+
+  await page.goto(URL);
+  await step('start screen shows', () => expectText('.modal', /Start new company/));
+  await step('start new company', async () => { await page.fill('#start-name', 'Test Insurance Bhd'); await page.click('[data-action="start-new"]'); await expectText('.company', /Test Insurance Bhd/); });
+  await step('welcome tip appears', () => expectText('.tipcard', /Welcome/));
+  await step('next month', async () => { await page.click('[data-action="play"][data-kind="month"]'); await closeAll(); await expectText('.date .big', /Feb 2027/); });
+  await step('next quarter shows report', async () => {
+    for (let i = 0; i < 4; i++) { await page.click('[data-action="play"][data-kind="quarter"]'); const m = await page.locator('.modal h2').allInnerTexts(); if (m.some(t => /Quarterly report/.test(t))) return; await closeAll(); }
+    throw new Error('no quarterly report');
+  });
+  await closeAll();
+  await step('pricing slider updates preview', async () => {
+    await page.click('[data-action="go"][data-screen="pricing"]');
+    const before = await page.locator('[data-cell="newm"]').first().innerText();
+    const slider = page.locator('input[type=range]').first();
+    await slider.evaluate(el => { el.value = String(Math.round(Number(el.max) * 0.95)); el.dispatchEvent(new Event('input', { bubbles: true })); });
+    const after = await page.locator('[data-cell="newm"]').first().innerText();
+    if (before === after) throw new Error('preview did not change');
+  });
+  await step('claims desk filter', async () => {
+    await page.click('[data-action="go"][data-screen="claims"]');
+    await page.selectOption('[data-filter="status"]', 'P');
+    const st = await page.locator('.claims-table .status').allInnerTexts();
+    if (st.some(s => s !== 'Paid')) throw new Error('filter not applied');
+    await page.click('[data-action="sort"][data-k="amt"]');
+  });
+  for (const s of ['policies', 'reports', 'licences', 'reinsurance', 'inbox', 'learn', 'saves']) await step('open ' + s, async () => { await page.click(`[data-action="go"][data-screen="${s}"]`); await expectText('.screen-head h1', /\w/); });
+  await step('manual save', async () => { await page.click('[data-action="go"][data-screen="saves"]'); await page.click('[data-action="save-manual"]'); await expectText('.screen', /Manual save/); });
+  await step('download save', async () => {
+    const [dl] = await Promise.all([page.waitForEvent('download'), page.click('[data-action="download"]')]);
+    const fs = require('fs'); const p = await dl.path(); const j = JSON.parse(fs.readFileSync(p, 'utf8'));
+    if (j.format !== 'insurance-tycoon-save') throw new Error('bad file');
+  });
+  await step('dev menu toggle + fast-forward', async () => {
+    await page.check('[data-pref="dev"]');
+    await page.click('[data-action="go"][data-screen="dev"]');
+    await page.click('[data-action="ff"][data-n="4"]');
+    await expectText('.modal', /Autopilot report/);
+    await closeAll();
+    await expectText('.topbar', /DEV RUN/);
+  });
+  await step('trigger flood and play', async () => {
+    await page.click('[data-action="dev-event"][data-id="flood"]');
+    await page.click('[data-action="play"][data-kind="month"]');
+    await closeAll();
+  });
+  await step('replay quarter is identical', async () => {
+    await page.click('[data-action="go"][data-screen="dev"]');
+    await page.click('[data-action="replay"]');
+    await expectText('#toast-root', /identical/);
+  });
+  await step('load preset level12 + all screens', async () => {
+    await page.click('[data-action="go"][data-screen="dev"]');
+    await page.click('[data-action="preset"][data-id="level12"]');
+    for (const s of ['dashboard', 'pricing', 'claims', 'policies', 'reports', 'licences', 'reinsurance']) await page.click(`[data-action="go"][data-screen="${s}"]`);
+    await page.click('[data-action="play"][data-kind="quarter"]'); await closeAll();
+  });
+  await step('near-bankruptcy preset reaches game over', async () => {
+    await page.click('[data-action="go"][data-screen="dev"]');
+    await page.click('[data-action="preset"][data-id="nearbust"]');
+    for (let i = 0; i < 8; i++) {
+      const go = page.locator('[data-action="play"][data-kind="quarter"]');
+      if (await go.count() === 0) break;
+      await go.click();
+      if (await page.locator('.gameover').count()) break;
+      await closeAll();
+    }
+    await expectText('.modal', /has closed/);
+    await closeAll();
+    await expectText('.topbar', /GAME OVER/);
+  });
+  await browser.close();
+  if (errors.length) fails.push('JS errors: ' + [...new Set(errors)].join(' | '));
+  console.log(fails.length ? '\nFAILED:\n' + fails.join('\n') : '\nAll UI smoke steps passed');
+  process.exitCode = fails.length ? 1 : 0;
+})();

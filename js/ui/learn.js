@@ -1,0 +1,68 @@
+/* =====================================================================
+   LEARNING LAYER - glossary, product tips and "just in time" tips
+   Each concept is explained with a simple analogy first, then the detail.
+   ===================================================================== */
+(function (IT) {
+  'use strict';
+
+  const GLOSSARY = {
+    premium: { term: 'Premium', analogy: 'Like a monthly gym fee: everyone pays a little, whether or not they use the gym that month.',
+      detail: 'The price a customer pays for cover. You set it per product and customer group. Higher premium means more margin per customer but fewer customers.' },
+    frequency: { term: 'Claim frequency', analogy: 'How many raindrops fall.',
+      detail: 'How often claims happen, e.g. 12 claims per 100 cars per year. Young drivers and delivery riders claim more often.' },
+    severity: { term: 'Claim severity', analogy: 'How big each raindrop is.',
+      detail: 'How much a claim costs. Most are small (a scratched bumper), a few are huge (a total loss or serious injury).' },
+    lossRatio: { term: 'Loss ratio', analogy: 'Out of every RM 100 of premium, how much went back out to pay claims.',
+      detail: 'Claims cost divided by premium. 65% means RM 65 of every RM 100 went on claims.' },
+    expenseRatio: { term: 'Expense ratio', analogy: 'The cost of keeping the shop open.',
+      detail: 'Staff, rent, agent commission, claims handling and reinsurance, divided by premium.' },
+    combinedRatio: { term: 'Combined ratio', analogy: 'Total spent per RM 100 earned. Under 100 you keep the change.',
+      detail: 'Loss ratio + expense ratio. Under 100% means an underwriting profit: the insurance itself made money.' },
+    reserves: { term: 'Reserves', analogy: 'Envelopes of cash labelled "already promised".',
+      detail: 'Money set aside for claims that have happened but are not paid yet, including ones not yet reported (IBNR). That cash is not really yours.' },
+    ibnr: { term: 'IBNR', analogy: 'Accidents that happened last week that nobody has told you about yet.',
+      detail: '"Incurred but not reported". For long-tail products (engineering, workmen\'s comp) claims arrive months later, so you hold money for them in advance.' },
+    capital: { term: 'Capital', analogy: 'What would be left if you paid every promise today.',
+      detail: 'Cash minus reserves. This is your safety cushion against bad luck.' },
+    solvency: { term: 'Solvency ratio', analogy: 'How thick your safety cushion is compared to the size the regulator wants.',
+      detail: 'Capital divided by required capital. Above 150% is comfortable, below 100% is a breach. If cash runs out, or capital stays below zero for two quarter-ends, the game ends.' },
+    reinsurance: { term: 'Reinsurance', analogy: 'Insurance for the insurer: you pay a bigger company to take the worst part of huge losses.',
+      detail: 'Costs a slice of premium every month. In return it pays most of any claim above a set amount, and most of a disaster (like a flood) above a set total.' },
+    retention: { term: 'Retention', analogy: 'How many regulars come back to your stall.',
+      detail: 'The share of customers who renew when their policy is due. Price rises and slow claims payments make people leave.' },
+    longTail: { term: 'Long tail', analogy: 'Rain that takes years to reach the ground.',
+      detail: 'Claims that are reported or settled long after the accident. Profits on long-tail products look good early and can turn bad later.' },
+    seasonality: { term: 'Seasonality', analogy: 'Busy and quiet seasons, like a durian stall.',
+      detail: 'Claims rise in the monsoon (Nov-Jan), around Hari Raya and Chinese New Year (balik kampung traffic), and travel claims spike in school holidays.' }
+  };
+
+  // Shown when a product licence is granted
+  const PRODUCT_TIPS = {
+    car: 'Private car cover pays to repair or replace a customer\'s own car and pays others they hurt. Claims are frequent and mostly small-to-medium, but a flood can bring hundreds at once.',
+    moto: 'Motorcycle riders claim very often and injuries can be costly. Premiums are small, so you need many customers and tight pricing. Delivery riders are the riskiest group.',
+    tpo: 'Third-party-only cover pays for damage the driver causes to OTHERS, not their own car. It is cheap, and customers shop on price, so a small price rise loses many of them.',
+    fleet: 'Fleets are a few big customers with big premiums. One lost fleet hurts, and one bad accident season for a logistics firm moves your whole result. That is "concentrated risk".',
+    pa: 'Personal accident pays fixed sums for injuries. Claims are rare and moderate, so with sensible pricing it is a steady earner. Agents earn high commission on it.',
+    home: 'Home and fire cover is quiet for months, then a house fire or a flood brings a huge bill. Keep strong reserves and consider reinsurance before growing it.',
+    travel: 'Travel insurance sells and claims in waves: Hari Raya, Chinese New Year and school holidays. Expect busy, lumpy months.',
+    health: 'Medical costs rise faster than general prices (medical inflation). If you do not raise premiums every year, a profitable book quietly turns into a loss-maker.',
+    marine: 'Marine cargo covers goods moving through the port. Claims are few but can be very large. A single lost container ship cargo can wipe out a year of premium.',
+    eng: 'Engineering cover protects construction projects. Claims arrive months after the event and settle years later (long tail). Today\'s profit may not be real until much later.',
+    wc: 'Workmen\'s compensation pays workers injured on the job. It is regulated and long-tailed: injuries can take years to settle, so you hold reserves for a long time.'
+  };
+
+  // Just-in-time tips: shown once, when the concept first matters
+  const TIPS = {
+    welcome: { title: 'Welcome to Johor Bahru', text: 'You run a small general insurer selling private car cover. Each turn is one month. Set prices on the Pricing desk, then press "Next month". Survive, stay profitable and you will unlock new products.' },
+    premium: { title: 'Pricing tip', text: GLOSSARY.premium.analogy + ' Price above the market and fewer people buy; price below and you may not cover your claims. Watch the "expected loss ratio" column.' },
+    claims: { title: 'Your first claims', text: 'Claims arrive at random. ' + GLOSSARY.frequency.term + ' is how many; ' + GLOSSARY.severity.term + ' is how big. Most are small, a few are very large.' },
+    reserves: { title: 'What are reserves?', text: GLOSSARY.reserves.analogy + ' ' + GLOSSARY.reserves.detail },
+    lossRatio: { title: 'Your first quarter report', text: 'The combined ratio is the key number: under 100% means the insurance made money. It is the loss ratio (claims) plus the expense ratio (costs).' },
+    solvency: { title: 'Solvency warning', text: GLOSSARY.solvency.analogy + ' ' + GLOSSARY.solvency.detail },
+    reinsurance: { title: 'Reinsurance is available', text: GLOSSARY.reinsurance.analogy + ' Set it up on the Reinsurance screen.' },
+    flood: { title: 'Flood!', text: 'A flood brings many claims in a single month, mostly from low-lying areas. This is a "catastrophe": reinsurance disaster cover is designed for exactly this.' },
+    licence: { title: 'A new product is available', text: 'Levelling up makes a product available, but you still need to buy the licence and show enough capital. See the Licences screen.' }
+  };
+
+  IT.learn = { GLOSSARY, PRODUCT_TIPS, TIPS };
+})(globalThis.IT = globalThis.IT || {});

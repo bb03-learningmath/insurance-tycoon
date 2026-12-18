@@ -1,0 +1,48 @@
+/* =====================================================================
+   SCREENSHOTS - opens the game in a headless browser (from the local
+   file, no server), loads each preset and photographs every screen at
+   1440x900 and 1024x768. Also reports JavaScript errors.
+     node tools/screenshot.js iter-01 [--presets start,level8] [--screens dashboard,claims] [--sizes 1440]
+   ===================================================================== */
+'use strict';
+const path = require('path');
+const fs = require('fs');
+const { chromium } = require('playwright');
+const ROOT = path.join(__dirname, '..');
+
+function arg(name, d) { const i = process.argv.indexOf('--' + name); return i > 0 ? process.argv[i + 1] : d; }
+const outName = process.argv[2] && !process.argv[2].startsWith('--') ? process.argv[2] : 'latest';
+const PRESETS = arg('presets', 'start,level3,level5,level8,level12,nearbust').split(',');
+const SCREENS = arg('screens', 'dashboard,pricing,claims,policies,reports,licences,reinsurance,inbox,learn,saves,dev').split(',');
+const SIZES = arg('sizes', '1440,1024').split(',').map(w => w === '1440' ? { w: 1440, h: 900 } : { w: 1024, h: 768 });
+const scale = Number(arg('scale', 1));
+
+(async () => {
+  const dir = path.join(ROOT, 'screenshots', outName);
+  fs.mkdirSync(dir, { recursive: true });
+  const browser = await chromium.launch();
+  const errors = [];
+  let n = 0;
+  for (const size of SIZES) {
+    const ctx = await browser.newContext({ viewport: { width: size.w, height: size.h }, deviceScaleFactor: scale });
+    const page = await ctx.newPage();
+    page.on('pageerror', e => errors.push(`${e.message}`));
+    page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
+    for (const p of PRESETS) {
+      for (const s of SCREENS) {
+        const url = 'file://' + path.join(ROOT, 'index.html') + `#preset=${p}&screen=${s}`;
+        await page.goto('about:blank');
+        await page.goto(url);
+        await page.waitForTimeout(150);
+        await page.screenshot({ path: path.join(dir, `${p}_${s}_${size.w}.png`) });
+        n++;
+      }
+    }
+    await ctx.close();
+  }
+  await browser.close();
+  console.log(`${n} screenshots in screenshots/${outName}`);
+  const uniq = [...new Set(errors)];
+  console.log(uniq.length ? 'JS ERRORS:\n' + uniq.join('\n') : 'No JavaScript errors');
+  process.exitCode = uniq.length ? 1 : 0;
+})();
