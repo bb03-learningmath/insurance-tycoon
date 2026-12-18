@@ -1,5 +1,45 @@
 # Changelog
 
+## Iteration 17: a 200-level ladder (tag `iter-17`)
+
+**Problem:** all 25 products arrived by level 12, so after about 15 years there was nothing left to unlock, and 14 products all sat on the same level. A 40-year career needs a longer ladder, and each level needs to feel like something.
+
+**What changed:**
+- **200 levels in 12 chapters** ("Opening the doors" … "Mastery"). The top bar shows "Level 50 of 200 · ch. 3".
+- **Every level gives a reward.** Products, district permits, reinsurance and new decision cards are spread out. Every other level gives an office upgrade (every 10th level: claims handled 2% faster), a badge (every 5th) or a short boost (for example 8% more new customers for 6 months). All sizes ASSUMED.
+- **New product levels:** motorcycle 6, third-party car 12, fleets 18, goods in transit 24, personal accident 30, warehouse 38, home 44, travel 50 … engineering 100 … cyber 175. Reinsurance from level 35, district permits from level 20. The full table is in the README.
+- **Screens:** the level-up window names the chapter and lists what you got. The Dashboard has a "Next rewards" box with the next three. The Licences screen is in level order and has a "Your company" panel with your office and badges.
+- **40-year career,** with the rank thresholds scaled up.
+- **New time-machine saves:** start, level20, level50, level100, year35, nearbust.
+- **Old saves:** version 4. An old level moves to the start of the matching chapter (old level 8 becomes level 151), with the offices and badges in between. A version 3 save was added to the test saves.
+
+**Bugs caught:**
+- **A 40-year game made 2.4 million customers and took over 20 seconds.** Found by timing the first 40-year simulation. Each level added 12% more new customers; that was fine for 12 levels but enormous for 200. Now 0.66% per level, about the same total as before.
+- **Products arrived years late in the simulator.** The autopilot bought licences in the order of the settings file, not level order, and the capital needed for each licence still assumed the old pace. Fixed both; products now arrive close to their level.
+- **Two tests assumed the old levels** (district permits at level 3, the district step of the click-through test). Updated to read the levels from the settings.
+
+**Balance:**
+- 200 games × 20 years: 0.5% bust; level 50 at 9.0 years, level 100 at 18.3; about 300 ms per game. Median combined ratio **81.6%, below the 88–96% target**.
+- 100 games × 40 years: 1% bust; level 200 reached in 55 games (median 39.5 years); cyber, the last product, at 33.8 years. Median combined ratio 66.6%, and the company ends with a median RM 28 billion of capital. The late game is far too easy and the company far too big. That is the first job of iteration 18.
+- A 40-year game takes about 2.2 seconds to simulate.
+
+**Scores (clarity / professional / easy / fun):**
+| Screen | Before | After |
+|---|---|---|
+| Top bar (level and chapter) | 8 / 8 / 8 / 7 | 8 / 8 / 8 / 8 |
+| Level-up window | 8 / 8 / 8 / 8 | 8 / 8 / 7 / 9 (long when many levels come at once) |
+| Dashboard (Next rewards) | 8 / 8 / 8 / 8 | 8 / 8 / 8 / 9 |
+| Licences (level order, Your company) | 8 / 8 / 7 / 8 | 8 / 8 / 8 / 8 |
+
+**Checks:**
+- Presets rebuilt.
+- Simulator: no bug flags.
+- All saves (versions 1–4) load and play.
+- Replay exact.
+- UI smoke test passes, with a new ladder step.
+- Screenshots with no JavaScript errors.
+- axe: 0 problems.
+
 ## Iteration 16: liability and financial (tag `iter-16`)
 
 **Problem:** every claim in the game was reported within a few months of the accident. Real liability insurance is different: a shopper's fall or a doctor's mistake may only turn into a claim years later, so an insurer can't know this year's true profit for a long time. The game also had nothing new to price: every product had a reliable market price.

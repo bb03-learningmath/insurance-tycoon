@@ -25,6 +25,7 @@
     };
     P().list().forEach(p => addProduct(state, p));
     IT.districts.initState(state);
+    IT.ladder.ensure(state);
     // Starting book: private car customers spread across the 12 renewal months
     const car = state.products.car; car.active = true; car.unlockedAt = 0;
     P().get('car').segments.forEach((sd, si) => {
@@ -84,7 +85,7 @@
 
   function setReinsurance(state, id) {
     if (!IT.reinsurance.isAvailable(state)) return false;
-    if (!C().reinsurance.options.some(o => o.id === id)) return false;
+    if (!IT.reinsurance.optionAvailable(state, id)) return false;
     record(state, 'reinsurance', [id]);
     state.reinsurance = id; return true;
   }
@@ -170,7 +171,9 @@
   const dev = {
     setLevel(state, level) {
       level = Math.max(1, Math.min(C().levelThresholds.length, level | 0));
+      const before = state.level;
       state.level = level; state.cp = Math.max(state.cp, C().levelThresholds[level - 1]);
+      for (let l = before + 1; l <= level; l++) IT.ladder.grant(state, l, true);   // offices and badges (no boosts)
       markDev(state, 'set level ' + level);
     },
     setCash(state, cash) { state.cash = Number(cash); markDev(state, 'set cash ' + cash); IT.reserves.recompute(state); },

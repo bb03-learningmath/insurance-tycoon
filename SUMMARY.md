@@ -6,10 +6,10 @@ A browser game about running a small general insurer in Johor, built from the ha
 
 **The game**
 - One turn is one month, from January 2027. Customers renew in monthly groups and react to price. Claims arrive at random (how often and how big depend on the product and customer group), many take months or years to settle, and the company must hold reserves for them, including claims not yet reported.
-- 25 products on a 12-level ladder, each with a licence fee and a capital requirement, and reinsurance from level 5. The four agriculture products (iteration 14: plantation, smallholder crop, livestock and fish farms, fishing boats) are sold only in their own districts. Six industry and logistics products (iteration 15) add factories, business interruption claims that arrive together with fire claims, warehouses in the Kulai logistics park, lorry loads, machinery, and trade credit that follows an economic cycle. Four liability and financial products (iteration 16: public liability, product liability, cyber, professional indemnity) add claims reported years late and a risk with no history.
-- All 10 districts of Johor (iteration 13). Johor Bahru and Kulai are open from the start; the other eight open with district permits earned at levels 3–12. Each district has its own market size, everyday claim risk and flood risk; each flood reaches some districts and not others.
+- 25 products on a 200-level ladder in 12 named chapters (iteration 17), each with a licence fee and a capital requirement, and reinsurance from level 35. Every level gives a reward: a licence, a district permit, a decision card, an office upgrade, a badge or a short boost. The four agriculture products (iteration 14: plantation, smallholder crop, livestock and fish farms, fishing boats) are sold only in their own districts. Six industry and logistics products (iteration 15) add factories, business interruption claims that arrive together with fire claims, warehouses in the Kulai logistics park, lorry loads, machinery, and trade credit that follows an economic cycle. Four liability and financial products (iteration 16: public liability, product liability, cyber, professional indemnity) add claims reported years late and a risk with no history.
+- All 10 districts of Johor (iteration 13). Johor Bahru and Kulai are open from the start; the other eight open with district permits earned at levels 20–96. Each district has its own market size, everyday claim risk and flood risk; each flood reaches some districts and not others.
 - Shocks: floods, a fraud ring, repair cost spikes, dengue, port storms, a construction collapse, haze, a rare pandemic, and for agriculture a dry spell, a farm disease outbreak, east-coast storms, a logistics park fire and a recession. Floods become slowly more likely over the years (climate change), and reinsurance gets dearer after flood years.
-- 10 kinds of decision card, a regulator that writes letters, a map of the whole state drawn from real district boundaries (official open data, simplified), with a zoom into greater JB and a story for each claim, quarterly and year-end reports, Company Points and levels, and a 20-year career ending with a score.
+- 10 kinds of decision card, a regulator that writes letters, a map of the whole state drawn from real district boundaries (official open data, simplified), with a zoom into greater JB and a story for each claim, quarterly and year-end reports, Company Points and levels, and a 40-year career ending with a score.
 - Game over when cash runs out, or when capital is below zero at two quarter-ends in a row.
 
 **Learning**
@@ -24,7 +24,7 @@ A browser game about running a small general insurer in Johor, built from the ha
 
 ## What is assumed
 
-Every number that shapes the game is in `js/config.js`. The made-up ones are marked `ASSUMED` (38 lines in `js/config.js` contain "ASSUMED"; one note can cover a block of numbers, such as the district table): claim frequencies and sizes, market prices, licence fees, capital rules, shock odds, the climate trend, reinsurance prices, decision costs, points, and every district number (market size, claim risk, flood chance and depth, office fees, rent, capital and permit levels). None is real market data. The regulator, the companies and the people in claim stories are fictional. The design choices behind the numbers are in `DECISIONS.md`.
+Every number that shapes the game is in `js/config.js`. The made-up ones are marked `ASSUMED` (43 lines in `js/config.js` contain "ASSUMED"; one note can cover a block of numbers, such as the district table): claim frequencies and sizes, market prices, licence fees, capital rules, shock odds, the climate trend, reinsurance prices, decision costs, points, the level ladder (pace, office upgrades, badges, boosts), and every district number (market size, claim risk, flood chance and depth, office fees, rent, capital and permit levels). None is real market data. The regulator, the companies and the people in claim stories are fictional. The design choices behind the numbers are in `DECISIONS.md`.
 
 ## Where to find things
 
@@ -35,9 +35,9 @@ Every number that shapes the game is in `js/config.js`. The made-up ones are mar
 ## Known limits
 
 - The Pricing desk's "expected loss ratio" leaves out seasons and shocks, so real car claims run about 28% above it (the same in version 1). Raised with the owner after iteration 14.
-- Late in the game the company gets very large and very profitable (median combined ratio about 86% over 25 years, against about 91% over 20). Balancing the late game is planned for iteration 18.
+- Late in the game the company gets very large and very profitable: with the 200-level ladder the median combined ratio over 20 years fell to about 82%, and by year 40 the company holds billions of ringgit. Balancing the late game is iteration 18.
 
-- Saves grow with the company: a late-game save with every product holds thousands of open claims. Since iteration 16 claims are stored as compact rows, which halved the size (the level 12 preset went from 1.3 MB to 0.7 MB). Autosave drops the oldest slot if browser storage fills.
+- Saves grow with the company: a late-game save with every product holds thousands of open claims. Since iteration 16 claims are stored as compact rows, which halved the size (the level 12 preset went from 1.3 MB to 0.7 MB). The year-35 preset is about 1.6 MB. Autosave drops the oldest slot if browser storage fills.
 
 - Home & fire is the hardest product: it pays out about 97% of premium before reinsurance over long games. That is intended (floods), but players need strong reinsurance to make it pay.
 - Players who price at market climb slowly early on: capital can stay at RM 4–6m for several years. The Dashboard warns when capital shrinks.

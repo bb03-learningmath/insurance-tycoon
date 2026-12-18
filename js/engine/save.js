@@ -9,7 +9,8 @@
 (function (IT) {
   'use strict';
   const FORMAT = 'insurance-tycoon-save';
-  const VERSION = 3;
+  const C = () => IT.CONFIG;
+  const VERSION = 4;
   const AUTO_KEYS = 8;
   const PREFIX = 'insurance-tycoon:';
 
@@ -19,7 +20,17 @@
     1: function (state) { IT.districts.initState(state); return state; },
     // 2 -> 3 (iteration 16): claims are stored as compact rows (see packClaims). Version 2 saves
     // still hold one object per claim, which unpackClaims leaves as they are.
-    2: function (state) { return state; }
+    2: function (state) { return state; },
+    // 3 -> 4 (iteration 17): the 200-level ladder. Old level L becomes the first level of chapter L,
+    // with at least the points that level needs, and the lasting rewards (offices, badges) on the way.
+    3: function (state) {
+      const old = Math.max(1, Math.min(12, state.level || 1)), lvl = IT.ladder.chapterStart(old);
+      state.level = lvl;
+      state.cp = Math.max(state.cp || 0, C().levelThresholds[lvl - 1]);
+      IT.ladder.ensure(state);
+      for (let l = 2; l <= lvl; l++) IT.ladder.grant(state, l, true);
+      return state;
+    }
   };
 
   // ---- compact claims (iteration 16) ----

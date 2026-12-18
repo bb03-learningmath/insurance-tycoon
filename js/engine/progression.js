@@ -57,6 +57,12 @@
       P().list().forEach(p => { if (p.level > before && p.level <= state.level) res.newlyAvailable.push(p.key); });
       if (before < C().reinsurance.unlockLevel && state.level >= C().reinsurance.unlockLevel) res.reinsuranceAvailable = true;
       res.newPermits = C().districtPermitLevels.filter(l => l > before && l <= state.level).length;
+      // every level's rewards (office upgrades, badges, boosts are given here)
+      res.rewards = [];
+      for (let l = before + 1; l <= state.level; l++) {
+        IT.ladder.grant(state, l);
+        IT.ladder.rewardsAt(l).forEach(r => res.rewards.push(Object.assign({ level: l }, IT.ladder.describe(r))));
+      }
     }
     return res;
   }

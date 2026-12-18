@@ -43,7 +43,8 @@ out.push(`Final level: median ${med(finalLevels)}, min ${Math.min(...finalLevels
 out.push(`Final capital: median RM ${(med(finalCapital) / 1e6).toFixed(1)}m`);
 out.push(`Yearly combined ratio: median ${(med(crs) * 100).toFixed(1)}%   grades: ${JSON.stringify(grades)}`);
 out.push('Level reached (games reaching it / median year):');
-for (let l = 2; l <= IT.CONFIG.levelThresholds.length; l++) { const a = levelMonths[l] || []; out.push(`  L${String(l).padStart(2)}: ${String(a.length).padStart(4)} games  ${yrs(med(a))} yrs`); }
+// 200 levels: show every 10th, the chapter starts would crowd the list
+for (let l = 10; l <= IT.CONFIG.levelThresholds.length; l += 10) { const a = levelMonths[l] || []; out.push(`  L${String(l).padStart(3)}: ${String(a.length).padStart(4)} games  ${yrs(med(a))} yrs`); }
 out.push('Product bought (games / median year):');
 IT.CONFIG.products.forEach(p => { if (p.key === 'car') return; const a = unlockMonths[p.key] || []; out.push(`  ${p.short.padEnd(18)} ${String(a.length).padStart(4)}  ${yrs(med(a))} yrs`); });
 out.push('District opened (games / median year):');

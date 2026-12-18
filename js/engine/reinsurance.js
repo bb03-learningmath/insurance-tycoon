@@ -19,6 +19,8 @@
   }
 
   function isAvailable(state) { return state.level >= C().reinsurance.unlockLevel; }
+  // some options come later on the ladder (strong cover)
+  function optionAvailable(state, id) { const o = C().reinsurance.options.find(x => x.id === id); return !!o && isAvailable(state) && state.level >= (o.level || 0); }
 
   function recover(state, claim) {
     const o = option(state);
@@ -46,5 +48,5 @@
     return premium * option(state).rate * (state.reIndex || 1);
   }
 
-  IT.reinsurance = { option, isAvailable, recover, monthlyCost };
+  IT.reinsurance = { optionAvailable, option, isAvailable, recover, monthlyCost };
 })(globalThis.IT = globalThis.IT || {});

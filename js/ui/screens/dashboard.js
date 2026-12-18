@@ -91,6 +91,17 @@
         <span class="mark" style="left:${pos(1)}%"><i>100%</i></span><span class="mark" style="left:${pos(1.5)}%"><i>150%</i></span></div></div>`;
   }
 
+  // "Next rewards": what the next 3 levels bring
+  function nextRewards(st) {
+    const up = IT.ladder.upcoming(st, 3);
+    if (!up.length) return '';
+    const ch = IT.ladder.chapterOf(st.level);
+    return `<section class="card next-rewards" aria-label="Next rewards"><h2>Next rewards</h2>
+      <p class="muted small">Chapter ${ch.n} of 12: ${F.esc(ch.name)} (levels ${ch.start}-${ch.end}).</p>
+      <ol class="plain">${up.map(u => `<li><span class="lvl-chip">L${u.level}</span> ${u.rewards.map(x => `<b>${F.esc(x.title)}</b> <span class="small muted">${F.esc(x.text)}</span>`).join('; ')}
+        <span class="small muted">&middot; ${F.num(Math.max(0, u.cp - st.cp))} points to go</span></li>`).join('')}</ol></section>`;
+  }
+
   IT.ui.screens.dashboard = {
     title: 'Dashboard',
     subtitle: app => F.esc(app.state.meta.companyName) + ' at the start of ' + F.month(app.state.t),
@@ -158,7 +169,7 @@
         : Object.keys(FAMN).map(f => { const ks = keys.filter(k => FAM[k] === f); return ks.length ? `<tr class="group-row"><th colspan="5">${F.esc(FAMN[f])}</th></tr>` + ks.map(prodRow).join('') : ''; }).join('');
       const active = st.events.active.map(e => `<li><span class="chip warn">active</span> <b>${F.esc(IT.events.def(e.id).name)}</b> <span class="muted small">until ${F.month(e.end)}</span></li>`).join('');
       const effects = IT.dilemmas.activeEffects(st);
-      const nextProd = P.list().find(p => !P.isUnlocked(st, p.key));
+      const nextProd = P.list().slice().sort((a, b) => a.level - b.level).find(p => !P.isUnlocked(st, p.key));
       const goal = nextProd ? `<p>Next product: <b>${F.esc(nextProd.name)}</b></p>
           <ul class="checklist">
             <li class="${st.level >= nextProd.level ? 'done' : ''}">Reach level ${nextProd.level} <span class="muted small">(${F.num(st.cp)} / ${F.num(IT.CONFIG.levelThresholds[nextProd.level - 1])} CP)</span></li>
@@ -180,6 +191,7 @@
           <section class="card"><h2>Products</h2><table class="table compact"><thead><tr><th>Product</th><th class="num">Customers</th><th class="num">Premium/mo</th><th class="num">Claims/mo</th><th class="num">Loss ratio, 12 months <span class="help" title="${F.esc(IT.learn.GLOSSARY.lossRatio ? IT.learn.GLOSSARY.lossRatio.analogy : 'Claims as a share of premium')}">?</span></th></tr></thead><tbody>${prodRows}</tbody></table></section>
           <div class="stack">
           <section class="card"><h2>Next goal</h2>${goal}${distGoal}</section>
+          ${nextRewards(st)}
           <section class="card"><h2>Events and news</h2>${active ? '<ul class="plain">' + active + '</ul>' : '<p class="muted">No active shocks.</p>'}
             ${effects.length ? `<h3 class="small-h">Decisions in effect</h3><ul class="plain effects">${effects.map(e => `<li><span class="chip ${e.good ? 'good' : 'warn'}">${F.esc(e.text)}</span> <span class="muted small">${e.until < 0 ? 'permanent' : 'until ' + F.month(e.until - 1)}</span></li>`).join('')}</ul>` : ''}
             ${(() => { const hs = IT.ui.stories.highlights(st, 2, 1); return hs.length ? `<h3 class="small-h">From the claims desk</h3><ul class="plain small stories-mini">${hs.map(h => `<li>${F.esc(h.text)}. <span class="muted">${F.esc(h.outcome)}</span></li>`).join('')}</ul><button class="btn small" data-action="go" data-screen="map">Open the map</button>` : ''; })()}

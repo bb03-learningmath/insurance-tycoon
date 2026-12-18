@@ -31,7 +31,7 @@ const AXE = fs.readFileSync(axePath, 'utf8');
       ex: v.nodes.slice(0, 3).map(n => n.target.join(' ') + ' :: ' + (n.failureSummary || '').split('\n').slice(1, 2).join(' ')) })));
     r.forEach(v => { all[v.id] = all[v.id] || { impact: v.impact, help: v.help, where: {}, ex: v.ex }; all[v.id].where[label] = v.n; });
   };
-  await page.goto(URL + '#preset=level12&screen=dashboard');
+  await page.goto(URL + '#preset=year35&screen=dashboard');
   await page.evaluate(() => { IT.App.prefs.tips = false; document.querySelectorAll('.tipcard').forEach(e => e.remove()); });
   for (const s of ['dashboard', 'pricing', 'claims', 'map', 'policies', 'reports', 'licences', 'reinsurance', 'inbox', 'learn', 'saves', 'dev']) {
     await page.click(`nav [data-screen="${s}"]`); await page.waitForTimeout(150); await run(s);

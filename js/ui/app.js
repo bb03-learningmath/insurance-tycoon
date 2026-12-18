@@ -39,7 +39,7 @@
       document.addEventListener('input', e => this.onInput(e));
       document.addEventListener('change', e => this.onChange(e));
       const hash = (location.hash || '').replace('#', '');
-      // screenshot / test hook: index.html#preset=level8&screen=claims
+      // screenshot / test hook: index.html#preset=level50&screen=claims
       const params = new URLSearchParams(hash);
       if (params.get('preset') && IT.PRESETS) {
         const p = IT.PRESETS.find(x => x.id === params.get('preset'));
@@ -163,8 +163,8 @@
         <div class="brand"><div class="logo" aria-hidden="true">${IT.ui.logo()}</div>
           <div><div class="company">${F2.esc(st.meta.companyName)}</div><div class="muted small">General insurer, Johor Bahru</div></div></div>
         <div class="date"><div class="big">${F2.month(st.t)}</div><div class="muted small">Quarter ${q} &middot; year ${Math.floor(st.t / 12) + 1} of play</div></div>
-        <div class="level" title="Company Points: ${F2.num(st.cp)}${next ? ' / ' + F2.num(next) + ' for next level' : ''}">
-          <div class="small">Level <b>${st.level}</b>${next ? '' : ' (max)'}</div>
+        <div class="level" title="Chapter ${IT.ladder.chapterOf(st.level).n} of 12: ${F2.esc(IT.ladder.chapterOf(st.level).name)}. Company Points: ${F2.num(st.cp)}${next ? ' / ' + F2.num(next) + ' for next level' : ''}">
+          <div class="small">Level <b>${st.level}</b> <span class="muted">of ${IT.ladder.max()}</span>${next ? '' : ' (top)'} <span class="muted">&middot; ch. ${IT.ladder.chapterOf(st.level).n}</span></div>
           <div class="bar" role="progressbar" aria-valuenow="${Math.round(prog * 100)}" aria-valuemin="0" aria-valuemax="100" aria-label="Progress to next level"><i style="width:${(prog * 100).toFixed(0)}%"></i></div>
           <div class="muted small" title="Company Points: earned each quarter for profit, growth, solvency and happy customers. Enough points raise your level.">${F2.num(st.cp)} points${next ? ' of ' + F2.num(next) : ''}</div></div>
         <div class="kpis">

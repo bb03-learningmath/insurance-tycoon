@@ -164,7 +164,7 @@
     return state.mods.filter(m => m.until < 0 || state.t < m.until).map(m => {
       const prod = m.p === '*' ? 'all products' : m.p === 'motor' ? 'motor' : P().get(m.p).short;
       const pct = Math.round((m.v - 1) * 100);
-      return { text: (pct > 0 ? '+' : '') + pct + '% ' + names[m.k] + ' (' + prod + ')', until: m.until, src: def(m.src) ? def(m.src).title : '',
+      return { text: (pct > 0 ? '+' : '') + pct + '% ' + names[m.k] + ' (' + prod + ')', until: m.until, src: m.label || (def(m.src) ? def(m.src).title : ''),
         good: m.k === 'sev' || m.k === 'commission' ? m.v < 1 : m.v > 1 };
     });
   }

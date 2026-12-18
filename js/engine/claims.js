@@ -100,7 +100,7 @@
   // If more claims arrive than the team can handle, the extra ones wait longer (backlog).
   function report(state, ctx) {
     const cfg = C().claimsDesk;
-    const capacity = Math.max(1, Math.round((cfg.baseCapacityPerMonth + cfg.capacityHeadroom * expectedMonthlyClaims(state)) * IT.dilemmas.modifier(state, 'capacity', '*')));
+    const capacity = Math.max(1, Math.round((cfg.baseCapacityPerMonth + cfg.capacityHeadroom * expectedMonthlyClaims(state)) * IT.dilemmas.modifier(state, 'capacity', '*') * IT.ladder.capacityFactor(state)));
     let j = 0;
     for (const c of state.claims.open) {
       if (c.st !== 'U' || c.rep > state.t) continue;

@@ -15,15 +15,15 @@ const P = IT.products;
 
 const STAGES = [
   { id: 'start',  name: 'Start of Year 1', desc: 'A fresh company with 3,000 private car policies.', when: s => true },
-  { id: 'level3', level: 3, name: 'Level 3: motorcycle unlocked', desc: 'Motorcycle bought, third-party car available.', when: s => s.level >= 3 && P.isUnlocked(s, 'moto') },
-  { id: 'level5', level: 5, name: 'Level 5: fleets and reinsurance', desc: 'Commercial fleets sold, reinsurance switched on.', when: s => s.level >= 5 && P.isUnlocked(s, 'fleet') && s.reinsurance !== 'none' },
-  { id: 'level8', level: 8, name: 'Level 8: home/fire and travel', desc: 'Householder and travel cover in the book.', when: s => s.level >= 8 && P.isUnlocked(s, 'home') && P.isUnlocked(s, 'travel') },
-  { id: 'level12', level: 12, name: 'Level 12: everything unlocked', desc: 'All 11 products sold, mid-game.', when: s => s.level >= 12 && P.activeKeys(s).length === P.list().length }
+  { id: 'level20', level: 20, name: 'Level 20: first district permit', desc: 'Motor products sold, a permit to open Pontian.', when: s => s.level >= 20 && P.isUnlocked(s, 'tpo') },
+  { id: 'level50', level: 50, name: 'Level 50: reinsurance, home and travel', desc: 'Reinsurance on, home and travel cover available, a few districts open.', when: s => s.level >= 50 && s.reinsurance !== 'none' && P.isUnlocked(s, 'home') },
+  { id: 'level100', level: 100, name: 'Level 100: mid-career', desc: 'About 17 products, most districts open, engineering available.', when: s => s.level >= 100 && P.isUnlocked(s, 'marine') },
+  { id: 'year35', level: 200, name: 'Year 35: late career', desc: 'All 25 products sold, the last levels of the ladder.', when: s => s.t >= 35 * 12 && P.activeKeys(s).length === P.list().length }
 ];
 
 function playUntil(seed, stage, style) {
   const s = IT.game.newGame({ seed });
-  while (s.t < 40 * 12 && !s.flags.gameOver) {
+  while (s.t < 42 * 12 && !s.flags.gameOver) {
     if (s.t % 3 === 0) {
       if (stage.when(s)) return s;
       IT.bot.adjustPrices(s, style); IT.bot.planActions(s, style);
@@ -52,12 +52,12 @@ for (const st of STAGES) {
   // Try seeds until the stage is reached "on time" (level not more than 1 above the target)
   let s = null;
   for (let k = 0; k < 50 && !s; k++) {
-    try { const c = playUntil(SEED + k, st, 'sensible'); if (!st.level || c.level <= st.level + 2) s = c; } catch (e) { /* try next seed */ }
+    try { const c = playUntil(SEED + k, st, 'sensible'); if (!st.level || c.level <= st.level + 6) s = c; } catch (e) { /* try next seed */ }
   }
   if (!s) throw new Error('Could not build preset ' + st.id);
   if (s.dilemma) IT.dilemmas.autoResolve(s);   // presets open on the Dashboard, not on a waiting decision
   // the products in a stage can arrive a level or two after the target level: name the real level
-  const name = st.name.replace(/^Level \d+/, 'Level ' + s.level);
+  const name = st.name.replace(/^Level \d+/, 'Level ' + s.level).replace(/^Year 35/, 'Year ' + Math.floor(s.t / 12) + ', level ' + s.level);
   out.push({ id: st.id, name, desc: st.desc, month: s.t, save: JSON.parse(IT.save.serialize(s, 'Preset: ' + name)) });
 }
 const nb = nearBust(SEED + 7);

@@ -104,9 +104,9 @@ const URL = 'file://' + path.join(__dirname, '..', 'index.html');
     await page.click('[data-action="replay"]');
     await expectText('#toast-root .toast:last-child', /identical/);
   });
-  await step('load preset level12 + all screens', async () => {
+  await step('load preset year35 + all screens', async () => {
     await page.click('[data-action="go"][data-screen="dev"]');
-    await page.click('[data-action="preset"][data-id="level12"]'); await closeAll();
+    await page.click('[data-action="preset"][data-id="year35"]'); await closeAll();
     for (const s of ['dashboard', 'pricing', 'claims', 'policies', 'reports', 'licences', 'reinsurance']) await page.click(`[data-action="go"][data-screen="${s}"]`);
     await page.click('[data-action="play"][data-kind="quarter"]'); await closeAll();
   });
@@ -123,7 +123,7 @@ const URL = 'file://' + path.join(__dirname, '..', 'index.html');
   });
   await step('decision card: answer it and see its effect on the Dashboard', async () => {
     await page.click('[data-action="go"][data-screen="dev"]');
-    await page.click('[data-action="preset"][data-id="level5"]'); await closeAll();
+    await page.click('[data-action="preset"][data-id="level50"]'); await closeAll();
     await page.click('[data-action="go"][data-screen="dashboard"]');
     await page.evaluate(() => { IT.App.prefs.tips = false; const A = IT.App; IT.dilemmas.ensure(A.state);
       A.state.dilemma = { id: 'flood_backlog', t: A.state.t, data: { claims: 300 }, text: 'test' }; A.queue.push({ type: 'dilemma' }); A.flush(); });
@@ -149,13 +149,28 @@ const URL = 'file://' + path.join(__dirname, '..', 'index.html');
   });
   await step('open a district from the map, then see it in Licences', async () => {
     const k = await page.evaluate(() => { const st = IT.App.state; const d = IT.districts.list().find(x => !IT.districts.isOpen(st, x.key));
-      if (!d) return null; IT.game.dev.setLevel(st, 12); st.cash += 1e9; IT.App.view.map = { zoom: 'state', district: d.key, area: null, months: 1, risk: false }; IT.App.render(); return d.key; });
+      if (!d) return null; IT.game.dev.setLevel(st, IT.ladder.max()); st.cash += 1e9; IT.App.view.map = { zoom: 'state', district: d.key, area: null, months: 1, risk: false }; IT.App.render(); return d.key; });
     if (!k) return;   // every district already open in this preset
     await page.click(`.map-panel [data-action="open-district"][data-k="${k}"]`);
     await expectText('.modal', /Branch office opens/); await closeAll();
     if (!(await page.evaluate(k => IT.districts.isOpen(IT.App.state, k), k))) throw new Error('district did not open');
     await page.click('[data-action="go"][data-screen="licences"]'); await closeAll();
     await expectText('.district-card', /Districts of Johor/);
+  });
+  await step('ladder: next rewards on the Dashboard, a level-up with several rewards, badges in Licences', async () => {
+    await page.click('[data-action="go"][data-screen="dev"]');
+    await page.click('[data-action="preset"][data-id="start"]'); await closeAll();
+    await page.click('[data-action="go"][data-screen="dashboard"]');
+    if (await page.locator('.next-rewards li').count() !== 3) throw new Error('Next rewards should list 3 levels');
+    await page.evaluate(() => { const A = IT.App, st = A.state; IT.App.prefs.tips = false;
+      st.cp = IT.CONFIG.levelThresholds[19]; const res = IT.progression.applyPoints(st, []); A.queue.push({ type: 'level', res }); A.flush(); });
+    await expectText('.modal .level-badge', /20/);
+    await expectText('.modal', /District permit/);
+    if (!(await page.locator('.modal .reward-list li').count())) throw new Error('level-up shows no small rewards');
+    await closeAll();
+    await page.click('[data-action="go"][data-screen="licences"]'); await closeAll();
+    const txt = await page.locator('.company-card').first().textContent();
+    if (!/Badges \(\d+\)/.test(txt)) throw new Error('no badges on the Licences screen: ' + txt.slice(0, 120));
   });
   await step('near-bankruptcy preset reaches game over', async () => {
     await page.click('[data-action="go"][data-screen="dev"]');

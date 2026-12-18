@@ -1,6 +1,6 @@
 # Insurance Tycoon: Johor
 
-A single-player game about running a small general insurer in Johor. You set premiums, pay claims, keep enough money aside for claims that haven't been paid yet, and grow from one product (private car cover) to fifteen, and from Johor Bahru and Kulai into all 10 districts of the state. Along the way it teaches how general insurance works.
+A single-player game about running a small general insurer in Johor. You set premiums, pay claims, keep enough money aside for claims that haven't been paid yet, and grow from one product (private car cover) to twenty-five, and from Johor Bahru and Kulai into all 10 districts of the state. Along the way it teaches how general insurance works.
 
 All companies, people, the regulator and every number in the game are made up for learning. None of it is real market data. Every invented number in the settings file (`js/config.js`) is marked `ASSUMED`.
 
@@ -16,7 +16,7 @@ The game saves itself in your browser every game quarter (every three turns), so
 
 **One turn is one month.** Press **Next month** (or the N key), or **Next quarter** (Q) to play three months at once. You start in January 2027 with RM 6 million and 3,000 private car customers.
 
-**What you are trying to do.** Collect more in premiums than you pay out in claims and running costs, keep a safety cushion the regulator is happy with, and grow. The cushion is measured by the *solvency ratio*: your capital divided by the capital the regulator requires. Above 150% the regulator leaves you alone; below 150% it writes to you; below 100% you can't buy new licences. You can always see it at the top of the screen. After 20 years a newspaper front page gives you a career score and a rank. You can then start again or keep playing.
+**What you are trying to do.** Collect more in premiums than you pay out in claims and running costs, keep a safety cushion the regulator is happy with, and grow. The cushion is measured by the *solvency ratio*: your capital divided by the capital the regulator requires. Above 150% the regulator leaves you alone; below 150% it writes to you; below 100% you can't buy new licences. You can always see it at the top of the screen. After 40 years a newspaper front page gives you a career score and a rank. You can then start again or keep playing.
 
 **How you lose.** The game ends if your cash runs out, or if your capital (cash minus the money you still owe claimants) is below zero at two quarter-ends in a row.
 
@@ -27,8 +27,8 @@ The game saves itself in your browser every game quarter (every three turns), so
 3. **Play a few months.** Claims arrive at random. A bad month doesn't mean your prices are wrong; judge them on the first quarterly report at the end of March.
 4. **Read the quarterly report.** It shows your profit, explains each ratio in one sentence, and awards *Company Points* for surviving, making a profit, growing and paying claims quickly. Some decision cards give points too. Points raise your level.
 5. **Answer decision cards.** Every few months someone from your team brings you a choice, for example hiring extra staff after a flood or giving a big client a discount. Each option shows its cost.
-6. **Buy your next licence.** Level 2 makes motorcycle cover available. You then pay a licence fee and need enough capital left over (Licences screen).
-7. **Open a new district.** From level 3 you earn district permits. Each lets you open a branch office in one more district of Johor (Johor Map or Licences screen): more customers, an office fee and rent, a little more capital for the regulator, and that district's own flood risk.
+6. **Buy your next licence.** Level 6 makes motorcycle cover available. You then pay a licence fee and need enough capital left over (Licences screen).
+7. **Open a new district.** From level 20 you earn district permits. Each lets you open a branch office in one more district of Johor (Johor Map or Licences screen): more customers, an office fee and rent, a little more capital for the regulator, and that district's own flood risk.
 
 ### The screens
 
@@ -41,49 +41,53 @@ The game saves itself in your browser every game quarter (every three turns), so
 | Policy register | Customers per group and when they renew, month by month |
 | Management report | Quarter-by-quarter and year-by-year results, and which products make money |
 | Licences | The product ladder (what you have, what is next and what it needs) and the districts you can open |
-| Reinsurance | From level 5: pay a share of premium so a bigger company takes most of a huge loss |
+| Reinsurance | From level 35: pay a share of premium so a bigger company takes most of a huge loss |
 | Inbox | Letters from the regulator, your decisions and licence notes |
 | Glossary | Every term explained, starting with a simple picture |
 | Save & load | Manual save, download a save file, load one, start a new company |
 
 ### Levels and products
 
-| Level | Points needed | New product | Licence fee | Capital needed after the fee | District permits |
-|---|---|---|---|---|---|
-| 1 | 0 | Private car | – | – | – |
-| 2 | 90 | Motorcycle | RM 0.15m | RM 4m | – |
-| 3 | 220 | Third-party car | RM 0.2m | RM 5.5m | 1 |
-| 4 | 400 | Fleets | RM 0.4m | RM 6.5m | – |
-| 5 | 620 | Reinsurance becomes available | – | – | 1 |
-| 6 | 880 | Personal accident | RM 0.3m | RM 11m | – |
-| 7 | 1,180 | Home & fire | RM 0.8m | RM 14m | 1 |
-| 8 | 1,520 | Travel | RM 0.4m | RM 16m | – |
-| 9 | 1,900 | Medical card | RM 1.2m | RM 20m | 1 |
-| 10 | 2,320 | Marine cargo | RM 1.5m | RM 25m | 1 |
-| 11 | 2,780 | Engineering | RM 2m | RM 30m | 2 |
-| 12 | 3,280 | Workmen's comp | RM 2m | RM 34m | 1 |
-| 12 | 3,280 | Plantation cover (needs a branch in Kluang, Kota Tinggi or Segamat) | RM 1.2m | RM 30m | |
-| 12 | 3,280 | Smallholder crop cover (Pontian or Tangkak) | RM 0.5m | RM 25m | |
-| 12 | 3,280 | Livestock and fish farms (Kluang, Pontian or Muar) | RM 0.8m | RM 27m | |
-| 12 | 3,280 | Fishing boats (Mersing or Pontian) | RM 0.6m | RM 26m | |
-| 12 | 3,280 | Industrial all risks | RM 2.5m | RM 40m | |
-| 12 | 3,280 | Business interruption (needs industrial all risks or warehouse cover) | RM 1.5m | RM 42m | |
-| 12 | 3,280 | Warehouse and stock (sold mainly in Kulai) | RM 1m | RM 32m | |
-| 12 | 3,280 | Goods in transit | RM 0.5m | RM 26m | |
-| 12 | 3,280 | Plant and machinery | RM 0.8m | RM 30m | |
-| 12 | 3,280 | Trade credit | RM 1.5m | RM 38m | |
-| 12 | 3,280 | Public liability | RM 0.8m | RM 28m | |
-| 12 | 3,280 | Product liability | RM 1.2m | RM 34m | |
-| 12 | 3,280 | Cyber | RM 1.5m | RM 40m | |
-| 12 | 3,280 | Professional indemnity | RM 1m | RM 36m | |
+There are **200 levels**, grouped into 12 chapters with a name each ("Opening the doors", "Beyond private cars" … "Mastery"). Every level gives something: a new licence, a district permit, reinsurance, a new decision card, or else a small reward. Every 10th level upgrades your office (claims handled 2% faster each time), every 5th gives a badge, and the others give a short boost such as "8% more new customers for 6 months". The Dashboard shows the next three rewards, and the Licences screen shows your office and badges.
 
-The four agriculture, six industry and four liability products wait at level 12 until the longer ladder arrives (planned for iteration 17). Each is sold only in the districts it belongs to, so you need a branch office there first.
+A sensible player reaches level 50 after about 9 years, level 100 after about 18, every product by about year 32 (level 175) and level 200 near the end of a 40-year career.
+
+| Level | Points needed | New product | Licence fee | Capital needed after the fee |
+|---|---|---|---|---|
+| 1 | 0 | Private car | – | – |
+| 6 | 205 | Motorcycle | RM 0.15m | RM 3.5m |
+| 12 | 450 | Third-party car | RM 0.2m | RM 4.5m |
+| 18 | 700 | Fleets | RM 0.4m | RM 5m |
+| 24 | 945 | Goods in transit | RM 0.5m | RM 5.5m |
+| 30 | 1,190 | Personal accident | RM 0.3m | RM 6m |
+| 35 | 1,380 | Reinsurance (basic cover; strong cover from level 40) | – | – |
+| 38 | 1,505 | Warehouse and stock (sold mainly in Kulai) | RM 1m | RM 7m |
+| 44 | 1,745 | Home & fire | RM 0.8m | RM 8m |
+| 50 | 1,980 | Travel | RM 0.4m | RM 9m |
+| 56 | 2,325 | Smallholder crop cover (needs a branch in Pontian or Tangkak) | RM 0.5m | RM 10m |
+| 62 | 2,670 | Medical card | RM 1.2m | RM 12m |
+| 68 | 3,015 | Fishing boats (Mersing or Pontian) | RM 0.6m | RM 13m |
+| 74 | 3,360 | Public liability | RM 0.8m | RM 14m |
+| 80 | 3,700 | Marine cargo | RM 1.5m | RM 16m |
+| 86 | 4,045 | Plantation cover (Kluang, Kota Tinggi or Segamat) | RM 1.2m | RM 18m |
+| 93 | 4,450 | Livestock and fish farms (Kluang, Pontian or Muar) | RM 0.8m | RM 20m |
+| 100 | 4,850 | Engineering | RM 2m | RM 22m |
+| 107 | 5,240 | Plant and machinery | RM 0.8m | RM 24m |
+| 114 | 5,635 | Product liability | RM 1.2m | RM 26m |
+| 122 | 6,080 | Workmen's comp | RM 2m | RM 28m |
+| 130 | 6,530 | Industrial all risks | RM 2.5m | RM 30m |
+| 138 | 6,980 | Business interruption (needs industrial all risks or warehouse cover) | RM 1.5m | RM 32m |
+| 148 | 7,540 | Professional indemnity | RM 1m | RM 34m |
+| 160 | 8,210 | Trade credit | RM 1.5m | RM 36m |
+| 175 | 9,050 | Cyber | RM 1.5m | RM 40m |
+
+District permits come at levels 20, 34, 48, 60, 66, 76, 84 and 96. Some products are sold only in the districts they belong to, so you need a branch office there first.
 
 "Medical card" is the Malaysian name for individual health insurance that pays hospital bills. Each product behaves differently. Motorcycles claim often but cheaply. Fleets are a few big customers. Home & fire is quiet for months, then a flood brings hundreds of claims at once. Medical costs rise faster than prices. Engineering and workmen's comp claims take years to settle. The agriculture products teach *correlated risk*: one dry spell hits every crop farmer at once, a disease spreads from farm to farm, and the monsoon brings most fishing-boat claims in a few months. The industry products teach *linked* and *economic* risk: a factory fire brings a business interruption claim with it, one fire in the Kulai logistics park can reach several warehouses, and trade credit claims rise when the economy turns down. The liability products teach the *long tail*: a shopper's fall or a doctor's mistake can be claimed years later, so a year that looks profitable may turn out not to be. Cyber teaches *pricing without history*: in each career the true cost of cyber claims is different, and only your own claims tell you whether the market price is right.
 
 ### Districts
 
-You start with customers in **Johor Bahru** and **Kulai**. The other eight districts (Pontian, Kluang, Batu Pahat, Muar, Mersing, Tangkak, Kota Tinggi and Segamat) open one at a time with district permits. You choose where to use each permit. Kota Tinggi (level 11) and Segamat (level 12) carry the worst flood risk and can't be opened earlier.
+You start with customers in **Johor Bahru** and **Kulai**. The other eight districts (Pontian, Kluang, Batu Pahat, Muar, Mersing, Tangkak, Kota Tinggi and Segamat) open one at a time with district permits. You choose where to use each permit. Kota Tinggi (level 84) and Segamat (level 96) carry the worst flood risk and can't be opened earlier.
 
 | What a district gives | What it costs |
 |---|---|
@@ -98,7 +102,7 @@ A monsoon flood reaches some districts and not others. The more your customers a
 - **Shocks:** monsoon floods (each one reaches some districts and not others; the news says which), a motor fraud ring, repair cost spikes, dengue, port storms, a construction site collapse, haze, and (rarely) a pandemic. Agriculture brings a dry spell, a farm disease outbreak and east-coast storms. Industry brings a logistics park fire and a rare recession, and the economy moves in a slow cycle. Floods hit low-lying areas of Johor hardest.
 - **Climate change:** floods become a little more likely and a little more costly every year. The market price shown on the Pricing desk (what competing insurers charge) doesn't include this, so following the market on home insurance slowly loses money.
 - **Reinsurance prices** rise after a year with a flood and ease back in quiet years.
-- **The regulator** writes when your solvency gets thin. Once you reach level 8 it also tests whether you would survive a very large flood and tells you the result. Failing the test brings no penalty, only a warning to buy more reinsurance or build capital.
+- **The regulator** writes when your solvency gets thin. Once you reach level 50 it also tests whether you would survive a very large flood and tells you the result. Failing the test brings no penalty, only a warning to buy more reinsurance or build capital.
 
 ### Sounds and tips
 
@@ -107,7 +111,7 @@ Sounds are off at the start; tick **Sounds** at the bottom of the menu. Short ti
 ### Accessibility
 
 - **Keyboard:** everything works without a mouse. Tab moves between buttons, Enter or Space presses them, Escape closes a pop-up, N plays a month and Q a quarter. The first Tab offers "Skip to main content".
-- **Colour:** the colours were chosen to work for colour-blind players. Warning lights show a symbol as well as a colour: ✓ fine, ! watch, ✕ act now. Map pins have a different shape for each product family (motor circle, property square, people diamond, business triangle, agriculture plus sign, industry hexagon).
+- **Colour:** the colours were chosen to work for colour-blind players. Warning lights show a symbol as well as a colour: ✓ fine, ! watch, ✕ act now. Map pins have a different shape for each product family (motor circle, property square, people diamond, business triangle, agriculture plus sign, industry hexagon, liability star).
 - **Text:** nothing is smaller than 12 px, and every text colour meets the WCAG AA contrast guideline (4.5:1).
 - **Motion:** animations are toned down if your computer asks for reduced motion.
 
@@ -122,15 +126,15 @@ Sounds are off at the start; tick **Sounds** at the bottom of the menu. Short ti
 Tick **Developer menu** at the bottom left (or press Ctrl+Shift+D). Using any of these tools marks the game as a **DEV RUN** in its save file and in the top bar, so a game that was fast-forwarded or edited can't be mistaken for one that was played normally.
 
 - **Fast-forward** 1, 2, 4, 8 or 20 quarters on autopilot. The autopilot keeps your prices, nudges them up when claims run hot, and answers decision cards. It stops at a level-up, at game over and at the start of a flood or pandemic (untick **Stop when a flood or pandemic starts** to skip those), then shows a summary.
-- **Time machine:** ready-made saves made by the autopilot playing real games. A stage's products can arrive a level or two after its target level, so each save's name shows the level it actually reached.
+- **Time machine:** ready-made saves made by the autopilot playing real games. A stage can end a few levels away from its target, so each save's name shows the level it actually reached.
 
   | ID | Stage |
   |---|---|
   | `start` | January 2027, a fresh company |
-  | `level3` | Level 3 or above, motorcycle bought |
-  | `level5` | Level 5 or above, fleets sold and reinsurance on |
-  | `level8` | Level 8 or above, home and travel sold |
-  | `level12` | Level 12, all 11 products sold |
+  | `level20` | About level 20, year 4: three motor products, first district permit coming |
+  | `level50` | Level 50, year 9: eight products and reinsurance |
+  | `level100` | Level 100, year 18: sixteen products, all 10 districts |
+  | `year35` | Year 35 of a career (level 180): all 25 products |
   | `nearbust` | Prices far too low; the next quarter ends the game |
 - **Set values:** level, cash, extra reserves (money set aside for claims), or jump to a month.
 - **Unlock** any product, **open** any district and **trigger** any shock.
@@ -140,7 +144,7 @@ Tick **Developer menu** at the bottom left (or press Ctrl+Shift+D). Using any of
 A time-machine save can also be opened from the address bar, which is handy for testing one screen:
 
 ```
-index.html#preset=level12&screen=claims
+index.html#preset=year35&screen=claims
 ```
 
 The preset IDs are in the table above. Screens are `dashboard`, `pricing`, `claims`, `map`, `policies`, `reports`, `licences`, `reinsurance`, `inbox`, `learn` (Glossary), `saves` and `dev`.
@@ -161,7 +165,7 @@ node tools/screenshot.js my-folder               # pictures of every screen, plu
 node tools/axe-check.js                          # accessibility check (needs axe-core: see the top of the file)
 ```
 
-The simulator uses the same autopilot as Fast-forward. With the current settings, this sensible bot survives 20 years in nearly every game (0–2% go bust, depending on the seeds) and reaches level 12 after about 15 years. It opens districts in the order Pontian, Kluang, Batu Pahat, Muar, Mersing, Tangkak, Kota Tinggi, Segamat, one at a time and only with capital to spare. A bot that never changes its prices, or prices far below the market, goes bust in every game.
+The simulator uses the same autopilot as Fast-forward. With the current settings, this sensible bot survives 20 years in nearly every game (0–2% go bust, depending on the seeds), reaches level 50 after about 9 years and level 100 after about 18. Add `--years 40` for a whole career. It opens districts in the order Pontian, Kluang, Batu Pahat, Muar, Mersing, Tangkak, Kota Tinggi, Segamat, one at a time and only with capital to spare. A bot that never changes its prices, or prices far below the market, goes bust in every game.
 
 ## Files
 

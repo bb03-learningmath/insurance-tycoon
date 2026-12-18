@@ -30,7 +30,7 @@
       <div class="grid-2">
         <section class="card"><h2>Set values</h2>
           <div class="form-grid">
-            <label>Level <input id="dev-level" type="number" min="1" max="12" value="${st.level}"></label><button class="btn small" data-action="dev-level">Set</button>
+            <label>Level <input id="dev-level" type="number" min="1" max="${IT.ladder.max()}" value="${st.level}"></label><button class="btn small" data-action="dev-level">Set</button>
             <label>Cash (RM) <input id="dev-cash" type="number" value="${Math.round(st.cash)}"></label><button class="btn small" data-action="dev-cash">Set</button>
             <label>Extra reserves (RM) <input id="dev-margin" type="number" value="${Math.round(st.finance.reserveMargin || 0)}"></label><button class="btn small" data-action="dev-margin">Set</button>
             <label>Jump to month <select id="dev-jump">${Array.from({ length: 24 }, (_, i) => st.t + 1 + i * 3).map(t => `<option value="${t}">${F.month(t)}</option>`).join('')}</select></label><button class="btn small" data-action="dev-jump">Go</button>

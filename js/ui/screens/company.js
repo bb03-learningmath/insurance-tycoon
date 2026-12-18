@@ -11,7 +11,7 @@
     subtitle: () => 'To sell a product you need the company level, a one-off licence fee, and enough capital to satisfy the regulator.',
     render(app) {
       const st = app.state, cap = IT.reserves.capital(st);
-      const cards = P.list().map(p => {
+      const cards = P.list().slice().sort((a, b) => a.level - b.level).map(p => {
         const on = P.isUnlocked(st, p.key), chk = IT.progression.canUnlock(st, p.key);
         const status = on ? 'licensed' : st.level >= p.level ? 'available' : 'locked';
         return `<article class="card licence ${status}">
@@ -29,11 +29,12 @@
           ${chk.ok ? `<button class="btn primary" data-action="buy" data-key="${p.key}">Buy licence for ${F.rm(p.licenceFee)}</button>` : st.level >= p.level ? `<p class="muted small">${chk.reasons.map(F.esc).join('. ')}</p>` : ''}`}
         </article>`;
       });
-      // reinsurance sits at level 5 in the ladder
-      const ri = `<article class="card licence ${IT.reinsurance.isAvailable(st) ? 'licensed' : 'locked'}"><div class="lic-head"><span class="lic-level">L5</span><h2>Reinsurance</h2>
+      // reinsurance sits in the ladder between the products
+      const riL = IT.CONFIG.reinsurance.unlockLevel;
+      const ri = `<article class="card licence ${IT.reinsurance.isAvailable(st) ? 'licensed' : 'locked'}"><div class="lic-head"><span class="lic-level">L${riL}</span><h2>Reinsurance</h2>
         <span class="chip ${IT.reinsurance.isAvailable(st) ? 'good' : ''}">${!IT.reinsurance.isAvailable(st) ? 'Locked' : st.reinsurance !== 'none' ? 'In use' : 'Available'}</span></div>
         <p class="small">${F.esc(IT.learn.GLOSSARY.reinsurance.detail)}</p>${IT.reinsurance.isAvailable(st) ? (st.reinsurance !== 'none' ? `<p class="muted small">Current: ${F.esc((IT.CONFIG.reinsurance.options.find(o => o.id === st.reinsurance) || {}).name || '')}</p><button class="btn small" data-action="go" data-screen="reinsurance">Change cover</button>` : '<button class="btn small" data-action="go" data-screen="reinsurance">Set up reinsurance</button>') : ''}</article>`;
-      cards.splice(4, 0, ri);
+      cards.splice(P.list().filter(p => p.level < riL).length, 0, ri);
       // districts: one permit per permit level; open them here or on the map
       const pm = IT.districts.permits(st), nx = IT.districts.nextPermitLevel(st);
       const rows = IT.districts.list().filter(d => !d.open).map(d => {
@@ -46,7 +47,14 @@
         <p>You start in Johor Bahru and Kulai. Each district permit lets you open a branch office in one more district: more customers, but its own flood risk.
         <b>${pm.free} permit${pm.free === 1 ? '' : 's'} free</b>${nx ? `; the next comes at level ${nx}` : ''}. <button class="btn small ghost" data-action="go" data-screen="map">See them on the map</button></p>
         <table class="table compact"><thead><tr><th scope="col">District</th><th scope="col">Status</th><th scope="col">Flood risk</th><th scope="col" class="num">Office fee</th><th scope="col" class="num">Extra capital needed</th><th scope="col"><span class="sr-only">Action</span></th></tr></thead><tbody>${rows}</tbody></table></section>`;
-      return `<div class="licence-grid">${cards.join('')}</div>${districts}`;
+      // office and badges earned on the ladder
+      const L = IT.CONFIG.ladder, ch = IT.ladder.chapterOf(st.level);
+      const badges = (st.badges || []).map(i => `<li class="badge-chip">${F.esc(L.badges[i])}</li>`).join('');
+      const company = `<section class="card company-card"><h2>Your company</h2>
+        <p>Level <b>${st.level}</b> of ${IT.ladder.max()}, chapter ${ch.n}: <b>${F.esc(ch.name)}</b>.</p>
+        <p>Office: <b>${F.esc(IT.ladder.officeName(st))}</b>${st.office ? ` <span class="muted small">(${st.office} upgrade${st.office > 1 ? 's' : ''}: claims team +${Math.round(st.office * L.officeCapacityStep * 100)}%)</span>` : ''}</p>
+        ${badges ? `<h3 class="small-h">Badges (${st.badges.length})</h3><ul class="badge-list">${badges}</ul>` : '<p class="muted small">Badges come with some levels.</p>'}</section>`;
+      return `${company}<div class="licence-grid">${cards.join('')}</div>${districts}`;
     },
     actions: {
       buy(app, el) {
@@ -77,7 +85,7 @@
           <li>Each claim: reinsurer pays <b>${F.pct(o.share)}</b> of the part above <b>${F.rm(o.retention)}</b> (up to ${F.rm(o.limit)})</li>
           <li>Disasters: pays ${F.pct(o.share)} of one event's total above <b>${F.rm(o.catRetention)}</b> (up to ${F.rm(o.catLimit)})</li>
           <li>Cost: <b>${F.pct(o.rate * (st.reIndex || 1), 1)}</b> of premium, about <b>${F.rm(prem * o.rate * (st.reIndex || 1))}</b> a year</li></ul>`}
-        ${st.reinsurance === o.id ? '<span class="chip good">Current</span>' : `<button class="btn" data-action="ri" data-id="${o.id}">Choose</button>`}
+        ${st.reinsurance === o.id ? '<span class="chip good">Current</span>' : IT.reinsurance.optionAvailable(st, o.id) ? `<button class="btn" data-action="ri" data-id="${o.id}">Choose</button>` : `<span class="chip">From level ${o.level}</span>`}
       </article>`).join('');
       const recov = st.history.months.slice(-12).reduce((a, m) => a + m.recovered, 0), cost = st.history.months.slice(-12).reduce((a, m) => a + m.reCost, 0);
       const idx = st.reIndex || 1;

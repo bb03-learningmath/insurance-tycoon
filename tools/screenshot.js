@@ -2,7 +2,7 @@
    SCREENSHOTS - opens the game in a headless browser (from the local
    file, no server), loads each preset and photographs every screen at
    1440x900 and 1024x768. Also reports JavaScript errors.
-     node tools/screenshot.js iter-01 [--presets start,level8] [--screens dashboard,claims] [--sizes 1440]
+     node tools/screenshot.js iter-01 [--presets start,level50] [--screens dashboard,claims] [--sizes 1440]
    ===================================================================== */
 'use strict';
 const path = require('path');
@@ -12,7 +12,7 @@ const ROOT = path.join(__dirname, '..');
 
 function arg(name, d) { const i = process.argv.indexOf('--' + name); return i > 0 ? process.argv[i + 1] : d; }
 const outName = process.argv[2] && !process.argv[2].startsWith('--') ? process.argv[2] : 'latest';
-const PRESETS = arg('presets', 'start,level3,level5,level8,level12,nearbust').split(',');
+const PRESETS = arg('presets', 'start,level20,level50,level100,year35,nearbust').split(',');
 const SCREENS = arg('screens', 'dashboard,pricing,claims,map,policies,reports,licences,reinsurance,inbox,learn,saves,dev').split(',');
 const SIZES = arg('sizes', '1440,1024').split(',').map(w => w === '1440' ? { w: 1440, h: 900 } : { w: 1024, h: 768 });
 const scale = Number(arg('scale', 1));

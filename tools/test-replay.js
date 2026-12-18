@@ -34,7 +34,7 @@ process.exitCode = (Math.round(r.state.cash) === Math.round(s.cash) && s.rng ===
 // Opening a district mid-quarter must replay exactly too
 {
   const g = IT.game.newGame({ seed: 21 });
-  g.level = 3; g.cp = IT.CONFIG.levelThresholds[2]; g.cash += 5e6;   // enough for a permit and the fee
+  g.level = IT.CONFIG.districtPermitLevels[0]; g.cp = IT.CONFIG.levelThresholds[g.level - 1]; g.cash += 5e6;   // enough for a permit and the fee
   IT.game.playMonth(g);
   const r = IT.game.openDistrict(g, 'pontian');
   IT.game.playMonth(g); IT.game.playMonth(g); IT.game.playMonth(g);

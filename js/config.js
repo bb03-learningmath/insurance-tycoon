@@ -57,7 +57,7 @@
 
     /* ---------- Market ---------- */
     market: {
-      reachPerLevel: 0.12,       // ASSUMED: each level makes you better known (+12% new customers)
+      reachPerLevel: 0.0066,     // ASSUMED: each level makes you better known (+0.66% new customers; level 200 = 2.3 times level 1, as level 12 was on the old 12-level ladder)
       maxRetention: 0.97,
       priceSliderMin: 0.5,       // slider range as a multiple of market price
       priceSliderMax: 2.0
@@ -76,15 +76,15 @@
       quartersNegativeCapitalToClose: 2  // capital below zero this many quarter-ends -> licence revoked
     },
 
-    /* ---------- Reinsurance (unlocks at level 5) ---------- */
+    /* ---------- Reinsurance (unlocks at level 35; strong cover at level 40) ---------- */
     reinsurance: {
-      unlockLevel: 5,
+      unlockLevel: 35,
       options: [
         { id: 'none',   name: 'No reinsurance', retention: 0, limit: 0, share: 0, catRetention: 0, catLimit: 0, rate: 0 },
         // ASSUMED: per claim, the reinsurer pays share x (claim - retention), up to limit.
         // For a disaster (flood etc.) it also pays share x (event total - catRetention), up to catLimit.
         { id: 'basic',  name: 'Basic cover',  retention: 250000, limit: 5000000,  share: 0.9, catRetention: 3000000, catLimit: 20000000, rate: 0.035 },
-        { id: 'strong', name: 'Strong cover', retention: 100000, limit: 10000000, share: 0.9, catRetention: 1500000, catLimit: 40000000, rate: 0.065 }
+        { id: 'strong', name: 'Strong cover', level: 40, retention: 100000, limit: 10000000, share: 0.9, catRetention: 1500000, catLimit: 40000000, rate: 0.065 }
       ]
     },
 
@@ -103,8 +103,41 @@
       solvencyOkYear: 15,          // year-end solvency >= 150%
       lossQuarterPenalty: -10      // combined ratio > 115%
     },
-    // CP needed to REACH each level (index 0 = level 1)
-    levelThresholds: [0, 90, 220, 400, 620, 880, 1180, 1520, 1900, 2320, 2780, 3280],
+    /* ---------- The level ladder (iteration 17) ----------
+       About 200 levels in 12 chapters. `pace` = ASSUMED points needed at a few levels; the levels in
+       between are spread evenly. Tuned so a sensible player reaches level 50 around year 9, level 100
+       around year 19, the last product (level 175) around year 33 and level 200 around year 39.
+       Every level gives something: a product, a district permit, reinsurance, a decision card, or
+       else an office upgrade, a badge or a small one-off boost (lists below, all ASSUMED). */
+    ladder: {
+      maxLevel: 200,
+      pace: [[1, 0], [30, 1190], [50, 1980], [100, 4850], [175, 9050], [200, 10750]],
+      // chapter names fit what each chapter unlocks (chapters start at levels 1, 18, 34, 51, 68, 84, 101, 118, 134, 151, 168, 184)
+      chapters: ['Opening the doors', 'Beyond private cars', 'A safety net', 'Families and farms', 'Ports and boats',
+        'Weathering the monsoon', 'Building Johor', 'Big business', 'The long tail', 'A household name', 'The specialists', 'Mastery'],
+      // each office upgrade: the claims team handles 2% more (ASSUMED), and the company moves up in the world
+      officeCapacityStep: 0.02,
+      offices: ['A second desk in the shophouse', 'The whole shophouse floor', 'A claims counter in Taman Molek', 'A bigger IT room',
+        'An office in Mount Austin', 'A customer lounge', 'A training room for agents', 'A call centre in Tebrau', 'A floor in a city-centre tower',
+        'A data centre in Senai', 'A second floor in the tower', 'A regional hub in Batu Pahat', 'A conference hall', 'A rooftop sign over the city',
+        'A training academy in Iskandar Puteri', 'A disaster-recovery site in Kluang', 'Your own office tower', 'A flagship branch on Jalan Wong Ah Fook',
+        'A 24-hour claims centre', 'A head office garden', 'A museum of your first policies', 'A helipad for flood inspections',
+        'A research lab for flood maps', 'A second tower', 'A visitors\' gallery'],
+      badges: ['First steps', 'Steady quarter', 'Prompt payer', 'Trusted by riders', 'Road warrior', 'Family protector', 'Community partner',
+        'Monsoon ready', 'Solid reserves', 'Regulator\'s friend', 'Customer champion', 'Fair claims award', 'Johor favourite', 'Data-driven pricer',
+        'Spread-risk pioneer', 'Flood survivor', 'Five-star service', 'Prudent planner', 'Port partner', 'Estate guardian', 'Factory friend',
+        'Long-tail master', 'Cyber pioneer', 'Industry leader', 'Hall of fame', 'Gold shield', 'Platinum shield', 'Diamond shield',
+        'Silver jubilee', 'Lifetime of service', 'Southern star', 'Pillar of Johor', 'Legend of the Straits'],
+      // one-off boosts, in turn (all ASSUMED and small)
+      boosts: [
+        { name: 'A newspaper feature', text: '8% more new customers for 6 months', mods: [{ k: 'newBiz', p: '*', v: 1.08, months: 6 }] },
+        { name: 'A customer service award', text: 'customer satisfaction +2', sat: 2 },
+        { name: 'An agents\' sales conference', text: '5% more new customers for 12 months', mods: [{ k: 'newBiz', p: '*', v: 1.05, months: 12 }] },
+        { name: 'A thank-you letter to customers', text: 'renewals 1% better for 12 months', mods: [{ k: 'retention', p: '*', v: 1.01, months: 12 }] }
+      ]
+    },
+    // CP needed to REACH each level (index 0 = level 1): worked out from ladder.pace below the config
+    levelThresholds: null,
 
     /* ---------- Seasons (Malaysia flavour) ---------- */
     seasons: {
@@ -175,10 +208,10 @@
         character: 'Inland farming country with serious floods (as in 2006-07).', favours: 'Plantation cover; the highest flood risk', towns: ['Segamat town', 'Labis', 'Buloh Kasap', 'Jementah'] }
     ],
     // ASSUMED: each of these levels gives one district permit (the player chooses where to use it).
-    // Temporary ladder until the 200-level ladder (iteration 17). The default order is the order above.
-    districtPermitLevels: [3, 5, 7, 9, 10, 11, 11, 12],
+    // The default order is the order above (HANDOVER_V2 5.1).
+    districtPermitLevels: [20, 34, 48, 60, 66, 76, 84, 96],
     // ASSUMED: Kota Tinggi and Segamat carry the worst flood risk, so they wait for these levels.
-    districtEarliest: { kt: 11, segamat: 12 },
+    districtEarliest: { kt: 84, segamat: 96 },
 
     /* ---------- Products ----------
        freq      = ASSUMED claims per policy per year (before segment risk)
@@ -211,7 +244,7 @@
         causes: ['Collision', 'Collision', 'Collision', 'Windscreen', 'Theft', 'Fire']
       },
       {
-        key: 'moto', name: 'Motorcycle', short: 'Motorcycle', level: 2, licenceFee: 150000, minCapital: 4000000,
+        key: 'moto', name: 'Motorcycle', short: 'Motorcycle', level: 6, licenceFee: 150000, minCapital: 3500000,
         unit: 'motorcycle', freq: 0.20,
         sev: { mean: 900, cv: 1.5, largeProb: 0.012, largeMin: 25000, alpha: 2.3, cap: 400000 },
         marketLossRatio: 0.69, marketInflation: 0.03, claimInflation: 0.04,
@@ -227,7 +260,7 @@
         causes: ['Collision', 'Collision', 'Rider injury', 'Theft', 'Skid']
       },
       {
-        key: 'tpo', name: 'Third-party-only car cover', short: 'Third-party car', level: 3, licenceFee: 200000, minCapital: 5500000,
+        key: 'tpo', name: 'Third-party-only car cover', short: 'Third-party car', level: 12, licenceFee: 200000, minCapital: 4500000,
         unit: 'car', freq: 0.05,
         sev: { mean: 3000, cv: 1.2, largeProb: 0.02, largeMin: 50000, alpha: 2.2, cap: 1500000 },
         marketLossRatio: 0.69, marketInflation: 0.03, claimInflation: 0.04,
@@ -242,7 +275,7 @@
         causes: ['Third-party vehicle damage', 'Third-party injury', 'Property damage']
       },
       {
-        key: 'fleet', name: 'Commercial vehicles and fleets', short: 'Fleets', level: 4, licenceFee: 400000, minCapital: 6500000,
+        key: 'fleet', name: 'Commercial vehicles and fleets', short: 'Fleets', level: 18, licenceFee: 400000, minCapital: 5000000,
         unit: 'fleet', freq: 1.5,
         sev: { mean: 8000, cv: 1.1, largeProb: 0.03, largeMin: 80000, alpha: 2.0, cap: 3000000 },
         marketLossRatio: 0.70, marketInflation: 0.03, claimInflation: 0.04,
@@ -257,7 +290,7 @@
         causes: ['Collision', 'Cargo-vehicle accident', 'Third-party injury', 'Theft']
       },
       {
-        key: 'pa', name: 'Personal accident', short: 'Personal accident', level: 6, licenceFee: 300000, minCapital: 11000000,
+        key: 'pa', name: 'Personal accident', short: 'Personal accident', level: 30, licenceFee: 300000, minCapital: 6000000,
         unit: 'person', freq: 0.03,
         sev: { mean: 5000, cv: 0.8, largeProb: 0.05, largeMin: 50000, alpha: 3.0, cap: 500000 },
         marketLossRatio: 0.57, marketInflation: 0.02, claimInflation: 0.03,
@@ -272,7 +305,7 @@
         causes: ['Accidental injury', 'Fracture', 'Hospitalisation', 'Permanent disability']
       },
       {
-        key: 'home', name: 'Householder / fire', short: 'Home & fire', level: 7, licenceFee: 800000, minCapital: 14000000,
+        key: 'home', name: 'Householder / fire', short: 'Home & fire', level: 44, licenceFee: 800000, minCapital: 8000000,
         unit: 'home', freq: 0.015,
         sev: { mean: 6000, cv: 1.0, largeProb: 0.08, largeMin: 150000, alpha: 1.8, cap: 2500000 },
         marketLossRatio: 0.57, marketInflation: 0.03, claimInflation: 0.04,
@@ -287,7 +320,7 @@
         causes: ['Fire', 'Burst pipe', 'Burglary', 'Storm damage', 'Electrical fire']
       },
       {
-        key: 'travel', name: 'Travel', short: 'Travel', level: 8, licenceFee: 400000, minCapital: 16000000,
+        key: 'travel', name: 'Travel', short: 'Travel', level: 50, licenceFee: 400000, minCapital: 9000000,
         unit: 'traveller (annual)', freq: 0.05,
         sev: { mean: 1500, cv: 1.2, largeProb: 0.01, largeMin: 50000, alpha: 2.5, cap: 1000000 },
         marketLossRatio: 0.57, marketInflation: 0.03, claimInflation: 0.05,
@@ -305,7 +338,7 @@
         causes: ['Flight delay', 'Lost baggage', 'Overseas medical', 'Trip cancellation']
       },
       {
-        key: 'health', name: 'Health / medical card', short: 'Medical card', level: 9, licenceFee: 1200000, minCapital: 20000000,
+        key: 'health', name: 'Health / medical card', short: 'Medical card', level: 62, licenceFee: 1200000, minCapital: 12000000,
         unit: 'member', freq: 0.25,
         sev: { mean: 3500, cv: 1.0, largeProb: 0.03, largeMin: 60000, alpha: 2.5, cap: 1500000 },
         // medical inflation: costs climb faster than the market raises prices
@@ -322,7 +355,7 @@
         causes: ['Hospital admission', 'Surgery', 'Dengue treatment', 'Outpatient cancer care']
       },
       {
-        key: 'marine', name: 'Marine cargo (port of Johor)', short: 'Marine cargo', level: 10, licenceFee: 1500000, minCapital: 25000000,
+        key: 'marine', name: 'Marine cargo (port of Johor)', short: 'Marine cargo', level: 80, licenceFee: 1500000, minCapital: 16000000,
         unit: 'shipper', freq: 0.2,
         sev: { mean: 20000, cv: 1.2, largeProb: 0.1, largeMin: 300000, alpha: 1.6, cap: 8000000 },
         marketLossRatio: 0.62, marketInflation: 0.03, claimInflation: 0.03,
@@ -337,7 +370,7 @@
         causes: ['Cargo damage', 'Container lost', 'Water damage', 'Theft at port']
       },
       {
-        key: 'eng', name: 'Engineering / construction', short: 'Engineering', level: 11, licenceFee: 2000000, minCapital: 30000000,
+        key: 'eng', name: 'Engineering / construction', short: 'Engineering', level: 100, licenceFee: 2000000, minCapital: 22000000,
         unit: 'project', freq: 0.3,
         sev: { mean: 30000, cv: 1.3, largeProb: 0.08, largeMin: 500000, alpha: 1.7, cap: 12000000 },
         marketLossRatio: 0.62, marketInflation: 0.03, claimInflation: 0.04,
@@ -352,7 +385,7 @@
         causes: ['Structural collapse', 'Flood on site', 'Machinery breakdown', 'Third-party damage']
       },
       {
-        key: 'wc', name: "Workmen's compensation", short: "Workmen's comp", level: 12, licenceFee: 2000000, minCapital: 34000000,
+        key: 'wc', name: "Workmen's compensation", short: "Workmen's comp", level: 122, licenceFee: 2000000, minCapital: 28000000,
         unit: 'employer', freq: 0.8,
         sev: { mean: 8000, cv: 1.0, largeProb: 0.04, largeMin: 150000, alpha: 2.2, cap: 2000000 },
         marketLossRatio: 0.67, marketInflation: 0.03, claimInflation: 0.05,
@@ -374,7 +407,7 @@
          where   = how many new customers each open district brings (newPerMonth is per 1.0 of weight)
          Until the 200-level ladder (iteration 17) they all unlock at level 12. */
       {
-        key: 'plant', family: 'agriculture', name: 'Plantation cover (oil palm and rubber)', short: 'Plantation', level: 12, licenceFee: 1200000, minCapital: 30000000,
+        key: 'plant', family: 'agriculture', name: 'Plantation cover (oil palm and rubber)', short: 'Plantation', level: 86, licenceFee: 1200000, minCapital: 18000000,
         unit: 'estate', freq: 0.22,
         sev: { mean: 45000, cv: 1.3, largeProb: 0.06, largeMin: 400000, alpha: 1.8, cap: 6000000 },
         marketLossRatio: 0.52, marketInflation: 0.03, claimInflation: 0.035,
@@ -391,7 +424,7 @@
         causes: ['Estate fire', 'Windstorm damage', 'Estate flooding', 'Lightning strike']
       },
       {
-        key: 'crop', family: 'agriculture', name: 'Smallholder crop cover', short: 'Crop cover', level: 12, licenceFee: 500000, minCapital: 25000000,
+        key: 'crop', family: 'agriculture', name: 'Smallholder crop cover', short: 'Crop cover', level: 56, licenceFee: 500000, minCapital: 10000000,
         unit: 'farm', freq: 0.10,
         sev: { mean: 5000, cv: 0.9, largeProb: 0.01, largeMin: 40000, alpha: 2.5, cap: 250000 },
         // thin margins: in real life crop insurance is rare and mostly government-backed
@@ -410,7 +443,7 @@
         causes: ['Crop failure', 'Crop flooding', 'Pest damage', 'Storm damage to crops']
       },
       {
-        key: 'stock', family: 'agriculture', name: 'Livestock and aquaculture', short: 'Livestock & fish farms', level: 12, licenceFee: 800000, minCapital: 27000000,
+        key: 'stock', family: 'agriculture', name: 'Livestock and aquaculture', short: 'Livestock & fish farms', level: 93, licenceFee: 800000, minCapital: 20000000,
         unit: 'farm', freq: 0.14,
         sev: { mean: 22000, cv: 1.2, largeProb: 0.04, largeMin: 200000, alpha: 2.0, cap: 2000000 },
         marketLossRatio: 0.57, marketInflation: 0.03, claimInflation: 0.035,
@@ -427,7 +460,7 @@
         causes: ['Disease loss', 'Pond flooding', 'Power failure', 'Water pollution']
       },
       {
-        key: 'boat', family: 'agriculture', name: 'Fishing boat cover', short: 'Fishing boats', level: 12, licenceFee: 600000, minCapital: 26000000,
+        key: 'boat', family: 'agriculture', name: 'Fishing boat cover', short: 'Fishing boats', level: 68, licenceFee: 600000, minCapital: 13000000,
         unit: 'boat', freq: 0.17,
         sev: { mean: 11000, cv: 1.2, largeProb: 0.03, largeMin: 150000, alpha: 2.0, cap: 1500000 },
         // most claims come in the monsoon, when boats are caught out or wrecked at their moorings
@@ -450,7 +483,7 @@
          the state, so most of these can be sold from the start; other districts add customers.
          Until the 200-level ladder (iteration 17) they all unlock at level 12. */
       {
-        key: 'iar', family: 'industry', name: 'Industrial all risks', short: 'Industrial all risks', level: 12, licenceFee: 2500000, minCapital: 40000000,
+        key: 'iar', family: 'industry', name: 'Industrial all risks', short: 'Industrial all risks', level: 130, licenceFee: 2500000, minCapital: 30000000,
         unit: 'plant', freq: 0.12,
         sev: { mean: 70000, cv: 1.4, largeProb: 0.07, largeMin: 1000000, alpha: 1.7, cap: 20000000 },
         marketLossRatio: 0.55, marketInflation: 0.03, claimInflation: 0.035,
@@ -468,7 +501,7 @@
       {
         // Sold alongside property cover: a big fire or flood at an insured factory or warehouse
         // often brings a second claim, for the profit lost while the business is shut.
-        key: 'bi', family: 'industry', name: 'Business interruption', short: 'Business interruption', level: 12, licenceFee: 1500000, minCapital: 42000000,
+        key: 'bi', family: 'industry', name: 'Business interruption', short: 'Business interruption', level: 138, licenceFee: 1500000, minCapital: 32000000,
         unit: 'business', freq: 0.02,
         sev: { mean: 60000, cv: 1.2, largeProb: 0.05, largeMin: 800000, alpha: 1.8, cap: 10000000 },
         marketLossRatio: 0.5, marketInflation: 0.03, claimInflation: 0.035,
@@ -488,7 +521,7 @@
         causes: ['Business shut after a fire', 'Business shut after a flood', 'Supplier fire', 'Power grid failure']
       },
       {
-        key: 'ware', family: 'industry', name: 'Warehouse and stock', short: 'Warehouse & stock', level: 12, licenceFee: 1000000, minCapital: 32000000,
+        key: 'ware', family: 'industry', name: 'Warehouse and stock', short: 'Warehouse & stock', level: 38, licenceFee: 1000000, minCapital: 7000000,
         unit: 'warehouse', freq: 0.09,
         sev: { mean: 30000, cv: 1.3, largeProb: 0.05, largeMin: 500000, alpha: 1.7, cap: 8000000 },
         marketLossRatio: 0.55, marketInflation: 0.03, claimInflation: 0.035,
@@ -504,7 +537,7 @@
         causes: ['Warehouse fire', 'Stock theft', 'Roof collapse', 'Flood damage to stock']
       },
       {
-        key: 'git', family: 'industry', name: 'Goods in transit', short: 'Goods in transit', level: 12, licenceFee: 500000, minCapital: 26000000,
+        key: 'git', family: 'industry', name: 'Goods in transit', short: 'Goods in transit', level: 24, licenceFee: 500000, minCapital: 5500000,
         unit: 'haulier', freq: 0.8,
         sev: { mean: 6000, cv: 1.3, largeProb: 0.02, largeMin: 80000, alpha: 2.2, cap: 1000000 },
         marketLossRatio: 0.62, marketInflation: 0.03, claimInflation: 0.04,
@@ -520,7 +553,7 @@
         causes: ['Cargo theft', 'Lorry accident', 'Goods damaged in handling', 'Hijacked lorry']
       },
       {
-        key: 'plantm', family: 'industry', name: 'Plant and machinery', short: 'Plant & machinery', level: 12, licenceFee: 800000, minCapital: 30000000,
+        key: 'plantm', family: 'industry', name: 'Plant and machinery', short: 'Plant & machinery', level: 107, licenceFee: 800000, minCapital: 24000000,
         unit: 'machine fleet', freq: 0.28,
         sev: { mean: 35000, cv: 1.3, largeProb: 0.06, largeMin: 400000, alpha: 1.7, cap: 5000000 },
         marketLossRatio: 0.56, marketInflation: 0.03, claimInflation: 0.04,
@@ -537,7 +570,7 @@
       },
       {
         // Claims follow the economy, not the weather: see `economy` below and the recession shock.
-        key: 'credit', family: 'industry', name: 'Trade credit', short: 'Trade credit', level: 12, licenceFee: 1500000, minCapital: 38000000,
+        key: 'credit', family: 'industry', name: 'Trade credit', short: 'Trade credit', level: 160, licenceFee: 1500000, minCapital: 36000000,
         unit: 'trader', freq: 0.05,
         sev: { mean: 40000, cv: 1.5, largeProb: 0.05, largeMin: 400000, alpha: 1.8, cap: 6000000 },
         marketLossRatio: 0.5, marketInflation: 0.03, claimInflation: 0.03,
@@ -562,7 +595,7 @@
          (`uncertain`: between 0.65 and 1.45 times what the market expects, from the seed).
          Until the 200-level ladder (iteration 17) they all unlock at level 12. */
       {
-        key: 'pl', family: 'liability', name: 'Public liability', short: 'Public liability', level: 12, licenceFee: 800000, minCapital: 28000000,
+        key: 'pl', family: 'liability', name: 'Public liability', short: 'Public liability', level: 74, licenceFee: 800000, minCapital: 14000000,
         unit: 'business', freq: 0.04,
         sev: { mean: 25000, cv: 1.5, largeProb: 0.03, largeMin: 300000, alpha: 1.9, cap: 5000000 },
         marketLossRatio: 0.6, marketInflation: 0.04, claimInflation: 0.05,
@@ -578,7 +611,7 @@
         causes: ['Customer slipped on a wet floor', 'Injury at an event', 'Falling signboard', 'Food poisoning']
       },
       {
-        key: 'prodl', family: 'liability', name: 'Product liability', short: 'Product liability', level: 12, licenceFee: 1200000, minCapital: 34000000,
+        key: 'prodl', family: 'liability', name: 'Product liability', short: 'Product liability', level: 114, licenceFee: 1200000, minCapital: 26000000,
         unit: 'manufacturer', freq: 0.02,
         sev: { mean: 60000, cv: 1.8, largeProb: 0.04, largeMin: 800000, alpha: 1.6, cap: 15000000 },
         marketLossRatio: 0.55, marketInflation: 0.04, claimInflation: 0.05,
@@ -597,7 +630,7 @@
           ['Faulty product injury', 'Product recall'], ['Faulty product injury', 'Product recall']]
       },
       {
-        key: 'cyber', family: 'liability', name: 'Cyber', short: 'Cyber', level: 12, licenceFee: 1500000, minCapital: 40000000,
+        key: 'cyber', family: 'liability', name: 'Cyber', short: 'Cyber', level: 175, licenceFee: 1500000, minCapital: 40000000,
         unit: 'business', freq: 0.06,
         sev: { mean: 45000, cv: 1.6, largeProb: 0.03, largeMin: 500000, alpha: 1.7, cap: 8000000 },
         marketLossRatio: 0.55, marketInflation: 0.04, claimInflation: 0.06,
@@ -614,7 +647,7 @@
         causes: ['Ransomware attack', 'Customer data leak', 'Hacked payment email', 'Website taken down']
       },
       {
-        key: 'pi', family: 'liability', name: 'Professional indemnity', short: 'Professional indemnity', level: 12, licenceFee: 1000000, minCapital: 36000000,
+        key: 'pi', family: 'liability', name: 'Professional indemnity', short: 'Professional indemnity', level: 148, licenceFee: 1000000, minCapital: 34000000,
         unit: 'professional firm', freq: 0.03,
         sev: { mean: 70000, cv: 1.4, largeProb: 0.04, largeMin: 600000, alpha: 1.8, cap: 10000000 },
         marketLossRatio: 0.6, marketInflation: 0.04, claimInflation: 0.05,
@@ -647,16 +680,16 @@
        ASSUMED, illustrative only (not a forecast): each year floods become a little more
        likely and a little more severe. Competitors' prices do NOT include this, as in real
        markets that price from past claims, so it slowly squeezes flood-exposed products. */
-    climate: { floodProbGrowthPerYear: 0.02, floodSevGrowthPerYear: 0.01, stressTestLevel: 8 },
+    climate: { floodProbGrowthPerYear: 0.02, floodSevGrowthPerYear: 0.01, stressTestLevel: 50 },
     // ASSUMED: claim costs can run ahead of market prices (e.g. medical inflation), but once they are
     // more than 10% ahead, competitors reprice and market prices rise with claims from then on.
     marketRepricing: { maxClaimsGap: 0.1 },
     // ASSUMED (all three numbers): after a year with a flood, reinsurers raise prices 10%; in quiet years they ease back 6%; never more than 40% above normal.
     reinsuranceCycle: { hikeAfterFloodYear: 0.1, easePerQuietYear: 0.06, maxIndex: 1.4 },
-    // DESIGN CHOICE: a career lasts 20 years. At the end you get a score and a newspaper front
-    // page, then you can keep playing.
-    career: { years: 20, gradePoints: { A: 100, B: 75, C: 50, D: 25, E: 0 }, pointsPerLevel: 50,
-      ranks: [[2600, 'Legendary CEO'], [2000, 'Respected CEO'], [1400, 'Steady hand'], [0, 'Survivor']] },
+    // DESIGN CHOICE: a career lasts 40 years (iteration 17; it was 20). At the end you get a score
+    // and a newspaper front page, then you can keep playing. Rank thresholds are ASSUMED.
+    career: { years: 40, gradePoints: { A: 100, B: 75, C: 50, D: 25, E: 0 }, pointsPerLevel: 10,
+      ranks: [[5600, 'Legendary CEO'], [4400, 'Respected CEO'], [3100, 'Steady hand'], [0, 'Survivor']] },
 
     // DESIGN CHOICE (not a real-world number): no shocks in the first 4 months, so a new player
     // learns the basics before the first flood. The game starts in January, mid-monsoon.
@@ -773,7 +806,7 @@
           { label: 'Hire temporary loss adjusters', hint: 'Claims get paid fast for 3 months. Customers notice.', cost: { fixed: 20000, prem: 0.06 }, sat: 3, mods: [{ k: 'capacity', p: '*', v: 1.6, months: 3 }], result: 'Extra adjusters start on Monday. The queue starts moving.' },
           { label: 'Fast-track small claims without inspection', hint: 'Free and fast, but some padded claims slip through (claims +6% for 2 months).', mods: [{ k: 'capacity', p: '*', v: 1.4, months: 2 }, { k: 'sev', p: '*', v: 1.06, months: 2 }], result: 'Small claims are paid on the phone. A few look generous.' },
           { label: 'Keep the normal process', hint: 'No cost, but expect a backlog and unhappier customers.', result: 'The team works overtime, but the queue keeps growing.' } ] },
-      { id: 'fleet_deal', minLevel: 2, needs: ['car'], title: 'A big client wants a discount',
+      { id: 'fleet_deal', minLevel: 19, needs: ['car'], title: 'A big client wants a discount',
         text: 'A logistics company in Pasir Gudang wants to insure its {n} company cars with you, but only at {disc}% below your current price.',
         def: 2, choices: [
           { label: 'Accept the discount', hint: 'More premium straight away, but on a thin price.', add: { p: 'car', si: 1, share: 0.05, min: 60, price: 0.85 }, result: 'The contract is signed. Their cars join your book this month.' },
@@ -789,22 +822,22 @@
         def: 0, choices: [
           { label: 'Apologise publicly and pay goodwill', hint: 'Small cost; satisfaction recovers.', cost: { fixed: 15000, prem: 0.015 }, sat: 8, result: 'Your apology video is shared almost as much as the complaint.' },
           { label: 'Stay quiet', hint: 'No cost, but fewer new customers for 3 months.', mods: [{ k: 'newBiz', p: '*', v: 0.8, months: 3 }], result: 'The story fades slowly. New enquiries dip.' } ] },
-      { id: 'agency_commission', minLevel: 3, needs: ['car'], title: 'Your biggest agency wants more commission',
+      { id: 'agency_commission', minLevel: 14, needs: ['car'], title: 'Your biggest agency wants more commission',
         text: 'The agency that sells a third of your car policies wants its commission raised by 30%, or it will push a rival insurer instead.',
         def: 1, choices: [
           { label: 'Agree', hint: 'Car commission +30% for a year; agents sell 20% more.', mods: [{ k: 'commission', p: 'car', v: 1.3, months: 12 }, { k: 'newBiz', p: 'car', v: 1.2, months: 12 }], result: 'The agency is happy and pushes your policies hard.' },
           { label: 'Refuse', hint: 'No extra cost, but 15% fewer new car customers for 6 months.', mods: [{ k: 'newBiz', p: 'car', v: 0.85, months: 6 }], result: 'The agency sulks and recommends a rival for a while.' } ] },
-      { id: 'radio_campaign', minLevel: 2, title: 'An advertising offer',
+      { id: 'radio_campaign', minLevel: 8, title: 'An advertising offer',
         text: 'A popular Johor radio station offers a six-month advertising campaign, with your jingle played during the evening jam.',
         def: 1, choices: [
           { label: 'Buy the campaign', hint: 'Costs about 3 weeks of premium; 35% more new customers for 6 months.', cost: { fixed: 40000, prem: 0.2 }, mods: [{ k: 'newBiz', p: '*', v: 1.35, months: 6 }], result: 'Your jingle is stuck in everyone\'s head.' },
           { label: 'Pass', hint: 'Nothing changes.', result: 'You save the money.' } ] },
-      { id: 'regulator_review', minLevel: 3, title: 'The regulator plans a review',
+      { id: 'regulator_review', minLevel: 26, title: 'The regulator plans a review',
         text: 'The regulator will review how you set your reserves next quarter. You can prepare properly or do the minimum.',
         def: 0, choices: [
           { label: 'Hire an independent actuary to prepare', hint: 'Costs money; +15 Company Points for a clean review.', cost: { fixed: 60000, prem: 0.02 }, cp: 15, result: 'The review goes smoothly. The regulator notes your good practice.' },
           { label: 'Do the minimum', hint: 'Free, but about an even chance of a warning (-20 Company Points).', chance: 0.5, cp: -20, result: 'The regulator finds gaps and sends a formal warning.', failResult: 'The review passes without comment.' } ] },
-      { id: 'claims_system', minLevel: 4, once: true, title: 'A new claims system',
+      { id: 'claims_system', minLevel: 40, once: true, title: 'A new claims system',
         text: 'A software vendor offers a modern claims system: photos uploaded by phone, automatic checks, and payments in days.',
         def: 0, choices: [
           { label: 'Invest', hint: 'A big one-off cost; claims team handles 25% more for good.', cost: { fixed: 150000, prem: 0.3 }, sat: 2, mods: [{ k: 'capacity', p: '*', v: 1.25, months: 0 }], result: 'After a bumpy launch month, claims flow faster than ever.' },
@@ -839,4 +872,15 @@
       'Industry group launches road safety campaign in JB'
     ]
   };
+
+  // Points needed for every level, spread evenly between the `ladder.pace` points (rounded to 5)
+  (function () {
+    const L = IT.CONFIG.ladder, th = [];
+    for (let lvl = 1; lvl <= L.maxLevel; lvl++) {
+      let i = 0; while (i < L.pace.length - 2 && lvl > L.pace[i + 1][0]) i++;
+      const [l0, c0] = L.pace[i], [l1, c1] = L.pace[i + 1];
+      th.push(Math.round((c0 + (c1 - c0) * (lvl - l0) / (l1 - l0)) / 5) * 5);
+    }
+    IT.CONFIG.levelThresholds = th;
+  })();
 })(globalThis.IT = globalThis.IT || {});

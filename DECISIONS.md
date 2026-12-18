@@ -99,6 +99,17 @@ Choices made where the handover left room. Each one is easy to change.
 - **Compact saves:** claims are saved as rows, with the cause as its position in the product's list. The game still uses objects in memory. Version 2 saves still hold objects, and loading accepts both.
 - **Pin:** liability uses a crimson star.
 
+## 200-level ladder (iteration 17)
+- **Pace:** points needed are set from five pace marks (level 30 at 1,190 points, 50 at 1,980, 100 at 4,850, 175 at 9,050, 200 at 10,750) and filled in between, rounded to 5. With a sensible player this gives level 50 at about year 9, level 100 at about year 18, every product at about year 32 and level 200 at about year 38.
+- **12 chapters** of about 17 levels each, with a name each. They have no rules of their own; they are there so 200 levels feel like a story and the top bar says where you are.
+- **Every level gives something.** Products, reinsurance, district permits and decision cards take the levels in the schedule. Every other level gets a filler: an office upgrade every 10th level (claims handled 2% faster each, 25 offices), a badge every 5th (33 names, for show only) and otherwise a short boost (four kinds, from "8% more new customers for 6 months" to "customer satisfaction +2"). Above level 175 only offices and badges, so the end game isn't padded with boosts. Boost sizes are ASSUMED and small; iteration 18 checks whether they add up to too much.
+- **Products spread over levels 1–175**, roughly one every 6–8 levels, in teaching order: motor first, then goods and people, property, agriculture, liability, industry, and cyber last. The capital needed for each licence was redrawn to fit (RM 3.5m to RM 40m), because the old numbers assumed level 12 came after 15 years.
+- **Reinsurance at level 35 (strong cover at 40)**, before the first flood-prone products. District permits at 20, 34, 48, 60, 66, 76, 84 and 96; Kota Tinggi no earlier than 84 and Segamat no earlier than 96.
+- **How many new customers a level brings** was cut from 12% per level to 0.66% per level, so that 200 levels give about the same total as 12 used to (see the bug in the CHANGELOG).
+- **Old saves:** an old level L becomes the first level of the matching chapter, and points are raised to match, so no one goes backwards. The rewards between are granted (offices and badges; time-limited boosts are not, since they would have run out).
+- **Career length 40 years**, with rank thresholds scaled up (Legendary CEO 5,600 points, Respected 4,400, Steady hand 3,100).
+- **Board goals** that turn levels into targets are left for iteration 24, as the handover says.
+
 ## Real map (between batches)
 - **Map data:** official district boundaries (Department of Statistics Malaysia open data, on GitHub), plus Natural Earth for Singapore, Indonesia and roads. OpenStreetMap itself isn't reachable from this build environment. The DOSM boundaries are the official ones, which is what a district map needs. The source is named in the README and in `geo.js`. The DOSM repository has no licence file, so I relied on the Malaysian government open data terms (use allowed with the source named). Please check if that matters to you.
 - **Simplified** to corners about 200 m apart. Small islands under about 5 km² are left out.
@@ -106,4 +117,4 @@ Choices made where the handover left room. Each one is easy to change.
 
 ## Process
 - **Tags on GitHub.** This environment's GitHub connection refuses tag pushes, so each tag also gets a branch with the same content: `claude/tag-v1`, `claude/tag-iter-01`, and so on. The real git tags exist in the local repository and in the zip.
-- **Screenshots** are JPEG (quality 72). The tool takes all 6 presets × 11 screens × 2 sizes, but only start, level 8 and level 12 are committed.
+- **Screenshots** are JPEG (quality 72). The tool takes all 6 presets × 11 screens × 2 sizes, but only start, level 50 and year 35 are committed (iteration 17).

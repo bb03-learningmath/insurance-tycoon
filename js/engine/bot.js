@@ -49,10 +49,10 @@
     if (IT.reinsurance.isAvailable(state)) {
       // sensible: basic cover, upgraded to strong once home insurance (very flood-exposed) is sold.
       // Not when capital is thin: strong cover costs more each month, which thins capital further.
-      const want = style === 'sensible' && P().isUnlocked(state, 'home') ? 'strong' : 'basic';
+      const want = style === 'sensible' && P().isUnlocked(state, 'home') && IT.reinsurance.optionAvailable(state, 'strong') ? 'strong' : 'basic';
       if (state.reinsurance !== want && (state.reinsurance === 'none' || style === 'sensible')) { state.reinsurance = want; did.push('reinsurance:' + want); }
     }
-    for (const prod of P().list()) {
+    for (const prod of P().list().slice().sort((a, b) => a.level - b.level)) {
       if (P().isUnlocked(state, prod.key) || prod.level > state.level) continue;
       if (!IT.districts.canSell(state, prod.key)) continue;   // its districts aren't open yet
       if (prod.needsProduct && !prod.needsProduct.some(k => P().isUnlocked(state, k))) continue;
