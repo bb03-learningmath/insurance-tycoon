@@ -110,6 +110,12 @@ Choices made where the handover left room. Each one is easy to change.
 - **Career length 40 years**, with rank thresholds scaled up (Legendary CEO 5,600 points, Respected 4,400, Steady hand 3,100).
 - **Board goals** that turn levels into targets are left for iteration 24, as the handover says.
 
+## Owner's answers after Batch D (December 2026)
+1. **"Increase the stochasticity" means more randomness in the game itself**, not only the range shown on the Pricing desk. The range stays; more randomness in results is to be planned for the next batch.
+2. **Rivals keep the defaults:** they never go out of business and never try to buy the player.
+3. **Auto-staff stays on by default** for now.
+4. **Expanding to other states goes on the back burner.** It stays in the SUMMARY ideas list, not planned.
+
 ## Rivals, board goals and the office (iteration 24)
 - **Four rivals, all fictional:** Seri Mahkota General, Tanjung Assurance, Permata Selatan Insurance and Delima Insurance Berhad. They start at RM 60m, 45m, 30m and 12m of yearly premium (the player starts near RM 4m). Their growth is fast early and slower later, tuned so a sensible player passes Delima in year 5–6 and Seri Mahkota around year 23. Their results are not simulated claim by claim: each January they pick a price stance and a planned combined ratio with some luck, and a flood year adds to it. This keeps the game fast (no change in simulation time).
 - **Rivals react to you, gently.** If you took market share last year, each rival is more likely to cut prices. A rival losing money is likely to raise them. The effect on your new customers is weighted by size and stays within ±5%. It is meant to be felt in the news and the league table, not to swing results.

@@ -113,7 +113,7 @@ Proposed by the owner; not built yet. Planned for after iteration 12 (version 2)
 - A "Show seasons and shocks" switch on the Pricing desk that adds the usual allowance to the preview (waiting for the owner's answer on the preview).
 - Move very old closed months of history into a yearly summary to keep late-game saves under 1 MB.
 
-### Expanding beyond Johor (owner's idea, December 2026)
+### Expanding beyond Johor (owner's idea, December 2026; on the back burner after Batch D)
 After the 40-year career, the company could expand to other states, unlocking one about every 30 levels. That needs levels past 200 (or a second ladder), a map and districts for each state, its own market sizes and flood risks, and rivals there. It is too big for a batch's spare room. Plan it after Batch E, or as part of version 3.
 
 ### Version 3 ideas (decided by the owner: not in version 2)
