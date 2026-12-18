@@ -38,6 +38,7 @@ The game saves itself in your browser every game quarter (every three turns), so
 | Pricing desk | Set premiums per customer group and see what each price would do in a calm year, plus the likely range for a real one. Products are grouped by family. A note says when the market is soft or hard, or a kind of claim has just become dearer |
 | Claims desk | Every claim: where, what happened, how much, and its status |
 | Johor map | The whole state with its 10 districts (open, ready to open, not yet), where your customers live and where claims happen, a story for each claim, a flood-risk layer, buttons to show or hide each product family's pins, and a zoom into greater JB with its 14 areas |
+| Breaking news | Big shocks and big wins open as a comic front page (red BREAKING NEWS or green GOOD NEWS) with "What it means for you"; smaller stories appear as a News flash in the corner. Set how much pops up under the menu: Big events, All news or No pop-ups. Past cartoons are in Inbox > News clippings |
 | Map panel (any screen) | The "Johor map" tab on the right edge, or M: Johor from above, with floods filling the districts they reach, this month's claims popping up as pins and a feed of the six biggest. Click a district to open it on the Johor map screen |
 | Policy register | Customers per group and when they renew, month by month |
 | Management report | Quarter-by-quarter and year-by-year results, and which products (or, with many products, which families) make money |
@@ -218,7 +219,7 @@ The simulator uses the same autopilot as Fast-forward. With the current settings
 | `index.html` | Open this to play |
 | `js/config.js` | All the numbers that shape the game |
 | `js/engine/` | The game rules: customers, claims, reserves, districts, shocks, levels, decisions, saving. No screen code. |
-| `js/ui/` | Screens, pop-ups, charts, map (with its outlines in `geo.js`), the slide-in map panel (`mappanel.js`), glossary, tips, sounds |
+| `js/ui/` | Screens, pop-ups, charts, map (with its outlines in `geo.js`), the slide-in map panel (`mappanel.js`), news comics (`comics.js`, `news.js`), glossary, tips, sounds |
 | `css/styles.css` | The look |
 | `presets/` | Generated time-machine saves |
 | `tools/` | Simulator, preset builder, tests, screenshots, accessibility check |

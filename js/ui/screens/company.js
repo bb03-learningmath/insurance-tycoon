@@ -102,14 +102,15 @@
   /* ---------------- Inbox ---------------- */
   IT.ui.screens.inbox = {
     title: 'Inbox',
-    subtitle: () => 'Letters from the regulator, decisions and licences. Click a line to open it.',
-    FILTERS: [['all', 'All'], ['letter', 'Regulator'], ['decision', 'Decisions'], ['unlock', 'Licences and branches']],
+    subtitle: () => 'Letters from the regulator, decisions, licences and news clippings. Click a line to open it.',
+    FILTERS: [['all', 'All'], ['letter', 'Regulator'], ['decision', 'Decisions'], ['unlock', 'Licences and branches'], ['clips', 'News clippings']],
     render(app) {
       const st = app.state;
       const v = app.view.inbox || (app.view.inbox = { f: 'all', limit: 40 });
       const kindOf = m => (m.kind === 'letter' || m.kind === 'decision' || m.kind === 'unlock') ? m.kind : 'other';
       const all = st.inbox.slice().reverse();
-      const count = k => k === 'all' ? all.length : all.filter(m => kindOf(m) === k).length;
+      const clips = IT.ui.news.clippings(st);
+      const count = k => k === 'all' ? all.length : k === 'clips' ? clips.length : all.filter(m => kindOf(m) === k).length;
       const list = all.filter(m => v.f === 'all' || kindOf(m) === v.f);
       const shown = list.slice(0, v.limit);
       const newestLetter = all.find(m => m.kind === 'letter');
@@ -131,6 +132,8 @@
       st.inbox.forEach(m => { m.read = true; });
       const tabs = `<div class="tabs" role="tablist">${this.FILTERS.map(([k, l]) => `<button class="tab ${v.f === k ? 'active' : ''}" role="tab" aria-selected="${v.f === k}" data-action="inbox-filter" data-f="${k}">${l} <span class="muted small">${count(k)}</span></button>`).join('')}</div>`;
       const more = list.length > shown.length ? `<button class="btn" data-action="inbox-more">Show older (${list.length - shown.length} more)</button>` : '';
+      if (v.f === 'clips') return `<section class="card">${tabs}${clips.length ? `<p class="muted small">The big stories of recent months, cut out of the paper. Older ones drop off after a while.</p><div class="clip-grid">${clips.map(n => { const a = IT.ui.news.artFor(n);
+          return `<figure class="clip ${n.kind}"><img src="${IT.ui.comics.url(a)}" alt="${F.esc(IT.ui.comics.alt(a))}" width="240" height="120"><figcaption><span class="muted small">${F.month(n.t)}</span> ${F.esc(n.text)}</figcaption></figure>`; }).join('')}</div>` : '<p class="muted">No big stories yet. When a shock or a big win makes the news, its cartoon is kept here.</p>'}</section>`;
       return all.length ? `<section class="card">${tabs}<div class="inbox-list">${rows || '<p class="muted">Nothing here yet.</p>'}</div>${more}</section>` : '<p class="muted">Nothing yet.</p>';
     },
     actions: {

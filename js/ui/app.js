@@ -74,7 +74,7 @@
     play(kind) {
       const st = this.state;
       if (!st || st.flags.gameOver || this.modalOpen) return;
-      const reports = [];
+      const reports = [], before = IT.ui.news.snapshot(st);
       do {
         const r = IT.game.playMonth(st);
         reports.push(r);
@@ -82,17 +82,17 @@
         if (r.gameOver || r.events.length || r.dilemma || r.career) break;  // stop to show the news or a decision
       } while (kind === 'quarter' && st.t % 3 !== 0);
       IT.ui.feel.play('month');
-      this.handleReports(reports);
+      this.handleReports(reports, before);
       this.render();
     },
 
-    handleReports(reports) {
+    handleReports(reports, before) {
       const st = this.state;
+      // the month's stories: the biggest on the front page (a pop-up), smaller ones as corner flashes
+      const N = IT.ui.news, stories = N.collect(st, before || N.snapshot(st), reports), plan = N.plan(stories);
+      plan.pops.forEach(s => this.queue.push(s.ev ? { type: 'event', ev: s.ev, def: s.def, story: s } : { type: 'goodnews', story: s }));
+      if (stories.some(s => s.ev && s.ev.id === 'flood')) this.tip('flood');
       reports.forEach(r => {
-        r.events.forEach(e => {
-          const d = IT.events.def(e.id);
-          this.queue.push({ type: 'event', ev: e, def: d });
-        });
         r.letters.forEach(l => this.queue.push({ type: 'letter', letter: l }));
         if (r.year) this.queue.push({ type: 'year', y: r.year, q: r.quarter });
         if (r.career) this.queue.push({ type: 'career', c: r.career });
@@ -113,6 +113,7 @@
       if (lvl === 'amber' || lvl === 'red' || lvl === 'breach') this.tip('solvency');
       this.checkFirstSteps();
       this.flush();
+      plan.flashes.forEach(s => N.flash(this, s));
     },
 
     // First-steps checklist (shown on the Dashboard during the first two years)
@@ -198,19 +199,20 @@
         return `<li><a href="#" class="${this.screen === n.id ? 'active' : ''}" data-action="go" data-screen="${n.id}" ${this.screen === n.id ? 'aria-current="page"' : ''}>${n.label}${badge}</a></li>`;
       }).join('') + `</ul><div class="nav-foot"><label class="switch small"><input type="checkbox" data-pref="dev" ${this.prefs.dev ? 'checked' : ''}> Developer menu</label>
         <label class="switch small"><input type="checkbox" data-pref="tips" ${this.prefs.tips ? 'checked' : ''}> Show tips</label>
-        <label class="switch small"><input type="checkbox" data-pref="sound" ${this.prefs.sound ? 'checked' : ''}> Sounds</label></div>`;
+        <label class="switch small"><input type="checkbox" data-pref="sound" ${this.prefs.sound ? 'checked' : ''}> Sounds</label>
+        <label class="field small news-mode">Breaking news pop-ups <select data-newsmode="1">${IT.ui.news.MODES.map(([v, l]) => `<option value="${v}" ${IT.ui.news.mode() === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label></div>`;
     },
 
     ticker() {
       const items = this.state.news.slice(-10).reverse();
-      const html = items.map(n => `<span class="news ${n.kind}"><b>${F.month(n.t)}</b> ${F.esc(n.text)}</span>`).join('');
+      const html = items.map(n => `<span class="news ${n.kind}">${IT.ui.news.thumb(n, 36)}<b>${F.month(n.t)}</b> ${F.esc(n.text)}</span>`).join('');
       return `<footer class="ticker" aria-label="News"><span class="ticker-label">NEWS</span><div class="ticker-track"><div class="ticker-move">${html}${html}</div></div></footer>`;
     },
 
     // ---------------- modals, toasts, tips ----------------
     modal(html, kind, item) {
       this.modalOpen = true;
-      const snd = { level: 'level', career: 'level', unlock: 'stamp', decision: 'decide', gameover: 'bad' }[kind]
+      const snd = { level: 'level', career: 'level', unlock: 'stamp', decision: 'decide', gameover: 'bad', goodnews: item && item.story && item.story.tone === 'good' ? 'good' : 'bad' }[kind]
         || (kind === 'event' && item && item.def.id === 'flood' ? 'flood' : null)
         || (kind === 'quarter' && item ? (item.q.cr < 1 ? 'good' : 'bad') : null);
       if (snd) IT.ui.feel.play(snd);
@@ -275,6 +277,7 @@
     },
     onChange(e) {
       const t = e.target;
+      if (t.dataset.newsmode) { IT.save.setPref('newsMode', t.value); this.toast(t.value === 'none' ? 'News stays in the ticker; no pop-ups.' : t.value === 'all' ? 'Every shock gets a front-page pop-up.' : 'Only big events get a front-page pop-up.'); return; }
       if (t.dataset.pref) {
         this.prefs[t.dataset.pref] = t.checked; IT.save.setPref(t.dataset.pref, t.checked);
         if (t.dataset.pref === 'dev' && !t.checked && this.screen === 'dev') this.screen = 'dashboard';

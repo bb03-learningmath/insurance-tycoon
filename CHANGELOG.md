@@ -1,5 +1,29 @@
 # Changelog
 
+## Iteration 29: breaking news and good news, in comics (tag `iter-29`)
+
+**Problem:** shocks arrived as a plain box of text, good moments (overtaking a rival, a new office) passed by as one line in the ticker, and the news ticker was words only. The owner chose bright, flat comic pictures for the news.
+
+**What changed:**
+- **26 comic pictures**, drawn in code in the flat comic style the owner picked (thick outlines, comic-book dots, speech bubbles, sound words): one for each of the 16 shocks, the three claim-cost jumps, soft and hard markets, overtaking a rival, a takaful surplus, a new office, and a good and a bad year. Each picture has a description in words for screen readers.
+- **Front page pop-up.** A big shock now opens as a newspaper front page: a red **BREAKING NEWS** ribbon, the cartoon, the headline, then a **What it means for you** box (which products get more claims, for how long, which districts the flood reached). **See it on the map** closes it and slides in the Johor map with the flood filling in.
+- **Good news** gets the same front page in green: overtaking a rival in the league table, sharing a takaful surplus, moving to a bigger office. A claim-cost jump that hits your products also gets a front page, with advice to reprice.
+- **One front page a month at most.** The biggest story wins (bad news first); the rest appear as a small **News flash** card in the corner, with a thumbnail, which closes itself after 9 seconds. Smaller shocks (repair cost spike, dengue, port storm, haze, dry spell, farm disease) and market mood changes are flashes too.
+- **A setting** under the menu: "Breaking news pop-ups": Big events (the default), All news (every shock gets a front page) or No pop-ups (the news stays in the ticker).
+- **Pictures everywhere news appears:**
+  - a small cartoon beside each big story in the news ticker;
+  - a **News clippings** tab in the Inbox with the cartoons of recent big stories;
+  - a newspaper strip at the top of the annual report ("The Tebrau Tribune", a made-up paper) with a sunny or stormy cartoon;
+  - a "While you were away" front page in the autopilot (fast-forward) report.
+- **Tools:** the smoke test plays a flood, uses "See it on the map", switches the setting off and on and checks a news flash and the clippings; the accessibility check covers the good-news page, a flash card and the clippings.
+- **No game numbers changed.** All of this reads the game after a month is played; the engine and saves are untouched (save version stays 11).
+
+**Bugs caught:**
+- **Every pop-up crashed after the good-news change.** The sound for a pop-up was chosen with a line that read the story of every pop-up, and most have none. The accessibility check found it at once (a JavaScript error on the first pop-up); it now checks that a story exists.
+- **Text overflowed six speech bubbles and price tags** ("CHECK FOR STANDING WATER!", "HOSPITAL BILLS"). Found on a contact sheet of all 26 pictures; the bubbles and tags are wider now.
+- **A flood showed twice in the clippings,** once for the headline and once for the "Worst hit" line. Only the headline is kept.
+- **Events started from the developer menu do not open a pop-up,** because the engine only reports events it rolled itself. This was already so before; the tests now feed the event to the news code directly.
+
 ## Iteration 28: the Johor map slides in from the right (tag `iter-28`)
 
 **Problem:** the owner found the game "still very corporate-y with blocks of text". The map, the most visual part, was hidden on its own screen, so most of the time the player saw only numbers.

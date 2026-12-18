@@ -94,6 +94,7 @@
   IT.ui.mapPanel = Panel;
   Object.assign(IT.ui.actions, {
     'mp-toggle'(app) { Panel.toggle(app); },
+    'news-map'(app) { app.closeModal(); if (app.screen === 'map') return; Panel.animatedT = null; Panel.toggle(app, true); },
     'mp-full'(app) { Panel.toggle(app, false); app.screen = 'map'; app.render(); },
     'mp-district'(app, el) {
       Panel.toggle(app, false);

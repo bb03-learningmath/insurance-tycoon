@@ -309,6 +309,25 @@ const URL = 'file://' + path.join(__dirname, '..', 'index.html');
     if (!(await page.locator('#mappanel[hidden]').count())) throw new Error('panel should hide on the map screen');
     await page.evaluate(() => IT.ui.mapPanel.toggle(IT.App, false));
   });
+  await step('breaking news: comic pop-up, see it on the map, the setting, a flash card', async () => {
+    await page.click('[data-action="go"][data-screen="dashboard"]'); await closeAll();
+    await page.evaluate(() => { const st = IT.App.state, before = IT.ui.news.snapshot(st); IT.events.start(st, 'flood'); IT.App.handleReports([{ events: [st.events.active.slice(-1)[0]], letters: [] }], before); });
+    await expectText('.modal .front', /BREAKING NEWS/);
+    if (!(await page.locator('.modal .front img[alt^="Cartoon"]').count())) throw new Error('the comic has no description');
+    await page.click('[data-action="news-map"]');
+    await page.waitForSelector('.mp.open');
+    await page.keyboard.press('Escape');
+    await page.selectOption('select[data-newsmode]', 'none');
+    const n = await page.evaluate(() => { const st = IT.App.state, before = IT.ui.news.snapshot(st); IT.events.start(st, 'fraud'); IT.App.handleReports([{ events: [st.events.active.slice(-1)[0]], letters: [] }], before); return document.querySelectorAll('.modal .front').length; });
+    if (n) throw new Error('"No pop-ups" still showed a pop-up');
+    await page.selectOption('select[data-newsmode]', 'big');
+    await page.evaluate(() => { const st = IT.App.state, before = IT.ui.news.snapshot(st); IT.events.start(st, 'dengue'); IT.App.handleReports([{ events: [st.events.active.slice(-1)[0]], letters: [] }], before); });
+    await page.waitForSelector('.flash:has-text("Dengue")');
+    await page.click('.flash:has-text("Dengue") .flash-x');
+    await page.click('[data-action="go"][data-screen="inbox"]'); await closeAll();
+    await page.click('[data-action="inbox-filter"][data-f="clips"]');
+    if (!(await page.locator('.clip').count())) throw new Error('no news clippings');
+  });
   await step('near-bankruptcy preset reaches game over', async () => {
     await page.click('[data-action="go"][data-screen="dev"]');
     await page.click('[data-action="preset"][data-id="nearbust"]');

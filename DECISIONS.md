@@ -118,6 +118,15 @@ The owner found the game "still very corporate-y with blocks of text" and asked 
   - a cartoon with the headline and a "What it means for you" box;
   - "See it on the map" for shocks, then a thumbnail in the news ticker.
 
+## Breaking news (iteration 29)
+- **Which shocks are "big":** flood, pandemic, fraud ring, construction collapse, logistics park fire, recession, market crash, court ruling, east-coast storm and ransomware: the ones that cost the most or change the game for months. Repair spikes, dengue, port storms, haze, dry spells and farm disease are flashes. The list is in `js/ui/news.js` (it changes no game number, so it is not in the config).
+- **A claim-cost jump gets a front page only if it hits a product you sell**, because only then is there something to do (reprice).
+- **Good news only for big moments**, as agreed: a better league position, a takaful surplus, a bigger office. Level-ups keep their own celebration.
+- **The setting is a browser setting** (like Sounds), not part of the save.
+- **"No pop-ups" also hides the corner flashes:** the news stays in the ticker and the Inbox clippings.
+- **The paper is made up:** "The Tebrau Tribune". No real newspaper names.
+- **The clippings come from the news ticker's memory** (the last 40 news lines), so older clippings drop off. Keeping more would need a save change; not worth it yet.
+
 ## Map panel (iteration 28)
 - **Closed by default.** A new player first sees the Dashboard as before, with the tab inviting a click. Once opened, the panel stays open between visits (a browser setting, like Sounds), not part of the save.
 - **It covers the right of the screen rather than squeezing it.** At 1024 pixels wide, squeezing would leave the screens too narrow. The screens get a little extra right margin so the closed tab never hides a button.

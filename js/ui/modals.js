@@ -25,6 +25,20 @@
     return `<div class="callout luck-year"><b>Luck this year:</b> ${bits.join(' ')} <span class="muted">Nobody can see this coming; next year's luck is new. Judge a price by several years, not one.</span></div>`;
   }
   const F = IT.fmt;
+  // a newspaper front page: the ribbon, the comic and the headline
+  function frontPage(s, when) {
+    const good = s.tone === 'good';
+    return `<div class="front ${good ? 'good' : 'bad'}"><div class="ribbon"><b>${good ? 'GOOD NEWS' : 'BREAKING NEWS'}</b><span>Johor &middot; ${F.esc(when)}</span></div>
+      <img class="comic" src="${IT.ui.comics.url(s.art)}" alt="${F.esc(IT.ui.comics.alt(s.art))}" width="800" height="400">
+      <div class="front-cap"><h2>${F.esc(s.title)}</h2>${s.sub ? `<p>${F.esc(s.sub)}</p>` : ''}</div></div>`;
+  }
+  // "While you were away": the front pages of the months the autopilot played
+  function awayPage(st, from) {
+    const clips = IT.ui.news.clippings(st, from).slice(0, 4);
+    if (!clips.length) return '';
+    return `<section class="away"><h3>While you were away</h3><div class="away-grid">${clips.map(n => { const a = IT.ui.news.artFor(n);
+      return `<figure><img src="${IT.ui.comics.url(a)}" alt="${F.esc(IT.ui.comics.alt(a))}" width="200" height="100"><figcaption><span class="muted small">${F.month(n.t)}</span> ${F.esc(n.text)}</figcaption></figure>`; }).join('')}</div></section>`;
+  }
   const closeBtn = (label) => `<div class="btn-row end"><button class="btn primary" data-action="close">${label || 'Continue'}</button></div>`;
 
   // Ratio rows: value, a small bar with the 100% line, and one plain sentence
@@ -133,18 +147,24 @@
         ${closeBtn()}`;
     },
 
+    // Breaking news: a front page with a comic, then what it means for you
     event(app, item) {
       const d = item.def, st = app.state;
-      if (d.id === 'flood') app.tip('flood');
+      const s = item.story || { tone: 'bad', art: IT.ui.comics.has(d.id) ? d.id : 'flood', title: d.name, sub: d.headline, map: true };
       const hit = Object.keys(d.effects).filter(k => IT.products.isUnlocked(st, k)).map(k => IT.products.get(k).short);
-      const rain = d.id === 'flood' && !IT.ui.feel.reduce() ? `<div class="rain" aria-hidden="true">${'<i></i>'.repeat(40)}</div><svg class="water" viewBox="0 0 600 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0 20 Q 75 5 150 20 T 300 20 T 450 20 T 600 20 V40 H0Z"/></svg>` : '';
-      return `<div class="event-banner ${d.id}">${rain}<div class="kicker">Breaking news &middot; ${F.month(item.ev.start)}</div><h2>${F.esc(d.name)}</h2></div>
-        <p class="lead">${F.esc(d.headline)}</p>
+      return frontPage(s, F.month(item.ev.start)) + `<div class="means"><h3>What it means for you</h3>
         <p>${hit.length ? 'Expect more and bigger claims in: <b>' + hit.map(F.esc).join(', ') + '</b>' : 'None of your products are directly exposed.'}
         ${d.duration > 1 ? ' for about ' + d.duration + ' months.' : ' this month.'}</p>
         ${item.ev.hit ? floodDistricts(st, item.ev.hit) : ''}
-        ${st.reinsurance !== 'none' ? '<p class="muted">Your reinsurance disaster cover will share large event losses.</p>' : ''}
-        ${closeBtn('Brace for claims')}`;
+        ${st.reinsurance !== 'none' ? '<p class="muted">Your reinsurance disaster cover will share large event losses.</p>' : ''}</div>
+        <div class="btn-row end">${s.map ? '<button class="btn" data-action="news-map">See it on the map</button>' : ''}<button class="btn primary" data-action="close">Brace for claims</button></div>`;
+    },
+
+    // Good news (and claim-cost jumps): the same front page, green for a win
+    goodnews(app, item) {
+      const s = item.story;
+      return frontPage(s, F.month(s.t)) + `<div class="means"><h3>What it means for you</h3>${s.means || ''}</div>
+        <div class="btn-row end"><button class="btn primary" data-action="close">${s.tone === 'good' ? 'Great!' : 'Noted'}</button></div>`;
     },
 
     letter(app, item) {
@@ -188,9 +208,14 @@
       if (y.solvency >= 2) why.push('a very strong capital cushion'); else if (y.solvency < 1.5) why.push('a thin capital cushion');
       if (y.growth > 0.05 && y.cr < 1) why.push('profitable growth');
       if (y.satisfaction >= 75) why.push('happy customers');
+      const art = y.cr < 1 ? 'goodyear' : 'badyear';
       return `<div class="report-head sticky"><div><div class="kicker">Year-end report</div><h2>Annual report ${F.esc(y.label)}</h2>
           <p class="muted small">Grade ${g.letter} for ${why.length ? why.join(', ') : 'a mixed year'}.${g.lifted ? ` The board lifted it from ${g.lifted} because you met every goal.` : ''}</p></div>
           <div class="grade g${g.letter}" aria-label="Grade ${g.letter}"><b>${g.letter}</b><span>${g.words}</span></div></div>
+        <figure class="paper-strip"><img src="${IT.ui.comics.url(art)}" alt="${F.esc(IT.ui.comics.alt(art))}" width="240" height="120">
+          <figcaption><span class="masthead">The Tebrau Tribune &middot; ${F.esc(y.label)}</span>
+          <b>${y.cr < 1 ? F.esc(st.meta.companyName) + ' makes money on its insurance: grade ' + g.letter : 'A tough year for ' + F.esc(st.meta.companyName) + ': claims beat premiums'}</b>
+          <span class="small">Combined ratio ${F.pct(y.cr, 1)}${y.cr < 1 ? ', under the 100% line.' : ', over the 100% line.'}</span></figcaption></figure>
         <div class="kpi-row">
           ${tile('Premium', F.rm(y.premium), '', prev ? 'was ' + F.rm(prev.premium) : '')}
           ${tile('Combined ratio', F.pct(y.cr, 1), y.cr < 1 ? 'good' : 'bad', prev ? 'was ' + F.pct(prev.cr, 1) : '')}
@@ -272,6 +297,7 @@
       const rows = q.map(x => `<tr><td>${F.esc(x.label)}</td><td class="num ${x.cr < 1 ? 'good' : 'bad'}">${F.pct(x.cr, 1)}</td><td class="num">${F.rm(x.uw)}</td><td class="num">${F.num(x.policies)}</td><td class="num">${F.pct(x.solvency)}</td><td class="num">${x.cpGained >= 0 ? '+' : ''}${x.cpGained || 0}</td></tr>`).join('');
       return `<h2>Autopilot report</h2>
         <p>Played from ${F.month(log.startT)} to ${F.month(st.t - 1)}. Stopped because ${reason}.</p>
+        ${awayPage(st, log.startT)}
         <table class="table compact"><thead><tr><th>Quarter</th><th class="num">Combined</th><th class="num">Result</th><th class="num">Customers</th><th class="num">Solvency</th><th class="num">CP</th></tr></thead><tbody>${rows || '<tr><td colspan="6" class="muted">No full quarter played</td></tr>'}</tbody></table>
         ${log.events.length ? '<p>Events: ' + log.events.map(e => F.esc(IT.events.def(e.id).name) + ' (' + F.month(e.t) + ')').join(', ') + '</p>' : ''}
         ${log.letters.length ? '<p class="bad">Regulator letters received: ' + log.letters.length + '</p>' : ''}
