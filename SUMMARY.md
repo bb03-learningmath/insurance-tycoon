@@ -1,6 +1,41 @@
 # Summary
 
-The full end-of-project summary will go here after iteration 12. For now, this file holds **ideas that are not built**, as the handover asks.
+## What was built
+
+A browser game about running a small general insurer in Johor Bahru, built from the handover document in 12 iterations plus a first version. It runs from a local folder with no server and no internet. The game itself has no outside libraries; the test tools use Node.js and Playwright.
+
+**The game**
+- One turn is one month, from January 2027. Customers renew in monthly groups and react to price. Claims arrive at random (how often and how big depend on the product and customer group), many take months or years to settle, and the company must hold reserves for them, including claims not yet reported.
+- 11 products on a 12-level ladder, each with a licence fee and a capital requirement, and reinsurance from level 5.
+- Shocks: floods, a fraud ring, repair cost spikes, dengue, port storms, a construction collapse, haze and a rare pandemic. Floods become slowly more likely over the years (climate change), and reinsurance gets dearer after flood years.
+- 10 kinds of decision card, a regulator that writes letters, a fictional Johor map with a story for each claim, quarterly and year-end reports, Company Points and levels, and a 20-year career ending with a score.
+- Game over when cash runs out, or when capital is below zero at two quarter-ends in a row.
+
+**Learning**
+- A glossary in which every term starts with a simple picture, tips on the first visit to each screen, a first-steps checklist, and plain-language explanations in every report.
+
+**Tools**
+- A developer menu: fast-forward, time-machine saves, set values, unlock, trigger shocks, seed and exact replay, bug checks. Anything done there marks the save as a DEV RUN.
+- A headless simulator, a preset builder, save and replay tests, a browser click-through test (keyboard included), and a screenshot tool.
+- JSON save files with version migration, and autosave in the browser.
+
+**Balance at the end of iteration 12** (sensible bot, 200 games x 20 years): 0–2% bust depending on the seeds, median combined ratio about 91%, level 12 reached after about 15 years. A bot that never changes prices, or prices far below the market, goes bust in every game.
+
+## What is assumed
+
+Every number that shapes the game is in `js/config.js`. The made-up ones are marked `ASSUMED` (28 notes in the file): claim frequencies and sizes, market prices, licence fees, capital rules, shock odds, the climate trend, reinsurance prices, decision costs and points. None is real market data. The regulator, the companies and the people in claim stories are fictional. The design choices behind the numbers are in `DECISIONS.md`.
+
+## Where to find things
+
+- How to play and how to use the tools: `README.md`.
+- What changed in each iteration, the bugs found and the scores: `CHANGELOG.md`.
+- Each iteration is tagged `iter-01` to `iter-12` (and `v1`). GitHub refuses tag pushes from this environment, so each tag also has a branch `claude/tag-iter-NN`.
+
+## Known limits
+
+- Home & fire is the hardest product: it pays out about 97% of premium before reinsurance over long games. That is intended (floods), but players need strong reinsurance to make it pay.
+- Players who price at market climb slowly early on: capital can stay at RM 4–6m for several years. The Dashboard warns when capital shrinks.
+- The map's individual claim pins can't be reached by keyboard (areas can). Charts are pictures; their numbers are also in tables or cards.
 
 ## Ideas not built (yet)
 
@@ -28,9 +63,18 @@ The full end-of-project summary will go here after iteration 12. For now, this f
 - Every new number (JB salaries, claims per handler per month, hiring time) is invented and would have to be flagged ASSUMED.
 - The game is tuned with automatic staffing. Player-driven staffing changes bust rates, so it needs another tuning pass with the simulator, and new bot rules.
 - The save format changes (version 2 with a migration for old saves). Replay needs the new decisions in its journal.
-- Scope: about 2 iterations' worth of work, which would delay the agreed polish iterations 7–12.
+- Scope: about 2 iterations' worth of work.
 
 **Recommendation:** build it after iteration 12 as its own milestone, with auto-staff on by default. Then balance, saves and replay can be tested properly, without rushing it into a polish iteration.
+
+### More products (towards 20)
+Raised by the owner. Not built. About nine more products, for example cyber cover. Each needs its own claim pattern, customer groups, licence level and balance testing, and the level ladder would need stretching.
+
+### More liveliness
+Suggested during iteration planning; decision cards, the map, claim stories, the climate trend and the career ending were built in iterations 7–9. Not built yet:
+- rival insurers whose prices react to yours;
+- an office that grows as the company grows;
+- yearly goals from a board of directors.
 
 ### Takaful (Islamic insurance)
 Proposed by the owner; not built yet. Planned for after iteration 12 (version 2).

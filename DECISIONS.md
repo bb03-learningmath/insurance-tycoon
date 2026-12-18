@@ -60,7 +60,7 @@ Choices made where the handover left room. Each one is easy to change.
 
 ## Accessibility (iteration 11)
 - Target: WCAG 2.1 AA text contrast (4.5:1), checked with axe-core during development. axe-core is not part of the game, which stays dependency-free.
-- **Colour plus something else, always:** lights get symbols, map pins get shapes, chart lines also differ in thickness or dashes, and numbers carry signs and arrows.
+- **Colour plus something else wherever colour carries meaning:** lights get symbols, map pins get shapes, and changes carry signs and arrows. Chart lines rely on the colour-blind-safe palette; some also differ by thickness or dashes (the combined ratio is thicker, running costs are dashed).
 - **Minimum text size 12 px.** Icons (the help "?" and one-letter claim status symbols) are the only exceptions.
 - The top bar says "points", not "CP"; the full name is on hover and in the Glossary.
 

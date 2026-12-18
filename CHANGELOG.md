@@ -1,5 +1,54 @@
 # Changelog
 
+## Iteration 12: final polish (tag `iter-12`)
+
+The handover's iteration 12: consistency, clutter, and a README covering how to play and the developer tools.
+
+**Problems found:**
+1. The Licences screen showed reinsurance as "Available" even when strong cover was already in use.
+2. Dates in the developer menu's time-machine list wrapped onto two lines.
+3. The README had grown section by section over 11 iterations: it didn't explain solvency, the level ladder, what the Dashboard's numbers are, or how to install the test tools.
+4. SUMMARY.md only held the ideas list.
+5. Two notes from iteration 11 overstated things (an example number in the changelog; chart lines in DECISIONS).
+
+**What changed:**
+- **Licences:** the reinsurance card says "In use", names the current cover and offers "Change cover".
+- **Developer menu:** time-machine dates stay on one line.
+- **README rewritten for a newcomer:**
+  - starting the game, the goal and how you lose;
+  - a first-year walkthrough;
+  - a table of screens and a table of levels, products, fees and capital;
+  - shocks, climate and the regulator;
+  - accessibility and saving;
+  - developer tools, with a table of preset IDs;
+  - test commands with install steps, and the file map.
+  
+  A reader who hadn't seen the project read it and listed 20 places they would stumble (for example "solvency" used before it was explained, "competitors" never introduced, no install step for the browser tests). All were fixed.
+- **SUMMARY.md:** what was built, what is assumed, where to find things, known limits, and the ideas not built (hiring staff, more products, rivals and other liveliness, takaful).
+- Wording check across all screens: "customers" for counts and "policies" for the contracts are used consistently. No changes needed.
+
+**Bugs caught:** the reinsurance status on the Licences card (above). No engine bugs.
+
+**Final scores (clarity / professional / easy / fun):**
+| Screen | Score |
+|---|---|
+| Dashboard | 9 / 8 / 8 / 7 |
+| Pricing desk | 8 / 8 / 7 / 7 |
+| Claims desk, Policy register | 8 / 8 / 8 / 6 |
+| Johor map | 8 / 8 / 8 / 8 |
+| Management report | 8 / 8 / 8 / 6 |
+| Licences, Reinsurance | 8 / 8 / 8 / 6 |
+| Inbox | 8 / 8 / 8 / 6 |
+| Decision cards, reports, career page | 8 / 8 / 9 / 8 |
+
+**Checks:**
+- Simulator, 200 games x 20 years: 0% busts, median combined ratio 91.5%, 0 bug flags.
+- Presets rebuilt; all saves load and play.
+- Replay exact.
+- UI smoke test passes, keyboard included.
+- Accessibility checker: 0 problems on all screens and pop-ups.
+- 144 screenshots (6 presets x 12 screens x 2 sizes) with no JavaScript errors.
+
 ## Iteration 11: accessibility and clarity (tag `iter-11`)
 
 The handover's iteration 11: colours that work for colour-blind players, full keyboard use, readable fonts and plain-language labels.
@@ -42,7 +91,7 @@ The handover's iteration 11: colours that work for colour-blind players, full ke
   - inbox years are proper headings.
 - **Text:** nothing readable is below 12 px (the "?" help icons and one-letter claim status symbols are icons). Small text went from 11 to 12 px and from 12 to 13 px.
 - **Narrow screens:** tables use tighter padding under 1100 px; the report column "Running costs" became "Costs", with the full name on hover. No screen scrolls sideways at 1024 px.
-- **Labels:** the top bar says "4,175 points of 4,600" and explains Company Points on hover.
+- **Labels:** the top bar says "points" instead of "CP" (for example "290 points of 400") and explains Company Points on hover.
 - **Layout:** in Company health, the change note sits on its own line under the customer count.
 - README: a new Accessibility section.
 

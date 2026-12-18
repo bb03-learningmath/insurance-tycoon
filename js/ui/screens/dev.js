@@ -12,7 +12,7 @@
     subtitle: () => 'Testing tools. Anything you do here marks this game as a DEV RUN in the save file.',
     render(app) {
       const st = app.state;
-      const presets = (IT.PRESETS || []).map(p => `<tr><td><b>${F.esc(p.name)}</b><div class="muted small">${F.esc(p.desc)}</div></td><td>${F.month(p.month)}</td><td><button class="btn small" data-action="preset" data-id="${p.id}">Load</button></td></tr>`).join('');
+      const presets = (IT.PRESETS || []).map(p => `<tr><td><b>${F.esc(p.name)}</b><div class="muted small">${F.esc(p.desc)}</div></td><td class="nowrap">${F.month(p.month)}</td><td><button class="btn small" data-action="preset" data-id="${p.id}">Load</button></td></tr>`).join('');
       const checks = st.checks.slice().reverse().map(c => `<tr><td>${F.month(c.t)}</td><td class="mono">${F.esc(c.code)}</td><td>${F.esc(c.msg)}</td></tr>`).join('');
       return `<div class="grid-2">
         <section class="card"><h2>Fast-forward (autopilot)</h2>

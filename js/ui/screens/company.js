@@ -29,8 +29,8 @@
       });
       // reinsurance sits at level 5 in the ladder
       const ri = `<article class="card licence ${IT.reinsurance.isAvailable(st) ? 'licensed' : 'locked'}"><div class="lic-head"><span class="lic-level">L5</span><h2>Reinsurance</h2>
-        <span class="chip ${IT.reinsurance.isAvailable(st) ? 'good' : ''}">${IT.reinsurance.isAvailable(st) ? 'Available' : 'Locked'}</span></div>
-        <p class="small">${F.esc(IT.learn.GLOSSARY.reinsurance.detail)}</p>${IT.reinsurance.isAvailable(st) ? '<button class="btn small" data-action="go" data-screen="reinsurance">Set up reinsurance</button>' : ''}</article>`;
+        <span class="chip ${IT.reinsurance.isAvailable(st) ? 'good' : ''}">${!IT.reinsurance.isAvailable(st) ? 'Locked' : st.reinsurance !== 'none' ? 'In use' : 'Available'}</span></div>
+        <p class="small">${F.esc(IT.learn.GLOSSARY.reinsurance.detail)}</p>${IT.reinsurance.isAvailable(st) ? (st.reinsurance !== 'none' ? `<p class="muted small">Current: ${F.esc((IT.CONFIG.reinsurance.options.find(o => o.id === st.reinsurance) || {}).name || '')}</p><button class="btn small" data-action="go" data-screen="reinsurance">Change cover</button>` : '<button class="btn small" data-action="go" data-screen="reinsurance">Set up reinsurance</button>') : ''}</article>`;
       cards.splice(4, 0, ri);
       return `<div class="licence-grid">${cards.join('')}</div>`;
     },

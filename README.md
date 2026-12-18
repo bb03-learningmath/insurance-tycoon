@@ -1,78 +1,148 @@
 # Insurance Tycoon: Johor
 
-A single-player management game about running a small general insurer in Johor Bahru. You set premiums, survive random claims, keep enough reserves, and grow into new products. It quietly teaches how general insurance works.
+A single-player game about running a small general insurer in Johor Bahru. You set premiums, pay claims, keep enough money aside for claims that haven't been paid yet, and grow from one product (private car cover) to eleven. Along the way it teaches how general insurance works.
 
-All companies, the regulator and every number in the game are made up for learning. None of it is real market data.
+All companies, people, the regulator and every number in the game are made up for learning. None of it is real market data. Every invented number in the settings file (`js/config.js`) is marked `ASSUMED`.
+
+## Starting the game
+
+1. Download or clone this repository.
+2. Double-click `index.html`. It opens in your web browser. It needs no internet and no installation.
+3. Type a company name and press **Start new company**.
+
+The game saves itself in your browser every game quarter (every three turns), so you can close the tab and carry on later.
 
 ## How to play
 
-1. Download or clone this folder.
-2. Double-click `index.html`. It opens in your browser and needs no internet and no installation.
-3. Name your company and press **Start new company**.
-4. Each turn is one month. Press **Next month** (shortcut N) or **Next quarter** (shortcut Q).
+**One turn is one month.** Press **Next month** (or the N key), or **Next quarter** (Q) to play three months at once. You start in January 2027 with RM 6 million and 3,000 private car customers.
 
-Your main levers:
+**What you are trying to do.** Collect more in premiums than you pay out in claims and running costs, keep a safety cushion the regulator is happy with, and grow. The cushion is measured by the *solvency ratio*: your capital divided by the capital the regulator requires. Above 150% the regulator leaves you alone; below 150% it writes to you; below 100% you can't buy new licences. You can always see it at the top of the screen. After 20 years a newspaper front page gives you a career score and a rank. You can then start again or keep playing.
 
-- **Pricing desk.** Set a yearly premium for each customer group. The preview shows what to expect over the next 12 months. Aim for an expected loss ratio of about 60–70%.
-- **Licences.** Levelling up makes a new product *available*. You still pay a licence fee and need enough capital to sell it.
-- **Reinsurance** (from level 5). Pay a slice of premium so the worst losses are shared.
-- **Decision cards.** Every few months a member of your team brings you a choice: hire extra staff after a flood, give a big client a discount, buy an advertising campaign. Each option shows its cost. Effects in force are listed on the Dashboard under "Decisions in effect".
+**How you lose.** The game ends if your cash runs out, or if your capital (cash minus the money you still owe claimants) is below zero at two quarter-ends in a row.
 
-- **Johor map.** See where your customers live and where claims happen, with a one-line story for each claim. Turn on "Show flood risk" to see which areas flood most.
+### Your first year
 
-- **Your career.** The game starts in January 2027. After 20 years a newspaper front page gives your career score and rank; then you can start again or keep playing. Watch out: floods get a little more likely every year (climate change), reinsurance gets dearer after flood years, and a pandemic can strike.
+1. **Look at the Dashboard.** The coloured banner at the top always says the most urgent thing and has a button to deal with it. A "First steps" checklist walks you through the screens.
+2. **Open the Pricing desk.** Each product has customer groups: for private cars, young drivers, family drivers and drivers over 50. For each group you set a yearly premium. The preview on the right shows what that price would do over the next 12 months: how many customers you would win or lose, and the expected *loss ratio* (claims as a share of premium). Keep it in the shaded 60–70% band: lower usually means you are pricing customers away, higher means running costs will turn the profit into a loss.
+3. **Play a few months.** Claims arrive at random. A bad month doesn't mean your prices are wrong; judge them on the first quarterly report at the end of March.
+4. **Read the quarterly report.** It shows your profit, explains each ratio in one sentence, and awards *Company Points* for surviving, making a profit, growing and paying claims quickly. Some decision cards give points too. Points raise your level.
+5. **Answer decision cards.** Every few months someone from your team brings you a choice, for example hiring extra staff after a flood or giving a big client a discount. Each option shows its cost.
+6. **Buy your next licence.** Level 2 makes motorcycle cover available. You then pay a licence fee and need enough capital left over (Licences screen).
 
-Sounds are off by default. Switch them on with **Sounds** at the bottom of the menu.
+### The screens
 
-You lose if cash runs out, or if capital (cash minus reserves) stays below zero at two quarter-ends in a row.
+| Screen | What it is for |
+|---|---|
+| Dashboard | Five key numbers (cash, reserves, premiums, claims paid, loss ratio), warning lights, next goal, decisions in effect and news |
+| Pricing desk | Set premiums per customer group and see what each price would do |
+| Claims desk | Every claim: where, what happened, how much, and its status |
+| Johor map | Where your customers live and where claims happen, with a short story for each claim and an optional flood-risk layer |
+| Policy register | Customers per group and when they renew, month by month |
+| Management report | Quarter-by-quarter and year-by-year results, and which products make money |
+| Licences | The product ladder: what you have, what is next and what it needs |
+| Reinsurance | From level 5: pay a share of premium so a bigger company takes most of a huge loss |
+| Inbox | Letters from the regulator, your decisions and licence notes |
+| Glossary | Every term explained, starting with a simple picture |
+| Save & load | Manual save, download a save file, load one, start a new company |
 
-The **Glossary** explains every term with a simple picture first.
+### Levels and products
 
-**Accessibility.**
-- **Keyboard:** the whole game works without a mouse. Tab moves between buttons, Enter or Space presses them, Escape closes a pop-up, N plays a month and Q a quarter. The first Tab offers "Skip to main content".
-- **Colour:** colours are chosen to work for colour-blind players. Warning lights show a symbol as well as a colour: ✓ fine, ! watch, ✕ act now. Map pins have a shape per product family.
-- **Text:** no text is smaller than 12 px.
-- **Motion:** animations are reduced if your computer asks for reduced motion.
+| Level | Points needed | New product | Licence fee | Capital needed after the fee |
+|---|---|---|---|---|
+| 1 | 0 | Private car | – | – |
+| 2 | 90 | Motorcycle | RM 0.15m | RM 4m |
+| 3 | 220 | Third-party car | RM 0.2m | RM 5.5m |
+| 4 | 400 | Fleets | RM 0.4m | RM 6.5m |
+| 5 | 620 | Reinsurance becomes available | – | – |
+| 6 | 880 | Personal accident | RM 0.3m | RM 11m |
+| 7 | 1,180 | Home & fire | RM 0.8m | RM 14m |
+| 8 | 1,520 | Travel | RM 0.4m | RM 16m |
+| 9 | 1,900 | Medical card | RM 1.2m | RM 20m |
+| 10 | 2,320 | Marine cargo | RM 1.5m | RM 25m |
+| 11 | 2,780 | Engineering | RM 2m | RM 30m |
+| 12 | 3,280 | Workmen's comp | RM 2m | RM 34m |
+
+"Medical card" is the Malaysian name for individual health insurance that pays hospital bills. Each product behaves differently. Motorcycles claim often but cheaply. Fleets are a few big customers. Home & fire is quiet for months, then a flood brings hundreds of claims at once. Medical costs rise faster than prices. Engineering and workmen's comp claims take years to settle.
+
+### Things that happen to you
+
+- **Shocks:** monsoon floods, a motor fraud ring, repair cost spikes, dengue, port storms, a construction site collapse, haze, and (rarely) a pandemic. Floods hit low-lying areas of Johor hardest.
+- **Climate change:** floods become a little more likely and a little more costly every year. The market price shown on the Pricing desk (what competing insurers charge) doesn't include this, so following the market on home insurance slowly loses money.
+- **Reinsurance prices** rise after a year with a flood and ease back in quiet years.
+- **The regulator** writes when your solvency gets thin. Once you reach level 8 it also tests whether you would survive a very large flood and tells you the result. Failing the test brings no penalty, only a warning to buy more reinsurance or build capital.
+
+### Sounds and tips
+
+Sounds are off at the start; tick **Sounds** at the bottom of the menu. Short tips appear the first time you visit each screen; untick **Show tips** to hide them.
+
+### Accessibility
+
+- **Keyboard:** everything works without a mouse. Tab moves between buttons, Enter or Space presses them, Escape closes a pop-up, N plays a month and Q a quarter. The first Tab offers "Skip to main content".
+- **Colour:** the colours were chosen to work for colour-blind players. Warning lights show a symbol as well as a colour: ✓ fine, ! watch, ✕ act now. Map pins have a different shape for each product family.
+- **Text:** nothing is smaller than 12 px, and every text colour meets the WCAG AA contrast guideline (4.5:1).
+- **Motion:** animations are toned down if your computer asks for reduced motion.
 
 ## Saving
 
-- The game autosaves every quarter in your browser and keeps the last 8.
-- **Save & load** has a manual slot, plus **Download save file** / **Load save file** to keep saves safe or move them between computers.
+- The game saves itself every game quarter and keeps the last 8 of these autosaves in your browser. They are listed on **Save & load**, each with a **Load** button.
+- **Save & load** has one manual slot, plus **Download save file** and **Load save file** to keep a save safe or move it to another computer.
+- Save files record which version of the save format they use, and older ones are upgraded when loaded.
 
 ## Developer tools
 
-Tick **Developer menu** at the bottom left (or press Ctrl+Shift+D). Anything you do there stamps the save as **DEV RUN**, so it never mixes with a normal game.
+Tick **Developer menu** at the bottom left (or press Ctrl+Shift+D). Using any of these tools marks the game as a **DEV RUN** in its save file and in the top bar, so a game that was fast-forwarded or edited can't be mistaken for one that was played normally.
 
-- **Fast-forward** 1/2/4/8/20 quarters on autopilot. It stops early on a shock, level-up or game over, then shows a report.
-- **Time machine.** Ready-made saves at key stages: the start, motorcycle bought, fleets and reinsurance, home and travel, everything unlocked, and near bankruptcy. Each shows its real level.
-- **Set values:** level, cash, extra reserves, jump to a month.
-- **Unlock** any product, **trigger** any shock event.
-- **Seed and replay.** Rerun the current quarter with the same seed and the same decisions; the result is identical.
-- **Bug checks.** After every month the game checks for impossible states and lists them.
+- **Fast-forward** 1, 2, 4, 8 or 20 quarters on autopilot. The autopilot keeps your prices, nudges them up when claims run hot, and answers decision cards. It stops at a level-up, at game over and at the start of a flood or pandemic (untick **Stop when a flood or pandemic starts** to skip those), then shows a summary.
+- **Time machine:** ready-made saves made by the autopilot playing real games. A stage's products can arrive a level or two after its target level, so each save's name shows the level it actually reached.
 
-You can also open a preset straight from the address bar: `index.html#preset=level8&screen=claims`.
+  | ID | Stage |
+  |---|---|
+  | `start` | January 2027, a fresh company |
+  | `level3` | Level 3 or above, motorcycle bought |
+  | `level5` | Level 5 or above, fleets sold and reinsurance on |
+  | `level8` | Level 8 or above, home and travel sold |
+  | `level12` | Level 12, all 11 products sold |
+  | `nearbust` | Prices far too low; the next quarter ends the game |
+- **Set values:** level, cash, extra reserves (money set aside for claims), or jump to a month.
+- **Unlock** any product and **trigger** any shock.
+- **Seed and replay:** every game has a seed, a number that fixes all its random events; it is shown in the developer menu. Replay reruns the current quarter from its start with the same decisions. The message says "identical" when the result matches, which it always should; a different result means a bug.
+- **Bug checks:** after every month the game checks for impossible states (for example, money that doesn't add up) and lists any it finds here.
 
-## Changing the balance
-
-Every tunable number is in `js/config.js`, and every made-up number is marked `ASSUMED`. After changing it, run these (they need [Node.js](https://nodejs.org)):
+A time-machine save can also be opened from the address bar, which is handy for testing one screen:
 
 ```
-node tools/simulate.js --games 200 --years 20   # how often the bot goes bust, how fast levels come, bug flags
+index.html#preset=level12&screen=claims
+```
+
+The preset IDs are in the table above. Screens are `dashboard`, `pricing`, `claims`, `map`, `policies`, `reports`, `licences`, `reinsurance`, `inbox`, `learn` (Glossary), `saves` and `dev`.
+
+## Testing and changing the balance
+
+Every number that shapes the game (prices, claim sizes, shock odds, licence fees, points) is in `js/config.js`. After changing it, run these. They need [Node.js](https://nodejs.org). The last two also need Playwright and its Chromium browser: `npm install playwright` then `npx playwright install chromium`.
+
+```
+node tools/simulate.js --games 200 --years 20   # how often a sensible bot goes bust, how fast levels come, bug flags
 node tools/make-presets.js                       # rebuild the time-machine saves
-node tools/test-saves.js                         # presets and old saves still load and play
-node tools/test-replay.js                        # replay gives exactly the same result
-node tools/smoke-ui.js                           # clicks through the real game in a headless browser
-node tools/screenshot.js my-folder               # screenshots of every screen
+node tools/test-saves.js                         # every preset and an old save (tests/fixtures/) still load and play
+node tools/test-replay.js                        # replaying a quarter gives exactly the same result
+node tools/smoke-ui.js                           # clicks through the real game in a hidden browser, keyboard included
+node tools/screenshot.js my-folder               # pictures of every screen, plus any JavaScript errors
 ```
+
+The simulator uses the same autopilot as Fast-forward. With the current settings, this sensible bot survives 20 years in nearly every game (0–2% go bust, depending on the seeds) and reaches level 12 after about 15 years. A bot that never changes its prices, or prices far below the market, goes bust in every game.
 
 ## Files
 
 | Path | What it is |
 |---|---|
 | `index.html` | Open this to play |
-| `js/config.js` | All tunable numbers |
-| `js/engine/` | Game rules: customers, claims, reserves, events, levels, saves. No screen code. |
-| `js/ui/` | Screens, pop-ups, charts, glossary and tips |
+| `js/config.js` | All the numbers that shape the game |
+| `js/engine/` | The game rules: customers, claims, reserves, shocks, levels, decisions, saving. No screen code. |
+| `js/ui/` | Screens, pop-ups, charts, map, glossary, tips, sounds |
+| `css/styles.css` | The look |
 | `presets/` | Generated time-machine saves |
-| `tools/` | Simulator, preset generator, tests, screenshots |
-| `CHANGELOG.md`, `DECISIONS.md` | What changed and why |
+| `tools/` | Simulator, preset builder, tests, screenshots |
+| `screenshots/` | Pictures of every screen after each iteration of development |
+| `CHANGELOG.md` | What changed in each version, with the bugs found |
+| `DECISIONS.md` | Design choices and the reasons for them |
+| `SUMMARY.md` | Summary of the project and ideas not built yet |
