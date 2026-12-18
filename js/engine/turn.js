@@ -57,7 +57,7 @@
     // 5. costs
     const E = C().expenses, policies = P().totalPolicies(state), lines = P().activeKeys(state).length;
     const staff = E.staffBasePerMonth + E.staffPerPolicyPerMonth * policies;
-    const rent = E.rentBasePerMonth + E.perProductLinePerMonth * lines;
+    const rent = E.rentBasePerMonth + E.perProductLinePerMonth * lines + IT.districts.rent(state);
     const handling = E.claimHandlingPerClaim * ctx.reported;
     const reCost = IT.reinsurance.monthlyCost(state, premium);
     const expenses = commission + staff + rent + handling + reCost;

@@ -32,12 +32,29 @@
         <span class="chip ${IT.reinsurance.isAvailable(st) ? 'good' : ''}">${!IT.reinsurance.isAvailable(st) ? 'Locked' : st.reinsurance !== 'none' ? 'In use' : 'Available'}</span></div>
         <p class="small">${F.esc(IT.learn.GLOSSARY.reinsurance.detail)}</p>${IT.reinsurance.isAvailable(st) ? (st.reinsurance !== 'none' ? `<p class="muted small">Current: ${F.esc((IT.CONFIG.reinsurance.options.find(o => o.id === st.reinsurance) || {}).name || '')}</p><button class="btn small" data-action="go" data-screen="reinsurance">Change cover</button>` : '<button class="btn small" data-action="go" data-screen="reinsurance">Set up reinsurance</button>') : ''}</article>`;
       cards.splice(4, 0, ri);
-      return `<div class="licence-grid">${cards.join('')}</div>`;
+      // districts: one permit per permit level; open them here or on the map
+      const pm = IT.districts.permits(st), nx = IT.districts.nextPermitLevel(st);
+      const rows = IT.districts.list().filter(d => !d.open).map(d => {
+        const on = IT.districts.isOpen(st, d.key), chk = IT.districts.canOpen(st, d.key);
+        return `<tr><th scope="row">${F.esc(d.name)}</th><td>${on ? '<span class="chip good">Open</span> <span class="muted small">since ' + F.month(st.districts[d.key].at) + '</span>' : chk.ok ? '<span class="chip info">Can open</span>' : '<span class="muted small">' + F.esc(chk.reasons[0]) + '</span>'}</td>
+          <td>${F.esc(IT.ui.floodRiskText(d))}</td><td class="num">${F.rm(d.fee)}</td><td class="num">${F.rm(d.capitalAdd)}</td>
+          <td>${on ? '' : chk.ok ? `<button class="btn small primary" data-action="lic-open-district" data-k="${d.key}">Open for ${F.rm(d.fee)}</button>` : ''}</td></tr>`;
+      }).join('');
+      const districts = `<section class="card district-card"><h2>Districts of Johor</h2>
+        <p>You start in Johor Bahru and Kulai. Each district permit lets you open a branch office in one more district: more customers, but its own flood risk.
+        <b>${pm.free} permit${pm.free === 1 ? '' : 's'} free</b>${nx ? `; the next comes at level ${nx}` : ''}. <button class="btn small ghost" data-action="go" data-screen="map">See them on the map</button></p>
+        <table class="table compact"><thead><tr><th scope="col">District</th><th scope="col">Status</th><th scope="col">Flood risk</th><th scope="col" class="num">Office fee</th><th scope="col" class="num">Extra capital needed</th><th scope="col"><span class="sr-only">Action</span></th></tr></thead><tbody>${rows}</tbody></table></section>`;
+      return `<div class="licence-grid">${cards.join('')}</div>${districts}`;
     },
     actions: {
       buy(app, el) {
         const res = IT.game.buyLicence(app.state, el.dataset.key);
         if (res.ok) { app.queue.push({ type: 'unlock', key: el.dataset.key }); app.render(); app.flush(); }
+        else app.toast(res.reasons.join('. '), 'bad');
+      },
+      'lic-open-district'(app, el) {
+        const res = IT.game.openDistrict(app.state, el.dataset.k);
+        if (res.ok) { app.queue.push({ type: 'district', key: el.dataset.k }); app.render(); app.flush(); }
         else app.toast(res.reasons.join('. '), 'bad');
       }
     }
@@ -75,7 +92,7 @@
   IT.ui.screens.inbox = {
     title: 'Inbox',
     subtitle: () => 'Letters from the regulator, decisions and licences. Click a line to open it.',
-    FILTERS: [['all', 'All'], ['letter', 'Regulator'], ['decision', 'Decisions'], ['unlock', 'Licences']],
+    FILTERS: [['all', 'All'], ['letter', 'Regulator'], ['decision', 'Decisions'], ['unlock', 'Licences and branches']],
     render(app) {
       const st = app.state;
       const v = app.view.inbox || (app.view.inbox = { f: 'all', limit: 40 });
@@ -89,7 +106,7 @@
       let year = null;
       const rows = shown.map(m => {
         const body = m.kind === 'letter' ? `<div class="letter ${m.level} small-letter"><div class="letterhead"><b>${F.esc(m.from)}</b></div><p>${F.esc(m.body)}</p></div>`
-          : m.kind === 'unlock' ? `<p>${F.esc(IT.learn.PRODUCT_TIPS[m.product])}</p>`
+          : m.kind === 'unlock' ? `<p>${F.esc(m.district ? IT.districts.get(m.district).character + ' ' + IT.learn.TIPS.district.text : IT.learn.PRODUCT_TIPS[m.product])}</p>`
           : m.kind === 'welcome' ? `<p>${F.esc(IT.learn.TIPS.welcome.text)}</p>` : `<p>${F.esc(m.body || '')}</p>`;
         const y = F.month(m.t).slice(-4);
         const head = y !== year ? `<h2 class="inbox-year">${y}</h2>` : ''; year = y;

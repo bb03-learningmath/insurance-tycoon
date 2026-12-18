@@ -4,6 +4,10 @@
 (function (IT) {
   'use strict';
   const F = IT.fmt, P = IT.products, A = IT.CONFIG.areas;
+  // a claim's place: a greater-JB area, or a district name for the rest of Johor
+  const placeName = c => A[c.loc] ? A[c.loc].name : IT.districts.get(IT.districts.ofClaim(c)).name;
+  // location filter: 'd:<district>' for a whole district, or an area number
+  const atPlace = (c, f) => f.startsWith('d:') ? IT.districts.ofClaim(c) === f.slice(2) : String(c.loc) === f;
   const PAGE = 50;
 
   function rows(st) {
@@ -28,10 +32,10 @@
       list.forEach(c => { counts[c.st] = (counts[c.st] || 0) + 1; });
       if (v.product) list = list.filter(c => c.p === v.product);
       if (v.status) list = list.filter(c => c.st === v.status);
-      if (v.area !== '') list = list.filter(c => String(c.loc) === String(v.area));
+      if (v.area !== '') list = list.filter(c => atPlace(c, String(v.area)));
       if (v.large) list = list.filter(c => amountOf(c) >= LARGE);
       if (v.q) { const q = v.q.replace(/\D/g, ''); if (q) list = list.filter(c => String(c.id).includes(q)); }
-      const key = { id: c => c.id, rep: c => c.rep, loc: c => A[c.loc].name, p: c => c.p, amt: amountOf, st: c => c.st }[v.sort] || (c => c.rep);
+      const key = { id: c => c.id, rep: c => c.rep, loc: placeName, p: c => c.p, amt: amountOf, st: c => c.st }[v.sort] || (c => c.rep);
       list.sort((a, b) => { const x = key(a), y = key(b); return (x < y ? -1 : x > y ? 1 : a.id - b.id) * v.dir; });
       const pages = Math.max(1, Math.ceil(list.length / PAGE)); v.page = Math.min(v.page, pages - 1);
       const shown = list.slice(v.page * PAGE, v.page * PAGE + PAGE);
@@ -48,7 +52,7 @@
         const prod = P.get(c.p), amt = amountOf(c);
         return `<tr class="${amt >= LARGE * 2 ? 'row-large' : ''}"><td class="mono">${F.claimNo(c.id)}</td>
           <td class="nowrap">${F.monthShort(c.rep)}${c.rep > c.occ ? ` <span class="muted small" title="Happened ${F.month(c.occ)}, reported later">(late)</span>` : ''}</td>
-          <td>${F.esc(A[c.loc].name)}</td>
+          <td>${F.esc(placeName(c))}</td>
           <td title="${F.esc(prod.items[c.item] || '')}">${F.esc(prod.short)}<span class="muted small item-sub"> &middot; ${F.esc(prod.items[c.item] || '')}</span></td>
           <td>${F.esc(c.cause)}${c.ev ? ' <span class="chip small warn">event</span>' : ''}</td>
           <td class="num">${c.st === 'R' ? '<span class="muted">RM 0</span>' : `<b>${F.rm(amt, true)}</b>`}${c.rec ? ` <span class="muted small" title="Reinsurer pays ${F.rm(c.rec, true)}">+RI</span>` : ''}</td>
@@ -66,7 +70,7 @@
             <label>Claim no. <input type="search" data-filter="q" value="${F.esc(v.q)}" placeholder="e.g. 1234" size="10"></label>
             <label>Product <select data-filter="product">${opt('', 'All products', v.product)}${P.activeKeys(st).map(k => opt(k, P.get(k).short, v.product)).join('')}</select></label>
             <label>Status <select data-filter="status">${opt('', 'All', v.status)}${['O', 'I', 'P', 'R'].map(x => opt(x, IT.claims.STATUS[x], v.status)).join('')}</select></label>
-            <label>Location <select data-filter="area">${opt('', 'All of Johor', v.area)}${A.map((a, i) => opt(i, a.name, v.area)).join('')}</select></label>
+            <label>Location <select data-filter="area">${opt('', 'All of Johor', v.area)}${IT.districts.list().filter(d => IT.districts.isOpen(st, d.key)).map(d => opt('d:' + d.key, d.name + ' (whole district)', v.area)).join('')}${A.map((a, i) => opt(i, a.name, v.area)).join('')}</select></label>
             <label class="switch check"><input type="checkbox" data-filter="large" ${v.large ? 'checked' : ''}> Large claims (RM 50k+)</label>
             ${v.product || v.status || v.area !== '' || v.large || v.q ? '<button class="btn small" data-action="clear-filters">Clear filters</button>' : ''}
             <span class="filter-count muted small">${F.num(list.length)} claims &middot; ${F.rm(filteredTotal)}</span>

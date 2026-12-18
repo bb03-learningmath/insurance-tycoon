@@ -48,7 +48,7 @@
 
   function requiredCapital(state) {
     const r = C().regulator;
-    return Math.max(r.capitalFloor, r.premiumCharge * premium12(state) + r.reserveCharge * state.finance.reserves);
+    return Math.max(r.capitalFloor, r.premiumCharge * premium12(state) + r.reserveCharge * state.finance.reserves) + (state.districts ? IT.districts.extraCapital(state) : 0);
   }
 
   function capital(state) { return state.cash - state.finance.reserves; }

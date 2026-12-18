@@ -9,13 +9,14 @@
 (function (IT) {
   'use strict';
   const FORMAT = 'insurance-tycoon-save';
-  const VERSION = 1;
+  const VERSION = 2;
   const AUTO_KEYS = 8;
   const PREFIX = 'insurance-tycoon:';
 
   // Each entry upgrades a save from version N to N+1.
   const MIGRATIONS = {
-    // 1: function (state) { ...; return state; }
+    // 1 -> 2 (iteration 13): the 10 districts. Old games open with Johor Bahru and Kulai, like a new game.
+    1: function (state) { IT.districts.initState(state); return state; }
   };
 
   function serialize(state, label) {

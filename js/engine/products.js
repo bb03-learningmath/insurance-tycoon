@@ -47,10 +47,12 @@
   // What one policy is expected to cost in claims this year (an actuary's estimate).
   function expectedClaimCost(state, key, segIndex) {
     const prod = get(key), seg = prod.segments[segIndex];
-    return prod.freq * seg.risk * expectedSeverity(prod) * state.market[key].claimIndex;
+    return prod.freq * seg.risk * expectedSeverity(prod) * state.market[key].claimIndex * (state.districts ? IT.districts.riskFactor(state, key) : 1);
   }
 
   function isUnlocked(state, key) { return !!(state.products[key] && state.products[key].active); }
+  // the product's family (motor, property, people, business, agriculture, industry, liability)
+  function family(key) { return get(key).family || 'motor'; }
 
   function activeKeys(state) { return list().filter(p => isUnlocked(state, p.key)).map(p => p.key); }
 
@@ -64,5 +66,5 @@
   function totalPolicies(state) { return activeKeys(state).reduce((a, k) => a + productPolicies(state, k), 0); }
 
   IT.products = { list, get, expectedSeverity, rayaMonth, seasonFactor, marketPrice, expectedClaimCost,
-    isUnlocked, activeKeys, policiesIn, productPolicies, totalPolicies };
+    isUnlocked, family, activeKeys, policiesIn, productPolicies, totalPolicies };
 })(globalThis.IT = globalThis.IT || {});

@@ -2,13 +2,14 @@
 
 ## What was built
 
-A browser game about running a small general insurer in Johor Bahru, built from the handover document in 12 iterations plus a first version. It runs from a local folder with no server and no internet. The game itself has no outside libraries; the test tools use Node.js and Playwright.
+A browser game about running a small general insurer in Johor, built from the handover document in 12 iterations plus a first version (version 1), then extended by the version 2 handover (`HANDOVER_V2.md`) from iteration 13. It runs from a local folder with no server and no internet. The game itself has no outside libraries; the test tools use Node.js and Playwright.
 
 **The game**
 - One turn is one month, from January 2027. Customers renew in monthly groups and react to price. Claims arrive at random (how often and how big depend on the product and customer group), many take months or years to settle, and the company must hold reserves for them, including claims not yet reported.
 - 11 products on a 12-level ladder, each with a licence fee and a capital requirement, and reinsurance from level 5.
+- All 10 districts of Johor (iteration 13). Johor Bahru and Kulai are open from the start; the other eight open with district permits earned at levels 3–12. Each district has its own market size, everyday claim risk and flood risk; each flood reaches some districts and not others.
 - Shocks: floods, a fraud ring, repair cost spikes, dengue, port storms, a construction collapse, haze and a rare pandemic. Floods become slowly more likely over the years (climate change), and reinsurance gets dearer after flood years.
-- 10 kinds of decision card, a regulator that writes letters, a fictional Johor map with a story for each claim, quarterly and year-end reports, Company Points and levels, and a 20-year career ending with a score.
+- 10 kinds of decision card, a regulator that writes letters, a stylised map of the whole state with a zoom into greater JB and a story for each claim, quarterly and year-end reports, Company Points and levels, and a 20-year career ending with a score.
 - Game over when cash runs out, or when capital is below zero at two quarter-ends in a row.
 
 **Learning**
@@ -23,15 +24,17 @@ A browser game about running a small general insurer in Johor Bahru, built from 
 
 ## What is assumed
 
-Every number that shapes the game is in `js/config.js`. The made-up ones are marked `ASSUMED` (28 notes in the file): claim frequencies and sizes, market prices, licence fees, capital rules, shock odds, the climate trend, reinsurance prices, decision costs and points. None is real market data. The regulator, the companies and the people in claim stories are fictional. The design choices behind the numbers are in `DECISIONS.md`.
+Every number that shapes the game is in `js/config.js`. The made-up ones are marked `ASSUMED` (31 lines in `js/config.js` contain "ASSUMED"; one note can cover a block of numbers, such as the district table): claim frequencies and sizes, market prices, licence fees, capital rules, shock odds, the climate trend, reinsurance prices, decision costs, points, and every district number (market size, claim risk, flood chance and depth, office fees, rent, capital and permit levels). None is real market data. The regulator, the companies and the people in claim stories are fictional. The design choices behind the numbers are in `DECISIONS.md`.
 
 ## Where to find things
 
 - How to play and how to use the tools: `README.md`.
 - What changed in each iteration, the bugs found and the scores: `CHANGELOG.md`.
-- Each iteration is tagged `iter-01` to `iter-12` (and `v1`). GitHub refuses tag pushes from this environment, so each tag also has a branch `claude/tag-iter-NN`.
+- Each iteration is tagged `iter-01` onwards (and `v1`). GitHub refuses tag pushes from this environment, so each tag also has a branch `claude/tag-iter-NN`.
 
 ## Known limits
+
+- Saves grow with the company: with all districts open, a late-game save has thousands of open claims (about 650 KB at year 16). Autosave drops the oldest slot if browser storage fills. Claim storage is to be made more compact in iteration 16.
 
 - Home & fire is the hardest product: it pays out about 97% of premium before reinsurance over long games. That is intended (floods), but players need strong reinsurance to make it pay.
 - Players who price at market climb slowly early on: capital can stay at RM 4–6m for several years. The Dashboard warns when capital shrinks.
@@ -69,8 +72,8 @@ The plan for building these is in `HANDOVER_V2.md` (iterations 13–27). Where t
 
 **Recommendation:** build it after iteration 12 as its own milestone, with auto-staff on by default. Then balance, saves and replay can be tested properly, without rushing it into a polish iteration.
 
-### More products (towards 25), all 10 districts, and about 200 levels
-Raised by the owner. Not built. 14 more products in three new families (agriculture, industry and logistics, liability and financial, including cyber), expansion across all 10 districts of Johor, and a ladder of about 200 levels in 12 chapters. Details in `HANDOVER_V2.md`, section 5.
+### More products (towards 25) and about 200 levels
+Raised by the owner. Districts were built in iteration 13. Still to come: 14 more products in three new families (agriculture, industry and logistics, liability and financial, including cyber) and a ladder of about 200 levels in 12 chapters. Details in `HANDOVER_V2.md`, section 5.
 
 ### More liveliness
 Suggested during iteration planning; decision cards, the map, claim stories, the climate trend and the career ending were built in iterations 7–9. Not built yet:

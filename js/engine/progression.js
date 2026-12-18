@@ -56,6 +56,7 @@
     if (res.levelUp) {
       P().list().forEach(p => { if (p.level > before && p.level <= state.level) res.newlyAvailable.push(p.key); });
       if (before < C().reinsurance.unlockLevel && state.level >= C().reinsurance.unlockLevel) res.reinsuranceAvailable = true;
+      res.newPermits = C().districtPermitLevels.filter(l => l > before && l <= state.level).length;
     }
     return res;
   }

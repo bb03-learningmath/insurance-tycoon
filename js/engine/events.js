@@ -21,9 +21,11 @@
     if (!e) throw new Error('Unknown event ' + id);
     const ev = { uid: state.events.nextUid++, id, start: state.t, end: state.t + e.duration - 1, gross: 0, recovered: 0 };
     state.events.active.push(ev);
-    state.events.log.push({ uid: ev.uid, id, t: state.t });
+    if (e.flood && IT.districts) ev.hit = IT.districts.drawFloodHits(state);
+    state.events.log.push(ev.hit ? { uid: ev.uid, id, t: state.t, hit: ev.hit } : { uid: ev.uid, id, t: state.t });
     if (state.events.log.length > 60) state.events.log.shift();
     addNews(state, e.headline, 'shock');
+    if (ev.hit) addNews(state, 'Worst hit: ' + listNames(ev.hit.map(k => IT.districts.get(k).name)), 'shock');
     // Some events bring a single huge claim with them (e.g. site collapse)
     (e.bigClaims || []).forEach(b => {
       if (!P().isUnlocked(state, b.product)) return;
@@ -79,12 +81,17 @@
       if (!fx) continue;
       // climate change makes floods worse: the extra claims grow each year
       const cf = e.flood ? climateFactor(state, 'sev') : 1;
-      out.freq *= 1 + (fx.freq - 1) * cf; out.sev *= 1 + (fx.sev - 1) * cf;
+      // a flood only hurts customers in the districts it reaches (deeper water, more claims)
+      const x = e.flood && IT.districts ? IT.districts.floodExposure(state, key, a) : 1;
+      if (x <= 0) continue;
+      out.freq *= 1 + (fx.freq - 1) * cf * x; out.sev *= 1 + (fx.sev - 1) * cf * Math.min(1, x);
       out.fraudShare = Math.max(out.fraudShare, e.fraudShare || 0);
       if (!out.eventUid && e.cause) { out.eventUid = a.uid; out.cause = e.cause; out.flood = !!e.flood; }
     }
     return out;
   }
+
+  function listNames(a) { return a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]; }
 
   function expire(state) {
     state.events.active = state.events.active.filter(a => a.end > state.t);
@@ -103,5 +110,5 @@
     if (m === 9) addNews(state, 'Meteorological department warns northeast monsoon season is near', 'season');
   }
 
-  IT.events = { climateFactor, newBizFactor, def, start, roll, effectFor, expire, addNews, flavour, isRelevant };
+  IT.events = { listNames, climateFactor, newBizFactor, def, start, roll, effectFor, expire, addNews, flavour, isRelevant };
 })(globalThis.IT = globalThis.IT || {});

@@ -13,10 +13,11 @@ function arg(name, d) { const i = process.argv.indexOf('--' + name); return i > 
 const GAMES = Number(arg('games', 200)), YEARS = Number(arg('years', 20)), STYLE = arg('style', 'sensible');
 const SEED0 = Number(arg('seed', 1));
 const quiet = process.argv.includes('--quiet');
+if (process.argv.includes('--no-districts')) IT.CONFIG.districtPermitLevels = [];   // compare: never expand beyond JB and Kulai
 
 const t0 = Date.now();
 let bust = 0; const bustYears = [], levelMonths = {}, unlockMonths = {}, flags = {}, finalLevels = [], finalCapital = [], crs = [], grades = {};
-const flagExamples = [];
+const flagExamples = [], districtMonths = {};
 for (let g = 0; g < GAMES; g++) {
   const s = IT.game.newGame({ seed: SEED0 * 100000 + g });
   let lastLevel = 1;
@@ -28,6 +29,7 @@ for (let g = 0; g < GAMES; g++) {
     if (r.year) { crs.push(r.year.cr); grades[r.year.grade.letter] = (grades[r.year.grade.letter] || 0) + 1; }
   }
   Object.keys(s.products).forEach(k => { const u = s.products[k].unlockedAt; if (s.products[k].active && u > 0) (unlockMonths[k] = unlockMonths[k] || []).push(u); });
+  Object.keys(s.districts || {}).forEach(k => { const d = s.districts[k]; if (d.open && d.at > 0) (districtMonths[k] = districtMonths[k] || []).push(d.at); });
   if (s.flags.gameOver) { bust++; bustYears.push(s.flags.gameOverAt / 12); }
   finalLevels.push(s.level); finalCapital.push(s.cash - s.finance.reserves);
 }
@@ -44,6 +46,8 @@ out.push('Level reached (games reaching it / median year):');
 for (let l = 2; l <= IT.CONFIG.levelThresholds.length; l++) { const a = levelMonths[l] || []; out.push(`  L${String(l).padStart(2)}: ${String(a.length).padStart(4)} games  ${yrs(med(a))} yrs`); }
 out.push('Product bought (games / median year):');
 IT.CONFIG.products.forEach(p => { if (p.key === 'car') return; const a = unlockMonths[p.key] || []; out.push(`  ${p.short.padEnd(18)} ${String(a.length).padStart(4)}  ${yrs(med(a))} yrs`); });
+out.push('District opened (games / median year):');
+IT.CONFIG.districts.forEach(d => { if (d.open) return; const a = districtMonths[d.key] || []; out.push(`  ${d.name.padEnd(18)} ${String(a.length).padStart(4)}  ${yrs(med(a))} yrs`); });
 const fl = Object.keys(flags);
 out.push('Bug flags: ' + (fl.length ? JSON.stringify(flags) : 'none'));
 flagExamples.forEach(e => out.push('   ' + e));

@@ -54,7 +54,20 @@
       if (bad(c.amt) || c.amt <= 0 || c.est < 0 || c.rec < 0 || c.rec > c.amt) { flag('CLAIM', 'Claim ' + c.id + ' has impossible amounts'); break; }
     }
 
-    // 6. other ranges
+    // 6. districts: shares add up, nobody lives in a closed district, no district without a permit
+    if (state.districts) {
+      for (const key of Object.keys(state.products)) {
+        const pr = state.products[key];
+        if (!pr.active || !pr.dist || P().productPolicies(state, key) === 0) continue;
+        const sum = Object.keys(pr.dist).reduce((a, k) => a + pr.dist[k], 0);
+        if (Math.abs(sum - 1) > 0.001) flag('DISTRICT', key + ' district shares add up to ' + sum.toFixed(3));
+        Object.keys(pr.dist).forEach(k => { if (pr.dist[k] > 0.0005 && !IT.districts.isOpen(state, k)) flag('DISTRICT', key + ' has customers in ' + k + ', which is not open'); });
+      }
+      const pm = IT.districts.permits(state);
+      if (pm.used > pm.total && !state.meta.dev) flag('DISTRICT', pm.used + ' districts opened with only ' + pm.total + ' permits');
+    }
+
+    // 7. other ranges
     if (state.satisfaction < 0 || state.satisfaction > 100) flag('RANGE', 'Satisfaction outside 0-100');
     if (state.level < IT.progression.levelFor(state.cp) && !state.meta.dev) flag('LEVEL', 'Level is lower than points allow');
 

@@ -57,6 +57,15 @@
   const ASKER = { flood_backlog: 'Claims manager', fleet_deal: 'Head of sales', workshop_fraud: 'Claims manager', viral_complaint: 'Customer service',
     agency_commission: 'Head of sales', radio_campaign: 'Marketing', regulator_review: 'Compliance officer', claims_system: 'IT manager', flood_relief: 'Office manager' };
 
+  // Which districts a flood reached, and how many of your customers live there
+  function floodDistricts(st, hit) {
+    const names = hit.map(k => IT.districts.get(k).name);
+    let all = 0, wet = 0;
+    IT.products.activeKeys(st).forEach(k => { const by = IT.districts.customersByDistrict(st, k); Object.keys(by).forEach(d => { all += by[d]; if (hit.includes(d)) wet += by[d]; }); });
+    const share = all > 0 ? wet / all : 0;
+    return `<p>The water reached <b>${F.esc(IT.events.listNames(names))}</b>. About <b>${F.pct(share)}</b> of your customers live there.${share < 0.5 && all > 0 ? ' Spreading across Johor is paying off: most of your customers are dry.' : ''}</p>`;
+  }
+
   IT.ui.modals = {
     dilemma(app) {
       const v = IT.dilemmas.view(app.state);
@@ -113,6 +122,7 @@
         <p class="lead">${F.esc(d.headline)}</p>
         <p>${hit.length ? 'Expect more and bigger claims in: <b>' + hit.map(F.esc).join(', ') + '</b>' : 'None of your products are directly exposed.'}
         ${d.duration > 1 ? ' for about ' + d.duration + ' months.' : ' this month.'}</p>
+        ${item.ev.hit ? floodDistricts(st, item.ev.hit) : ''}
         ${st.reinsurance !== 'none' ? '<p class="muted">Your reinsurance disaster cover will share large event losses.</p>' : ''}
         ${closeBtn('Brace for claims')}`;
     },
@@ -190,8 +200,20 @@
         ${prods.map(p => `<div class="unlock-card"><b>${F.esc(p.name)}</b><p>${F.esc(IT.learn.PRODUCT_TIPS[p.key])}</p>
           <p class="muted small">Licence fee ${F.rm(p.licenceFee)}, minimum capital ${F.rm(p.minCapital)}</p></div>`).join('')}
         ${r.reinsuranceAvailable ? '<div class="unlock-card"><b>Reinsurance</b><p>' + F.esc(IT.learn.GLOSSARY.reinsurance.analogy) + '</p></div>' : ''}
+        ${r.newPermits ? `<div class="unlock-card"><b>District permit${r.newPermits > 1 ? 's' : ''} (${r.newPermits})</b><p>You may open a branch office in ${r.newPermits > 1 ? r.newPermits + ' new districts' : 'one new district'} of Johor. More customers, but each district has its own flood risk. Choose on the Johor map.</p></div>` : ''}
         </div>
-        <div class="btn-row end">${prods.length ? '<button class="btn" data-action="goto-licences">Open Licences</button>' : ''}<button class="btn primary" data-action="close">Continue</button></div>`;
+        <div class="btn-row end">${prods.length ? '<button class="btn" data-action="goto-licences">Open Licences</button>' : ''}${r.newPermits ? '<button class="btn" data-action="goto-map">Open the map</button>' : ''}<button class="btn primary" data-action="close">Continue</button></div>`;
+    },
+
+    district(app, item) {
+      const d = IT.districts.get(item.key);
+      app.tip('district');
+      return `<div class="stamp" aria-hidden="true">OPEN</div><h2>Branch office opens in ${F.esc(d.name)}</h2>
+        <p>${F.esc(d.character)}</p>
+        <p>From next month, new customers for your products also come from ${F.esc(d.name)}. Customers you already have stay where they are.</p>
+        <ul class="plain small"><li>Office rent: ${F.rm(d.rent)} a month</li><li>Extra capital the regulator wants: ${F.rm(d.capitalAdd)}</li>
+        <li>Flood risk: ${F.esc(IT.ui.floodRiskText(d))}</li></ul>
+        ${closeBtn('Continue')}`;
     },
 
     unlock(app, item) {

@@ -32,6 +32,7 @@
       };
       state.products[p.key].segments.forEach((seg, si) => { seg.price = Math.round(P().marketPrice(state, p.key, si) * (p.key === 'car' ? (C().start.priceVsMarket || 1) : 1)); seg.prices.fill(seg.price); });
     });
+    IT.districts.initState(state);
     // Starting book: private car customers spread across the 12 renewal months
     const car = state.products.car; car.active = true; car.unlockedAt = 0;
     P().get('car').segments.forEach((sd, si) => {
@@ -92,6 +93,12 @@
     return r;
   }
 
+  function openDistrict(state, key) {
+    const r = IT.districts.open(state, key);
+    if (r.ok) record(state, 'district', [key]);
+    return r;
+  }
+
   // ---------------- developer tools ----------------
   function markDev(state, action, keepReplayPoint) {
     state.meta.dev = true;
@@ -143,6 +150,7 @@
       if (j.op === 'reinsurance') replay.reinsurance = j.args[0];
       if (j.op === 'licence') IT.progression.unlock(replay, j.args[0]);
       if (j.op === 'dilemma') IT.dilemmas.choose(replay, j.args[0]);
+      if (j.op === 'district') IT.districts.open(replay, j.args[0]);
     });
     while (replay.t < target && !replay.flags.gameOver) { applyUpTo(replay.t); reports.push(IT.turn.playMonth(replay)); }
     applyUpTo(replay.t);
@@ -160,6 +168,7 @@
     setCash(state, cash) { state.cash = Number(cash); markDev(state, 'set cash ' + cash); IT.reserves.recompute(state); },
     setReserveMargin(state, margin) { state.finance.reserveMargin = Math.max(0, Number(margin)); IT.reserves.recompute(state); markDev(state, 'set extra reserves ' + margin); },
     unlock(state, key) { IT.progression.unlock(state, key, true); markDev(state, 'unlock ' + key); },
+    openDistrict(state, key) { IT.districts.open(state, key, true); markDev(state, 'open district ' + key); },
     triggerEvent(state, id) { IT.events.start(state, id); markDev(state, 'trigger ' + id); },
     jumpTo(state, t) {
       markDev(state, 'jump to ' + IT.reports.monthLabel(t));
@@ -170,6 +179,6 @@
     }
   };
 
-  IT.game = { newGame, playMonth, playQuarter, setPrice, chooseDilemma, setReinsurance, buyLicence, fastForward, replayQuarter, markDev, dev,
+  IT.game = { newGame, playMonth, playQuarter, setPrice, chooseDilemma, setReinsurance, buyLicence, openDistrict, fastForward, replayQuarter, markDev, dev,
     hasReplay: () => !!quarterSnapshot, clearReplay: () => { quarterSnapshot = null; journal = []; } };
 })(globalThis.IT = globalThis.IT || {});

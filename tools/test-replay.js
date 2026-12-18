@@ -30,3 +30,16 @@ process.exitCode = (Math.round(r.state.cash) === Math.round(s.cash) && s.rng ===
     if (!ok) process.exitCode = 1;
   }
 }
+
+// Opening a district mid-quarter must replay exactly too
+{
+  const g = IT.game.newGame({ seed: 21 });
+  g.level = 3; g.cp = IT.CONFIG.levelThresholds[2]; g.cash += 5e6;   // enough for a permit and the fee
+  IT.game.playMonth(g);
+  const r = IT.game.openDistrict(g, 'pontian');
+  IT.game.playMonth(g); IT.game.playMonth(g); IT.game.playMonth(g);
+  const rr = IT.game.replayQuarter(g);
+  const ok = r.ok && rr && IT.districts.isOpen(rr.state, 'pontian') && Math.round(rr.state.cash) === Math.round(g.cash) && rr.state.rng === g.rng;
+  console.log('district opened:', r.ok, 'replay identical:', ok);
+  if (!ok) process.exitCode = 1;
+}

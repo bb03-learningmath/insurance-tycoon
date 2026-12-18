@@ -164,6 +164,9 @@
             <li class="${st.level >= nextProd.level ? 'done' : ''}">Reach level ${nextProd.level} <span class="muted small">(${F.num(st.cp)} / ${F.num(IT.CONFIG.levelThresholds[nextProd.level - 1])} CP)</span></li>
             <li class="${cap - nextProd.licenceFee >= nextProd.minCapital ? 'done' : ''}">Capital ${F.rm(nextProd.minCapital)} after the ${F.rm(nextProd.licenceFee)} fee</li>
           </ul>` : '<p>All products licensed. Keep the company healthy.</p>';
+      const pm = IT.districts.permits(st), nxp = IT.districts.nextPermitLevel(st), openN = IT.districts.openKeys(st).length;
+      const distGoal = pm.free > 0 ? `<p class="dist-goal"><b>${pm.free} district permit${pm.free > 1 ? 's' : ''} to use.</b> You trade in ${openN} of 10 districts. <button class="btn small" data-action="go" data-screen="map">Choose on the map</button></p>`
+        : openN < 10 && nxp ? `<p class="muted small">Districts: you trade in ${openN} of 10. Next district permit at level ${nxp}.</p>` : '';
 
       return `<section class="status-banner ${a.level}" role="status"><div><b>${a.title}</b><p>${a.text}</p></div>${a.btn ? `<button class="btn ${a.level === 'danger' ? 'primary' : ''}" data-action="go" data-screen="${a.btn[0]}">${a.btn[1]}</button>` : ''}</section>
         ${firstSteps(app)}
@@ -176,7 +179,7 @@
         <div class="grid-2 wide-left">
           <section class="card"><h2>Products</h2><table class="table compact"><thead><tr><th>Product</th><th class="num">Customers</th><th class="num">Premium/mo</th><th class="num">Claims/mo</th><th class="num">Loss ratio, 12 months <span class="help" title="${F.esc(IT.learn.GLOSSARY.lossRatio ? IT.learn.GLOSSARY.lossRatio.analogy : 'Claims as a share of premium')}">?</span></th></tr></thead><tbody>${prodRows}</tbody></table></section>
           <div class="stack">
-          <section class="card"><h2>Next goal</h2>${goal}</section>
+          <section class="card"><h2>Next goal</h2>${goal}${distGoal}</section>
           <section class="card"><h2>Events and news</h2>${active ? '<ul class="plain">' + active + '</ul>' : '<p class="muted">No active shocks.</p>'}
             ${effects.length ? `<h3 class="small-h">Decisions in effect</h3><ul class="plain effects">${effects.map(e => `<li><span class="chip ${e.good ? 'good' : 'warn'}">${F.esc(e.text)}</span> <span class="muted small">${e.until < 0 ? 'permanent' : 'until ' + F.month(e.until - 1)}</span></li>`).join('')}</ul>` : ''}
             ${(() => { const hs = IT.ui.stories.highlights(st, 2, 1); return hs.length ? `<h3 class="small-h">From the claims desk</h3><ul class="plain small stories-mini">${hs.map(h => `<li>${F.esc(h.text)}. <span class="muted">${F.esc(h.outcome)}</span></li>`).join('')}</ul><button class="btn small" data-action="go" data-screen="map">Open the map</button>` : ''; })()}

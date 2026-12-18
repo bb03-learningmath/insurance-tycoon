@@ -372,7 +372,8 @@
       };
       inp.click();
     },
-    'goto-licences'(app) { app.closeModal(); app.screen = 'licences'; app.render(); }
+    'goto-licences'(app) { app.closeModal(); app.screen = 'licences'; app.render(); },
+    'goto-map'(app) { app.closeModal(); app.screen = 'map'; app.view.map = { zoom: 'state', district: null, area: null, months: 1, risk: true }; app.render(); }
   };
 
   // Simple original logo: a shield with a wave (no real brand)

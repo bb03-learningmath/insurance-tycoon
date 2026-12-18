@@ -37,6 +37,7 @@
           </div></section>
         <section class="card"><h2>Unlock and trigger</h2>
           <div class="btn-row wrap">${P.list().filter(p => !P.isUnlocked(st, p.key)).map(p => `<button class="btn small" data-action="dev-unlock" data-key="${p.key}">Unlock ${F.esc(p.short)}</button>`).join('') || '<span class="muted small">All products unlocked</span>'}</div>
+          <div class="btn-row wrap">${IT.districts.list().filter(d => !IT.districts.isOpen(st, d.key)).map(d => `<button class="btn small" data-action="dev-district" data-key="${d.key}">Open ${F.esc(d.name)}</button>`).join('') || '<span class="muted small">All districts open</span>'}</div>
           <div class="btn-row wrap">${IT.CONFIG.events.map(e => `<button class="btn small warn" data-action="dev-event" data-id="${e.id}">${F.esc(e.name)}</button>`).join('')}</div>
           <p class="muted small">Triggered events start now and affect the next month you play.</p></section>
       </div>
@@ -76,6 +77,7 @@
       'dev-margin'(app) { IT.game.dev.setReserveMargin(app.state, Number(val('dev-margin'))); app.render(); },
       'dev-jump'(app) { IT.game.dev.jumpTo(app.state, Number(val('dev-jump'))); app.render(); app.toast('Jumped to ' + F.month(app.state.t)); },
       'dev-unlock'(app, el) { IT.game.dev.unlock(app.state, el.dataset.key); app.render(); },
+      'dev-district'(app, el) { IT.game.dev.openDistrict(app.state, el.dataset.key); app.render(); },
       'dev-event'(app, el) { IT.game.dev.triggerEvent(app.state, el.dataset.id); app.toast(IT.events.def(el.dataset.id).name + ' triggered'); app.render(); }
     }
   };

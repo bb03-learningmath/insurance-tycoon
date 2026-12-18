@@ -1,5 +1,75 @@
 # Changelog
 
+## Iteration 13: the 10 districts of Johor (tag `iter-13`)
+
+Version 2 begins (`HANDOVER_V2.md`, section 5.1).
+
+**Problem:** every game, test run and screenshot played out in the same 14 areas of greater Johor Bahru. Customers were spread across them by fixed shares from day one and the player couldn't expand, so after about 10 years Johor Bahru alone stopped growing. Floods hit everyone the same way, so there was nothing to learn about spreading risk.
+
+**What changed:**
+- **Districts in the engine** (`js/engine/districts.js`):
+  - all 10 districts, with Johor Bahru and Kulai open from the start;
+  - each district has a market size, everyday claim risk, monsoon strength, flood chance and flood depth, an office fee, monthly rent, a minimum capital and extra required capital (all ASSUMED, in `js/config.js`).
+- **District permits** at levels 3, 5, 7, 9, 10, 11, 11 and 12 (a stand-in until the 200-level ladder in iteration 17). Kota Tinggi can't be opened before level 11, or Segamat before level 12.
+- **Customers:** each product keeps one small table of where its customers live. Newcomers come from the open districts; a game that never expands plays as before.
+- **Floods** now reach some districts and not others. The news names the worst-hit districts, and the flood pop-up says what share of your customers live there.
+- **Claims** outside greater JB carry their district. Claim stories use real town names as flavour (Labis, Desaru, Parit Raja and so on).
+- **Map:** a new stylised drawing of the whole state is the main view. Each district shows as open, "Permit ready" or "From level N", with customers, claim pins, flood water and a flood-risk layer. Clicking a district shows its character, its numbers and what opening it needs, with an "Open" button. "Greater JB" zooms into the old 14-area map.
+- **Licences:** a "Districts of Johor" table with status, flood risk, fee, extra capital and an Open button.
+- **Pop-ups and other screens:**
+  - a branch-opening pop-up, and a "district permit" card in the level-up pop-up;
+  - a Dashboard reminder when a permit is waiting;
+  - a "Whole district" filter on the Claims desk;
+  - developer buttons to open any district.
+- **Glossary:** "Spreading risk (diversification)" and "Accumulation (concentration of risk)", plus a tip when the first branch opens.
+- **Saves:** save version 2. Version 1 saves load with Johor Bahru and Kulai open. A version 1 save from late in the game was added to `tests/fixtures/`.
+- **Replay:** opening a district goes into the replay journal, and the replay test covers it.
+- **Simulator:** shows when each district is opened, and `--no-districts` compares a company that never expands.
+
+**Bugs caught:**
+- **Busts rose from 0% to 2.5%** in the first balance run. Found by the simulator, and traced with a script that listed every bust game: all were small motor-only companies hit by early floods. Two causes:
+  - the bot opened Pontian in year 1 with thin capital;
+  - the first flood model let floods miss Johor Bahru but hit it 25% harder when they came, which made early years lumpier.
+  
+  Fixes: every flood now reaches JB at its old strength, and the bot opens a district only with capital to spare (1.2 times the minimum, solvency 200%). Busts went back to 0.5%.
+- **The simulator slowed from 223 to 401 ms a game.** Found by its own timer, then a profiler. Bigger books meant more claims, and each claim record was built and then had empty fields deleted, which slows every later pass over the claims. Claims are now built in one go, and district maths is worked out once per month per product. Back to about 200 ms a game with identical results.
+- **The Claims desk crashed** on a claim outside greater JB (it looked up a map area that doesn't exist). Found by the UI smoke test (a JavaScript error). It now shows the district name.
+- **The smoke test** clicked map areas that pins now cover. It moves by keyboard instead, which is also a better check.
+
+**Balance (sensible bot, 200 games x 20 years):**
+| | Before (iteration 12) | Now |
+|---|---|---|
+| Went bust | 0% | 0.5% |
+| Median yearly combined ratio | 91.5% | 90.6% |
+| Median final capital | RM 270m | RM 525m |
+| Level 12 reached | year 15 | year 15 |
+| Time per 20-year game | 223 ms | about 200 ms |
+
+- Never expanding (`--no-districts`): 1% bust, final capital RM 315m. Opening districts pays.
+- **Which districts are risky** (200 games each, two districts opened free in year 4): two quiet districts (Kluang, Tangkak): 0.5% bust, capital RM 568m. Two flood-prone districts (Kota Tinggi, Segamat): **7% bust**, capital RM 392m.
+- The "hold" and "reckless" bots still go bust in every game.
+- The bot opens districts late: Pontian at about year 10, the last ones at about year 17. That is the bot being careful, not a limit on players.
+
+**Scores (clarity / professional / easy / fun):**
+| Screen | Before | After |
+|---|---|---|
+| Johor map | 8 / 8 / 8 / 8 | 8 / 8 / 8 / 9 |
+| Licences | 8 / 8 / 8 / 6 | 8 / 8 / 8 / 7 |
+| Dashboard | 9 / 8 / 8 / 7 | 9 / 8 / 8 / 7 |
+| Claims desk | 8 / 8 / 8 / 6 | 8 / 8 / 8 / 6 |
+| Pop-ups (flood, level up, branch) | 8 / 8 / 9 / 8 | 8 / 8 / 9 / 8 |
+
+**Known issues left:** a late-game save with all districts open is about 650 KB, because there are more open claims. Claim storage is to be made more compact in iteration 16.
+
+**Checks:**
+- Presets rebuilt.
+- Simulator: no bug flags.
+- All presets and both version 1 saves load and play.
+- Replay exact (prices, decision card, district).
+- UI smoke test passes, keyboard included.
+- 144 screenshots with no JavaScript errors.
+- Accessibility checker: 0 problems.
+
 ## Iteration 12: final polish (tag `iter-12`)
 
 The handover's iteration 12: consistency, clutter, and a README covering how to play and the developer tools.

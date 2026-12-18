@@ -38,6 +38,10 @@
       detail: 'The share of customers who renew when their policy is due. Price rises and slow claims payments make people leave.' },
     longTail: { term: 'Long tail', analogy: 'Rain that takes years to reach the ground.',
       detail: 'Claims that are reported or settled long after the accident. Profits on long-tail products look good early and can turn bad later.' },
+    diversification: { term: 'Spreading risk (diversification)', analogy: 'Not keeping all your eggs in one basket: if one basket falls, the others are still whole.',
+      detail: 'An insurer with customers in many districts and products is hit less hard by any one flood or bad season. One flood in Segamat hurts a company that sells all over Johor much less than one that sells only in Segamat.' },
+    accumulation: { term: 'Accumulation (concentration of risk)', analogy: 'Many eggs in one basket: one accident breaks all of them at once.',
+      detail: 'Many customers who can all claim from the same event, such as every house along one flood-prone river. Flood-prone districts often have fewer competing insurers and more customers looking for cover, which is tempting, but the claims all arrive together.' },
     seasonality: { term: 'Seasonality', analogy: 'Busy and quiet seasons, like a durian stall.',
       detail: 'Claims rise in the monsoon (Nov-Jan), around Hari Raya and Chinese New Year (balik kampung traffic), and travel claims spike in school holidays.' }
   };
@@ -64,7 +68,7 @@
     'screen:claims': { title: 'The Claims desk', text: 'Every claim your customers make lands here. Think of it as the queue at a service counter: if too many arrive at once, people wait, and waiting customers get unhappy and leave.' },
     'screen:policies': { title: 'The Policy register', text: 'Your list of customers. Each policy lasts a year and renews in the same month, so a price change reaches customers gradually as their renewal month comes round.' },
     'screen:reports': { title: 'The Management report', text: 'What a board of directors would read. Start with the combined ratio chart: below the 100% line the insurance itself makes money.' },
-    'screen:map': { title: 'The Johor map', text: 'Each pin is a claim, each circle is where your customers live. Turn on "Show flood risk" to see why some areas flood again and again: that is why insurers charge more there.' },
+    'screen:map': { title: 'The Johor map', text: 'The whole state with its 10 districts. Each pin is a claim, each circle is where your customers live. Districts marked "Permit ready" can be opened now. "Greater JB" zooms into Johor Bahru and Kulai. Turn on "Show flood risk" to see why some places flood again and again.' },
     'screen:licences': { title: 'Licences', text: 'Like a driving licence for each product: you need the right level, the fee, and enough capital left over. The regulator wants proof you can pay claims in a bad year.' },
     'screen:reinsurance': { title: 'Reinsurance', text: GLOSSARY.reinsurance.analogy + ' It costs money every month, so it lowers profit in good years and saves you in bad ones.' },
     firstSteps: { title: 'First steps done', text: 'You know the basic loop now: set prices, play months, read the quarterly report, adjust. From here, grow carefully and level up to unlock new products.' },
@@ -74,6 +78,7 @@
     solvency: { title: 'Solvency warning', text: GLOSSARY.solvency.analogy + ' ' + GLOSSARY.solvency.detail },
     reinsurance: { title: 'Reinsurance is available', text: GLOSSARY.reinsurance.analogy + ' Set it up on the Reinsurance screen.' },
     flood: { title: 'Flood!', text: 'A flood brings many claims in a single month, mostly from low-lying areas. This is a "catastrophe": reinsurance disaster cover is designed for exactly this.' },
+    district: { title: 'A new district', text: 'A branch office brings new customers from that district from next month on. Each district has its own weather: a flood hits only the districts it reaches. Spread across several districts, so one flood cannot sink you, and think twice before piling into the cheap, flood-prone ones.' },
     licence: { title: 'A new product is available', text: 'Levelling up makes a product available, but you still need to buy the licence and show enough capital. See the Licences screen.' }
   };
 

@@ -64,6 +64,18 @@ Choices made where the handover left room. Each one is easy to change.
 - **Minimum text size 12 px.** Icons (the help "?" and one-letter claim status symbols) are the only exceptions.
 - The top bar says "points", not "CP"; the full name is on hover and in the Glossary.
 
+## Districts (iteration 13)
+- **District share table, not split groups.** Each product keeps one small table of what share of its customers live in each district. Newcomers join in proportion to the open districts' market size; leavers are taken evenly from everywhere. This keeps a 20-year game at about 200 ms.
+- **JB and Kulai count as today's game.** New business is multiplied by (market size of open districts) / (market size of JB + Kulai), so a game that never expands plays like version 1.
+- **Floods reach districts.** Each monsoon flood draws the districts it reaches (each has its own chance) and how deep the water is there. Every flood reaches Johor Bahru at its old strength, and Kulai on average at its old strength, so the balance of a JB-only company is unchanged. A first try that let floods miss JB too (0.8 x 1.25) made early floods lumpier and the bust rate rose from 0% to 2.5%.
+- **Everyday claim risk** differs a little by district (country roads are quieter; the east coast has a stronger monsoon), and competitors' prices don't follow it: opening a quiet district is a little more profitable. Flood risk is the big difference between districts.
+- **Rivals avoid flood-prone districts,** so Kota Tinggi, Segamat and Mersing bring extra new customers per head. This is the temptation the game teaches about.
+- **Opening a district** needs a free permit, the level for Kota Tinggi (11) and Segamat (12), the office fee, and capital left after the fee (like a licence). Once open, it adds monthly rent and a fixed amount to the capital the regulator requires.
+- **Permits are counted from the level,** not stored: permits = number of permit levels reached, minus districts opened. Nothing to migrate or get out of step.
+- **Claims outside greater JB** carry a district instead of a map area; claims in JB and Kulai keep their area. Old claims need no change.
+- **The bot** opens districts in the default order, one at a time, only when capital after the fee is at least 1.2 times the district's minimum and solvency is at least 200%. With a lower bar it opened Pontian in year 1 with thin capital and busts rose.
+- **Old saves** (version 1) are upgraded to save version 2 with Johor Bahru and Kulai open and every product's customers split between them as in a new game.
+
 ## Process
 - **Tags on GitHub.** This environment's GitHub connection refuses tag pushes, so each tag also gets a branch with the same content: `claude/tag-v1`, `claude/tag-iter-01`, and so on. The real git tags exist in the local repository and in the zip.
 - **Screenshots** are JPEG (quality 72). The tool takes all 6 presets × 11 screens × 2 sizes, but only start, level 8 and level 12 are committed.

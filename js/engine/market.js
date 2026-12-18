@@ -20,7 +20,7 @@
     const prod = P().get(key), seg = prod.segments[si];
     const mkt = P().marketPrice(state, key, si);
     const priceEffect = Math.pow(mkt / Math.max(1, price), prod.elasticity);
-    return prod.newPerMonth * seg.share * reach(state) * priceEffect * satFactor(state, C().satisfaction.newBusinessEffect) * IT.dilemmas.modifier(state, 'newBiz', key) * IT.events.newBizFactor(state, key);
+    return prod.newPerMonth * seg.share * reach(state) * priceEffect * satFactor(state, C().satisfaction.newBusinessEffect) * IT.dilemmas.modifier(state, 'newBiz', key) * IT.events.newBizFactor(state, key) * IT.districts.reach(state, key);
   }
 
   // Chance an existing customer renews at this price
@@ -38,6 +38,8 @@
     for (const key of P().activeKeys(state)) {
       const prod = P().get(key), pr = state.products[key];
       const salesSeason = prod.salesSeasonal ? P().seasonFactor(prod, month, yearIndex) : 1;
+      const before = P().productPolicies(state, key);
+      let leftAll = 0, joinedAll = 0;
       pr.segments.forEach((seg, si) => {
         const price = seg.price;
         // remember price changes, so the register can show how customers reacted
@@ -58,6 +60,7 @@
         seg.counts[month] = stay + joined;
         seg.prices[month] = price;               // everyone in this cohort now pays today's price
         seg.joined = joined; seg.left = due - stay; seg.renewed = stay; seg.due = due;
+        leftAll += due - stay; joinedAll += joined;
         seg.joinedTotal = (seg.joinedTotal || 0) + joined;
         seg.leftTotal = (seg.leftTotal || 0) + (due - stay);
         // last 12 months of movements (older saves start these empty)
@@ -73,6 +76,8 @@
           }
         });
       });
+      // where the customers live: newcomers come from the open districts
+      IT.districts.mixIn(state, key, before - leftAll, joinedAll);
     }
   }
 

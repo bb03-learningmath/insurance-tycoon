@@ -1,6 +1,6 @@
 # Insurance Tycoon: Johor
 
-A single-player game about running a small general insurer in Johor Bahru. You set premiums, pay claims, keep enough money aside for claims that haven't been paid yet, and grow from one product (private car cover) to eleven. Along the way it teaches how general insurance works.
+A single-player game about running a small general insurer in Johor. You set premiums, pay claims, keep enough money aside for claims that haven't been paid yet, and grow from one product (private car cover) to eleven, and from Johor Bahru and Kulai into all 10 districts of the state. Along the way it teaches how general insurance works.
 
 All companies, people, the regulator and every number in the game are made up for learning. None of it is real market data. Every invented number in the settings file (`js/config.js`) is marked `ASSUMED`.
 
@@ -28,6 +28,7 @@ The game saves itself in your browser every game quarter (every three turns), so
 4. **Read the quarterly report.** It shows your profit, explains each ratio in one sentence, and awards *Company Points* for surviving, making a profit, growing and paying claims quickly. Some decision cards give points too. Points raise your level.
 5. **Answer decision cards.** Every few months someone from your team brings you a choice, for example hiring extra staff after a flood or giving a big client a discount. Each option shows its cost.
 6. **Buy your next licence.** Level 2 makes motorcycle cover available. You then pay a licence fee and need enough capital left over (Licences screen).
+7. **Open a new district.** From level 3 you earn district permits. Each lets you open a branch office in one more district of Johor (Johor Map or Licences screen): more customers, an office fee and rent, a little more capital for the regulator, and that district's own flood risk.
 
 ### The screens
 
@@ -36,10 +37,10 @@ The game saves itself in your browser every game quarter (every three turns), so
 | Dashboard | Five key numbers (cash, reserves, premiums, claims paid, loss ratio), warning lights, next goal, decisions in effect and news |
 | Pricing desk | Set premiums per customer group and see what each price would do |
 | Claims desk | Every claim: where, what happened, how much, and its status |
-| Johor map | Where your customers live and where claims happen, with a short story for each claim and an optional flood-risk layer |
+| Johor map | The whole state with its 10 districts (open, ready to open, not yet), where your customers live and where claims happen, a story for each claim, a flood-risk layer, and a zoom into greater JB with its 14 areas |
 | Policy register | Customers per group and when they renew, month by month |
 | Management report | Quarter-by-quarter and year-by-year results, and which products make money |
-| Licences | The product ladder: what you have, what is next and what it needs |
+| Licences | The product ladder (what you have, what is next and what it needs) and the districts you can open |
 | Reinsurance | From level 5: pay a share of premium so a bigger company takes most of a huge loss |
 | Inbox | Letters from the regulator, your decisions and licence notes |
 | Glossary | Every term explained, starting with a simple picture |
@@ -47,26 +48,38 @@ The game saves itself in your browser every game quarter (every three turns), so
 
 ### Levels and products
 
-| Level | Points needed | New product | Licence fee | Capital needed after the fee |
-|---|---|---|---|---|
-| 1 | 0 | Private car | – | – |
-| 2 | 90 | Motorcycle | RM 0.15m | RM 4m |
-| 3 | 220 | Third-party car | RM 0.2m | RM 5.5m |
-| 4 | 400 | Fleets | RM 0.4m | RM 6.5m |
-| 5 | 620 | Reinsurance becomes available | – | – |
-| 6 | 880 | Personal accident | RM 0.3m | RM 11m |
-| 7 | 1,180 | Home & fire | RM 0.8m | RM 14m |
-| 8 | 1,520 | Travel | RM 0.4m | RM 16m |
-| 9 | 1,900 | Medical card | RM 1.2m | RM 20m |
-| 10 | 2,320 | Marine cargo | RM 1.5m | RM 25m |
-| 11 | 2,780 | Engineering | RM 2m | RM 30m |
-| 12 | 3,280 | Workmen's comp | RM 2m | RM 34m |
+| Level | Points needed | New product | Licence fee | Capital needed after the fee | District permits |
+|---|---|---|---|---|---|
+| 1 | 0 | Private car | – | – | – |
+| 2 | 90 | Motorcycle | RM 0.15m | RM 4m | – |
+| 3 | 220 | Third-party car | RM 0.2m | RM 5.5m | 1 |
+| 4 | 400 | Fleets | RM 0.4m | RM 6.5m | – |
+| 5 | 620 | Reinsurance becomes available | – | – | 1 |
+| 6 | 880 | Personal accident | RM 0.3m | RM 11m | – |
+| 7 | 1,180 | Home & fire | RM 0.8m | RM 14m | 1 |
+| 8 | 1,520 | Travel | RM 0.4m | RM 16m | – |
+| 9 | 1,900 | Medical card | RM 1.2m | RM 20m | 1 |
+| 10 | 2,320 | Marine cargo | RM 1.5m | RM 25m | 1 |
+| 11 | 2,780 | Engineering | RM 2m | RM 30m | 2 |
+| 12 | 3,280 | Workmen's comp | RM 2m | RM 34m | 1 |
 
 "Medical card" is the Malaysian name for individual health insurance that pays hospital bills. Each product behaves differently. Motorcycles claim often but cheaply. Fleets are a few big customers. Home & fire is quiet for months, then a flood brings hundreds of claims at once. Medical costs rise faster than prices. Engineering and workmen's comp claims take years to settle.
 
+### Districts
+
+You start with customers in **Johor Bahru** and **Kulai**. The other eight districts (Pontian, Kluang, Batu Pahat, Muar, Mersing, Tangkak, Kota Tinggi and Segamat) open one at a time with district permits. You choose where to use each permit. Kota Tinggi (level 11) and Segamat (level 12) carry the worst flood risk and can't be opened earlier.
+
+| What a district gives | What it costs |
+|---|---|
+| More new customers for your products (JB on its own stops growing after a while) | A one-off office fee and monthly rent |
+| Country districts have fewer everyday claims than the city | More capital required by the regulator |
+| Rivals avoid the flood-prone districts, so more customers look for cover there | Its own flood risk: Segamat and Kota Tinggi flood most often and worst |
+
+A monsoon flood reaches some districts and not others. The more your customers are spread out, the smaller the share caught by any one flood. That is **spreading risk** (diversification). Piling into the flood-prone districts for their customers is **accumulation**. Both are in the Glossary.
+
 ### Things that happen to you
 
-- **Shocks:** monsoon floods, a motor fraud ring, repair cost spikes, dengue, port storms, a construction site collapse, haze, and (rarely) a pandemic. Floods hit low-lying areas of Johor hardest.
+- **Shocks:** monsoon floods (each one reaches some districts and not others; the news says which), a motor fraud ring, repair cost spikes, dengue, port storms, a construction site collapse, haze, and (rarely) a pandemic. Floods hit low-lying areas of Johor hardest.
 - **Climate change:** floods become a little more likely and a little more costly every year. The market price shown on the Pricing desk (what competing insurers charge) doesn't include this, so following the market on home insurance slowly loses money.
 - **Reinsurance prices** rise after a year with a flood and ease back in quiet years.
 - **The regulator** writes when your solvency gets thin. Once you reach level 8 it also tests whether you would survive a very large flood and tells you the result. Failing the test brings no penalty, only a warning to buy more reinsurance or build capital.
@@ -104,7 +117,7 @@ Tick **Developer menu** at the bottom left (or press Ctrl+Shift+D). Using any of
   | `level12` | Level 12, all 11 products sold |
   | `nearbust` | Prices far too low; the next quarter ends the game |
 - **Set values:** level, cash, extra reserves (money set aside for claims), or jump to a month.
-- **Unlock** any product and **trigger** any shock.
+- **Unlock** any product, **open** any district and **trigger** any shock.
 - **Seed and replay:** every game has a seed, a number that fixes all its random events; it is shown in the developer menu. Replay reruns the current quarter from its start with the same decisions. The message says "identical" when the result matches, which it always should; a different result means a bug.
 - **Bug checks:** after every month the game checks for impossible states (for example, money that doesn't add up) and lists any it finds here.
 
@@ -121,7 +134,8 @@ The preset IDs are in the table above. Screens are `dashboard`, `pricing`, `clai
 Every number that shapes the game (prices, claim sizes, shock odds, licence fees, points) is in `js/config.js`. After changing it, run these. They need [Node.js](https://nodejs.org). The last two also need Playwright and its Chromium browser: `npm install playwright` then `npx playwright install chromium`.
 
 ```
-node tools/simulate.js --games 200 --years 20   # how often a sensible bot goes bust, how fast levels come, bug flags
+node tools/simulate.js --games 200 --years 20   # how often a sensible bot goes bust, how fast levels and districts come, bug flags
+                                                 # (add --no-districts to compare a company that never expands)
 node tools/make-presets.js                       # rebuild the time-machine saves
 node tools/test-saves.js                         # every preset and an old save (tests/fixtures/) still load and play
 node tools/test-replay.js                        # replaying a quarter gives exactly the same result
@@ -130,7 +144,7 @@ node tools/screenshot.js my-folder               # pictures of every screen, plu
 node tools/axe-check.js                          # accessibility check (needs axe-core: see the top of the file)
 ```
 
-The simulator uses the same autopilot as Fast-forward. With the current settings, this sensible bot survives 20 years in nearly every game (0–2% go bust, depending on the seeds) and reaches level 12 after about 15 years. A bot that never changes its prices, or prices far below the market, goes bust in every game.
+The simulator uses the same autopilot as Fast-forward. With the current settings, this sensible bot survives 20 years in nearly every game (0–2% go bust, depending on the seeds) and reaches level 12 after about 15 years. It opens districts in the order Pontian, Kluang, Batu Pahat, Muar, Mersing, Tangkak, Kota Tinggi, Segamat, one at a time and only with capital to spare. A bot that never changes its prices, or prices far below the market, goes bust in every game.
 
 ## Files
 
@@ -138,7 +152,7 @@ The simulator uses the same autopilot as Fast-forward. With the current settings
 |---|---|
 | `index.html` | Open this to play |
 | `js/config.js` | All the numbers that shape the game |
-| `js/engine/` | The game rules: customers, claims, reserves, shocks, levels, decisions, saving. No screen code. |
+| `js/engine/` | The game rules: customers, claims, reserves, districts, shocks, levels, decisions, saving. No screen code. |
 | `js/ui/` | Screens, pop-ups, charts, map, glossary, tips, sounds |
 | `css/styles.css` | The look |
 | `presets/` | Generated time-machine saves |

@@ -23,10 +23,6 @@
     return Math.min(s.cap, raw);
   }
 
-  function pickArea(state, flood) {
-    const areas = C().areas;
-    return R().weighted(state, areas.map(a => flood ? a.weight * a.flood * a.flood : a.weight));
-  }
 
   // Create one claim. `gross` already includes inflation and event effects.
   function create(state, key, si, gross, opts) {
@@ -34,21 +30,19 @@
     const prod = P().get(key), cfg = C().claimsDesk;
     const fraud = opts.fraud !== undefined ? opts.fraud : R().next(state) < (prod.fraudRate + (opts.fraudShare || 0));
     const lag = R().geometric(state, prod.reportLagMonths);
-    const claim = {
-      id: state.claims.nextId++, p: key, s: si, occ: state.t, rep: state.t + lag, due: -1,
-      amt: Math.max(50, Math.round(gross)), rec: 0, est: 0, st: 'U',
-      loc: pickArea(state, !!opts.flood), item: R().int(state, prod.items.length),
-      cause: opts.cause || R().pick(state, prod.causes), ev: opts.eventUid || 0,
-      fraud: fraud, inv: false
-    };
-    claim.rec = IT.reinsurance.recover(state, claim);
-    const net = claim.amt - claim.rec;
-    claim.est = Math.max(0, Math.round(net * R().lognormal(state, 1, cfg.estimateNoise)));
-    claim.inv = fraud ? R().next(state) < cfg.fraudInvestigateChance : R().next(state) < cfg.randomInvestigateChance;
-    // drop "empty" fields to keep saves small (missing = false / none)
-    if (!claim.ev) delete claim.ev;
-    if (!claim.fraud) delete claim.fraud;
-    if (!claim.inv) delete claim.inv;
+    const place = IT.districts.pickPlace(state, key, !!opts.flood, opts.eventUid ? state.events.active.find(e => e.uid === opts.eventUid) : null);
+    const amt = Math.max(50, Math.round(gross)), ev = opts.eventUid || 0;
+    const loc = place.loc, item = R().int(state, prod.items.length), cause = opts.cause || R().pick(state, prod.causes);
+    const rec = IT.reinsurance.recover(state, { amt, ev });
+    const est = Math.max(0, Math.round((amt - rec) * R().lognormal(state, 1, cfg.estimateNoise)));
+    const inv = fraud ? R().next(state) < cfg.fraudInvestigateChance : R().next(state) < cfg.randomInvestigateChance;
+    // Built in one go, with "empty" fields left out to keep saves small (missing = false / none).
+    // (Deleting fields afterwards made every later pass over the claims slower.)
+    const claim = { id: state.claims.nextId++, p: key, s: si, occ: state.t, rep: state.t + lag, due: -1, amt, rec, est, st: 'U', loc, item, cause };
+    if (loc < 0) claim.d = place.d;   // outside greater JB: the district instead of a map area
+    if (ev) claim.ev = ev;
+    if (fraud) claim.fraud = true;
+    if (inv) claim.inv = true;
     state.claims.open.push(claim);
     return claim;
   }
@@ -61,10 +55,11 @@
       const eff = IT.events.effectFor(state, key);
       const season = P().seasonFactor(prod, month, yearIndex);
       const sevIndex = state.market[key].claimIndex * eff.sev * IT.dilemmas.modifier(state, 'sev', key);
+      const where = IT.districts.claimFactor(state, key, month);
       pr.segments.forEach((seg, si) => {
         const n = P().policiesIn(seg);
         if (n <= 0) return;
-        const lambda = n * prod.freq * prod.segments[si].risk / 12 * season * eff.freq;
+        const lambda = n * prod.freq * prod.segments[si].risk / 12 * season * eff.freq * where;
         const k = R().poisson(state, lambda);
         for (let j = 0; j < k; j++) {
           // Event-driven claims get the event's cause and flood locations
@@ -133,8 +128,8 @@
   function expectedMonthlyClaims(state) {
     let n = 0;
     for (const key of P().activeKeys(state)) {
-      const prod = P().get(key);
-      state.products[key].segments.forEach((seg, si) => { n += P().policiesIn(seg) * prod.freq * prod.segments[si].risk / 12; });
+      const prod = P().get(key), rf = IT.districts.riskFactor(state, key);
+      state.products[key].segments.forEach((seg, si) => { n += P().policiesIn(seg) * prod.freq * prod.segments[si].risk * rf / 12; });
     }
     return n;
   }

@@ -72,7 +72,9 @@
   }
 
   function sentence(c) {
-    const prod = IT.products.get(c.p), area = IT.CONFIG.areas[c.loc] ? IT.CONFIG.areas[c.loc].name : 'Johor Bahru';
+    const prod = IT.products.get(c.p);
+    let area = IT.CONFIG.areas[c.loc] ? IT.CONFIG.areas[c.loc].name : 'Johor Bahru';
+    if (c.d) { const d = IT.districts.get(c.d); area = d.towns && d.towns.length ? d.towns[hash(c.id + 3) % d.towns.length] : d.name; }
     const item = (prod.items[c.item] || prod.unit || 'property').split(' ').map(w => /^[A-Z0-9]{2,}$/.test(w) || /\d/.test(w) ? w : w.toLowerCase()).join(' ');
     const list = CAUSE[c.cause] || (/flood/i.test(c.cause || '') ? FLOOD : ["{who} claimed for damage to their {item} in {area}"]);
     const t = list[hash(c.id + 7) % list.length];

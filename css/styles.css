@@ -563,3 +563,24 @@ label.check { display: flex; gap: 8px; align-items: center; font-size: 13px; mar
 .lg-svg .pin.big { stroke: #222; stroke-width: .35; } .lg-svg .pin { stroke: #fff; stroke-width: .2; }
 @media (max-width: 1100px) { .table th, .table td { padding: 6px 5px; } }
 .health dd small { display: block; font-size: var(--fs-sm); font-weight: 600; }
+
+/* ---------- Whole-state map (iteration 13) ---------- */
+.statemap .dist { stroke: #fff; stroke-width: .5; stroke-linejoin: round; }
+.statemap .dist.open { fill: #dfe9d6; }
+.statemap .dist.ready { fill: #f4efd9; stroke: #9a7b1c; stroke-width: .45; stroke-dasharray: 1.4 .9; }
+.statemap .dist.locked { fill: #e4e5e1; }
+.statemap .dist.sel { stroke: var(--c1); stroke-width: .9; stroke-dasharray: none; }
+.statemap .dist-flood { fill: rgba(30, 110, 190, .38); stroke: rgba(42, 122, 184, .7); stroke-width: .4; pointer-events: none; }
+.statemap .dist-hit { fill: transparent; cursor: pointer; }
+.statemap .dist-hit:hover { fill: rgba(15, 76, 129, .06); }
+.statemap .area-hit:focus .dl { fill: var(--c1); text-decoration: underline; }
+.statemap .lbl.dl { font-size: 3px; }
+.statemap .lbl.st { font-size: 2.3px; font-weight: 500; fill: #55606b; }
+.statemap .lbl.st.ready { fill: #6b5413; font-weight: 700; }
+.statemap .lbl.st.open { fill: #3d6b2c; }
+.statemap .lbl.sel { font-size: 3.3px; }
+.lg.dist { width: 14px; height: 12px; border-radius: 2px; border: 1px solid #b9bdb4; }
+.lg.dist.open { background: #dfe9d6; }
+.lg.dist.ready { background: #f4efd9; border: 1.5px dashed #9a7b1c; }
+.lg.dist.locked { background: #e4e5e1; }
+.map-tools { flex-wrap: wrap; }

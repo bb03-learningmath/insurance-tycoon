@@ -133,13 +133,29 @@ const URL = 'file://' + path.join(__dirname, '..', 'index.html');
     await page.locator('.modal [data-action="close"]').click();
     await expectText('.effects', /claims team capacity/);
   });
-  await step('Johor map: click an area, see its stories', async () => {
+  await step('Johor map: whole state, a district by keyboard, zoom into greater JB, an area', async () => {
     await page.click('[data-action="go"][data-screen="map"]'); await closeAll();
-    if (!(await page.locator('.jbmap .pin').count())) throw new Error('no claim pins on the map');
+    if (!(await page.locator('.statemap .dist').count())) throw new Error('no districts on the state map');
+    if (!(await page.locator('.statemap .pin').count())) throw new Error('no claim pins on the state map');
+    await page.locator('.statemap g[data-action="map-district"][data-k="segamat"]').focus(); await page.keyboard.press('Enter');
+    await expectText('.map-panel h2', /Segamat/);
+    await page.locator('.statemap g[data-action="map-district"][data-k="jb"]').focus(); await page.keyboard.press('Enter');
+    await page.locator('.map-panel [data-action="map-zoom"][data-z="jb"]').click();
+    if (!(await page.locator('.jbmap .pin').count())) throw new Error('no claim pins on the greater JB map');
     await page.locator('.jbmap [data-action="map-area"][data-i="3"]').click();
     await expectText('.map-panel h2', /Skudai/);
     await page.locator('[data-map="risk"]').check();
     if (!(await page.locator('.jbmap .risk').count())) throw new Error('flood risk layer missing');
+  });
+  await step('open a district from the map, then see it in Licences', async () => {
+    const k = await page.evaluate(() => { const st = IT.App.state; const d = IT.districts.list().find(x => !IT.districts.isOpen(st, x.key));
+      if (!d) return null; IT.game.dev.setLevel(st, 12); st.cash += 1e9; IT.App.view.map = { zoom: 'state', district: d.key, area: null, months: 1, risk: false }; IT.App.render(); return d.key; });
+    if (!k) return;   // every district already open in this preset
+    await page.click(`.map-panel [data-action="open-district"][data-k="${k}"]`);
+    await expectText('.modal', /Branch office opens/); await closeAll();
+    if (!(await page.evaluate(k => IT.districts.isOpen(IT.App.state, k), k))) throw new Error('district did not open');
+    await page.click('[data-action="go"][data-screen="licences"]'); await closeAll();
+    await expectText('.district-card', /Districts of Johor/);
   });
   await step('near-bankruptcy preset reaches game over', async () => {
     await page.click('[data-action="go"][data-screen="dev"]');

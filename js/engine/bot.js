@@ -59,6 +59,12 @@
       if (chk.ok && capAfter >= prod.minCapital * 1.1) { IT.progression.unlock(state, prod.key); did.push('unlock:' + prod.key); }
       break; // buy in ladder order, one at a time
     }
+    // districts: the default order (the order in the config), one at a time, only with capital to spare
+    if (style === 'sensible' && IT.districts.permits(state).free > 0) {
+      const d = IT.districts.list().find(x => !IT.districts.isOpen(state, x.key));
+      if (d && IT.districts.canOpen(state, d.key).ok && IT.reserves.capital(state) - d.fee >= d.minCapital * 1.2
+          && IT.reserves.solvencyRatio(state) >= 2) { IT.districts.open(state, d.key); did.push('district:' + d.key); }
+    }
     return did;
   }
 

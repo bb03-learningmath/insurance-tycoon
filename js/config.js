@@ -115,7 +115,9 @@
       schoolHolidayMonths: [5, 11]  // Jun, Dec
     },
 
-    /* ---------- Johor areas (all fictional weights) ---------- */
+    /* ---------- Greater JB areas (all fictional weights) ----------
+       The zoomed-in map of greater Johor Bahru. Every area is in the Johor Bahru district
+       unless it says otherwise (Kulai and Senai are in Kulai district). */
     areas: [
       // name, x/y on the stylised map (0-100), weight = share of customers, flood = flood proneness 0-1
       { name: 'JB City Centre',  x: 52, y: 78, weight: 1.2, flood: 0.5 },
@@ -124,8 +126,8 @@
       { name: 'Skudai',          x: 32, y: 58, weight: 1.1, flood: 0.4 },
       { name: 'Iskandar Puteri', x: 20, y: 76, weight: 1.0, flood: 0.3 },
       { name: 'Gelang Patah',    x: 10, y: 70, weight: 0.5, flood: 0.3 },
-      { name: 'Kulai',           x: 30, y: 25, weight: 0.8, flood: 0.6 },
-      { name: 'Senai',           x: 34, y: 40, weight: 0.5, flood: 0.4 },
+      { name: 'Kulai',           x: 30, y: 25, weight: 0.8, flood: 0.6, district: 'kulai' },
+      { name: 'Senai',           x: 34, y: 40, weight: 0.5, flood: 0.4, district: 'kulai' },
       { name: 'Tebrau',          x: 60, y: 60, weight: 0.9, flood: 0.5 },
       { name: 'Ulu Tiram',       x: 72, y: 42, weight: 0.6, flood: 0.8 },
       { name: 'Masai',           x: 76, y: 66, weight: 0.7, flood: 0.7 },
@@ -133,6 +135,50 @@
       { name: 'Permas Jaya',     x: 68, y: 76, weight: 0.6, flood: 0.6 },
       { name: 'Kempas',          x: 44, y: 60, weight: 0.6, flood: 0.5 }
     ],
+
+    /* ---------- The 10 districts of Johor (iteration 13) ----------
+       Real district names as flavour; every number below is ASSUMED (game design, not data).
+       open      = open from the start (Johor Bahru and Kulai: today's customers already live there)
+       pop       = size of the personal market, relative to Johor Bahru = 1. New customers per month
+                   grow with the open districts' pop (JB + Kulai together count as today's game).
+       rivalsAvoid = extra new customers because competitors stay away from a flood-prone district
+       risk      = everyday claims compared with Johor Bahru (quieter roads in the country)
+       monsoon   = extra claims in the monsoon months (east coast)
+       floodHit  = chance a monsoon flood reaches this district; floodDepth = how bad it is there.
+                   Every flood reaches Johor Bahru at its old strength (1 x 1.0), and Kulai on average
+                   (0.8 x 1.25 = 1), so a game with only those two plays like version 1.
+       fee       = one-off cost of opening a branch office; rent = its monthly running cost
+       minCapital = capital you must still have after paying the fee
+       capitalAdd = extra capital the regulator requires once you trade there (more risk)
+       earliest  = the earliest level at which it may be opened
+       towns     = places named in claim stories (flavour) */
+    districts: [
+      { key: 'jb',      name: 'Johor Bahru', open: true, pop: 1.0,  rivalsAvoid: 1.0,  risk: 1.0,  monsoon: 1.0,  floodHit: 1.0,  floodDepth: 1.0,  fee: 0, rent: 0, minCapital: 0, capitalAdd: 0,
+        character: 'The city, the Causeway, and the ports and industry of Pasir Gudang and Tanjung Pelepas.', favours: 'All current products; industry and logistics', towns: [] },
+      { key: 'kulai',   name: 'Kulai',       open: true, pop: 0.12, rivalsAvoid: 1.0,  risk: 1.0,  monsoon: 1.0,  floodHit: 0.8,  floodDepth: 1.25, fee: 0, rent: 0, minCapital: 0, capitalAdd: 0,
+        character: 'Senai airport, logistics parks and oil palm.', favours: 'Warehouse and stock, goods in transit', towns: [] },
+      { key: 'pontian', name: 'Pontian',     pop: 0.12, rivalsAvoid: 1.0,  risk: 0.9,  monsoon: 1.05, floodHit: 0.55, floodDepth: 1.4,  fee: 300000, rent: 9000,  minCapital: 6000000,  capitalAdd: 400000,
+        character: 'Pineapple farms, fishing villages and a low coast.', favours: 'Crop cover, fishing boats', towns: ['Pontian Kechil', 'Pekan Nanas', 'Benut', 'Kukup'] },
+      { key: 'kluang',  name: 'Kluang',      pop: 0.2,  rivalsAvoid: 1.0,  risk: 0.88, monsoon: 1.0,  floodHit: 0.45, floodDepth: 1.2,  fee: 400000, rent: 11000, minCapital: 7500000,  capitalAdd: 500000,
+        character: 'An inland farming town among oil palm and rubber.', favours: 'Plantation cover, livestock', towns: ['Kluang town', 'Simpang Renggam', 'Paloh', 'Kahang'] },
+      { key: 'bp',      name: 'Batu Pahat',  pop: 0.26, rivalsAvoid: 1.0,  risk: 0.95, monsoon: 1.0,  floodHit: 0.6,  floodDepth: 1.4,  fee: 500000, rent: 12000, minCapital: 9000000,  capitalAdd: 700000,
+        character: 'Small factories and traders.', favours: 'Product liability, trade credit', towns: ['Batu Pahat town', 'Yong Peng', 'Parit Raja', 'Semerah'] },
+      { key: 'muar',    name: 'Muar',        pop: 0.22, rivalsAvoid: 1.0,  risk: 0.95, monsoon: 1.0,  floodHit: 0.5,  floodDepth: 1.3,  fee: 500000, rent: 12000, minCapital: 13000000, capitalAdd: 700000,
+        character: 'Furniture makers and exporters.', favours: 'Product liability, industrial cover', towns: ['Muar town', 'Bakri', 'Pagoh', 'Parit Jawa'] },
+      { key: 'mersing', name: 'Mersing',     pop: 0.06, rivalsAvoid: 1.25, risk: 1.0,  monsoon: 1.3,  floodHit: 0.7,  floodDepth: 1.6,  fee: 300000, rent: 8000,  minCapital: 16000000, capitalAdd: 800000,
+        character: 'The east-coast monsoon, islands, fishing and tourism.', favours: 'Fishing boats, travel', towns: ['Mersing town', 'Endau', 'Jemaluang', 'Tanjung Leman'] },
+      { key: 'tangkak', name: 'Tangkak',     pop: 0.1,  rivalsAvoid: 1.0,  risk: 0.9,  monsoon: 1.0,  floodHit: 0.4,  floodDepth: 1.2,  fee: 250000, rent: 8000,  minCapital: 20000000, capitalAdd: 400000,
+        character: 'Textile shops and farmland.', favours: 'Crop cover, small business', towns: ['Tangkak town', 'Sagil', 'Bukit Gambir', 'Grisek'] },
+      { key: 'kt',      name: 'Kota Tinggi', pop: 0.14, rivalsAvoid: 1.3,  risk: 0.95, monsoon: 1.15, floodHit: 0.8,  floodDepth: 2.2,  fee: 600000, rent: 11000, minCapital: 24000000, capitalAdd: 1500000,
+        character: 'Rivers and serious floods (as in 2006-07), and the Desaru resorts.', favours: 'Plantation cover; a high flood risk', towns: ['Kota Tinggi town', 'Desaru', 'Bandar Penawar', 'Pengerang'] },
+      { key: 'segamat', name: 'Segamat',     pop: 0.14, rivalsAvoid: 1.4,  risk: 0.95, monsoon: 1.05, floodHit: 0.85, floodDepth: 2.5,  fee: 600000, rent: 11000, minCapital: 28000000, capitalAdd: 2000000,
+        character: 'Inland farming country with serious floods (as in 2006-07).', favours: 'Plantation cover; the highest flood risk', towns: ['Segamat town', 'Labis', 'Buloh Kasap', 'Jementah'] }
+    ],
+    // ASSUMED: each of these levels gives one district permit (the player chooses where to use it).
+    // Temporary ladder until the 200-level ladder (iteration 17). The default order is the order above.
+    districtPermitLevels: [3, 5, 7, 9, 10, 11, 11, 12],
+    // ASSUMED: Kota Tinggi and Segamat carry the worst flood risk, so they wait for these levels.
+    districtEarliest: { kt: 11, segamat: 12 },
 
     /* ---------- Products ----------
        freq      = ASSUMED claims per policy per year (before segment risk)
