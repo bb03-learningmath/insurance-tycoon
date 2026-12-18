@@ -13,6 +13,7 @@ A browser game about running a small general insurer in Johor, built from the ha
 - Staff teams (iteration 22): claims handlers and underwriters with salaries and hiring delays, IT systems that make everyone more productive, and auto-staff on by default, on a new Operations screen (iteration 23). The Pricing desk shows a likely range for a real year. Reinsurance gets cheaper as the company grows, because it keeps more of each claim.
 - Rivals, board goals and an office building (iteration 24): four fictional rival insurers in a league table on the Dashboard, whose prices react to yours; three goals from the board each January, with points in December and a better grade if all are met; and a building that grows from a shophouse to a landmark tower as the company levels up.
 - Takaful (iteration 25): a participants' fund kept apart from the company's money, with the wakalah fee, surplus sharing, qard, retakaful and Shariah-compliant investments, and takaful car cover from 2037 at level 50.
+- Takaful home and the Shariah committee (iteration 26): takaful home cover (after takaful car, level 62), three Shariah committee decision cards (non-compliant shares, late-payment charges, a hibah gift after floods), a Dashboard takaful card, and new Glossary entries.
 - All 10 districts of Johor (iteration 13). Johor Bahru and Kulai are open from the start; the other eight open with district permits earned at levels 20–96. Each district has its own market size, everyday claim risk and flood risk; each flood reaches some districts and not others.
 - Shocks: floods, a fraud ring, repair cost spikes, dengue, port storms, a construction collapse, haze, a rare pandemic, and for agriculture a dry spell, a farm disease outbreak, east-coast storms, a logistics park fire and a recession. Floods become slowly more likely over the years (climate change), and reinsurance gets dearer after flood years.
 - 16 kinds of decision card, a regulator that writes letters, a map of the whole state drawn from real district boundaries (official open data, simplified), with a zoom into greater JB and a story for each claim, quarterly and year-end reports, Company Points and levels, and a 40-year career ending with a score.
@@ -92,7 +93,7 @@ Suggested during iteration planning. Decision cards, the map, claim stories, the
 - board goals you can choose from a short list, with a bigger reward for a harder goal.
 
 ### Takaful (Islamic insurance)
-Proposed by the owner; not built yet. Planned for after iteration 12 (version 2).
+Built in iterations 25 and 26 (see the feature list above). The original plan, kept for reference:
 - **When it appears:** a takaful licence becomes available about 10 years into the game (around 2037), not at a fixed level.
 - **What it teaches:** the customers' shared pot (participants' risk fund) is not the company's money. The company runs it for a fee (wakalah).
 - **New levers:**

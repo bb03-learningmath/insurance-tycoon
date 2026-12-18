@@ -105,6 +105,17 @@
       <p class="muted small">${charge > 0 ? `Needs ${F.rm(charge)} more capital than Safe would.` : 'Safe: no extra capital needed.'} Investment income is not part of the combined ratio.</p></section>`;
   }
 
+  // Takaful: the fund in one line (iteration 26)
+  function takafulCard(st) {
+    if (!IT.takaful || !IT.takaful.active(st)) return '';
+    const t = IT.takaful.ensure(st), cfg = IT.CONFIG.takaful;
+    const spare = t.fund - t.reserves - cfg.cushion * IT.takaful.contrib12(st);
+    return `<section class="card takaful-card" aria-label="Takaful fund"><div class="card-head"><h2>Takaful fund</h2><button class="btn small" data-action="go" data-screen="takaful">Open</button></div>
+      <p>In the fund: <b>${F.rm(t.fund)}</b>, owes claimants ${F.rm(t.reserves)}.</p>
+      <p class="small">${t.qard > 0 ? `<span class="chip bad">Qard</span> The fund owes you ${F.rm(t.qard)}.` : spare > 0 ? `<span class="chip good">Surplus</span> About ${F.rm(spare)} to share in December.` : '<span class="chip">No surplus yet</span> The fund is building its cushion.'}</p>
+      <p class="muted small">Your fee: ${F.pct(t.fee, 0)} &middot; ${F.pct(t.share, 0)} of a surplus goes to customers.</p></section>`;
+  }
+
   // "Next rewards": what the next 3 levels bring
   function nextRewards(st) {
     const up = IT.ladder.upcoming(st, 3);
@@ -284,6 +295,7 @@
           <section class="card"><h2>Next goal</h2>${goal}${distGoal}</section>
           ${nextRewards(st)}
           ${investCard(st)}
+          ${takafulCard(st)}
           <section class="card"><h2>Events and news</h2>${active ? '<ul class="plain">' + active + '</ul>' : '<p class="muted">No active shocks.</p>'}
             ${effects.length ? `<h3 class="small-h">Decisions in effect</h3><ul class="plain effects">${effects.map(e => `<li><span class="chip ${e.good ? 'good' : 'warn'}">${F.esc(e.text)}</span> <span class="muted small">${e.until < 0 ? 'permanent' : 'until ' + F.month(e.until - 1)}</span></li>`).join('')}</ul>` : ''}
             ${(() => { const hs = IT.ui.stories.highlights(st, 2, 1); return hs.length ? `<h3 class="small-h">From the claims desk</h3><ul class="plain small stories-mini">${hs.map(h => `<li>${F.esc(h.text)}. <span class="muted">${F.esc(h.outcome)}</span></li>`).join('')}</ul><button class="btn small" data-action="go" data-screen="map">Open the map</button>` : ''; })()}

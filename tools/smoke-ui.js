@@ -289,6 +289,8 @@ const URL = 'file://' + path.join(__dirname, '..', 'index.html');
     await page.click('[data-action="go"][data-screen="pricing"]'); await closeAll();
     await page.evaluate(() => { IT.App.view.pricing = Object.assign(IT.App.view.pricing || {}, { product: 'tcar' }); IT.App.render(); });
     await expectText('.product-card', /Takaful/);
+    await page.click('[data-action="go"][data-screen="dashboard"]'); await closeAll();
+    await expectText('.takaful-card', /In the fund/);
   });
   await step('near-bankruptcy preset reaches game over', async () => {
     await page.click('[data-action="go"][data-screen="dev"]');

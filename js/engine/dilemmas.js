@@ -38,7 +38,7 @@
     for (const m of state.mods) {
       if (m.k !== k) continue;
       if (m.until >= 0 && state.t >= m.until) continue;
-      if (m.p === '*' || m.p === key || (m.p === 'motor' && MOTOR.includes(key))) v *= m.v;
+      if (m.p === '*' || m.p === key || (m.p === 'motor' && MOTOR.includes(key)) || (m.p === 'takaful' && IT.takaful && IT.takaful.isTakaful(key))) v *= m.v;
     }
     return v;
   }
@@ -63,7 +63,7 @@
   function fill(text, data) { return text.replace(/\{(\w+)\}/g, (_, k) => data[k] != null ? String(data[k]) : ''); }
 
   function makePending(state, d, rec, extra) {
-    const data = Object.assign({}, extra || {});
+    const data = Object.assign({}, extra || {}, d.id.startsWith('shariah_') && IT.takaful ? IT.takaful.cardData(state) : {});
     if (rec) data.claims = rec.reported;
     const add = d.choices.find(c => c.add);
     if (add) {
@@ -89,6 +89,9 @@
     // two months after a flood: the relief-fund request
     const floodAgo = state.events.log.some(l => l.id === 'flood' && state.t - l.t === 2);
     if (floodAgo && def('flood_relief') && R().next(state) < S.reliefChance) return makePending(state, def('flood_relief'), rec);
+    // takaful home customers hit by the flood: the Shariah committee suggests a gift from the fund
+    const hb = def('shariah_hibah');
+    if (floodAgo && hb && P().isUnlocked(state, 'thome') && R().next(state) < S.hibahChance) return makePending(state, hb, rec);
     const lastT = state.dilemmaLog.length ? state.dilemmaLog[state.dilemmaLog.length - 1].t : -99;
     if (state.t - lastT < S.minGapMonths) return null;
     if (R().next(state) >= S.monthlyChance) return null;
@@ -117,7 +120,7 @@
       if (ch.sat) state.satisfaction = Math.max(0, Math.min(100, state.satisfaction + ch.sat));
       if (ch.cp) (state.pendingAwards = state.pendingAwards || []).push({ reason: 'Decision: ' + d.title.toLowerCase(), cp: ch.cp });
       (ch.mods || []).forEach(m => state.mods.push({ k: m.k, p: m.p, v: m.v, until: m.months ? state.t + m.months : -1, src: d.id }));
-      if (ch.act) { if (ch.act.startsWith('partners:')) IT.partners.act(state, ch.act.slice(9)); else IT.oversight.act(state, ch.act); }
+      if (ch.act) { if (ch.act.startsWith('partners:')) IT.partners.act(state, ch.act.slice(9)); else if (ch.act.startsWith('takaful:')) IT.takaful.act(state, ch.act.slice(8)); else IT.oversight.act(state, ch.act); }
       if (ch.add) {
         const a = ch.add, seg = state.products[a.p].segments[a.si], m = state.t % 12;
         const n = pend.data.n, price = Math.round(seg.price * a.price);
@@ -163,7 +166,7 @@
     ensure(state);
     const names = { newBiz: 'new customers', retention: 'renewals', capacity: 'claims team capacity', sev: 'claim costs', commission: 'agent commission' };
     return state.mods.filter(m => m.until < 0 || state.t < m.until).map(m => {
-      const prod = m.p === '*' ? 'all products' : m.p === 'motor' ? 'motor' : P().get(m.p).short;
+      const prod = m.p === '*' ? 'all products' : m.p === 'motor' ? 'motor' : m.p === 'takaful' ? 'takaful' : P().get(m.p).short;
       const pct = Math.round((m.v - 1) * 100);
       return { text: (pct > 0 ? '+' : '') + pct + '% ' + names[m.k] + ' (' + prod + ')', until: m.until, src: m.label || (def(m.src) ? def(m.src).title : ''),
         good: m.k === 'sev' || m.k === 'commission' ? m.v < 1 : m.v > 1 };

@@ -1,5 +1,23 @@
 # Changelog
 
+## Iteration 26: takaful home, the Shariah committee and learning (tag `iter-26`)
+
+**Problem:** takaful had one product and no Shariah side. In real takaful the Shariah committee's rulings shape what the operator may do, and a beginner had nowhere to read what takaful words mean.
+
+**What changed:**
+- **Takaful home (houseowner / fire)**, the second takaful product. It needs Takaful car first and level 62, and costs RM 0.8m. It has its own market of 45 new customers a month. Floods hit it like Home & fire, so the fund's surplus now really depends on the monsoon.
+- **Three Shariah committee decision cards:**
+  - *Shares that are no longer allowed:* sell a non-compliant holding at a small loss to the fund, or keep it for a while and risk a newspaper story (new takaful customers −12% for a year).
+  - *A charge for late contributions?* The committee rules any charge must go to charity. Giving it away improves renewals a little; keeping it backfires.
+  - *A gift (hibah) from the fund after a flood:* about 1% of a year's contributions goes to families whose loss was not covered. It means a smaller surplus but +10% new takaful customers for a year.
+- **A takaful card on the Dashboard:** the fund now, the surplus to share, any qard, and the fee and share settings.
+- **Learning:** licence texts for both takaful products, and Glossary entries for the Shariah committee and sukuk.
+- **Saves:** still version 10 (no new saved fields); a version 10 fixture (`save-v10-level100.json`) was added so later changes are tested against it.
+
+**Bugs caught:**
+- **The Takaful car licence card had no explanation.** Every product has a short "what is this cover" text, and takaful car's was missing from iteration 25. Found while looking at the Licences screenshot; both takaful products now have one.
+- **The same Shariah card kept coming back.** In a 13-year test the "shares" card appeared 6 times. Found by counting cards in a simulated game. The shares card now waits 5 years before it can return, and the late-charge card 10 years.
+
 ## Iteration 25: the takaful fund (tag `iter-25`)
 
 **Problem:** takaful (Islamic insurance) works differently from everything else in the game. The customers' money belongs to them, in a fund the company only looks after. The game had no way to keep two pots of money apart.

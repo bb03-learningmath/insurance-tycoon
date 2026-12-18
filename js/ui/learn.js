@@ -88,6 +88,10 @@
       detail: 'Takaful\'s version of reinsurance: the fund pays a contribution to a bigger takaful operator, which pays most of any very big claim or flood.' },
     surplusSharing: { term: 'Surplus sharing', analogy: 'Money left in the pot at year end is shared out.',
       detail: 'When a takaful fund ends the year with more than it needs (after a cushion and any qard repayment), the surplus is shared: part goes back to the customers as a refund, part to the company as a performance fee. Refunds make customers loyal.' },
+    shariahCommittee: { term: 'Shariah committee', analogy: 'The referee who checks that every move follows the rules of the game.',
+      detail: 'Every takaful operator must have a committee of Shariah scholars. It approves the products, checks how the fund\'s money is invested (no interest, no gambling, no alcohol), and rules on questions such as late-payment charges. Its rulings bind the company.' },
+    sukuk: { term: 'Sukuk', analogy: 'Owning a slice of a building and sharing its rent, instead of lending money for interest.',
+      detail: 'Islamic bonds. Instead of paying interest, a sukuk gives its holders a share of the income from a real asset, such as a toll road or a building. Takaful funds hold sukuk and Shariah-approved shares.' },
     marketShare: { term: 'Market share', analogy: 'Your slice of the cake: out of every RM 100 of premium paid to Johor insurers, how much comes to you.',
       detail: 'The league table ranks you and four rival insurers by premium over the last 12 months. Rivals grow every year and sometimes cut prices to win customers, which takes a few of yours. Size is not everything: a rival with a combined ratio over 100% is buying customers at a loss.' },
     boardGoals: { term: 'Board goals', analogy: 'A school report with three targets set in January.',
@@ -121,6 +125,8 @@
     pl: 'Public liability pays when a business hurts the public: a shopper slips, a signboard falls, guests get food poisoning. Many claims arrive a year or more after the accident, and take years to settle, so today\'s profit is only a first guess (long tail).',
     prodl: 'Product liability pays when goods a manufacturer sold hurt someone or must be recalled. Muar\'s furniture makers export worldwide, so a claim can come from overseas years later. Long tail, with rare, very large claims.',
     cyber: 'Cyber pays businesses hit by hackers, ransomware and data leaks. Claims come quickly, but nobody has much claims history, so the market price is a guess: in some careers it is too cheap, in others too dear. Watch your own loss ratio and adjust. Ransomware waves bring many claims at once.',
+    tcar: 'Takaful car cover protects the same cars as Car, for customers who want a Shariah-compliant product. Their contributions go into the participants\' fund; you earn the wakalah fee and pay the agents from it. A good year leaves a surplus to share back with them.',
+    thome: 'Takaful home cover protects houses for takaful customers. Like Home & fire, a flood can bring many claims at once, so retakaful matters: without it, a bad monsoon can empty the fund and you must lend it a qard.',
     pi: 'Professional indemnity pays when a doctor, engineer, accountant or lawyer makes a costly mistake. Claims are few but large, and are often made years after the work, so it has the longest tail in the game.',
     wc: 'Workmen\'s compensation pays workers injured on the job. It is regulated and long-tailed: injuries can take years to settle, so you hold reserves for a long time.'
   };

@@ -849,7 +849,7 @@
         causes: ['Medical negligence', 'Design error', 'Accounting mistake', 'Wrong legal advice'],
         itemCauses: [['Medical negligence'], ['Design error'], ['Design error'], ['Accounting mistake'], ['Wrong legal advice']]
       },
-      /* ---------- Takaful (iteration 25-26) ----------
+      /* ---------- Takaful (car: iteration 25, home: iteration 26) ----------
          Islamic insurance, simplified. The customers' contributions go into a fund that belongs to
          them (the participants' risk fund); the company runs it for a fee (wakalah, see `takaful` below)
          and pays the agents' commission out of that fee. Claims are paid from the fund, not by the company.
@@ -870,6 +870,21 @@
         ],
         items: ['Compact hatchback', 'Sedan', 'MPV', 'SUV', 'Pickup'],
         causes: ['Collision', 'Collision', 'Collision', 'Windscreen', 'Theft', 'Fire']
+      },
+      {
+        key: 'thome', family: 'takaful', takaful: true, minYear: 10, needsProduct: ['tcar'], name: 'Takaful home (houseowner / fire)', short: 'Takaful home', level: 62, licenceFee: 800000, minCapital: 18000000,
+        unit: 'home', freq: 0.015,
+        sev: { mean: 6000, cv: 1.0, largeProb: 0.08, largeMin: 150000, alpha: 1.8, cap: 2500000 },
+        marketLossRatio: 0.56, marketInflation: 0.03, claimInflation: 0.04,
+        settleMonths: 3, reportLagMonths: 0, elasticity: 1.8, retention: 0.89, newPerMonth: 45,
+        commission: 0.15, fraudRate: 0.02,
+        seasonality: { monsoon: 1.4, raya: 1.0, cny: 1.15, school: 1.0 },
+        segments: [
+          { name: 'Landed houses', risk: 1.2, share: 0.5 },
+          { name: 'Condominiums', risk: 0.7, share: 0.5 }
+        ],
+        items: ['Terrace house', 'Semi-D', 'Condominium', 'Shophouse'],
+        causes: ['Fire', 'Burst pipe', 'Burglary', 'Storm damage', 'Electrical fire']
       }
     ],
 
@@ -1012,7 +1027,7 @@
        cost: fixed RM + share of last month's premium (so it scales with company size).
        mods: temporary multipliers. k = newBiz | retention | capacity | sev (claim size) | commission.
        p = product key, '*' = all products, 'motor' = car, motorcycle, third-party car. months 0 = permanent. */
-    dilemmaSettings: { monthlyChance: 0.42, reliefChance: 0.6, minGapMonths: 2, firstMonth: 4, cooldownMonths: 18 },
+    dilemmaSettings: { monthlyChance: 0.42, reliefChance: 0.6, hibahChance: 0.5, minGapMonths: 2, firstMonth: 4, cooldownMonths: 18 },
     dilemmas: [
       { id: 'flood_backlog', trigger: 'flood', title: 'Flood claims are piling up',
         text: 'This month {claims} claims arrived across all your products, far more than your claims team can handle in a normal month. Customers are phoning to ask when they will be paid.',
@@ -1075,6 +1090,24 @@
         def: 0, choices: [
           { label: 'Agree', hint: 'Commission on the partner\'s sales rises by 3 points. The customers keep coming.', act: 'partners:raise', result: 'The partner is happy and keeps selling your policies.' },
           { label: 'Refuse', hint: 'About an even chance they leave and stop selling your policies.', chance: 0.5, act: 'partners:leave', result: 'The partner ends the agreement and moves to a competitor.', failResult: 'The partner grumbles but stays on the old terms.' } ] },
+      /* Shariah committee cards (iteration 26): a takaful operator must follow its Shariah committee's rulings */
+      { id: 'shariah_shares', needs: ['tcar'], cooldownMonths: 60, title: 'The Shariah committee: shares that are no longer allowed',
+        text: 'A company whose shares the takaful fund holds has opened a gambling business. Your Shariah committee rules that its shares are no longer Shariah-compliant. The fund holds about {held} of them.',
+        def: 0, choices: [
+          { label: 'Sell them now', hint: 'The fund sells at today\'s low price and loses about {loss}. Nothing else changes.', act: 'takaful:sell', result: 'The fund sells the shares. The committee records that the fund is clean again.' },
+          { label: 'Keep them, give the dividends to charity', hint: 'Allowed for a short while ("purifying" the income), but if a newspaper hears of it, takaful customers turn away.', chance: 0.5,
+            mods: [{ k: 'newBiz', p: 'takaful', v: 0.88, months: 12 }], result: 'A newspaper runs the story: "Takaful fund holds casino shares." New takaful customers fall for a year.', failResult: 'The dividends go to charity and the shares are sold quietly a few months later.' } ] },
+      { id: 'shariah_late', needs: ['tcar'], cooldownMonths: 120, title: 'A charge for late contributions?',
+        text: 'Some takaful customers pay their contributions late. Your finance team wants a late-payment charge, like a conventional insurer\'s. The Shariah committee says any such charge cannot be the company\'s income.',
+        def: 0, choices: [
+          { label: 'Charge it, give it to charity', hint: 'No income for you, but customers pay on time: takaful renewals a little better for a year.', mods: [{ k: 'retention', p: 'takaful', v: 1.01, months: 12 }], result: 'The charge goes to a flood relief charity. Late payments fall.' },
+          { label: 'Charge it and keep it', hint: 'Against the committee\'s ruling.', mods: [{ k: 'newBiz', p: 'takaful', v: 0.9, months: 12 }], result: 'The committee objects in its yearly report and the papers notice. You give the money away after all, and new takaful customers fall for a year.' },
+          { label: 'No charge', hint: 'Nothing changes.', result: 'Late payers are reminded by letter.' } ] },
+      { id: 'shariah_hibah', trigger: 'flood', needs: ['thome'], title: 'A gift from the fund after the floods?',
+        text: 'Some takaful home participants lost things their cover does not include. The Shariah committee suggests a hibah (a gift) from the participants\' fund: about {gift}.',
+        def: 1, choices: [
+          { label: 'Give the hibah', hint: 'The fund pays {gift}: a smaller surplus this year. Takaful customers and the papers notice.', act: 'takaful:hibah', sat: 1, mods: [{ k: 'newBiz', p: 'takaful', v: 1.1, months: 12 }], result: 'The gift reaches 300 families. Takaful sign-ups rise.' },
+          { label: 'Keep the fund for claims', hint: 'Nothing changes; the surplus stays bigger.', result: 'The committee accepts that the fund must first pay its claims.' } ] },
       { id: 'buy_book', trigger: 'book', title: 'Buy another insurer\'s customers?',
         text: '{seller} is short of capital and wants to sell its {prod} customers: about {n} policies, paying about {prem} a year. The price is {cost}. They come at their old prices, a little below the market, and renew with you as their month comes round.',
         def: 1, choices: [

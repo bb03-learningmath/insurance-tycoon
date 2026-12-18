@@ -158,6 +158,18 @@
     t.year = blankYear();
   }
 
+  // ---- Shariah committee decision cards ----
+  // shares: about 30% of the fund is in shares, and a forced sale loses 2% of the fund; a hibah is 1% of a year's contributions
+  function cardData(state) {
+    const t = ensure(state), rm = IT.reports.rm;
+    return { held: rm(t.fund * 0.3), loss: rm(t.fund * 0.02), gift: rm(contrib12(state) * 0.01) };
+  }
+  function act(state, what) {
+    const t = ensure(state);
+    if (what === 'sell') t.fund = Math.round(t.fund - Math.max(0, t.fund * 0.02));
+    if (what === 'hibah') t.fund = Math.round(t.fund - contrib12(state) * 0.01);
+  }
+
   // Bug checks: the fund's numbers are real, it holds at least what it owes after each month
   function check(state, flag) {
     const t = state.takaful; if (!t) return;
@@ -168,5 +180,5 @@
   }
 
   IT.takaful = { keys, isTakaful, ensure, active, option, canChange, setFee, setShare, setRetakaful, recover, claimsOwed, contrib12,
-    loyalty, capitalCharge, step, check };
+    loyalty, capitalCharge, step, check, cardData, act };
 })(globalThis.IT = globalThis.IT || {});

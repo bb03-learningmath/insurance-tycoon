@@ -110,6 +110,13 @@ Choices made where the handover left room. Each one is easy to change.
 - **Career length 40 years**, with rank thresholds scaled up (Legendary CEO 5,600 points, Respected 4,400, Steady hand 3,100).
 - **Board goals** that turn levels into targets are left for iteration 24, as the handover says.
 
+## Takaful home and the Shariah committee (iteration 26)
+- **Takaful home needs Takaful car first** (and level 62), so the player meets the fund with one simple product before a flood-exposed one.
+- **Takaful home's market loss ratio is 56%** (Home & fire: 57%, with a fee taken out first), so a fund with standard retakaful still shares a surplus in most years after floods. Over 20 years the fund shared a surplus in 87% of years and lent a qard in 15%.
+- **The Shariah cards cost reputation, not fines.** A real committee cannot fine the company; the risk is customers and the regulator hearing of it. The cards change new takaful customers and renewals, never the conventional products.
+- **The hibah card comes after a flood (an even chance), only with Takaful home,** and its default answer is "keep the fund for claims", so an auto-playing company never gives away the fund's money.
+- **Cooldowns: 5 years for the shares card, 10 for the late-charge card,** so each is a rare event, not a routine.
+
 ## The takaful fund (iteration 25)
 - **A simplified wakalah model**, the most common one in Malaysia. Real operators mix wakalah with other contracts (mudharabah for investment profit, for example), and scholars differ on details such as whether the operator may take any of a surplus. The game says it is simplified wherever takaful appears.
 - **The fund's money is not the company's.** Its cash, claims and reserves are kept out of the company's cash, reserves, combined ratio, solvency and audit. The company's income from takaful is the wakalah fee (counted as premium) plus its share of a surplus. A qard lent is a cost when it is lent and income when it is repaid. That is stricter than real accounts, which can hold a qard as an asset, but it makes the risk visible to a beginner.
@@ -119,7 +126,7 @@ Choices made where the handover left room. Each one is easy to change.
 - **A refund brings customers:** new takaful customers go up by twice the refund rate (at most 15%), renewals by half of it (at most 4%), for 12 months.
 - **The licence needs both the year (2037, year 11 of play) and level 50.** Level 50 comes at about year 9, so for a sensible player the year is usually what decides.
 - **Takaful car is a separate market** of 40 new customers a month (car: 95). Takaful customers want a Shariah-compliant product, so it does not take customers from Car.
-- **Takaful car came in iteration 25, not 26,** so the fund had real business to test with. Iteration 26 adds takaful home cover.
+- **Takaful car came in iteration 25, not 26,** so the fund had real business to test with. Iteration 26 added takaful home cover.
 
 ## Owner's answers after Batch D (December 2026)
 1. **"Increase the stochasticity" means more randomness in the game itself**, not only the range shown on the Pricing desk. The range stays; more randomness in results is to be planned for the next batch.
