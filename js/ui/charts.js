@@ -17,6 +17,7 @@
     const W = o.width || 560, H = o.height || 220, padL = 70, padR = 14, padT = 14, padB = 28;
     const labels = o.labels || [], n = labels.length;
     if (!n) return '<div class="chart-empty">No data yet. Play a few months first.</div>';
+    if (n < 2) return '<div class="chart-empty">One month so far. Play another month to see the trend.</div>';
     const all = [];
     o.series.forEach(s => s.values.forEach(v => { if (isFinite(v)) all.push(v); }));
     if (o.refLine) all.push(o.refLine.value);

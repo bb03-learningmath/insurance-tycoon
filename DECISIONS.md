@@ -28,6 +28,11 @@ Choices made where the handover left room. Each one is easy to change.
 - Market prices are worked out from expected claims ÷ a market loss ratio, so changing claim frequency or size keeps prices sensible.
 - First tuning: the sensible bot's yearly combined ratio is about 92%, with roughly 0–1% busts in 20 years. A reckless bot pricing 28% under market goes bust within about 3 years.
 
+## Onboarding (iteration 6)
+- **No shocks in the first 4 months** (`eventGraceMonths`). The game starts in January, mid-monsoon, and a flood in week 2 taught nothing except "this game is unfair". This is a design choice, not a real-world number.
+- **The starting car book is priced 8% above market** (`start.priceVsMarket`, ASSUMED: "the previous owner priced cautiously"). At market price, a small company's high fixed costs meant a hands-off first year lost about 5%. Now the median hands-off first year is about break-even, and the first quarter (monsoon plus Chinese New Year) is still often a small loss, which the first report explains.
+- First-steps progress is kept in the save's existing `tipsSeen` list, so the save format doesn't change.
+
 ## Process
 - **Tags on GitHub.** This environment's GitHub connection refuses tag pushes, so each tag also gets a branch with the same content: `claude/tag-v1`, `claude/tag-iter-01`, and so on. The real git tags exist in the local repository and in the zip.
 - **Screenshots** are JPEG (quality 72). The tool takes all 6 presets × 11 screens × 2 sizes, but only start, level 8 and level 12 are committed.

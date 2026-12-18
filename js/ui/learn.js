@@ -53,8 +53,14 @@
 
   // Just-in-time tips: shown once, when the concept first matters
   const TIPS = {
-    welcome: { title: 'Welcome to Johor Bahru', text: 'You run a small general insurer selling private car cover. Each turn is one month. Set prices on the Pricing desk, then press "Next month". Survive, stay profitable and you will unlock new products.' },
-    premium: { title: 'Pricing tip', text: GLOSSARY.premium.analogy + ' Price above the market and fewer people buy; price below and you may not cover your claims. Watch the "expected loss ratio" column.' },
+    welcome: { title: 'Welcome to Johor Bahru', text: 'You run a small general insurer selling private car cover. Each turn is one month. The "First steps" list on the Dashboard walks you through your first quarter: about 10 minutes.' },
+    premium: { title: 'Pricing tip', text: GLOSSARY.premium.analogy + ' Price above the market and fewer people buy; price below and you may not cover your claims. Keep each group\'s loss-ratio bar inside the shaded 60-70% band.' },
+    'screen:claims': { title: 'The Claims desk', text: 'Every claim your customers make lands here. Think of it as the queue at a service counter: if too many arrive at once, people wait, and waiting customers get unhappy and leave.' },
+    'screen:policies': { title: 'The Policy register', text: 'Your list of customers. Each policy lasts a year and renews in the same month, so a price change reaches customers gradually as their renewal month comes round.' },
+    'screen:reports': { title: 'The Management report', text: 'What a board of directors would read. Start with the combined ratio chart: below the 100% line the insurance itself makes money.' },
+    'screen:licences': { title: 'Licences', text: 'Like a driving licence for each product: you need the right level, the fee, and enough capital left over. The regulator wants proof you can pay claims in a bad year.' },
+    'screen:reinsurance': { title: 'Reinsurance', text: GLOSSARY.reinsurance.analogy + ' It costs money every month, so it lowers profit in good years and saves you in bad ones.' },
+    firstSteps: { title: 'First steps done', text: 'You know the basic loop now: set prices, play months, read the quarterly report, adjust. From here, grow carefully and level up to unlock new products.' },
     claims: { title: 'Your first claims', text: 'Claims arrive at random. ' + GLOSSARY.frequency.term + ' is how many; ' + GLOSSARY.severity.term + ' is how big. Most are small, a few are very large.' },
     reserves: { title: 'What are reserves?', text: GLOSSARY.reserves.analogy + ' ' + GLOSSARY.reserves.detail },
     lossRatio: { title: 'Your first quarter report', text: 'The combined ratio is the key number: under 100% means the insurance made money. It is the loss ratio (claims) plus the expense ratio (costs).' },

@@ -86,6 +86,8 @@
           ${tile('Customers', F.num(q.policies), '', F.signed(q.policies - q.policiesStart) + ' this quarter')}
           ${tile('Solvency', `<span class="light ${sol}"></span>${F.pct(q.solvency)}`, '', prev ? 'was ' + F.pct(prev.solvency) : '')}
         </div>
+        ${!prev ? `<div class="callout learn"><b>Reading your first report.</b> The combined ratio is the one number to watch: below 100% the insurance itself made money.
+          ${q.cr >= 1 ? 'Yours is above 100% this time. ' : ''}January to March is monsoon and Chinese New Year season, when car claims run about 20% above average. With only a few thousand customers, one big claim can move the ratio by 10 points, so judge prices over several quarters, not one.</div>` : ''}
         ${ratioRows(q, prev)}
         ${pnl(q, prev, ['This quarter', 'Last quarter'])}
         ${awardsList(q.awards, 'Company Points this quarter')}

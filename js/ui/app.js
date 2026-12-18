@@ -95,7 +95,27 @@
       if (last && last.reported > 0) this.tip('claims');
       if (st.finance.reserves > 0 && st.t >= 2) this.tip('reserves');
       if (IT.reinsurance.isAvailable(st)) this.tip('reinsurance');
+      const lvl = IT.reserves.solvencyLevel(IT.reserves.solvencyRatio(st));
+      if (lvl === 'amber' || lvl === 'red' || lvl === 'breach') this.tip('solvency');
+      this.checkFirstSteps();
       this.flush();
+    },
+
+    // First-steps checklist (shown on the Dashboard during the first two years)
+    firstSteps(st) {
+      const seen = st.tipsSeen || {};
+      return [
+        { done: !!seen['visit:pricing'], text: 'Open the <b>Pricing desk</b> and look at your car prices', go: 'pricing' },
+        { done: st.t >= 1, text: 'Press <b>Next month</b> to play your first month' },
+        { done: !!seen['visit:claims'], text: 'Open the <b>Claims desk</b> to see your first claims', go: 'claims' },
+        { done: (st.priceLog || []).length > 0, text: 'Change a price: try <b>+5%</b> on a group with a red loss-ratio bar', go: 'pricing' },
+        { done: st.history.quarters.length > 0, text: 'Play to the end of March and read your <b>first quarterly report</b>' },
+        { done: !!seen['visit:learn'], text: 'Look up a word in the <b>Glossary</b>', go: 'learn' }
+      ];
+    },
+    checkFirstSteps() {
+      const st = this.state; if (!st || st.tipsSeen['firstSteps:done']) return;
+      if (this.firstSteps(st).every(x => x.done)) { st.tipsSeen['firstSteps:done'] = true; this.tip('firstSteps'); }
     },
 
     flush() {
@@ -172,6 +192,9 @@
     // ---------------- modals, toasts, tips ----------------
     modal(html, kind) {
       this.modalOpen = true;
+      // put an open tip back in the queue; it reappears when the pop-up closes
+      const tc = document.querySelector('#toast-root .tipcard');
+      if (tc) { this.tipQueue.unshift(tc.dataset.key); tc.remove(); }
       const root = document.getElementById('modal-root');
       root.innerHTML = `<div class="modal-back"><div class="modal ${kind || ''}" role="dialog" aria-modal="true">${html}</div></div>`;
       const btn = root.querySelector('.modal [data-action]'); if (btn) btn.focus({ preventScroll: true }); const m = root.querySelector('.modal'); if (m) m.scrollTop = 0;
@@ -181,6 +204,7 @@
       this.modalOpen = false;
       this.render();
       this.flush();
+      this.showTip();
     },
     toast(text, kind) {
       const root = document.getElementById('toast-root');
@@ -200,11 +224,12 @@
     },
     showTip() {
       const root = document.getElementById('toast-root');
-      if (root.querySelector('.tipcard') || !this.tipQueue.length) return;
-      const t = IT.learn.TIPS[this.tipQueue.shift()];
-      const el = document.createElement('div');
+      // wait while a pop-up is open, so a tip never covers its buttons
+      if (this.modalOpen || root.querySelector('.tipcard') || !this.tipQueue.length) return;
+      const key = this.tipQueue.shift(), t = IT.learn.TIPS[key];
+      const el = document.createElement('div'); el.dataset.key = key;
       el.className = 'tipcard'; el.setAttribute('role', 'status');
-      el.innerHTML = `<div class="tip-title">${F.esc(t.title)}</div><p>${F.esc(t.text)}</p><div class="btn-row"><button class="btn small" data-action="dismiss-tip">Got it</button>${this.tipQueue.length ? `<span class="muted small">${this.tipQueue.length} more tip${this.tipQueue.length > 1 ? 's' : ''}</span>` : ''}</div>`;
+      el.innerHTML = `<div class="tip-title">${F.esc(t.title)}</div><p>${F.esc(t.text)}</p><div class="btn-row"><button class="btn small" data-action="dismiss-tip">Got it</button><button class="btn small ghost" data-action="tips-off">Turn tips off</button>${this.tipQueue.length ? `<span class="muted small">${this.tipQueue.length} more tip${this.tipQueue.length > 1 ? 's' : ''}</span>` : ''}</div>`;
       root.appendChild(el);
     },
 
@@ -257,8 +282,14 @@
       const slots = IT.save.listSlots();
       this.modal(`<h2>Insurance Tycoon: Johor</h2>
         <p>Run a small general insurer in Johor Bahru. Price your policies, survive the claims, keep enough reserves and grow into new products.</p>
+        <ol class="how-to">
+          <li><b>Set prices.</b> Like a stall at the pasar malam: too dear and people walk past, too cheap and you lose money on each sale.</li>
+          <li><b>Play a month.</b> Customers join and leave, and some have accidents and claim.</li>
+          <li><b>Read the quarterly report</b> every 3 months and adjust. Stay profitable and solvent to level up.</li>
+        </ol>
         <p class="muted small">A learning game. All companies, numbers and the regulator are made up.</p>
         <label class="field">Company name <input id="start-name" value="${F.esc(IT.CONFIG.start.companyName)}" maxlength="60"></label>
+        <label class="check"><input type="checkbox" id="start-tips" ${this.prefs.tips ? 'checked' : ''}> Show tips as I play (recommended for a first game)</label>
         ${this.prefs.dev ? '<label class="field">Seed (optional, developer) <input id="start-seed" placeholder="random"></label>' : ''}
         <div class="btn-row">
           <button class="btn primary" data-action="start-new">Start new company</button>
@@ -272,12 +303,20 @@
   IT.ui.actions = {
     play(app, el) { app.play(el.dataset.kind); },
     print() { window.print(); },
-    go(app, el) { app.screen = el.dataset.screen; app.render(); const s = document.getElementById('screen'); if (s) s.focus(); if (app.screen === 'pricing') app.tip('premium'); },
+    go(app, el) {
+      app.screen = el.dataset.screen;
+      if (app.state) { app.state.tipsSeen['visit:' + app.screen] = true; app.checkFirstSteps(); }
+      app.render(); const s = document.getElementById('screen'); if (s) s.focus();
+      if (app.screen === 'pricing') app.tip('premium'); else app.tip('screen:' + app.screen);
+    },
     close(app) { app.closeModal(); },
     'dismiss-tip'(app, el) { el.closest('.tipcard').remove(); app.showTip(); },
+    'tips-off'(app, el) { el.closest('.tipcard').remove(); app.tipQueue = []; app.prefs.tips = false; IT.save.setPref('tips', false); app.render(); app.toast('Tips off. Turn them back on at the bottom of the menu.'); },
+    'hide-first-steps'(app) { app.state.tipsSeen['firstSteps:hidden'] = true; app.render(); },
     'start-new'(app) {
       const name = (document.getElementById('start-name') || {}).value;
-      const seedEl = document.getElementById('start-seed');
+      const seedEl = document.getElementById('start-seed'), tipsEl = document.getElementById('start-tips');
+      if (tipsEl) { app.prefs.tips = tipsEl.checked; IT.save.setPref('tips', tipsEl.checked); }
       document.getElementById('modal-root').innerHTML = ''; app.modalOpen = false;
       app.newGame(name, seedEl ? seedEl.value : undefined);
     },

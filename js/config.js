@@ -21,7 +21,8 @@
       year: 2027,                 // calendar year shown for month 1 (fictional timeline)
       cash: 6000000,              // ASSUMED starting cash, RM
       companyName: 'Tebrau General Insurance Berhad', // fictional company
-      carPolicies: 3000           // ASSUMED starting private car book
+      carPolicies: 3000,          // ASSUMED starting private car book
+      priceVsMarket: 1.08         // ASSUMED: the previous owner priced 8% above market, so a hands-off first year is roughly break-even
     },
 
     /* ---------- Expenses (all RM, ASSUMED) ---------- */
@@ -326,6 +327,10 @@
        prob = ASSUMED chance per month (inSeasonProb used during the listed months)
        effects: per product key, multiply claim frequency (freq) and size (sev) while active
     */
+    // DESIGN CHOICE (not a real-world number): no shocks in the first 4 months, so a new player
+    // learns the basics before the first flood. The game starts in January, mid-monsoon.
+    eventGraceMonths: 4,
+
     events: [
       {
         id: 'flood', name: 'Monsoon flood', months: [10, 11, 0], inSeasonProb: 0.2, prob: 0.008, duration: 1, cooldownMonths: 6,

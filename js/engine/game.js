@@ -30,7 +30,7 @@
         segments: p.segments.map(() => ({ price: 0, counts: new Array(12).fill(0), prices: new Array(12).fill(0),
           joined: 0, left: 0, renewed: 0, due: 0, joinedTotal: 0, leftTotal: 0, hist: { prem: [], claims: [] } }))
       };
-      state.products[p.key].segments.forEach((seg, si) => { seg.price = P().marketPrice(state, p.key, si); seg.prices.fill(seg.price); });
+      state.products[p.key].segments.forEach((seg, si) => { seg.price = Math.round(P().marketPrice(state, p.key, si) * (p.key === 'car' ? (C().start.priceVsMarket || 1) : 1)); seg.prices.fill(seg.price); });
     });
     // Starting book: private car customers spread across the 12 renewal months
     const car = state.products.car; car.active = true; car.unlockedAt = 0;

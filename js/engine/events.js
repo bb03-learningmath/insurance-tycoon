@@ -37,6 +37,7 @@
   // Roll for at most one new shock this month
   function roll(state) {
     const month = state.t % 12, started = [];
+    if (state.t < (C().eventGraceMonths || 0)) return started;
     for (const e of C().events) {
       if (!isRelevant(state, e)) continue;
       if (state.events.active.some(a => a.id === e.id)) continue;

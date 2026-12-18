@@ -1,5 +1,43 @@
 # Changelog
 
+## Iteration 6: onboarding and learning (tag `iter-06`)
+
+**Problems found** (I played the first quarter as a beginner, screenshot by screenshot):
+1. After the welcome tip, nothing told a new player what to do next, or in which order.
+2. **Contradiction:** the dashboard said "Healthy" in green while the light next to it said "paying out more than you take in" (combined ratio 100-105% fell between the two rules).
+3. It judged the company after 1 month, when one big claim swings everything.
+4. Harsh start: the game begins in January, mid-monsoon, so a flood could hit in month 1. A hands-off first year lost money even with no flood, so the first report a beginner saw was usually red, with no explanation.
+5. Tips could cover a pop-up's Continue button. Only the Pricing desk had a first-visit explanation. The pricing tip still talked about a column that iteration 4 removed. There was no quick way to turn tips off.
+
+**What changed:**
+- **First steps checklist** on the Dashboard: 6 steps that tick themselves off, with a progress bar and a "Go" button on the next step. The steps: open the Pricing desk, play a month, open the Claims desk, change a price, read the first quarterly report, look up a word in the Glossary. It hides when done, after 2 years, or with "Hide".
+- **Start screen:** "how it works in 3 steps" with a pasar malam analogy, and a "Show tips" checkbox.
+- **Dashboard advice:**
+  - "Too early to judge" for the first 2 months.
+  - A new "Roughly breaking even" message for a combined ratio of 97-105%.
+  - "Healthy" only when it really is.
+- **First quarterly report** gets a green "Reading your first report" box. It explains the combined ratio and why January-March runs high (monsoon, Chinese New Year, and a small book swinging on one big claim).
+- **First-visit tips** for the Claims desk, Policy register, Management report, Licences and Reinsurance, each with an everyday analogy. There's a "First steps done" tip at the end.
+- **Tips never cover pop-ups:** a tip waits while a pop-up is open and comes back afterwards. Every tip has a "Turn tips off" button.
+- The chart with only one month of data now says "Play another month to see the trend", not a lone dot.
+- **Balance:** no shocks in the first 4 months. The starting car book is priced 8% above market (ASSUMED, flagged in config).
+
+**Bugs caught:**
+- The "solvency warning" tip existed but nothing ever triggered it. It now shows the first time solvency drops to amber or worse.
+- The pricing tip pointed to a column that no longer exists.
+- Tips covering pop-up buttons.
+
+**Scores (clarity / professional / easy / fun):**
+- Start screen: 6 / 6 / 7 / 5 -> 8 / 7 / 9 / 7.
+- First 10 minutes overall: 5 / 7 / 5 / 6 -> 8 / 8 / 9 / 7.
+- Dashboard: 8 / 8 / 8 / 7 -> 9 / 8 / 9 / 7.
+
+**Effect on balance:** sensible-bot median yearly combined ratio 92.2% -> 91.1%, 0 busts in 200 games. Hands-off first year: median combined ratio about 102% (it was about 106%).
+
+**Known issues left:** none for onboarding. Iteration 9 (balance) should re-check that the first year isn't now too gentle for experienced players.
+
+**Checks:** simulator 200 games: 0 busts, 0 bug flags. Saves load (the old fixture too). Replay exact. UI smoke test passes. No JavaScript errors on any screen.
+
 ## Iteration 5: charts and reports (tag `iter-05`)
 
 **Problems found:**

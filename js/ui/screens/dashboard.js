@@ -51,7 +51,22 @@
     const avail = P.list().find(p => !P.isUnlocked(st, p.key) && IT.progression.canUnlock(st, p.key).ok);
     if (avail) return { level: 'info', title: 'Licence available: ' + F.esc(avail.name), text: 'You meet the level and capital rules. Fee ' + F.rm(avail.licenceFee) + '.', btn: ['licences', 'Open Licences'] };
     if (!st.history.months.length) return { level: 'info', title: 'Your first month', text: 'You start with 3,000 private car customers and ' + F.rm(st.cash) + '. Check your prices, then press <b>Next month</b>.', btn: ['pricing', 'Open Pricing desk'] };
+    if (m.length < 3) return { level: 'info', title: 'Too early to judge', text: 'After ' + m.length + ' month' + (m.length > 1 ? 's' : '') + ' the numbers swing a lot: one big claim can move them by 10 points. Judge your prices on the first quarterly report at the end of March.', btn: ['claims', 'See your claims'] };
+    if (cr > 0.97) return { level: 'info', title: 'Roughly breaking even', text: 'Combined ratio ' + F.pct(cr) + ' over the last 3 months: claims and costs use up almost all the premium. A small price rise on the worst groups would put you in profit.' + fix, btn: ['pricing', 'Review prices'] };
     return { level: 'good', title: 'Healthy', text: 'Combined ratio ' + F.pct(cr) + ' over the last 3 months, solvency ' + F.pct(sol) + '. Keep claims paid on time and grow steadily.' };
+  }
+
+  function firstSteps(app) {
+    const st = app.state;
+    if (st.t >= 24 || st.tipsSeen['firstSteps:hidden'] || st.tipsSeen['firstSteps:done']) return '';
+    const steps = app.firstSteps(st), done = steps.filter(x => x.done).length;
+    const next = steps.findIndex(x => !x.done);
+    return `<section class="card first-steps" aria-label="First steps">
+      <div class="fs-head"><h2>First steps <span class="muted small">${done} of ${steps.length} done</span></h2>
+        <button class="btn small ghost" data-action="hide-first-steps">Hide</button></div>
+      <div class="fs-bar"><span style="width:${done / steps.length * 100}%"></span></div>
+      <ol class="fs-list">${steps.map((x, i) => `<li class="${x.done ? 'done' : ''} ${i === next ? 'next' : ''}"><span>${x.text}</span>${i === next && x.go ? ` <button class="btn small" data-action="go" data-screen="${x.go}">Go</button>` : ''}</li>`).join('')}</ol>
+    </section>`;
   }
 
   function delta(now, prev, invert) {
@@ -134,6 +149,7 @@
           </ul>` : '<p>All products licensed. Keep the company healthy.</p>';
 
       return `<section class="status-banner ${a.level}" role="status"><div><b>${a.title}</b><p>${a.text}</p></div>${a.btn ? `<button class="btn ${a.level === 'danger' ? 'primary' : ''}" data-action="go" data-screen="${a.btn[0]}">${a.btn[1]}</button>` : ''}</section>
+        ${firstSteps(app)}
         <section class="hero-grid" aria-label="The five numbers that matter most">${heroes}</section>
         <section class="card light-strip-card" aria-label="Warning lights"><ul class="light-strip">${strip}</ul></section>
         <div class="grid-2 wide-left">
