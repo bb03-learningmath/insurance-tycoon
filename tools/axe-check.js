@@ -1,0 +1,51 @@
+/* Accessibility check: runs axe-core on every screen and the main pop-ups.
+     node tools/axe-check.js        (exit code 1 if axe reports any problem)
+   axe-core is not part of the game or this repository. Install it outside the
+   repository and point to it, for example:
+     mkdir -p ~/axe && (cd ~/axe && npm install axe-core)
+     AXE_PATH=~/axe/node_modules/axe-core/axe.min.js node tools/axe-check.js */
+'use strict';
+const fs = require('fs');
+const path = require('path');
+const { chromium } = require('playwright');
+const URL = 'file://' + path.join(__dirname, '..', 'index.html');
+
+let axePath = process.env.AXE_PATH;
+if (!axePath) { try { axePath = require.resolve('axe-core/axe.min.js'); } catch (e) { /* not found */ } }
+if (!axePath || !fs.existsSync(axePath)) {
+  console.error('axe-core not found. Install it outside the repository and set AXE_PATH (see the top of this file).');
+  process.exit(2);
+}
+const AXE = fs.readFileSync(axePath, 'utf8');
+
+(async () => {
+  const b = await chromium.launch();
+  const page = await b.newPage({ viewport: { width: 1440, height: 900 } });
+  const errors = [];
+  page.on('pageerror', e => errors.push(e.message));
+  const all = {};
+  const run = async (label) => {
+    await page.addScriptTag({ content: AXE }).catch(() => {});
+    const r = await page.evaluate(async () => (await axe.run(document, { resultTypes: ['violations'] })).violations.map(v => ({
+      id: v.id, impact: v.impact, n: v.nodes.length, help: v.help,
+      ex: v.nodes.slice(0, 3).map(n => n.target.join(' ') + ' :: ' + (n.failureSummary || '').split('\n').slice(1, 2).join(' ')) })));
+    r.forEach(v => { all[v.id] = all[v.id] || { impact: v.impact, help: v.help, where: {}, ex: v.ex }; all[v.id].where[label] = v.n; });
+  };
+  await page.goto(URL + '#preset=level12&screen=dashboard');
+  await page.evaluate(() => { IT.App.prefs.tips = false; document.querySelectorAll('.tipcard').forEach(e => e.remove()); });
+  for (const s of ['dashboard', 'pricing', 'claims', 'map', 'policies', 'reports', 'licences', 'reinsurance', 'inbox', 'learn', 'saves', 'dev']) {
+    await page.click(`nav [data-screen="${s}"]`); await page.waitForTimeout(150); await run(s);
+  }
+  const modal = async (label, fn) => { await page.evaluate(fn); await page.waitForTimeout(400); await run(label); await page.evaluate(() => IT.App.closeModal()); };
+  await modal('modal:career', () => { IT.App.queue.push({ type: 'career', c: IT.reports.career(IT.App.state) }); IT.App.flush(); });
+  await modal('modal:flood', () => { const s = IT.App.state; IT.events.start(s, 'flood'); IT.App.queue.push({ type: 'event', ev: s.events.active.slice(-1)[0], def: IT.events.def('flood') }); IT.App.flush(); });
+  await modal('modal:dilemma', () => { const s = IT.App.state; s.dilemma = null; IT.dilemmas.roll(s, { events: [{ id: 'flood' }] }, null); IT.App.queue.push({ type: 'dilemma' }); IT.App.flush(); });
+  await modal('modal:quarter', () => { const s = IT.App.state; IT.App.queue.push({ type: 'quarter', q: s.history.quarters.at(-1) }); IT.App.flush(); });
+  await modal('modal:year', () => { const s = IT.App.state; IT.App.queue.push({ type: 'year', y: s.history.years.at(-1), q: s.history.quarters.at(-1) }); IT.App.flush(); });
+  await b.close();
+  for (const [k, v] of Object.entries(all)) console.log(`[${v.impact}] ${k}: ${v.help}\n   on ${JSON.stringify(v.where)}\n   e.g. ${v.ex.join('\n        ')}`);
+  errors.forEach(e => console.log('JS error: ' + e));
+  const bad = Object.keys(all).length + errors.length;
+  console.log(bad ? `${Object.keys(all).length} kinds of problem, ${errors.length} JS errors` : 'axe: no problems found');
+  process.exit(bad ? 1 : 0);
+})();

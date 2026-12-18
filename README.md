@@ -127,6 +127,7 @@ node tools/test-saves.js                         # every preset and an old save 
 node tools/test-replay.js                        # replaying a quarter gives exactly the same result
 node tools/smoke-ui.js                           # clicks through the real game in a hidden browser, keyboard included
 node tools/screenshot.js my-folder               # pictures of every screen, plus any JavaScript errors
+node tools/axe-check.js                          # accessibility check (needs axe-core: see the top of the file)
 ```
 
 The simulator uses the same autopilot as Fast-forward. With the current settings, this sensible bot survives 20 years in nearly every game (0–2% go bust, depending on the seeds) and reaches level 12 after about 15 years. A bot that never changes its prices, or prices far below the market, goes bust in every game.
@@ -141,7 +142,7 @@ The simulator uses the same autopilot as Fast-forward. With the current settings
 | `js/ui/` | Screens, pop-ups, charts, map, glossary, tips, sounds |
 | `css/styles.css` | The look |
 | `presets/` | Generated time-machine saves |
-| `tools/` | Simulator, preset builder, tests, screenshots |
+| `tools/` | Simulator, preset builder, tests, screenshots, accessibility check |
 | `screenshots/` | Pictures of every screen after each iteration of development |
 | `CHANGELOG.md` | What changed in each version, with the bugs found |
 | `DECISIONS.md` | Design choices and the reasons for them |

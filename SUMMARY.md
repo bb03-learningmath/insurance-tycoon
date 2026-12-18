@@ -39,8 +39,10 @@ Every number that shapes the game is in `js/config.js`. The made-up ones are mar
 
 ## Ideas not built (yet)
 
+The plan for building these is in `HANDOVER_V2.md` (iterations 13–24). Where the two differ, the handover wins.
+
 ### Headcount, hiring and operations
-*Raised by the owner after iteration 4. Not part of the handover.*
+*Raised by the owner after iteration 4. Not in the original handover; planned in `HANDOVER_V2.md` (iterations 19–20).*
 
 **How it works today:** staff costs grow by themselves with the number of customers (`staffPerPolicyPerMonth` in config), and the claims desk grows by itself to 1.4× the expected number of claims. Operations exist, but the player has no say in them.
 
@@ -67,8 +69,8 @@ Every number that shapes the game is in `js/config.js`. The made-up ones are mar
 
 **Recommendation:** build it after iteration 12 as its own milestone, with auto-staff on by default. Then balance, saves and replay can be tested properly, without rushing it into a polish iteration.
 
-### More products (towards 20)
-Raised by the owner. Not built. About nine more products, for example cyber cover. Each needs its own claim pattern, customer groups, licence level and balance testing, and the level ladder would need stretching.
+### More products (towards 25), all 10 districts, and about 200 levels
+Raised by the owner. Not built. 14 more products in three new families (agriculture, industry and logistics, liability and financial, including cyber), expansion across all 10 districts of Johor, and a ladder of about 200 levels in 12 chapters. Details in `HANDOVER_V2.md`, section 5.
 
 ### More liveliness
 Suggested during iteration planning; decision cards, the map, claim stories, the climate trend and the career ending were built in iterations 7–9. Not built yet:
