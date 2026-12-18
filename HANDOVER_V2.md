@@ -1,6 +1,6 @@
-# Insurance Tycoon: handover for version 2 (iterations 13–24)
+# Insurance Tycoon: handover for version 2 (iterations 13–27)
 
-This file is the brief for the next 12 iterations. It is written for a new Claude Code session that starts with this repository and none of the earlier conversation. Read it whole before changing anything.
+This file is the brief for the next 15 iterations. It is written for a new Claude Code session that starts with this repository and none of the earlier conversation. Read it whole before changing anything.
 
 ## 1. Starting the session
 
@@ -180,7 +180,7 @@ Takaful is outside this ladder and unlocks by time (5.6).
 **Today:** 12 levels on Company Points thresholds (`levelThresholds` in `js/config.js`). Almost every level unlocks a product. The sensible bot reaches level 12 after about 15 game years, and the career ends with a score at 20 years.
 
 **Revamp:**
-- **12 chapters** matching today's ladder, with about 16–17 small levels inside each, about 200 levels in all. Products, reinsurance and other big unlocks sit at the start of a chapter.
+- **12 chapters** matching today's ladder, with about 16–17 small levels inside each, about 200 levels in all. Products, districts and reinsurance unlock on the schedules in 5.1 and 5.2, not only at chapter starts.
 - **Every small level gives something.** Examples:
   - a district to open;
   - a new decision card;
@@ -228,9 +228,61 @@ Described in full in `SUMMARY.md`, under "Takaful". In short:
 - **Products:** takaful car cover first, then takaful home cover.
 - It needs a second fund next to the company's own money, in the engine, reports, saves and bug checks. Label it in the game as a simplified version, because rules differ between operators and scholars.
 
+### 5.7 Investments (the float)
+
+**Today:** cash earns nothing. Real insurers collect premiums upfront and pay claims months or years later, and they invest the money in the meantime. This money waiting to be paid out is called the "float".
+
+**Revamp (kept simple and random, as the owner asked):**
+- **One choice: an investment style.**
+  - **Safe:** deposits and government bonds.
+  - **Balanced:** adds corporate bonds and some shares.
+  - **Bold:** more shares.
+  
+  New games start on Safe. The player can change style at most once a quarter. No sliders per asset type.
+- **Random monthly returns** from `state.rng`. Bolder styles have a higher average and bigger swings. A new rare shock, **market crash**, hits Balanced and Bold hard and can coincide with a flood. All return figures are ASSUMED.
+- **The catch:** bolder styles raise the capital the regulator requires, because shares count as risky. This is a simplified version of Malaysia's risk-based capital approach; label it as simplified.
+- **Where it shows:** a line "Investment income" in the monthly and yearly figures, separate from underwriting profit, and a small card on the dashboard with the style, this year's return and the effect on required capital.
+- **What it teaches:**
+  - a company can lose money on claims (combined ratio over 100%) and still make a profit from investments;
+  - leaning on bold investing to make up for cheap prices is how insurers get into trouble.
+- **Balance:** returns must stay modest, so pricing is still the main lever. Points still come mainly from underwriting results; investment income must not turn a loss-making quarter into a "profitable quarter" for Company Points. The bot uses Balanced. Simulate with all three styles. Bold should do better on average but bust more often.
+- **Takaful link (5.6):** the takaful fund can invest only in Shariah-compliant assets, for example Islamic bonds (sukuk) instead of ordinary bonds.
+
+### 5.8 Audits and inspections
+
+**Today:** reserves are worked out automatically and nobody checks the company's books. The regulator only writes letters about solvency.
+
+**Revamp:**
+- **New lever: reserve strength.** The choices are cautious, normal (the default) and optimistic.
+  - **Optimistic** holds less for unpaid claims. This year's profit and capital look better and earn more points.
+  - **Cautious** holds more. Profit looks lower now, and the extra comes back later when claims settle for less (a "reserve release").
+- **Yearly external audit** at year end. An independent auditor checks the reserves. The more optimistic they are, and the longer they have been, the likelier the auditor objects.
+  - If the auditor objects: reserves are topped up at once (a hit to profit and capital), the regulator writes, and points are lost.
+  - The year-end report says in plain words whether the audit was clean.
+  - What it teaches: the temptation to under-reserve to look profitable, which has sunk real insurers.
+- **Regulator inspections.** They come at random, and more often when solvency is weak, claim satisfaction is low or the claims backlog is long. They look at reserves, claims handling and pricing.
+  - Possible results: a clean report; a warning with a deadline (for example, clear the claims backlog within 6 months); or a fine for repeated problems.
+  - They arrive as regulator letters and, where the player must act, as decision cards.
+- Reserve strength goes into the replay journal and the save, and the bot uses normal.
+
+### 5.9 Partnerships
+
+- **Co-insurance.** A big risk is shared between several insurers. One leads (sets the terms, handles claims, earns a fee) and the others take a share.
+  - It arrives as offers once the player holds a big-business product (marine cargo, plantation, engineering or industrial).
+  - Example offer: "A Pasir Gudang plant wants RM 500m of cover. Lead it, take 20% behind another insurer, or pass?"
+  - Leading brings fees and more risk. Following brings a smaller share and no say in claims.
+  - Accepted deals show in a small "Shared risks" list, and their claims arrive in the claims desk marked as shared.
+- **Sales partners.** A bank, a car dealer group or an online platform sells your policies for a cut.
+  - Typical links: a bank with home and fire or personal accident; car dealers with car cover; an online platform with travel.
+  - Signing one brings more new customers for the products it sells, at a higher commission.
+  - Partners can ask for more, or leave, through decision cards. The existing agency commission card is the model.
+- **Industry pool.** All insurers share high-risk motor customers that nobody wants alone (Malaysia has a real pool like this). In the game: a small yearly levy on motor premium and an occasional pool loss, mainly as flavour and a glossary entry.
+- **Buying another insurer's customers.** A struggling rival offers to sell you its policies. It comes as a decision card once rivals exist (5.5). If rivals aren't built yet, use a fictional seller.
+- All partner names are fictional. Partnerships go into the save and the replay journal, and the bot gets simple rules (accept follower shares, sign one partner).
+
 ## 6. Iteration plan
 
-Four batches of three. The owner starts each batch with a message and may reorder or change it then.
+Five batches of three. The owner starts each batch with a message and may reorder or change it then.
 
 **Batch A: districts and the first new products**
 - **13. Districts.** Whole-state map with the JB zoom, district opening, per-district flood risk, save migration, bot rules, balance.
@@ -242,19 +294,34 @@ Four batches of three. The owner starts each batch with a message and may reorde
 - **17. 200 levels.** Chapters, rewards for every level, the points curve, a 40-year career, save migration, level-up and "Next rewards" screens.
 - **18. Balance and readability with 25 products.** Pricing desk, dashboard, report and map grouped by family; 40-year simulator runs; a check of the learning tips for all new terms.
 
-**Batch C: operations and liveliness**
-- **19. Staff teams in the engine.** Teams, hiring delay, auto-staff, bot rules, replay journal, save migration.
-- **20. Staff teams on screen.** The Operations screen, the link from claims backlog to satisfaction, balance with and without auto-staff.
-- **21. Rivals, office growth and board goals.**
+**Batch C: money and oversight** (the owner chose these ahead of staff teams and rivals)
+- **19. Investments.** Investment styles, random monthly returns, market crash shock, capital effect, reports and dashboard card, balance with all three styles (5.7).
+- **20. Audits and inspections.** Reserve strength lever, yearly audit, regulator inspections with warnings, deadlines and fines (5.8).
+- **21. Partnerships.** Co-insurance offers and the shared risks list, sales partners, industry pool, buying another insurer's customers (5.9).
 
-**Batch D: takaful and the final polish**
-- **22. The takaful fund.** The second fund, wakalah fee, surplus sharing, qard, retakaful, reports and bug checks.
-- **23. Takaful products and learning.** Takaful car and home cover, Shariah committee cards, glossary and tips, the year-10 unlock.
-- **24. Final polish.** Consistency, clutter, `README.md` and `SUMMARY.md` brought up to date, a newcomer read of the README, and a full check run.
+**Batch D: operations and liveliness**
+- **22. Staff teams in the engine.** Teams, hiring delay, auto-staff, bot rules, replay journal, save migration.
+- **23. Staff teams on screen.** The Operations screen, the link from claims backlog to satisfaction, balance with and without auto-staff.
+- **24. Rivals, office growth and board goals.** If rivals arrive here, switch the "buy another insurer's customers" card from 21 over to them.
+
+**Batch E: takaful and the final polish**
+- **25. The takaful fund.** The second fund, wakalah fee, surplus sharing, qard, retakaful, Shariah-compliant investments, reports and bug checks.
+- **26. Takaful products and learning.** Takaful car and home cover, Shariah committee cards, glossary and tips, the year-10 unlock.
+- **27. Final polish.** Consistency, clutter, `README.md` and `SUMMARY.md` brought up to date, a newcomer read of the README, and a full check run.
 
 ## 7. Questions to raise with the owner when they come up
 
 - After the 40-year career: stop with a score, or continue open-ended?
 - Should the takaful licence unlock purely by time (year 10) or also need a minimum level?
 - Should rivals be able to go bust, or buy out the player?
+- Should Balanced and Bold investing unlock at a level, or be open from the start?
+- How big should a co-insurance share or a sales partner be, compared with the player's own business?
 - If a batch runs short of time or tokens, which iteration should move to the next batch?
+
+## 8. Left for version 3 (don't build in version 2)
+
+The owner decided these wait for version 3. Record them in the `SUMMARY.md` ideas list, not in the game.
+- **Shareholders:** raising capital by selling part of the company, and paying dividends to the owners.
+- **Company tax** on profit.
+- **Customer complaints and a financial ombudsman** as their own system. In version 2, inspections use claim satisfaction and the backlog instead.
+- **Interest rates** that rise and fall over the years and drive investment returns. In version 2, returns are random around fixed averages.

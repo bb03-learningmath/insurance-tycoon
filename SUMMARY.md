@@ -39,7 +39,7 @@ Every number that shapes the game is in `js/config.js`. The made-up ones are mar
 
 ## Ideas not built (yet)
 
-The plan for building these is in `HANDOVER_V2.md` (iterations 13–24). Where the two differ, the handover wins.
+The plan for building these is in `HANDOVER_V2.md` (iterations 13–27). Where the two differ, the handover wins.
 
 ### Headcount, hiring and operations
 *Raised by the owner after iteration 4. Not in the original handover; planned in `HANDOVER_V2.md` (iterations 19–20).*
@@ -90,3 +90,9 @@ Proposed by the owner; not built yet. Planned for after iteration 12 (version 2)
   - Shariah committee decision cards.
 - **Products:** start with takaful car cover, then takaful home cover.
 - **Cost:** the biggest change yet. It needs a second fund next to the company's own money, in reports, saves and bug checks. It would be labelled as a simplified version, because the rules vary between operators and scholars.
+
+### Version 3 ideas (decided by the owner: not in version 2)
+- Shareholders: raising capital by selling part of the company, and paying dividends.
+- Company tax on profit.
+- Customer complaints and a financial ombudsman as their own system.
+- Interest rates that rise and fall over the years and drive investment returns.
