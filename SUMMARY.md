@@ -31,3 +31,16 @@ The full end-of-project summary will go here after iteration 12. For now, this f
 - Scope: about 2 iterations' worth of work, which would delay the agreed polish iterations 7–12.
 
 **Recommendation:** build it after iteration 12 as its own milestone, with auto-staff on by default. Then balance, saves and replay can be tested properly, without rushing it into a polish iteration.
+
+### Takaful (Islamic insurance)
+Proposed by the owner; not built yet. Planned for after iteration 12 (version 2).
+- **When it appears:** a takaful licence becomes available about 10 years into the game (around 2037), not at a fixed level.
+- **What it teaches:** the customers' shared pot (participants' risk fund) is not the company's money. The company runs it for a fee (wakalah).
+- **New levers:**
+  - the wakalah fee, as the pricing lever;
+  - how much surplus to share back with customers;
+  - an interest-free loan (qard) to the pot when floods empty it;
+  - retakaful instead of reinsurance;
+  - Shariah committee decision cards.
+- **Products:** start with takaful car cover, then takaful home cover.
+- **Cost:** the biggest change yet. It needs a second fund next to the company's own money, in reports, saves and bug checks. It would be labelled as a simplified version, because the rules vary between operators and scholars.
