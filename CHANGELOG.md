@@ -1,5 +1,56 @@
 # Changelog
 
+## Iteration 7: game feel and decision cards (tag `iter-07`)
+
+The handover's iteration 7 (game feel), plus **decision cards**, added at the owner's request to make the game less like watching dashboards.
+
+**Problems found:**
+1. The player only moved price sliders and pressed "Next month": no choices with trade-offs, no sense of running a company.
+2. Big moments felt flat. A level-up was a heading and a few confetti pieces. A flood looked like any other news. A licence was a plain pop-up.
+3. Numbers jumped silently when a month passed, so it was hard to see what had changed.
+4. Sounds were planned in the handover but missing.
+5. Pop-up titles were small: the same size as body text.
+
+**What changed:**
+- **9 decision cards**, brought by a member of your team (claims manager, head of sales, compliance officer…). Each has 2–3 options showing their cost as RM and as a share of cash:
+  - flood claims piling up;
+  - a logistics company wants a discount;
+  - a workshop padding repair bills;
+  - a complaint goes viral;
+  - the biggest agency wants more commission;
+  - a radio advertising offer;
+  - a regulator review;
+  - a new claims system;
+  - a flood-relief donation.
+- **How the cards work:**
+  - A card appears about every 3–4 months, and always after a flood starts.
+  - A result pop-up shows what happened.
+  - **"Decisions in effect"** on the Dashboard lists running effects (e.g. "+60% claims team capacity (all products) until Jun 2034").
+  - All costs and effects are in `config.js`, marked ASSUMED.
+- **Flood:** rain and rising water on the news banner, with the text on a solid colour so it stays readable.
+- **Level-up:** an animated level badge and twice as much confetti.
+- **Licence granted:** an "Approved" stamp.
+- **Top bar:** cash and capital count up or down when a month passes, briefly tinted green or red.
+- Pop-ups slide in gently, and pop-up titles are larger.
+- **Optional sounds**, off by default ("Sounds" at the bottom of the menu): a soft tick each month, chimes for a profitable quarter and for levelling up, rain and thunder for floods, and a stamp for licences. They're generated in the browser, so there are no sound files and nothing to download.
+- "Reduce motion" in the operating system turns all animations off.
+
+**Bugs caught:**
+- Points from decisions were added mid-quarter, so the automatic check flagged "level lower than points allow" 51 times in 200 simulated games. Decision points are now banked and shown as their own line in the next quarterly report.
+- Playing a quarter would have skipped past a decision card and auto-answered it. Play now stops at a card, as it already did for news.
+- A saved game with an unanswered card now shows the card again on load.
+
+**Scores (clarity / professional / easy / fun):**
+- Overall feel: 7 / 8 / 8 / 5 -> 8 / 8 / 8 / 7.
+- Flood moment: 6 / 7 / 8 / 5 -> 8 / 8 / 8 / 8.
+- Level-up: 7 / 7 / 9 / 6 -> 8 / 8 / 9 / 8.
+
+**Balance:**
+- No option is a trap: always first, last, default or random choices all give 0 busts over 100 fifteen-year games, within about 2 points of combined ratio.
+- Sensible bot: 0 busts in 200 games, median yearly combined ratio 90.8%.
+
+**Checks:** simulator 200 games: 0 busts, 0 bug flags. Saves load. Replay exact (new test: a decision answered mid-quarter). UI smoke test passes (new step: answer a card, see the effect on the Dashboard). No JavaScript errors on any screen.
+
 ## Iteration 6: onboarding and learning (tag `iter-06`)
 
 **Problems found** (I played the first quarter as a beginner, screenshot by screenshot):

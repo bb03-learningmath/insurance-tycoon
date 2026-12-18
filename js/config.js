@@ -373,6 +373,62 @@
     ],
 
     /* Flavour headlines with no effect, shown in the news ticker */
+    /* ---------- Dilemmas: decision cards (iteration 7) ----------
+       Every cost and effect below is ASSUMED (game design, not market data).
+       cost: fixed RM + share of last month's premium (so it scales with company size).
+       mods: temporary multipliers. k = newBiz | retention | capacity | sev (claim size) | commission.
+       p = product key, '*' = all products, 'motor' = car, motorcycle, third-party car. months 0 = permanent. */
+    dilemmaSettings: { monthlyChance: 0.42, reliefChance: 0.6, minGapMonths: 2, firstMonth: 4, cooldownMonths: 18 },
+    dilemmas: [
+      { id: 'flood_backlog', trigger: 'flood', title: 'Flood claims are piling up',
+        text: 'This month {claims} claims arrived across all your products, far more than your claims team can handle in a normal month. Customers are phoning to ask when they will be paid.',
+        def: 0, choices: [
+          { label: 'Hire temporary loss adjusters', hint: 'Claims get paid fast for 3 months. Customers notice.', cost: { fixed: 20000, prem: 0.06 }, sat: 3, mods: [{ k: 'capacity', p: '*', v: 1.6, months: 3 }], result: 'Extra adjusters start on Monday. The queue starts moving.' },
+          { label: 'Fast-track small claims without inspection', hint: 'Free and fast, but some padded claims slip through (claims +6% for 2 months).', mods: [{ k: 'capacity', p: '*', v: 1.4, months: 2 }, { k: 'sev', p: '*', v: 1.06, months: 2 }], result: 'Small claims are paid on the phone. A few look generous.' },
+          { label: 'Keep the normal process', hint: 'No cost, but expect a backlog and unhappier customers.', result: 'The team works overtime, but the queue keeps growing.' } ] },
+      { id: 'fleet_deal', minLevel: 2, needs: ['car'], title: 'A big client wants a discount',
+        text: 'A logistics company in Pasir Gudang wants to insure its {n} company cars with you, but only at {disc}% below your current price.',
+        def: 2, choices: [
+          { label: 'Accept the discount', hint: 'More premium straight away, but on a thin price.', add: { p: 'car', si: 1, share: 0.05, min: 60, price: 0.85 }, result: 'The contract is signed. Their cars join your book this month.' },
+          { label: 'Counter-offer: half the discount', hint: 'About an even chance they agree.', chance: 0.5, add: { p: 'car', si: 1, share: 0.05, min: 60, price: 0.925 }, result: 'They agree to meet you halfway.', failResult: 'They walk away and sign with a rival.' },
+          { label: 'Decline politely', hint: 'Nothing changes.', result: 'You keep your prices. They go elsewhere.' } ] },
+      { id: 'workshop_fraud', needs: ['car'], title: 'A workshop is padding repair bills',
+        text: 'Your claims team suspects a workshop in Skudai of inflating repair bills, and possibly staging accidents with tow-truck drivers.',
+        def: 0, choices: [
+          { label: 'Set up a fraud investigation unit', hint: 'Costs money now; motor claims about 5% cheaper for a year.', cost: { fixed: 30000, prem: 0.05 }, mods: [{ k: 'sev', p: 'motor', v: 0.95, months: 12 }], result: 'Investigators start reviewing claims from the suspect workshop.' },
+          { label: 'Ignore it for now', hint: 'No cost, but the ring may grow.', chance: 0.5, mods: [{ k: 'sev', p: 'motor', v: 1.06, months: 6 }], result: 'Word spreads that you pay without questions. Motor claims creep up.', failResult: 'The workshop goes quiet. Lucky this time.' } ] },
+      { id: 'viral_complaint', maxSatisfaction: 74, title: 'A complaint goes viral',
+        text: 'A customer posted a video about waiting months for a claim. It has 200,000 views and the comments are not kind.',
+        def: 0, choices: [
+          { label: 'Apologise publicly and pay goodwill', hint: 'Small cost; satisfaction recovers.', cost: { fixed: 15000, prem: 0.015 }, sat: 8, result: 'Your apology video is shared almost as much as the complaint.' },
+          { label: 'Stay quiet', hint: 'No cost, but fewer new customers for 3 months.', mods: [{ k: 'newBiz', p: '*', v: 0.8, months: 3 }], result: 'The story fades slowly. New enquiries dip.' } ] },
+      { id: 'agency_commission', minLevel: 3, needs: ['car'], title: 'Your biggest agency wants more commission',
+        text: 'The agency that sells a third of your car policies wants its commission raised by 30%, or it will push a rival insurer instead.',
+        def: 1, choices: [
+          { label: 'Agree', hint: 'Car commission +30% for a year; agents sell 20% more.', mods: [{ k: 'commission', p: 'car', v: 1.3, months: 12 }, { k: 'newBiz', p: 'car', v: 1.2, months: 12 }], result: 'The agency is happy and pushes your policies hard.' },
+          { label: 'Refuse', hint: 'No extra cost, but 15% fewer new car customers for 6 months.', mods: [{ k: 'newBiz', p: 'car', v: 0.85, months: 6 }], result: 'The agency sulks and recommends a rival for a while.' } ] },
+      { id: 'radio_campaign', minLevel: 2, title: 'An advertising offer',
+        text: 'A popular Johor radio station offers a six-month advertising campaign, with your jingle played during the evening jam.',
+        def: 1, choices: [
+          { label: 'Buy the campaign', hint: 'Costs about 3 weeks of premium; 35% more new customers for 6 months.', cost: { fixed: 40000, prem: 0.2 }, mods: [{ k: 'newBiz', p: '*', v: 1.35, months: 6 }], result: 'Your jingle is stuck in everyone\'s head.' },
+          { label: 'Pass', hint: 'Nothing changes.', result: 'You save the money.' } ] },
+      { id: 'regulator_review', minLevel: 3, title: 'The regulator plans a review',
+        text: 'The regulator will review how you set your reserves next quarter. You can prepare properly or do the minimum.',
+        def: 0, choices: [
+          { label: 'Hire an independent actuary to prepare', hint: 'Costs money; +15 Company Points for a clean review.', cost: { fixed: 60000, prem: 0.02 }, cp: 15, result: 'The review goes smoothly. The regulator notes your good practice.' },
+          { label: 'Do the minimum', hint: 'Free, but about an even chance of a warning (-20 Company Points).', chance: 0.5, cp: -20, result: 'The regulator finds gaps and sends a formal warning.', failResult: 'The review passes without comment.' } ] },
+      { id: 'claims_system', minLevel: 4, once: true, title: 'A new claims system',
+        text: 'A software vendor offers a modern claims system: photos uploaded by phone, automatic checks, and payments in days.',
+        def: 0, choices: [
+          { label: 'Invest', hint: 'A big one-off cost; claims team handles 25% more for good.', cost: { fixed: 150000, prem: 0.3 }, sat: 2, mods: [{ k: 'capacity', p: '*', v: 1.25, months: 0 }], result: 'After a bumpy launch month, claims flow faster than ever.' },
+          { label: 'Not now', hint: 'Nothing changes. The offer may come back.', result: 'You stay with the old system for now.' } ] },
+      { id: 'flood_relief', trigger: 'flood_after', title: 'Help flood victims?',
+        text: 'Families in the flooded areas are cleaning up. A local relief fund asks businesses for donations.',
+        def: 1, choices: [
+          { label: 'Donate to the relief fund', hint: 'A modest cost; people remember (satisfaction up, a few more new customers for 6 months).', cost: { fixed: 50000, prem: 0.01 }, sat: 4, cp: 5, mods: [{ k: 'newBiz', p: '*', v: 1.1, months: 6 }], result: 'Your staff join the clean-up in company T-shirts.' },
+          { label: 'Not this time', hint: 'Nothing changes.', result: 'You focus on paying claims.' } ] }
+    ],
+
     flavourNews: [
       'Heavy rain forecast in Johor this week',
       'Causeway traffic heavy ahead of the long weekend',

@@ -60,7 +60,7 @@
       const prod = P().get(key), pr = state.products[key];
       const eff = IT.events.effectFor(state, key);
       const season = P().seasonFactor(prod, month, yearIndex);
-      const sevIndex = state.market[key].claimIndex * eff.sev;
+      const sevIndex = state.market[key].claimIndex * eff.sev * IT.dilemmas.modifier(state, 'sev', key);
       pr.segments.forEach((seg, si) => {
         const n = P().policiesIn(seg);
         if (n <= 0) return;
@@ -83,7 +83,7 @@
   // If more claims arrive than the team can handle, the extra ones wait longer (backlog).
   function report(state, ctx) {
     const cfg = C().claimsDesk;
-    const capacity = Math.max(1, Math.round(cfg.baseCapacityPerMonth + cfg.capacityHeadroom * expectedMonthlyClaims(state)));
+    const capacity = Math.max(1, Math.round((cfg.baseCapacityPerMonth + cfg.capacityHeadroom * expectedMonthlyClaims(state)) * IT.dilemmas.modifier(state, 'capacity', '*')));
     let j = 0;
     for (const c of state.claims.open) {
       if (c.st !== 'U' || c.rep > state.t) continue;

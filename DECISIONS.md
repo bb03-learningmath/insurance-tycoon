@@ -33,6 +33,13 @@ Choices made where the handover left room. Each one is easy to change.
 - **The starting car book is priced 8% above market** (`start.priceVsMarket`, ASSUMED: "the previous owner priced cautiously"). At market price, a small company's high fixed costs meant a hands-off first year lost about 5%. Now the median hands-off first year is about break-even, and the first quarter (monsoon plus Chinese New Year) is still often a small loss, which the first report explains.
 - First-steps progress is kept in the save's existing `tipsSeen` list, so the save format doesn't change.
 
+## Decision cards (iteration 7)
+- Added at the owner's request (not in the handover), as the most useful way to make the game less "watching dashboards".
+- Costs scale with the company (a fixed sum plus a share of last month's premium), so a card matters at level 2 and level 10 alike. All costs and effects are ASSUMED and live in `config.js` under `dilemmas`.
+- No option is a trap or a sure win. Over 100 fifteen-year games, always taking the first, last, default or a random option all gave 0% busts, with combined ratios within about 2 points of each other. Choices change the flavour of a run, not whether it survives.
+- Unanswered cards (simulator, autopilot, an old save) take the card's default option at the start of the next month, so games without a player still work. Answers go in the replay journal.
+- A flood always brings the "claims are piling up" card, so a flood becomes a decision, not only a bill.
+
 ## Process
 - **Tags on GitHub.** This environment's GitHub connection refuses tag pushes, so each tag also gets a branch with the same content: `claude/tag-v1`, `claude/tag-iter-01`, and so on. The real git tags exist in the local repository and in the zip.
 - **Screenshots** are JPEG (quality 72). The tool takes all 6 presets × 11 screens × 2 sizes, but only start, level 8 and level 12 are committed.

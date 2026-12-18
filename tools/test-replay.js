@@ -13,3 +13,20 @@ console.log('t', s.t, r.state.t, 'cash', Math.round(s.cash), Math.round(r.state.
 const r2 = IT.game.replayQuarter(r.state);
 console.log('again identical:', Math.round(r2.state.cash) === Math.round(s.cash));
 process.exitCode = (Math.round(r.state.cash) === Math.round(s.cash) && s.rng === r.state.rng && Math.round(r2.state.cash) === Math.round(s.cash)) ? 0 : 1;
+
+// A decision card answered mid-quarter must replay exactly too
+{
+  const g = IT.game.newGame({ seed: 11 });
+  while (g.t < 60 && !g.dilemma) { if (g.t % 3 === 0) IT.bot.adjustPrices(g, 'sensible'); IT.game.playMonth(g); }
+  if (!g.dilemma) { console.log('no decision card in 5 years: FAIL'); process.exitCode = 1; }
+  else {
+    // move to the start of a quarter-aligned replay window, then decide
+    const id = g.dilemma.id, choice = IT.dilemmas.def(id).choices.length - 1;
+    IT.game.chooseDilemma(g, choice);
+    IT.game.playMonth(g);
+    const rr = IT.game.replayQuarter(g);
+    const ok = rr && Math.round(rr.state.cash) === Math.round(g.cash) && rr.state.rng === g.rng && rr.state.dilemmaLog.length === g.dilemmaLog.length;
+    console.log('decision', id, 'choice', choice, 'replay identical:', ok);
+    if (!ok) process.exitCode = 1;
+  }
+}

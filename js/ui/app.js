@@ -7,7 +7,7 @@
 (function (IT) {
   'use strict';
   const F = IT.fmt;
-  IT.ui = IT.ui || { screens: {} };
+  IT.ui = IT.ui || {}; IT.ui.screens = IT.ui.screens || {};
 
   const NAV = [
     { id: 'dashboard', label: 'Dashboard' },
@@ -32,6 +32,7 @@
     init() {
       this.prefs.dev = IT.save.getPref('dev', false);
       this.prefs.tips = IT.save.getPref('tips', true);
+      this.prefs.sound = IT.save.getPref('sound', false);
       document.addEventListener('click', e => this.onClick(e));
       document.addEventListener('keydown', e => this.onKey(e));
       document.addEventListener('input', e => this.onInput(e));
@@ -51,6 +52,7 @@
       this.state = st; this.queue = []; IT.game.clearReplay();
       this.view = {};
       this.render();
+      if (st.dilemma && !st.flags.gameOver) { this.queue.push({ type: 'dilemma' }); this.flush(); }
       if (!quiet) this.toast('Loaded: ' + st.meta.companyName + ', ' + F.month(st.t));
     },
 
@@ -71,8 +73,9 @@
         const r = IT.game.playMonth(st);
         reports.push(r);
         if (r.quarter || r.year) IT.save.autosave(st);
-        if (r.gameOver || r.events.length) break;  // stop to show the news
+        if (r.gameOver || r.events.length || r.dilemma) break;  // stop to show the news or a decision
       } while (kind === 'quarter' && st.t % 3 !== 0);
+      IT.ui.feel.play('month');
       this.handleReports(reports);
       this.render();
     },
@@ -87,6 +90,7 @@
         r.letters.forEach(l => this.queue.push({ type: 'letter', letter: l }));
         if (r.year) this.queue.push({ type: 'year', y: r.year, q: r.quarter });
         else if (r.quarter) this.queue.push({ type: 'quarter', q: r.quarter });
+        if (r.dilemma) this.queue.push({ type: 'dilemma' });
         if (r.level) this.queue.push({ type: 'level', res: r.level });
         if (r.gameOver) this.queue.push({ type: 'gameover' });
       });
@@ -123,7 +127,7 @@
       const item = this.queue.shift();
       const M = IT.ui.modals;
       const html = M[item.type](this, item);
-      if (html) this.modal(html, item.type); else this.flush();
+      if (html) this.modal(html, item.type, item); else this.flush();
     },
 
     // ---------------- drawing ----------------
@@ -143,6 +147,7 @@
         </div>
         ${this.ticker()}`;
       if (scr.after) scr.after(this, document.getElementById('screen'));
+      IT.ui.feel.animateCounts(root);
     },
 
     topbar() {
@@ -160,8 +165,8 @@
           <div class="bar" role="progressbar" aria-valuenow="${Math.round(prog * 100)}" aria-valuemin="0" aria-valuemax="100" aria-label="Progress to next level"><i style="width:${(prog * 100).toFixed(0)}%"></i></div>
           <div class="muted small">${F2.num(st.cp)} CP${next ? ' of ' + F2.num(next) : ''}</div></div>
         <div class="kpis">
-          <div><span class="muted small">Cash</span><b>${F2.rm(st.cash)}</b></div>
-          <div><span class="muted small">Capital</span><b class="${cap < 0 ? 'neg' : ''}">${F2.rm(cap)}</b></div>
+          <div><span class="muted small">Cash</span><b data-count="${Math.round(st.cash)}" data-count-key="cash">${F2.rm(st.cash)}</b></div>
+          <div><span class="muted small">Capital</span><b class="${cap < 0 ? 'neg' : ''}" data-count="${Math.round(cap)}" data-count-key="capital">${F2.rm(cap)}</b></div>
           <div><span class="muted small">Solvency</span><b><span class="light ${lvl}" aria-hidden="true"></span>${F2.pct(sol)}</b></div>
         </div>
         <div class="actions">
@@ -180,7 +185,8 @@
         const badge = n.id === 'inbox' && unread ? `<span class="badge">${unread}</span>` : n.id === 'dev' && st.checks.length ? `<span class="badge warn">${st.checks.length}</span>` : '';
         return `<li><a href="#" class="${this.screen === n.id ? 'active' : ''}" data-action="go" data-screen="${n.id}" ${this.screen === n.id ? 'aria-current="page"' : ''}>${n.label}${badge}</a></li>`;
       }).join('') + `</ul><div class="nav-foot"><label class="switch small"><input type="checkbox" data-pref="dev" ${this.prefs.dev ? 'checked' : ''}> Developer menu</label>
-        <label class="switch small"><input type="checkbox" data-pref="tips" ${this.prefs.tips ? 'checked' : ''}> Show tips</label></div>`;
+        <label class="switch small"><input type="checkbox" data-pref="tips" ${this.prefs.tips ? 'checked' : ''}> Show tips</label>
+        <label class="switch small"><input type="checkbox" data-pref="sound" ${this.prefs.sound ? 'checked' : ''}> Sounds</label></div>`;
     },
 
     ticker() {
@@ -190,8 +196,12 @@
     },
 
     // ---------------- modals, toasts, tips ----------------
-    modal(html, kind) {
+    modal(html, kind, item) {
       this.modalOpen = true;
+      const snd = { level: 'level', unlock: 'stamp', decision: 'decide', gameover: 'bad' }[kind]
+        || (kind === 'event' && item && item.def.id === 'flood' ? 'flood' : null)
+        || (kind === 'quarter' && item ? (item.q.cr < 1 ? 'good' : 'bad') : null);
+      if (snd) IT.ui.feel.play(snd);
       // put an open tip back in the queue; it reappears when the pop-up closes
       const tc = document.querySelector('#toast-root .tipcard');
       if (tc) { this.tipQueue.unshift(tc.dataset.key); tc.remove(); }
@@ -311,6 +321,12 @@
     },
     close(app) { app.closeModal(); },
     'dismiss-tip'(app, el) { el.closest('.tipcard').remove(); app.showTip(); },
+    decide(app, el) {
+      const res = IT.game.chooseDilemma(app.state, Number(el.dataset.i));
+      document.getElementById('modal-root').innerHTML = ''; app.modalOpen = false;
+      if (res) app.queue.unshift({ type: 'decision', res });
+      app.render(); app.flush();
+    },
     'tips-off'(app, el) { el.closest('.tipcard').remove(); app.tipQueue = []; app.prefs.tips = false; IT.save.setPref('tips', false); app.render(); app.toast('Tips off. Turn them back on at the bottom of the menu.'); },
     'hide-first-steps'(app) { app.state.tipsSeen['firstSteps:hidden'] = true; app.render(); },
     'start-new'(app) {

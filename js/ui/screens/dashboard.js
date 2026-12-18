@@ -141,6 +141,7 @@
         return `<tr><td>${F.esc(p.short)}</td><td class="num">${F.num(P.productPolicies(st, k))}</td><td class="num">${b ? F.rm(b.premium) : '-'}</td><td class="num">${b ? F.num(b.count) : '-'}</td></tr>`;
       }).join('');
       const active = st.events.active.map(e => `<li><span class="chip warn">active</span> <b>${F.esc(IT.events.def(e.id).name)}</b> <span class="muted small">until ${F.month(e.end)}</span></li>`).join('');
+      const effects = IT.dilemmas.activeEffects(st);
       const nextProd = P.list().find(p => !P.isUnlocked(st, p.key));
       const goal = nextProd ? `<p>Next product: <b>${F.esc(nextProd.name)}</b></p>
           <ul class="checklist">
@@ -160,6 +161,7 @@
           <section class="card"><h2>Products</h2><table class="table compact"><thead><tr><th>Product</th><th class="num">Customers</th><th class="num">Premium/mo</th><th class="num">Claims/mo</th></tr></thead><tbody>${prodRows}</tbody></table></section>
           <section class="card"><h2>Next goal</h2>${goal}</section>
           <section class="card"><h2>Events and news</h2>${active ? '<ul class="plain">' + active + '</ul>' : '<p class="muted">No active shocks.</p>'}
+            ${effects.length ? `<h3 class="small-h">Decisions in effect</h3><ul class="plain effects">${effects.map(e => `<li><span class="chip ${e.good ? 'good' : 'warn'}">${F.esc(e.text)}</span> <span class="muted small">${e.until < 0 ? 'permanent' : 'until ' + F.month(e.until - 1)}</span></li>`).join('')}</ul>` : ''}
             <ul class="plain small news-list">${st.news.slice(-4).reverse().map(n => `<li><span class="muted">${F.month(n.t)}</span> ${F.esc(n.text)}</li>`).join('')}</ul></section>
         </div>`;
     }

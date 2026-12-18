@@ -47,18 +47,44 @@
       ${row('Claims cost <span class="muted small">(paid + change in reserves)</span>', 'incurred', -1)}
       ${row('Running costs <span class="muted small">(staff, rent, commission, handling, reinsurance)</span>', 'expenses', -1)}
       ${row('Underwriting result', 'uw', 1, 'total')}
-      ${r.oneOff ? `<tr><th>One-off licence fees</th><td class="num">-${F.rm(r.oneOff)}</td>${prev ? '<td></td><td></td>' : ''}</tr>` : ''}
+      ${r.oneOff ? `<tr><th>One-off costs <span class="muted small">(licences, decisions)</span></th><td class="num">-${F.rm(r.oneOff)}</td>${prev ? '<td></td><td></td>' : ''}</tr>` : ''}
     </tbody></table>`;
   }
 
   function tile(label, value, cls, sub) { return `<div class="kpi"><span>${label}</span><b class="${cls || ''}">${value}</b>${sub ? `<small>${sub}</small>` : ''}</div>`; }
 
+  // Who brings each decision to the CEO (roles only; characters may come later)
+  const ASKER = { flood_backlog: 'Claims manager', fleet_deal: 'Head of sales', workshop_fraud: 'Claims manager', viral_complaint: 'Customer service',
+    agency_commission: 'Head of sales', radio_campaign: 'Marketing', regulator_review: 'Compliance officer', claims_system: 'IT manager', flood_relief: 'Office manager' };
+
   IT.ui.modals = {
+    dilemma(app) {
+      const v = IT.dilemmas.view(app.state);
+      if (!v) return '';
+      const who = ASKER[v.id] || 'Your team';
+      return `<div class="dilemma-head"><span class="avatar" aria-hidden="true">${F.esc(who.split(' ').map(w => w[0]).join('').slice(0, 2))}</span>
+          <div><div class="kicker">Decision needed &middot; ${F.esc(who)}</div><h2>${F.esc(v.title)}</h2></div></div>
+        <p class="lead">${F.esc(v.text)}</p>
+        <div class="choices" role="group" aria-label="Your options">${v.choices.map(c => `<button class="choice" data-action="decide" data-i="${c.i}">
+            <b>${F.esc(c.label)}</b><span>${F.esc(c.hint)}</span>
+            <em class="${c.cost ? 'cost' : 'free'}">${c.cost ? 'Costs ' + F.rm(c.cost) : 'No cost'}${c.cost && app.state.cash > 0 ? ' &middot; ' + F.pct(c.cost / app.state.cash, 1) + ' of cash' : ''}</em></button>`).join('')}</div>
+        <p class="muted small">Every cost and effect here is invented for the game. Effects show on the Dashboard under "Decisions in effect".</p>`;
+    },
+
+    decision(app, item) {
+      const r = item.res;
+      return `<div class="kicker">Decision made</div><h2>${F.esc(r.label)}</h2>
+        <p class="lead">${F.esc(r.result)}</p>
+        ${r.cost ? `<p class="muted">Paid ${F.rm(r.cost)}, shown as a one-off cost in this quarter's report.</p>` : ''}
+        ${closeBtn()}`;
+    },
+
     event(app, item) {
       const d = item.def, st = app.state;
       if (d.id === 'flood') app.tip('flood');
       const hit = Object.keys(d.effects).filter(k => IT.products.isUnlocked(st, k)).map(k => IT.products.get(k).short);
-      return `<div class="event-banner ${d.id}"><div class="kicker">Breaking news &middot; ${F.month(item.ev.start)}</div><h2>${F.esc(d.name)}</h2></div>
+      const rain = d.id === 'flood' && !IT.ui.feel.reduce() ? `<div class="rain" aria-hidden="true">${'<i></i>'.repeat(40)}</div><svg class="water" viewBox="0 0 600 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0 20 Q 75 5 150 20 T 300 20 T 450 20 T 600 20 V40 H0Z"/></svg>` : '';
+      return `<div class="event-banner ${d.id}">${rain}<div class="kicker">Breaking news &middot; ${F.month(item.ev.start)}</div><h2>${F.esc(d.name)}</h2></div>
         <p class="lead">${F.esc(d.headline)}</p>
         <p>${hit.length ? 'Expect more and bigger claims in: <b>' + hit.map(F.esc).join(', ') + '</b>' : 'None of your products are directly exposed.'}
         ${d.duration > 1 ? ' for about ' + d.duration + ' months.' : ' this month.'}</p>
@@ -133,8 +159,8 @@
       const r = item.res, st = app.state;
       const prods = r.newlyAvailable.map(k => IT.products.get(k));
       if (prods.length) app.tip('licence');
-      return `<div class="celebrate" aria-hidden="true">${'<i></i>'.repeat(14)}</div>
-        <div class="level-up"><div class="kicker">Level up</div><h2>Level ${r.to}</h2>
+      return `<div class="celebrate" aria-hidden="true">${'<i></i>'.repeat(28)}</div>
+        <div class="level-up"><div class="kicker">Level up</div><div class="level-badge"><b>${r.to}</b><span>level</span></div>
         <p>Your company is growing up. ${prods.length ? 'New licence available:' : ''}</p>
         ${prods.map(p => `<div class="unlock-card"><b>${F.esc(p.name)}</b><p>${F.esc(IT.learn.PRODUCT_TIPS[p.key])}</p>
           <p class="muted small">Licence fee ${F.rm(p.licenceFee)}, minimum capital ${F.rm(p.minCapital)}</p></div>`).join('')}
@@ -145,7 +171,7 @@
 
     unlock(app, item) {
       const p = IT.products.get(item.key);
-      return `<div class="kicker">Licence granted</div><h2>${F.esc(p.name)}</h2>
+      return `<div class="stamp" aria-hidden="true">Approved</div><div class="kicker">Licence granted</div><h2>${F.esc(p.name)}</h2>
         <p>${F.esc(IT.learn.PRODUCT_TIPS[p.key])}</p>
         <p class="muted">Prices start at the market rate. Review them on the Pricing desk.</p>${closeBtn('Start selling')}`;
     },

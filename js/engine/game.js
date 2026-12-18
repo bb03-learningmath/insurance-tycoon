@@ -20,7 +20,7 @@
       claims: { nextId: 1, open: [], closed: [] },
       events: { nextUid: 1, active: [], log: [] },
       history: { months: [], quarters: [], years: [] },
-      inbox: [], news: [], checks: [], tipsSeen: {},
+      inbox: [], news: [], checks: [], tipsSeen: {}, mods: [], dilemma: null, dilemmaLog: [],
       flags: { gameOver: false, gameOverReason: '', negCapitalQuarters: 0 }
     };
     P().list().forEach(p => {
@@ -80,6 +80,12 @@
     state.reinsurance = id; return true;
   }
 
+  function chooseDilemma(state, idx) {
+    if (!state.dilemma) return null;
+    record(state, 'dilemma', [idx]);
+    return IT.dilemmas.choose(state, idx);
+  }
+
   function buyLicence(state, key) {
     const r = IT.progression.unlock(state, key);
     if (r.ok) record(state, 'licence', [key]);
@@ -135,6 +141,7 @@
       if (j.op === 'price') { const [k, si, p] = j.args; replay.products[k].segments[si].price = p; }
       if (j.op === 'reinsurance') replay.reinsurance = j.args[0];
       if (j.op === 'licence') IT.progression.unlock(replay, j.args[0]);
+      if (j.op === 'dilemma') IT.dilemmas.choose(replay, j.args[0]);
     });
     while (replay.t < target && !replay.flags.gameOver) { applyUpTo(replay.t); reports.push(IT.turn.playMonth(replay)); }
     applyUpTo(replay.t);
@@ -162,6 +169,6 @@
     }
   };
 
-  IT.game = { newGame, playMonth, playQuarter, setPrice, setReinsurance, buyLicence, fastForward, replayQuarter, markDev, dev,
+  IT.game = { newGame, playMonth, playQuarter, setPrice, chooseDilemma, setReinsurance, buyLicence, fastForward, replayQuarter, markDev, dev,
     hasReplay: () => !!quarterSnapshot, clearReplay: () => { quarterSnapshot = null; journal = []; } };
 })(globalThis.IT = globalThis.IT || {});

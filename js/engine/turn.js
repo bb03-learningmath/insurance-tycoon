@@ -18,6 +18,8 @@
   function playMonth(state) {
     const out = { t: state.t, events: [], quarter: null, year: null, level: null, letters: [], gameOver: false, flags: [] };
     if (state.flags.gameOver) { out.gameOver = true; return out; }
+    // a decision card nobody answered gets its default choice
+    out.autoDecision = IT.dilemmas.autoResolve(state);
 
     const f = state.finance;
     const reservesStart = f.reserves;
@@ -43,7 +45,7 @@
         seg.monthPremium = sp; seg.monthClaims = 0;
         pp += sp; pol += P().policiesIn(seg); joined += seg.joined || 0; left += seg.left || 0;
       });
-      premium += pp; commission += pp * prod.commission;
+      premium += pp; commission += pp * prod.commission * IT.dilemmas.modifier(state, 'commission', key);
       ctx.byProduct[key] = { premium: pp, claims: 0, paid: 0, count: 0, policies: pol };
     }
 
@@ -123,7 +125,11 @@
     // 9. automatic bug checks
     out.flags = IT.checks.run(state, rec);
 
+    // 10. maybe a decision card for the player
+    out.dilemma = IT.dilemmas.roll(state, out, rec);
+
     state.t++;
+    IT.dilemmas.expire(state);
     out.record = rec;
     return out;
   }

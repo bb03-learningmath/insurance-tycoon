@@ -24,6 +24,9 @@
   function quarterAwards(state, q) {
     const pts = C().points, out = [];
     out.push({ reason: 'Survived the quarter', cp: pts.surviveQuarter });
+    // points from decision cards this quarter (banked until now, so levels only change at quarter-end)
+    (state.pendingAwards || []).forEach(a => out.push(a));
+    state.pendingAwards = [];
     const profitable = q.premium > 0 && q.cr < 1;
     if (profitable) out.push({ reason: 'Underwriting profit (combined ratio under 100%)', cp: pts.profitableQuarter });
     if (q.premium > 0 && q.cr < 0.9) out.push({ reason: 'Strong profit (combined ratio under 90%)', cp: pts.veryProfitableQuarter });

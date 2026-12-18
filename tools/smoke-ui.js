@@ -13,7 +13,10 @@ const URL = 'file://' + path.join(__dirname, '..', 'index.html');
   page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
   page.setDefaultTimeout(5000);
   const step = async (name, fn) => { try { await fn(); console.log('ok   ', name); } catch (e) { await page.screenshot({ path: path.join(__dirname, '..', 'screenshots', 'smoke-fail-' + name.replace(/\W+/g, '-') + '.png') }).catch(() => {}); fails.push(name + ': ' + e.message.split('\n')[0]); console.log('FAIL ', name, e.message.split('\n')[0]); } };
-  const closeAll = async () => { for (let i = 0; i < 30; i++) { const b = page.locator('.modal [data-action="close"]'); if (await b.count() === 0) break; await b.first().click(); } };
+  // close pop-ups; a decision card is answered with its first choice
+  const closeAll = async () => { for (let i = 0; i < 30; i++) {
+    const ch = page.locator('.modal .choice'); if (await ch.count()) { await ch.first().click(); continue; }
+    const b = page.locator('.modal [data-action="close"]'); if (await b.count() === 0) break; await b.first().click(); } };
   const expectText = async (sel, re) => { const t = await page.locator(sel).first().innerText(); if (!re.test(t)) throw new Error(`"${sel}" text did not match ${re}: ${t.slice(0, 80)}`); };
 
   await page.goto(URL);
@@ -86,6 +89,18 @@ const URL = 'file://' + path.join(__dirname, '..', 'index.html');
     await page.click('[data-action="preset"][data-id="level12"]');
     for (const s of ['dashboard', 'pricing', 'claims', 'policies', 'reports', 'licences', 'reinsurance']) await page.click(`[data-action="go"][data-screen="${s}"]`);
     await page.click('[data-action="play"][data-kind="quarter"]'); await closeAll();
+  });
+  await step('decision card: answer it and see its effect on the Dashboard', async () => {
+    await page.click('[data-action="go"][data-screen="dev"]');
+    await page.click('[data-action="preset"][data-id="level5"]'); await closeAll();
+    await page.click('[data-action="go"][data-screen="dashboard"]');
+    await page.evaluate(() => { IT.App.prefs.tips = false; const A = IT.App; IT.dilemmas.ensure(A.state);
+      A.state.dilemma = { id: 'flood_backlog', t: A.state.t, data: { claims: 300 }, text: 'test' }; A.queue.push({ type: 'dilemma' }); A.flush(); });
+    if (!(await page.locator('.modal .choice').count())) throw new Error('no decision card');
+    await page.locator('.modal .choice').first().click();
+    await expectText('.modal h2', /Hire temporary loss adjusters/);
+    await page.locator('.modal [data-action="close"]').click();
+    await expectText('.effects', /claims team capacity/);
   });
   await step('near-bankruptcy preset reaches game over', async () => {
     await page.click('[data-action="go"][data-screen="dev"]');

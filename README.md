@@ -16,6 +16,9 @@ Your main levers:
 - **Pricing desk.** Set a yearly premium for each customer group. The preview shows what to expect over the next 12 months. Aim for an expected loss ratio of about 60–70%.
 - **Licences.** Levelling up makes a new product *available*. You still pay a licence fee and need enough capital to sell it.
 - **Reinsurance** (from level 5). Pay a slice of premium so the worst losses are shared.
+- **Decision cards.** Every few months a member of your team brings you a choice: hire extra staff after a flood, give a big client a discount, buy an advertising campaign. Each option shows its cost. Effects in force are listed on the Dashboard under "Decisions in effect".
+
+Sounds are off by default. Switch them on with **Sounds** at the bottom of the menu.
 
 You lose if cash runs out, or if capital (cash minus reserves) stays below zero at two quarter-ends in a row.
 
