@@ -185,6 +185,7 @@
         ${ratioRows(y, prev)}
         <p class="muted small">*Loss ratio by product uses claims as first reported (estimates), before later changes.</p>
         <div class="grid-2 report-grid">${q ? awardsList(q.awards, 'Fourth quarter points (' + q.label + ')') : '<div></div>'}${awardsList(y.awards, 'Year-end points')}</div>
+        ${y.audit ? `<p class="callout">${y.audit.clean ? '<span class="chip good">Clean audit</span> The external auditor signed off this year\'s accounts.' : '<span class="chip bad">Audit objection</span> The auditor found reserves about ' + F.rm(y.audit.topUp) + ' too thin. They are back to Normal and the top-up is in this year\'s results.'}</p>` : ''}
         <p>Now <b>${F.num(st.cp)} CP</b>, level <b>${st.level}</b>.</p>
         ${avail.length ? `<p class="callout">Licences you can apply for: <b>${avail.map(p => F.esc(p.short)).join(', ')}</b></p>` : ''}
         <div class="btn-row end"><button class="btn" data-action="print">Print or save as PDF</button><button class="btn primary" data-action="close">Continue</button></div>`;

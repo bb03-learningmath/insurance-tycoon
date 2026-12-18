@@ -62,8 +62,8 @@
 
   function fill(text, data) { return text.replace(/\{(\w+)\}/g, (_, k) => data[k] != null ? String(data[k]) : ''); }
 
-  function makePending(state, d, rec) {
-    const data = {};
+  function makePending(state, d, rec, extra) {
+    const data = Object.assign({}, extra || {});
     if (rec) data.claims = rec.reported;
     const add = d.choices.find(c => c.add);
     if (add) {
@@ -117,6 +117,7 @@
       if (ch.sat) state.satisfaction = Math.max(0, Math.min(100, state.satisfaction + ch.sat));
       if (ch.cp) (state.pendingAwards = state.pendingAwards || []).push({ reason: 'Decision: ' + d.title.toLowerCase(), cp: ch.cp });
       (ch.mods || []).forEach(m => state.mods.push({ k: m.k, p: m.p, v: m.v, until: m.months ? state.t + m.months : -1, src: d.id }));
+      if (ch.act && IT.oversight) IT.oversight.act(state, ch.act);
       if (ch.add) {
         const a = ch.add, seg = state.products[a.p].segments[a.si], m = state.t % 12;
         const n = pend.data.n, price = Math.round(seg.price * a.price);
@@ -169,5 +170,5 @@
     });
   }
 
-  IT.dilemmas = { ensure, repair, modifier, expire, roll, choose, autoResolve, view, activeEffects, def };
+  IT.dilemmas = { ensure, repair, modifier, expire, roll, choose, autoResolve, view, activeEffects, def, makePending };
 })(globalThis.IT = globalThis.IT || {});

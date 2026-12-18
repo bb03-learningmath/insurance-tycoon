@@ -60,6 +60,14 @@
       detail: 'Customers pay premiums upfront, but claims are paid months or years later. The money waiting in between is called the float, and insurers invest it. Investment income can add to profit, but it is kept apart from the insurance result.' },
     investmentStyle: { term: 'Investment style', analogy: 'Keeping savings in a fixed deposit, in a unit trust, or in shares.',
       detail: 'Safe means bank deposits and government bonds: small, steady returns. Balanced adds company bonds and some shares. Bold is mostly shares: the highest average return, but some years lose money and a market crash hurts. The regulator asks for more capital when you hold risky assets (risk-based capital, simplified in this game).' },
+    reserveStrength: { term: 'Reserve strength', analogy: 'Filling the envelope for next month\'s bills generously, exactly, or thinly.',
+      detail: 'Reserves are money set aside for claims you already owe but have not paid yet. Nobody knows the exact final cost, so the company picks how carefully to estimate. A thin estimate makes this year\'s profit look better, but the claims still cost what they cost, and the auditor checks.' },
+    reserveRelease: { term: 'Reserve release', analogy: 'Finding RM 50 left in the bills envelope after paying everything.',
+      detail: 'When claims settle for less than the reserves held for them, the leftover goes back into profit. Cautious reserves produce releases later; optimistic ones produce nasty surprises.' },
+    audit: { term: 'External audit', analogy: 'An accountant from outside checking the household books once a year.',
+      detail: 'Every December an independent auditor checks the accounts before they are published. If your reserves are too thin, the auditor refuses to sign off until they are topped up, and the regulator hears about it.' },
+    inspection: { term: 'Regulator inspection', analogy: 'A surprise health inspection at a restaurant.',
+      detail: 'The regulator\'s inspectors visit insurers to check they can pay claims and treat customers fairly. They look at reserves, how quickly claims are handled, and whether prices are too low to be safe. A first problem brings a warning with a deadline; a repeat brings a fine.' },
     seasonality: { term: 'Seasonality', analogy: 'Busy and quiet seasons, like a durian stall.',
       detail: 'Claims rise in the monsoon (Nov-Jan), around Hari Raya and Chinese New Year (balik kampung traffic), and travel claims spike in school holidays.' }
   };
@@ -104,6 +112,8 @@
     'screen:licences': { title: 'Licences', text: 'Like a driving licence for each product: you need the right level, the fee, and enough capital left over. The regulator wants proof you can pay claims in a bad year.' },
     invest: { title: 'Investments are open', text: 'You can now invest the float more boldly. Higher average returns come with bad years, crash losses and a higher capital requirement. Investment income never counts towards Company Points.' },
     'screen:invest': { title: 'Investments', text: GLOSSARY.float.analogy + ' Pick a style: Safe to start with. Bolder styles earn more on average but can lose money in a bad year.' },
+    inspection: { title: 'The regulator visited', text: GLOSSARY.inspection.analogy + ' Open "Audit & regulator" to see what they found and the deadline for fixing it.' },
+    'screen:oversight': { title: 'Audit & regulator', text: GLOSSARY.reserveStrength.analogy + ' Normal is the honest best estimate. Optimistic makes profit look better for a while, until the auditor objects.' },
     'screen:reinsurance': { title: 'Reinsurance', text: GLOSSARY.reinsurance.analogy + ' It costs money every month, so it lowers profit in good years and saves you in bad ones.' },
     firstSteps: { title: 'First steps done', text: 'You know the basic loop now: set prices, play months, read the quarterly report, adjust. From here, grow carefully and level up to unlock new products.' },
     claims: { title: 'Your first claims', text: 'Claims arrive at random. ' + GLOSSARY.frequency.term + ' is how many; ' + GLOSSARY.severity.term + ' is how big. Most are small, a few are very large.' },

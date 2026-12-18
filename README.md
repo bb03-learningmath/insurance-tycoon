@@ -42,6 +42,7 @@ The game saves itself in your browser every game quarter (every three turns), so
 | Management report | Quarter-by-quarter and year-by-year results, and which products (or, with many products, which families) make money |
 | Licences | The product ladder (what you have, what is next and what it needs) and the districts you can open |
 | Investments | Choose how the money waiting to pay claims is invested: Safe, or from level 25 Balanced or Bold (more return on average, bigger swings, more capital needed) |
+| Audit & regulator | Choose how carefully to reserve (Cautious, Normal, Optimistic); see yearly audits, regulator inspections, open warnings with deadlines, and fines |
 | Reinsurance | From level 35: pay a bigger company to take most of any huge claim or disaster. The price follows your products: factories and liability cost far more to reinsure than motorcycles |
 | Inbox | Letters from the regulator, your decisions and licence notes |
 | Glossary | Every term explained, starting with a simple picture |
@@ -98,6 +99,10 @@ You start with customers in **Johor Bahru** and **Kulai**. The other eight distr
 
 A monsoon flood reaches some districts and not others. The more your customers are spread out, the smaller the share caught by any one flood. That is **spreading risk** (diversification). Piling into the flood-prone districts for their customers is **accumulation**. Both are in the Glossary.
 
+### Audits and inspections
+
+Reserves are your estimate of claims you owe but have not paid. On the Audit & regulator screen you choose how carefully to estimate: Cautious holds 10% extra, Normal holds the best estimate, Optimistic holds 12% less. Optimistic makes profit look better for a while, but every December an outside auditor checks, and the longer you stay optimistic the likelier they object. From the fourth year the regulator's inspectors visit now and then. They check reserves, how well claims are handled and whether any prices are dangerously low. A first problem brings a warning with six months to fix it; a repeat brings a fine.
+
 ### Investing the float
 
 Customers pay upfront and claims are paid later, so there is always money waiting: the *float*. It is invested in the style you choose on the Investments screen, which can change once a quarter. Safe earns about 3% a year with almost no swings. Balanced (from level 25) earns about 5% on average and Bold about 7%. But they can lose money in a bad year, a market crash takes a big bite, and the regulator wants more capital when you hold shares. Investment income shows on its own line. The combined ratio, year grades and Company Points count only the insurance result.
@@ -152,7 +157,7 @@ A time-machine save can also be opened from the address bar, which is handy for 
 index.html#preset=year35&screen=claims
 ```
 
-The preset IDs are in the table above. Screens are `dashboard`, `pricing`, `claims`, `map`, `policies`, `reports`, `licences`, `reinsurance`, `invest`, `inbox`, `learn` (Glossary), `saves` and `dev`.
+The preset IDs are in the table above. Screens are `dashboard`, `pricing`, `claims`, `map`, `policies`, `reports`, `licences`, `reinsurance`, `invest`, `oversight` (Audit & regulator), `inbox`, `learn` (Glossary), `saves` and `dev`.
 
 ## Testing and changing the balance
 
@@ -161,6 +166,7 @@ Every number that shapes the game (prices, claim sizes, shock odds, licence fees
 ```
 node tools/simulate.js --games 200 --years 20   # how often a sensible bot goes bust, how fast levels and districts come, bug flags
                                                  # (add --invest safe|balanced|bold to compare investment styles; the bot uses balanced)
+                                                 # (add --reserves cautious|normal|optimistic to compare reserve strengths; the bot uses normal)
                                                  # (add --no-districts to compare a company that never expands)
 node tools/make-presets.js                       # rebuild the time-machine saves
 node tools/test-saves.js                         # every preset and an old save (tests/fixtures/) still load and play

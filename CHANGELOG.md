@@ -1,5 +1,30 @@
 # Changelog
 
+## Iteration 20: audits and inspections (tag `iter-20`)
+
+**Problem:** reserves (money set aside for claims you owe but have not paid) were always the honest best estimate, and the regulator only wrote letters about solvency. The handover asks for a choice about how carefully to reserve, a yearly audit, and inspections that can find problems and fine the company.
+
+**What changed:**
+- **A new "Audit & regulator" screen** with one choice, reserve strength (all numbers ASSUMED). It can change once a quarter.
+
+  | Strength | Reserves held | Effect |
+  |---|---|---|
+  | Cautious | 110% of the best estimate | Lower profit now; the extra comes back as claims settle |
+  | Normal | 100% | The default |
+  | Optimistic | 88% | Higher profit and capital now; the auditor may object |
+
+- **A yearly audit every December.** On Optimistic, the chance the auditor objects is 30% in the first year, plus 20% for each further year (up to 95%). An objection sets reserves back to Normal, charges the top-up to the year's results, costs 40 Company Points, and makes an inspection more likely. The year-end report says whether the audit was clean.
+- **Regulator inspections** from the fourth year, at most once every two years. About once in 14 years on average; more often when solvency is thin, customers are unhappy, the claims queue is long, or the auditor recently objected. Inspectors look at three things:
+  - reserves on Optimistic;
+  - claims handling (satisfaction below 65, or a queue above 30% of a month's capacity);
+  - pricing (any customer group below 85% of the market price).
+- **A first finding brings a warning** with a 6-month deadline (−15 points), a letter, and a decision card for the first finding. A finding still open at the deadline, or found again within 3 years, brings a fine of 1% of a year's premium (at least RM 100,000, −40 points). A clean inspection gives +10 points.
+- **Dashboard:** an open warning shows in the banner with its deadline and the likely fine.
+- **Glossary:** reserve strength, reserve release, external audit and regulator inspection, plus two tips.
+- Save version 6 (old games start on Normal). A version 5 save was added to the test saves. The strength change goes into the replay journal.
+
+**Bugs caught:** none in the game. The replay test first changed the strength in the quarter before the one it replayed, so it would have passed even if the replay were wrong. It now changes the strength inside the replayed quarter.
+
 ## Iteration 19: investments (tag `iter-19`)
 
 **Problem:** customers pay premiums upfront and claims are paid months or years later. Real insurers invest that waiting money (the "float"), but in the game it earned nothing. The handover asks for one simple, random choice, with a catch for being bold.

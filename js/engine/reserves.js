@@ -33,7 +33,10 @@
     const f = state.finance;
     f.caseReserves = IT.claims.caseReserves(state);
     f.ibnr = ibnr(state);
-    f.reserves = f.caseReserves + f.ibnr + (f.reserveMargin || 0);
+    // reserve strength (iteration 20): cautious holds more than the best estimate, optimistic less
+    const k = IT.oversight ? IT.oversight.factor(state) : 1;
+    f.strengthAdj = Math.round((f.caseReserves + f.ibnr) * (k - 1));
+    f.reserves = f.caseReserves + f.ibnr + f.strengthAdj + (f.reserveMargin || 0);
     return f.reserves;
   }
 

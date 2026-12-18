@@ -36,7 +36,7 @@
     // 3. reserves must match the claims
     const sumCase = IT.claims.caseReserves(state);
     if (Math.abs(sumCase - state.finance.caseReserves) > 1) flag('RESERVES', 'Case reserves (' + state.finance.caseReserves + ') do not match open claims (' + sumCase + ')');
-    const total = state.finance.caseReserves + state.finance.ibnr + (state.finance.reserveMargin || 0);
+    const total = state.finance.caseReserves + state.finance.ibnr + (state.finance.strengthAdj || 0) + (state.finance.reserveMargin || 0);
     if (Math.abs(total - state.finance.reserves) > 1) flag('RESERVES', 'Total reserves do not add up');
     if (state.finance.reserves < 0) flag('RESERVES', 'Reserves are negative');
 

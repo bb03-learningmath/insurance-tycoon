@@ -79,7 +79,7 @@ const URL = 'file://' + path.join(__dirname, '..', 'index.html');
     await page.click('[data-action="go"][data-screen="policies"]');
     await expectText('.screen', /Price changes and customer reactions/);
   });
-  for (const s of ['policies', 'reports', 'licences', 'reinsurance', 'invest', 'inbox', 'learn', 'saves']) await step('open ' + s, async () => { await page.click(`[data-action="go"][data-screen="${s}"]`); await expectText('.screen-head h1', /\w/); });
+  for (const s of ['policies', 'reports', 'licences', 'reinsurance', 'invest', 'oversight', 'inbox', 'learn', 'saves']) await step('open ' + s, async () => { await page.click(`[data-action="go"][data-screen="${s}"]`); await expectText('.screen-head h1', /\w/); });
   await step('manual save', async () => { await page.click('[data-action="go"][data-screen="saves"]'); await page.click('[data-action="save-manual"]'); await expectText('.screen', /Manual save/); });
   await step('download save', async () => {
     const [dl] = await Promise.all([page.waitForEvent('download'), page.click('[data-action="download"]')]);
@@ -198,6 +198,23 @@ const URL = 'file://' + path.join(__dirname, '..', 'index.html');
     if (await page.locator('[data-action="inv-style"]').count()) throw new Error('style can be changed twice in one quarter');
     await page.click('[data-action="go"][data-screen="dashboard"]'); await closeAll();
     await expectText('.invest-card', target === 'bold' ? /Bold/ : /Safe/);
+  });
+  await step('audit & regulator: reserve strength, inspection warning on the Dashboard', async () => {
+    await page.click('[data-action="go"][data-screen="dev"]');
+    await page.click('[data-action="preset"][data-id="level50"]'); await closeAll();
+    await page.click('[data-action="go"][data-screen="oversight"]'); await closeAll();
+    await page.evaluate(() => { IT.App.state.oversight.changedAt = -99; IT.App.render(); });
+    await page.click('[data-action="ov-strength"][data-id="optimistic"]');
+    if (await page.evaluate(() => IT.App.state.oversight.strength) !== 'optimistic') throw new Error('strength did not change');
+    await expectText('.ri-option.selected', /Optimistic/);
+    await expectText('.screen', /Chance the auditor objects/);
+    // a regulator visit finds the optimistic reserves: a warning with a deadline
+    await page.evaluate(() => { const st = IT.App.state, h = st.history.months; IT.oversight.inspect(st, { letters: [] }, h[h.length - 1]); st.dilemma = null; IT.App.render(); });
+    if (!(await page.evaluate(() => IT.App.state.oversight.warnings.some(w => w.kind === 'reserves')))) throw new Error('no reserves warning');
+    await page.click('[data-action="go"][data-screen="dashboard"]'); await closeAll();
+    await expectText('.status-banner', /Regulator warning/);
+    await page.click('[data-action="go"][data-screen="oversight"]'); await closeAll();
+    await expectText('.screen', /fix by/);
   });
   await step('near-bankruptcy preset reaches game over', async () => {
     await page.click('[data-action="go"][data-screen="dev"]');

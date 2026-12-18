@@ -110,6 +110,15 @@ Choices made where the handover left room. Each one is easy to change.
 - **Career length 40 years**, with rank thresholds scaled up (Legendary CEO 5,600 points, Respected 4,400, Steady hand 3,100).
 - **Board goals** that turn levels into targets are left for iteration 24, as the handover says.
 
+## Audits and inspections (iteration 20)
+- **Reserve strength is one choice with three steps** (110%, 100%, 88% of the best estimate). It applies to case estimates and IBNR together. Changing it moves profit at once, like a real reserve strengthening or release.
+- **Only Optimistic is ever audited against.** Cautious reserves are allowed: real auditors rarely object to prudence, and the cost (lower profit now) is its own lesson.
+- **The objection chance grows with every year on Optimistic** (30%, 50%, 70%…), so it can pay for a year or two but not as a habit.
+- **The older "regulator plans a review" decision card stays.** It is a lighter, planned review; the new inspections are surprise visits that look at what you actually did. I kept both because they teach different things (preparing vs. being caught), but they could be merged. **Question for the owner.**
+- **Fines are 1% of a year's premium, at least RM 100,000.** Big enough to hurt a small company, small for a giant one; the points penalty does the rest.
+- **The pricing check uses 85% of the market price**, the same floor the decision card offers to apply in one click. Pricing too cheaply to be safe is something real regulators watch.
+- **The bot stays on Normal**; `simulate.js --reserves cautious|normal|optimistic` compares the three. Optimistic left the bot with less money after 20 years (RM 378m vs RM 430m) because of top-ups, warnings and fines.
+
 ## Investments (iteration 19)
 - **Balanced and Bold open at level 25** (a level reward), Safe from the start. The handover left this to the owner; I chose a level so that a beginner can't put everything in shares on day one. **Question for the owner.**
 - **All cash counts as invested.** Claims are paid from it as they fall due. No separate "cash at bank" line, to keep it to one choice.

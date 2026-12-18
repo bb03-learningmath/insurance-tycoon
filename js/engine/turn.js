@@ -65,7 +65,8 @@
     // 5b. investment income on the float (kept apart from the underwriting result)
     const inv = IT.investments.step(state, out);
 
-    // 6. reserves, capital, satisfaction
+    // 6. reserves, capital, satisfaction (December: the auditor checks the reserves first)
+    IT.oversight.beforeReserves(state, out);
     IT.reserves.recompute(state);
     const incurred = ctx.paidNet + (f.reserves - reservesStart);
     const uw = premium - incurred - expenses;
@@ -130,8 +131,10 @@
     // 9. automatic bug checks
     out.flags = IT.checks.run(state, rec);
 
-    // 10. maybe a decision card for the player
-    out.dilemma = IT.dilemmas.roll(state, out, rec);
+    // 10. regulator: warning deadlines, maybe an inspection (it can bring a decision card)
+    IT.oversight.afterMonth(state, out, rec);
+    // 11. maybe a decision card for the player
+    out.dilemma = IT.dilemmas.roll(state, out, rec) || out.dilemma || null;
 
     state.t++;
     IT.dilemmas.expire(state);
@@ -219,6 +222,7 @@
       y.reIndex = state.reIndex;
       if (floodYear && IT.reinsurance.isAvailable(state)) IT.events.addNews(state, 'Reinsurers raise disaster cover prices after another flood year', 'shock');
     }
+    if (out.audit) y.audit = { clean: out.audit.clean, topUp: out.audit.topUp, strength: out.audit.strength };
     compact(y);
     state.history.years.push(y);
     out.year = y;

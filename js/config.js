@@ -79,6 +79,29 @@
       ]
     },
 
+    /* ---------- Audits and inspections (iteration 20) ----------
+       Reserve strength multiplies the money held for unpaid claims (case estimates and IBNR).
+       All numbers ASSUMED. */
+    oversight: {
+      strengths: [
+        { id: 'cautious', name: 'Cautious', factor: 1.10, text: 'Hold 10% more than the best estimate. Profit looks lower now; the extra comes back when claims settle.' },
+        { id: 'normal', name: 'Normal', factor: 1.00, text: 'Hold the best estimate of what claims will cost.' },
+        { id: 'optimistic', name: 'Optimistic', factor: 0.88, text: 'Hold 12% less. Profit and capital look better now, but claims still cost what they cost, and auditors notice.' }
+      ],
+      changeEveryMonths: 3,
+      // year-end audit: chance the auditor objects to optimistic reserves = first + perYear x years held (capped)
+      audit: { firstYear: 0.30, perYear: 0.20, max: 0.95, cpPenalty: -40 },
+      inspection: {
+        minMonth: 36, minGapMonths: 24,
+        baseChance: 0.006,            // a month, about once in 14 years
+        extraChance: 0.01,            // a month, for each worry: thin solvency, unhappy customers, claims backlog, recent audit objection
+        satisfactionFloor: 65, backlogShare: 0.3, priceFloor: 0.85,   // findings: below these
+        deadlineMonths: 6,
+        fineShare: 0.01, fineMin: 100000, repeatMonths: 36,   // fine: 1% of yearly premium, at least RM 100k
+        cpWarning: -15, cpFine: -40, cpClean: 10
+      }
+    },
+
     /* ---------- Solvency and regulator (fictional) ---------- */
     regulator: {
       name: 'Lembaga Penyeliaan Insurans',   // fictional regulator
@@ -874,6 +897,22 @@
           { label: 'Apply the exclusion strictly', hint: 'Medical and travel claims about 20% cheaper for 8 months, but satisfaction -10 and 15% fewer new customers for 6 months.', sat: -10,
             mods: [{ k: 'sev', p: 'health', v: 0.8, months: 8 }, { k: 'sev', p: 'travel', v: 0.8, months: 8 }, { k: 'newBiz', p: '*', v: 0.85, months: 6 }],
             result: 'Many claims are refused. The newspapers are not kind.' } ] },
+      // Inspection findings (iteration 20): the inspector's warning comes with a choice
+      { id: 'insp_reserves', trigger: 'inspection', title: 'The inspector says your reserves are too thin',
+        text: 'The regulator\'s inspector found that you hold less for unpaid claims than your own claims records support. You have {deadline} to fix it.',
+        def: 0, choices: [
+          { label: 'Strengthen reserves now', hint: 'Switch to normal reserves at once. Profit takes a one-off hit; the warning is closed.', act: 'reservesNormal', result: 'You top up your reserves. The inspector closes the finding.' },
+          { label: 'Fix it before the deadline', hint: 'Nothing changes now. If reserves are still optimistic at the deadline, you are fined.', result: 'You promise the regulator a plan.' } ] },
+      { id: 'insp_claims', trigger: 'inspection', title: 'The inspector says customers wait too long',
+        text: 'The regulator\'s inspector found complaints about slow claims payments. Satisfaction must be back above {sat} and the backlog cleared within {deadline}.',
+        def: 0, choices: [
+          { label: 'Bring in a claims firm for 6 months', hint: 'Costs money; claims team +40% for 6 months.', cost: { fixed: 40000, prem: 0.03 }, mods: [{ k: 'capacity', p: '*', v: 1.4, months: 6 }], result: 'A claims firm starts next week. The queue starts moving.' },
+          { label: 'Manage with the team we have', hint: 'Free. If customers are still unhappy at the deadline, you are fined.', result: 'The team is asked to work faster.' } ] },
+      { id: 'insp_pricing', trigger: 'inspection', title: 'The inspector says some prices are too low',
+        text: 'The regulator\'s inspector found customer groups priced far below what their claims cost, which puts your solvency at risk. Fix it within {deadline}.',
+        def: 0, choices: [
+          { label: 'Raise those prices to the minimum now', hint: 'Every group priced below 85% of the market goes up to 85%. Some customers will leave.', act: 'pricesFloor', result: 'The lowest prices go up from today.' },
+          { label: 'Fix it before the deadline', hint: 'Nothing changes now. If prices are still too low at the deadline, you are fined.', result: 'You promise the regulator a plan.' } ] },
       { id: 'flood_relief', trigger: 'flood_after', title: 'Help flood victims?',
         text: 'Families in the flooded areas are cleaning up. A local relief fund asks businesses for donations.',
         def: 1, choices: [

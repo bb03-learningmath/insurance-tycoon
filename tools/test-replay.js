@@ -57,3 +57,17 @@ process.exitCode = (Math.round(r.state.cash) === Math.round(s.cash) && s.rng ===
   console.log('investment style changed:', ok1, 'second change refused:', !twice, 'replay identical:', ok);
   if (!ok) process.exitCode = 1;
 }
+
+// Changing reserve strength mid-quarter, through a December audit, must replay exactly too (iteration 20)
+{
+  const g = IT.game.newGame({ seed: 41 });
+  for (let i = 0; i < 10; i++) IT.game.playMonth(g);         // Nov, mid-quarter
+  const ok1 = IT.game.setReserveStrength(g, 'optimistic');
+  const twice = IT.game.setReserveStrength(g, 'cautious');   // not allowed in the same quarter
+  IT.game.playMonth(g); IT.game.playMonth(g);   // Nov and Dec (the audit), all in the replayed quarter
+  const rr = IT.game.replayQuarter(g);
+  const ok = ok1 && !twice && rr && rr.state.oversight.audits.length === g.oversight.audits.length && rr.state.oversight.strength === g.oversight.strength &&
+    Math.round(rr.state.cash) === Math.round(g.cash) && Math.round(rr.state.finance.reserves) === Math.round(g.finance.reserves) && rr.state.rng === g.rng;
+  console.log('reserve strength changed:', ok1, 'second change refused:', !twice, 'audit', JSON.stringify(g.oversight.audits[0]), 'replay identical:', ok);
+  if (!ok) process.exitCode = 1;
+}

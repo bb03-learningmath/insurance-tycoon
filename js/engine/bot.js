@@ -54,6 +54,9 @@
     }
     // investments: the bot uses Balanced once it is available (the simulator can ask for another style)
     const wantInv = IT.bot.investStyle || 'balanced';
+    // reserve strength: normal (the simulator can test cautious or optimistic)
+    const wantRes = IT.bot.reserveStrength || 'normal';
+    if (IT.oversight && IT.oversight.strength(state).id !== wantRes && IT.oversight.setStrength(state, wantRes)) { IT.reserves.recompute(state); did.push('reserves:' + wantRes); }
     if (IT.investments && IT.investments.style(state).id !== wantInv && IT.investments.setStyle(state, wantInv)) did.push('invest:' + wantInv);
     for (const prod of P().list().slice().sort((a, b) => a.level - b.level)) {
       if (P().isUnlocked(state, prod.key) || prod.level > state.level) continue;
@@ -73,5 +76,5 @@
     return did;
   }
 
-  IT.bot = { adjustPrices, planActions, segmentLossRatio, investStyle: 'balanced' };
+  IT.bot = { adjustPrices, planActions, segmentLossRatio, investStyle: 'balanced', reserveStrength: 'normal' };
 })(globalThis.IT = globalThis.IT || {});
