@@ -29,7 +29,7 @@
           { name: 'Capital', values: last.map(q => q.capital), color: 'var(--c1)' },
           { name: 'Reserves', values: last.map(q => q.reserves), color: 'var(--c3)', dash: '4 3' }
         ],
-        yFormat: v => F.rm(v), height: 200
+        yFormat: v => F.rmAxis(v), height: 200
       });
       const qRows = Q.slice().reverse().map(q => `<tr><td>${F.esc(q.label)}</td><td class="num">${F.rm(q.premium)}</td><td class="num">${F.rm(q.incurred)}</td><td class="num">${F.rm(q.expenses)}</td>
         <td class="num">${F.pct(q.lr, 1)}</td><td class="num">${F.pct(q.er, 1)}</td><td class="num ${q.cr < 1 ? 'good' : 'bad'}"><b>${F.pct(q.cr, 1)}</b></td>

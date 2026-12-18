@@ -1,5 +1,41 @@
 # Changelog
 
+## Iteration 1: visual foundation (tag `iter-01`)
+
+**Problems found (looking first):**
+1. At 1024 px wide the top bar wrapped onto two rows.
+2. The fixed news ticker covered the bottom of the sidebar (the tips toggle was cut off) and of each screen.
+3. Charts: y-axis labels were clipped ("M 25.0m"), x-axis labels overlapped at the right end, ticks landed on odd values (6.25m, 18.8m), and text shrank in narrow cards.
+4. The design system wasn't fully tokenised: hard-coded colours, different button heights, text sizes not on a scale.
+5. The top bar said "month 133", which means little to a player.
+
+**What changed:**
+- One design system in `css/styles.css`: a type scale (`--fs-*`), control heights (`--ctl`), status colour tokens including amber, a focus ring token, and consistent buttons, chips and inputs.
+- The top bar stays on one row at 1024 px; the company name shortens with "…" and secondary labels hide on small screens.
+- The layout reserves room for the news ticker, so nothing hides behind it.
+- Charts use round ticks (RM 2m / 4m / 6m, 50% / 100%), have a wider label gutter, space x-axis labels so they never overlap, and cap their height.
+- The top bar shows "year 12 of play" instead of "month 133".
+- Sidebar labels no longer wrap.
+- Screenshots are now JPEG. Only the start, level 8 and level 12 sets are committed, to keep the repository small.
+
+**Bugs caught:** none in the game. The UI smoke test read the wrong pop-up once tips started queueing; the test is fixed.
+
+**Scores (clarity / looks professional / easy to use / fun, out of 10, before -> after):**
+| Screen | Before | After |
+|---|---|---|
+| Dashboard | 7 / 7 / 7 / 6 | 8 / 8 / 7 / 6 |
+| Management report | 6 / 6 / 7 / 5 | 8 / 8 / 7 / 5 |
+| Licences | 7 / 7 / 7 / 6 | 7 / 8 / 7 / 6 |
+| Pricing desk | 6 / 6 / 6 / 6 | 6 / 7 / 6 / 6 |
+| Claims desk, Policy register | 7 / 7 / 7 / 5 | 7 / 7 / 7 / 5 |
+No screen got worse.
+
+**Decisions taken without you:** JPEG screenshots, and only 3 of the 6 presets committed.
+
+**Known issues left:** the pricing table scrolls sideways at 1024 px (iteration 4). Warning lights rely on colour alone (iteration 11).
+
+**Checks:** simulator 200 games: 0 busts, 0 bug flags. All presets and the V1 fixture save load and play. UI smoke test passes. No JavaScript errors.
+
 ## Version 1 (tag `v1`)
 
 **What changed.** The first complete version of the game:

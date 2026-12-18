@@ -134,7 +134,7 @@
       return `<header class="topbar">
         <div class="brand"><div class="logo" aria-hidden="true">${IT.ui.logo()}</div>
           <div><div class="company">${F2.esc(st.meta.companyName)}</div><div class="muted small">General insurer, Johor Bahru</div></div></div>
-        <div class="date"><div class="big">${F2.month(st.t)}</div><div class="muted small">Quarter ${q} &middot; month ${st.t + 1}</div></div>
+        <div class="date"><div class="big">${F2.month(st.t)}</div><div class="muted small">Quarter ${q} &middot; year ${Math.floor(st.t / 12) + 1} of play</div></div>
         <div class="level" title="Company Points: ${F2.num(st.cp)}${next ? ' / ' + F2.num(next) + ' for next level' : ''}">
           <div class="small">Level <b>${st.level}</b>${next ? '' : ' (max)'}</div>
           <div class="bar" role="progressbar" aria-valuenow="${Math.round(prog * 100)}" aria-valuemin="0" aria-valuemax="100" aria-label="Progress to next level"><i style="width:${(prog * 100).toFixed(0)}%"></i></div>

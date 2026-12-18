@@ -34,7 +34,7 @@ const scale = Number(arg('scale', 1));
         await page.goto('about:blank');
         await page.goto(url);
         await page.waitForTimeout(150);
-        await page.screenshot({ path: path.join(dir, `${p}_${s}_${size.w}.png`) });
+        await page.screenshot({ path: path.join(dir, `${p}_${s}_${size.w}.jpg`), type: 'jpeg', quality: 72 });
         n++;
       }
     }

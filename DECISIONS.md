@@ -26,3 +26,7 @@ Choices made where the handover left room. Each one is easy to change.
 ## Balance (V1 baseline, tuned properly in iteration 9)
 - Market prices are worked out from expected claims ÷ a market loss ratio, so changing claim frequency or size keeps prices sensible.
 - First tuning: the sensible bot's yearly combined ratio is about 92%, with roughly 0–1% busts in 20 years. A reckless bot pricing 28% under market goes bust within about 3 years.
+
+## Process
+- **Tags on GitHub.** This environment's GitHub connection refuses tag pushes, so each tag also gets a branch with the same content: `claude/tag-v1`, `claude/tag-iter-01`, and so on. The real git tags exist in the local repository and in the zip.
+- **Screenshots** are JPEG (quality 72). The tool takes all 6 presets × 11 screens × 2 sizes, but only start, level 8 and level 12 are committed.

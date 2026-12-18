@@ -7,35 +7,44 @@
   'use strict';
   const esc = s => IT.fmt.esc(s);
 
-  function niceMax(v) {
-    if (v <= 0) return 1;
-    const p = Math.pow(10, Math.floor(Math.log10(v))), n = v / p;
+  // Round numbers for the axis: steps of 1, 2, 2.5 or 5 x 10^n
+  function niceStep(range, ticks) {
+    const raw = range / ticks, p = Math.pow(10, Math.floor(Math.log10(raw))), n = raw / p;
     return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 2.5 ? 2.5 : n <= 5 ? 5 : 10) * p;
   }
 
   function lineChart(o) {
-    const W = o.width || 640, H = o.height || 220, padL = 56, padR = 12, padT = 12, padB = 28;
+    const W = o.width || 560, H = o.height || 220, padL = 70, padR = 14, padT = 14, padB = 28;
     const labels = o.labels || [], n = labels.length;
     if (!n) return '<div class="chart-empty">No data yet. Play a few months first.</div>';
     const all = [];
     o.series.forEach(s => s.values.forEach(v => { if (isFinite(v)) all.push(v); }));
     if (o.refLine) all.push(o.refLine.value);
-    let lo = Math.min(0, ...all), hi = niceMax(Math.max(...all, 0) * 1.05);
-    if (o.yMax != null) hi = Math.min(hi, o.yMax);
-    if (lo < 0) lo = -niceMax(-lo);
+    let top = Math.max(...all, 0), bot = Math.min(0, ...all);
+    if (o.yMax != null) top = Math.min(top, o.yMax);
+    if (top === bot) top = bot + 1;
+    const step = niceStep(top - bot, 4);
+    const lo = Math.floor(bot / step) * step, hi = Math.ceil(top / step) * step;
     const x = i => padL + (n === 1 ? (W - padL - padR) / 2 : i * (W - padL - padR) / (n - 1));
     const y = v => padT + (hi - Math.max(lo, Math.min(hi, v))) * (H - padT - padB) / (hi - lo || 1);
     const fmt = o.yFormat || (v => v);
     let svg = `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.title || 'chart')}" preserveAspectRatio="xMidYMid meet">`;
-    for (let k = 0; k <= 4; k++) {
-      const v = lo + (hi - lo) * k / 4, yy = y(v);
-      svg += `<line class="grid" x1="${padL}" x2="${W - padR}" y1="${yy}" y2="${yy}"/><text class="axis" x="${padL - 6}" y="${yy + 4}" text-anchor="end">${esc(fmt(v))}</text>`;
+    for (let v = lo; v <= hi + step / 2; v += step) {
+      const yy = y(v);
+      svg += `<line class="grid" x1="${padL}" x2="${W - padR}" y1="${yy}" y2="${yy}"/><text class="axis" x="${padL - 8}" y="${yy + 4}" text-anchor="end">${esc(fmt(v))}</text>`;
     }
-    const step = Math.max(1, Math.ceil(n / 8));
-    labels.forEach((l, i) => { if (i % step === 0 || i === n - 1) svg += `<text class="axis" x="${x(i)}" y="${H - 8}" text-anchor="middle">${esc(l)}</text>`; });
+    // x labels: evenly spaced, never closer than ~70px, last label only if it fits
+    const every = Math.max(1, Math.ceil(n / Math.floor((W - padL - padR) / 70)));
+    let lastX = -1e9;
+    labels.forEach((l, i) => {
+      if (i % every !== 0 && i !== n - 1) return;
+      if (x(i) - lastX < 60) return;
+      lastX = x(i);
+      svg += `<text class="axis" x="${x(i)}" y="${H - 8}" text-anchor="${i === n - 1 && n > 1 ? 'end' : 'middle'}">${esc(l)}</text>`;
+    });
     if (o.refLine) {
       const yy = y(o.refLine.value);
-      svg += `<line class="ref" x1="${padL}" x2="${W - padR}" y1="${yy}" y2="${yy}"/><text class="ref-label" x="${W - padR}" y="${yy - 4}" text-anchor="end">${esc(o.refLine.label || '')}</text>`;
+      svg += `<line class="ref" x1="${padL}" x2="${W - padR}" y1="${yy}" y2="${yy}"/><text class="ref-label" x="${W - padR}" y="${yy - 5}" text-anchor="end">${esc(o.refLine.label || '')}</text>`;
     }
     o.series.forEach(s => {
       const pts = s.values.map((v, i) => isFinite(v) ? `${x(i).toFixed(1)},${y(v).toFixed(1)}` : null).filter(Boolean);

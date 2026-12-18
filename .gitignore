@@ -1,3 +1,8 @@
 node_modules/
 .DS_Store
 *.log
+# keep committed screenshots small: only start, level8 and level12 presets
+screenshots/**/level3_*
+screenshots/**/level5_*
+screenshots/**/nearbust_*
+screenshots/smoke-fail-*

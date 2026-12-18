@@ -64,7 +64,7 @@ const URL = 'file://' + path.join(__dirname, '..', 'index.html');
   await step('replay quarter is identical', async () => {
     await page.click('[data-action="go"][data-screen="dev"]');
     await page.click('[data-action="replay"]');
-    await expectText('#toast-root', /identical/);
+    await expectText('#toast-root .toast:last-child', /identical/);
   });
   await step('load preset level12 + all screens', async () => {
     await page.click('[data-action="go"][data-screen="dev"]');

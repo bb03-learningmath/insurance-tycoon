@@ -16,6 +16,8 @@
     else s = (a / 1e6).toFixed(a < 1e7 ? 2 : 1) + 'm';
     return (neg ? '-' : '') + 'RM ' + s;
   };
+  // Short money for chart axes: RM 5m, RM 12.5m, RM 250k
+  F.rmAxis = n => { const a = Math.abs(n), sg = n < 0 ? '-' : ''; if (a >= 1e6) return sg + 'RM ' + +(a / 1e6).toFixed(2) + 'm'; if (a >= 1e3) return sg + 'RM ' + +(a / 1e3).toFixed(1) + 'k'; return sg + 'RM ' + Math.round(a); };
   F.pct = (x, d) => (x == null || !isFinite(x)) ? '-' : (x * 100).toFixed(d == null ? 0 : d) + '%';
   F.month = t => IT.reports.monthLabel(t);
   F.signed = n => (n > 0 ? '+' : '') + F.num(n);

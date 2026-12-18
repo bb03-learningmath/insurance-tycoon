@@ -60,7 +60,7 @@
           { name: 'Claims cost', values: H.slice(-24).map(r => r.incurred), color: 'var(--c2)' },
           { name: 'Running costs', values: H.slice(-24).map(r => r.expenses), color: 'var(--c3)', dash: '4 3' }
         ],
-        yFormat: v => F.rm(v), height: 210
+        yFormat: v => F.rmAxis(v), height: 210
       });
 
       const prodRows = P.activeKeys(st).map(k => {
