@@ -1,6 +1,53 @@
 # Changelog
 
-## Iteration 21: partnerships (tag `iter-21`)
+## Iteration 22: staff teams in the engine (tag `iter-22`)
+
+**Problem:** staff costs grew by themselves with the number of customers, and the claims desk grew by itself. The player had no say, so the chain from a claims queue to unhappy customers to lost renewals almost never mattered. Separately, the owner asked for reinsurance to cost less late in the game: it had reached 35–48% of premium.
+
+**What changed** (all numbers ASSUMED):
+- **Two staff teams, plus IT:**
+
+  | Team | Salary a month (2027) | Each person handles | New hires start after |
+  |---|---|---|---|
+  | Claims handlers | RM 3,500 | 35 standard claims a month | 2 months |
+  | Underwriters and sales | RM 4,500 | 300 standard new policies a month | 1 month |
+
+  - A "standard" claim or policy is a car one. A factory fire claim counts as up to 6, and a big factory policy as up to 10.
+  - Salaries rise 3% a year. Letting someone go costs a month's salary.
+- **What the teams change:**
+  - Too few claims handlers: a queue builds, payments slow down, and customers get unhappy. A queue now costs satisfaction faster.
+  - Too few underwriters: some interested customers can't be served and go elsewhere. A stretched team also lets more fraudsters in, and a generous one catches more.
+- **IT systems,** bought one at a time:
+
+  | System | Cost | Time to set up |
+  |---|---|---|
+  | Online policy portal | RM 0.5m | 6 months |
+  | Claims app with photo upload | RM 3m | 6 months |
+  | Automated underwriting rules | RM 15m | 9 months |
+  | A modern core system | RM 60m | 12 months |
+
+  - Each one makes both teams 15% more productive and cuts admin cost per customer by 10%.
+  - Upkeep is 5% of the cost a year.
+- **Auto-staff is on by default.** It sizes both teams for you, with room to spare (claims 60%, sales 30%), and lets people go only when a team is clearly too big.
+- To keep the early game as before, the core team and admin costs were lowered. Per-claim admin is now RM 20; the handlers' salaries replace the old RM 120.
+- **Reinsurance costs less as you grow.** At each quarter-end, the amount you keep on each claim steps up with your capital, from RM 250k to at most RM 20m. Real insurers do this. The Reinsurance screen explains it.
+
+  | Period | Reinsurance cost, before | After |
+  |---|---|---|
+  | Years 11–20 | about 27% of premium | about 22% |
+  | Years 31–40 | about 45% | about 12% |
+
+- Save version 8 (old games start with auto-staff on and right-sized teams). A version 7 save was added to the test saves. Team changes, the auto-staff switch and IT purchases go into the replay journal.
+- The simulator has `--staff auto|lean|generous` and `--it no`.
+- This iteration has no new screen; the Operations screen comes in iteration 23.
+
+**Bugs caught:**
+- **The first version made the game harder for everyone.** Found with the simulator, 200 games. Bust rose to 4.5%, all around year 6, because early staff costs went up by about 2.5 points of premium. The core team and admin costs were lowered until early costs matched the old game.
+- **Running the teams too thin paid off.** A claims queue barely upset customers, so a lean bot beat auto-staff. A queue now costs more satisfaction. A lean company saves a little money but grows more slowly: 57 of 100 games reach level 100, against 76.
+- **The first reinsurance change went too far.** Late-game cost fell to 3% of premium. It is now gentler.
+- One of my replay tests changed staff at a quarter's edge, where the replay can't see it. It now changes staff mid-quarter.
+
+ partnerships (tag `iter-21`)
 
 **Problem:** the company did all its business alone. Real insurers share very big risks, sell through banks and car dealers, pay into the industry motor pool, and sometimes buy customers from a struggling rival. The handover asks for all four, kept simple.
 

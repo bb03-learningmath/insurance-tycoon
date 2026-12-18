@@ -10,7 +10,7 @@
   'use strict';
   const FORMAT = 'insurance-tycoon-save';
   const C = () => IT.CONFIG;
-  const VERSION = 7;
+  const VERSION = 8;
   const AUTO_KEYS = 8;
   const PREFIX = 'insurance-tycoon:';
 
@@ -36,7 +36,9 @@
     // 5 -> 6 (iteration 20): reserve strength (normal), audits and inspections
     5: function (state) { IT.oversight.ensure(state); return state; },
     // 6 -> 7 (iteration 21): partnerships (no deals or partners yet)
-    6: function (state) { IT.partners.ensure(state); return state; }
+    6: function (state) { IT.partners.ensure(state); return state; },
+    // 7 -> 8 (iteration 22): staff teams, sized by auto-staff (on)
+    7: function (state) { IT.ops.ensure(state); return state; }
   };
 
   // ---- compact claims (iteration 16) ----

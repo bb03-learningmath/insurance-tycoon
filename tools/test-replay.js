@@ -91,3 +91,20 @@ process.exitCode = (Math.round(r.state.cash) === Math.round(s.cash) && s.rng ===
   console.log('offer after', n, 'months:', offered, 'sales partner signed:', ok1, 'second change refused:', !twice, 'replay identical:', ok);
   if (!ok) process.exitCode = 1;
 }
+
+// Staff changes mid-quarter (auto-staff off, a bigger claims team, an IT system) must replay exactly too (iteration 22)
+{
+  const g = IT.game.newGame({ seed: 61 });
+  g.cash += 2e6;                                          // enough for the first IT system (before the replayed quarter)
+  for (let i = 0; i < 13; i++) IT.game.playMonth(g);      // into February; the replayed quarter starts in January
+  const a = IT.game.setAutoStaff(g, false);
+  const b = IT.game.setTeam(g, 'claims', g.ops.teams.claims.n + 3);
+  const before = g.ops.teams.claims.n;
+  const c = IT.game.buyIT(g);
+  IT.game.playMonth(g); IT.game.playMonth(g);            // to the end of the quarter (the new handlers are still on their way)
+  const rr = IT.game.replayQuarter(g);
+  const ok = a && b && c && rr && rr.state.ops.auto === false && g.ops.teams.claims.n + IT.ops.pending(g, 'claims') === before + 3 && rr.state.ops.teams.claims.n === g.ops.teams.claims.n && IT.ops.pending(rr.state, 'claims') === IT.ops.pending(g, 'claims') && !!rr.state.ops.it.building &&
+    Math.round(rr.state.cash) === Math.round(g.cash) && rr.state.rng === g.rng;
+  console.log('auto-staff off:', a, 'claims team grown:', b, 'IT bought:', c, 'handlers', g.ops.teams.claims.n, 'replay identical:', ok);
+  if (!ok) process.exitCode = 1;
+}

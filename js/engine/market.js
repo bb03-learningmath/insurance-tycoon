@@ -20,7 +20,7 @@
     const prod = P().get(key), seg = prod.segments[si];
     const mkt = P().marketPrice(state, key, si);
     const priceEffect = Math.pow(mkt / Math.max(1, price), prod.elasticity);
-    return prod.newPerMonth * seg.share * reach(state) * priceEffect * satFactor(state, C().satisfaction.newBusinessEffect) * IT.dilemmas.modifier(state, 'newBiz', key) * IT.events.newBizFactor(state, key) * IT.districts.reach(state, key);
+    return prod.newPerMonth * seg.share * reach(state) * priceEffect * satFactor(state, C().satisfaction.newBusinessEffect) * IT.dilemmas.modifier(state, 'newBiz', key) * IT.events.newBizFactor(state, key) * IT.districts.reach(state, key) * (state.ops ? state.ops.salesFactor : 1);
   }
 
   // Chance an existing customer renews at this price

@@ -28,7 +28,7 @@
   function create(state, key, si, gross, opts) {
     opts = opts || {};
     const prod = P().get(key), cfg = C().claimsDesk;
-    const fraud = opts.fraud !== undefined ? opts.fraud : R().next(state) < (prod.fraudRate + (opts.fraudShare || 0));
+    const fraud = opts.fraud !== undefined ? opts.fraud : R().next(state) < (prod.fraudRate * (IT.ops ? IT.ops.fraudMult(state) : 1) + (opts.fraudShare || 0));
     const lag = R().geometric(state, prod.reportLagMonths);
     const place = opts.district ? IT.districts.placeIn(state, opts.district, !!opts.flood)
       : IT.districts.pickPlace(state, key, !!opts.flood, opts.eventUid ? state.events.active.find(e => e.uid === opts.eventUid) : null);
@@ -101,17 +101,18 @@
   // If more claims arrive than the team can handle, the extra ones wait longer (backlog).
   function report(state, ctx) {
     const cfg = C().claimsDesk;
-    const capacity = Math.max(1, Math.round((cfg.baseCapacityPerMonth + cfg.capacityHeadroom * expectedMonthlyClaims(state)) * IT.dilemmas.modifier(state, 'capacity', '*') * IT.ladder.capacityFactor(state)));
+    // capacity and work in "standard claims": a big factory claim is several claims' worth of work (operations)
+    const capacity = IT.ops.capacity(state, 'claims');
     let j = 0;
     for (const c of state.claims.open) {
       if (c.st !== 'U' || c.rep > state.t) continue;
       const prod = P().get(c.p);
       let delay = Math.min(R().geometric(state, prod.settleMonths), prod.settleMonths * 4 + 3);
       if (c.inv) delay += cfg.investigationExtraMonths;
-      if (j >= capacity) delay += Math.ceil((j - capacity + 1) / capacity);
+      j += IT.ops.claimWork(prod);
+      if (j > capacity) delay += Math.ceil((j - capacity) / capacity);
       c.due = state.t + delay;
       c.st = c.inv ? 'I' : 'O';
-      j++;
       const seg = state.products[c.p].segments[c.s];
       if (!c.sh) seg.monthClaims += c.est + c.rec;     // reported claim cost (gross estimate) for pricing stats
       ctx.reported++;
@@ -119,7 +120,8 @@
       ctx.byProduct[c.p].count++;
     }
     ctx.capacity = capacity;
-    ctx.backlog = Math.max(0, j - capacity);
+    ctx.backlog = Math.round(Math.max(0, j - capacity));
+    ctx.work = Math.round(j);
   }
 
   // Step 3: claims whose settle date has come are paid or rejected.

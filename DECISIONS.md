@@ -110,6 +110,22 @@ Choices made where the handover left room. Each one is easy to change.
 - **Career length 40 years**, with rank thresholds scaled up (Legendary CEO 5,600 points, Respected 4,400, Steady hand 3,100).
 - **Board goals** that turn levels into targets are left for iteration 24, as the handover says.
 
+## Owner's answers after Batch C (December 2026)
+- **Balanced and Bold investing stay at level 25.**
+- **Pricing preview:** the owner wants more randomness shown. Default chosen: the preview shows a likely range (seasons and shocks) next to the calm average (iteration 23). **Asked in the report whether this is what was meant.**
+- **After 40 years:** the owner suggests expanding to other states, unlocking one every ~30 levels. That needs levels past 200 and new maps, so it is in the `SUMMARY.md` ideas list, to be planned after Batch E or for version 3.
+- **Map data:** credit the source in the game and the README (iteration 23).
+- **Reinsurance late in the game:** tone it down (iteration 22, below).
+- **Co-insurance and partner sizes:** unchanged. **Regulator review card:** kept next to inspections.
+
+## Staff teams (iteration 22)
+- **Two teams, not three.** IT and systems is a one-off purchase with four levels, not a team, as the handover describes it.
+- **Work is weighted by size.** A factory claim takes a loss adjuster far longer than a scratched car, and a factory policy takes far longer to underwrite. Without weights, staff costs were almost nothing in the late game.
+- **Auto-staff plans ahead** (60% spare for claims, 30% for sales) because new people take 1–2 months to start. It lets people go only when a team is 25% too big, so it doesn't hire and fire every month.
+- **The early game was kept as it was** by lowering the core team and admin cost. Early bankruptcies are the most frustrating ones.
+- **Reinsurance retention grows with capital** (0.05% of capital, in steps from RM 250k to RM 20m, reviewed each quarter). This is how real insurers buy less reinsurance as they grow. The claims they keep cost the same on average, but the company no longer pays the reinsurer's margin on them.
+- **Bot rules:** auto-staff on; buy the next IT system when it costs under 3% of capital and solvency is above 180%.
+
 ## Partnerships (iteration 21)
 - **Co-insurance sizes follow your capital:** the whole risk is 4–10 times your capital (at least RM 20m, at most RM 3bn). A leader's share therefore matters but cannot sink you alone. The largest single loss is 8% of the whole risk, so 2.4% of the cover for a leader. **Question for the owner:** bigger or smaller?
 - **Prices are fair, not generous.** The price assumes a 62% loss ratio, and each risk is secretly 35% better or worse on average. Following is roughly break-even after commission. Leading earns the fee and carries more risk.

@@ -15,11 +15,14 @@ const SEED0 = Number(arg('seed', 1));
 const quiet = process.argv.includes('--quiet');
 IT.bot.investStyle = arg('invest', 'balanced');   // safe | balanced | bold
 IT.bot.reserveStrength = arg('reserves', 'normal');   // cautious | normal | optimistic
-IT.bot.salesPartner = arg('partner', 'dealers');      // dealers | bank | online | none
+IT.bot.salesPartner = arg('partner', 'dealers');
+IT.bot.buyIT = arg('it', 'yes') !== 'no';             // --it no: never buy IT systems
+IT.bot.staff = arg('staff', 'auto');                   // auto | lean | generous      // dealers | bank | online | none
 if (process.argv.includes('--no-districts')) IT.CONFIG.districtPermitLevels = [];   // compare: never expand beyond JB and Kulai
 
 const t0 = Date.now();
 let bust = 0; const invYears = [], invShare = []; const pa = { lead: 0, follow: 0, pass: 0, prem: 0, claims: 0, asks: 0, left: 0, books: 0, bookCost: 0, levy: 0, poolLoss: 0, signedEnd: 0 };
+const opx = { months: 0, sat: 0, backlog: 0, salesCap: 0, staff: 0, prem: 0, re: 0, claimsN: 0, salesN: 0, it: 0 };
 const ov = { audits: 0, objections: 0, inspections: 0, clean: 0, warnings: 0, fines: 0, fineGames: 0 }; const bustYears = [], levelMonths = {}, unlockMonths = {}, flags = {}, finalLevels = [], finalCapital = [], crs = [], grades = {};
 const flagExamples = [], districtMonths = {};
 for (let g = 0; g < GAMES; g++) {
@@ -30,13 +33,14 @@ for (let g = 0; g < GAMES; g++) {
     const r = IT.turn.playMonth(s);
     if (s.level > lastLevel) { for (let l = lastLevel + 1; l <= s.level; l++) (levelMonths[l] = levelMonths[l] || []).push(s.t); lastLevel = s.level; }
     r.flags.forEach(f => { flags[f.code] = (flags[f.code] || 0) + 1; if (flagExamples.length < 10) flagExamples.push('game ' + g + ' ' + IT.reports.monthLabel(f.t) + ': ' + f.msg); });
-    if (r.record) yrRet = (yrRet || 0) + (r.record.investRate || 0);
+    if (r.record) { yrRet = (yrRet || 0) + (r.record.investRate || 0); const m = r.record; opx.months++; opx.sat += m.satisfaction; if (m.backlog > 0) opx.backlog++; if (m.salesFactor < 0.999) opx.salesCap++; opx.staff += m.staff; opx.prem += m.premium; opx.re += m.reCost || 0; }
     if (r.year) { invYears.push(yrRet); yrRet = 0; if (r.year.premium > 0) invShare.push((r.year.invest || 0) / r.year.premium); crs.push(r.year.cr); grades[r.year.grade.letter] = (grades[r.year.grade.letter] || 0) + 1; }
   }
   Object.keys(s.products).forEach(k => { const u = s.products[k].unlockedAt; if (s.products[k].active && u > 0) (unlockMonths[k] = unlockMonths[k] || []).push(u); });
   Object.keys(s.districts || {}).forEach(k => { const d = s.districts[k]; if (d.open && d.at > 0) (districtMonths[k] = districtMonths[k] || []).push(d.at); });
   if (s.oversight) { const o = s.oversight; ov.audits += o.audits.length; ov.objections += o.audits.filter(a => !a.clean).length; ov.inspections += o.inspections.length;
     ov.clean += o.inspections.filter(i => i.result === 'clean').length; ov.warnings += o.inspections.filter(i => i.result === 'warning').length; ov.fines += o.inspections.filter(i => i.result === 'fine').length; if (o.fines > 0) ov.fineGames++; }
+  if (s.ops) { opx.claimsN += s.ops.teams.claims.n; opx.salesN += s.ops.teams.sales.n; opx.it += s.ops.it.level; }
   if (s.partners) { const q = s.partners, st = q.stats; pa.lead += st.lead; pa.follow += st.follow; pa.pass += st.pass; pa.prem += st.prem; pa.claims += st.claims;
     pa.asks += st.asks; pa.left += st.left; pa.books += q.books.length; pa.bookCost += q.books.reduce((a, b) => a + b.cost, 0); pa.levy += q.pool.levy; pa.poolLoss += q.pool.losses;
     if (Object.keys(q.sales).length) pa.signedEnd++; }
@@ -56,6 +60,7 @@ const avg = a => a.reduce((x, y) => x + y, 0) / (a.length || 1);
 out.push(`Final capital: average RM ${(avg(finalCapital) / 1e6).toFixed(1)}m`);
 out.push(`Investments: average yearly return ${(avg(invYears) * 100).toFixed(1)}% (median ${(med(invYears) * 100).toFixed(1)}%), worst year ${(Math.min(...invYears) * 100).toFixed(1)}%; investment income ${(med(invShare) * 100).toFixed(1)}% of premium (median year)`);
 out.push(`Partners: co-insurance ${pa.lead} led, ${pa.follow} followed, ${pa.pass} passed; shared premium RM ${(pa.prem / 1e6).toFixed(1)}m, shared claims RM ${(pa.claims / 1e6).toFixed(1)}m (loss ratio ${pa.prem ? Math.round(pa.claims / pa.prem * 100) : 0}%); sales partner asks ${pa.asks}, left ${pa.left}, still signed at the end in ${pa.signedEnd} games; books bought ${pa.books} (RM ${(pa.bookCost / 1e6).toFixed(1)}m); motor pool levy RM ${(pa.levy / 1e6).toFixed(1)}m + losses RM ${(pa.poolLoss / 1e6).toFixed(1)}m`);
+out.push(`Operations: average satisfaction ${(opx.sat / opx.months).toFixed(1)}; claims queue in ${(opx.backlog / opx.months * 100).toFixed(1)}% of months; sales team full in ${(opx.salesCap / opx.months * 100).toFixed(1)}% of months; staff ${(opx.staff / opx.prem * 100).toFixed(1)}% and reinsurance ${(opx.re / opx.prem * 100).toFixed(1)}% of premium; at the end ${Math.round(opx.claimsN / GAMES)} claims handlers, ${Math.round(opx.salesN / GAMES)} underwriters, IT level ${(opx.it / GAMES).toFixed(1)} (averages)`);
 out.push(`Oversight: ${ov.objections} audit objections in ${ov.audits} audits; ${ov.inspections} inspections (${ov.clean} clean, ${ov.warnings} warnings, ${ov.fines} fined at once); ${ov.fineGames} games paid a fine`);
 out.push('Level reached (games reaching it / median year):');
 // 200 levels: show every 10th, the chapter starts would crowd the list

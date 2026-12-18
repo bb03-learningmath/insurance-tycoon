@@ -57,6 +57,16 @@
     // reserve strength: normal (the simulator can test cautious or optimistic)
     const wantRes = IT.bot.reserveStrength || 'normal';
     if (IT.oversight && IT.oversight.strength(state).id !== wantRes && IT.oversight.setStrength(state, wantRes)) { IT.reserves.recompute(state); did.push('reserves:' + wantRes); }
+    // staff: auto-staff by default; 'lean' or 'generous' run the teams by hand at 80% or 130% of what auto-staff would pick
+    const sm = IT.bot.staff || 'auto';
+    if (IT.ops && sm !== 'auto') {
+      IT.ops.setAuto(state, false);
+      const f = sm === 'lean' ? 0.8 : 1.3;
+      IT.ops.TEAMS.forEach(k => IT.ops.setTeam(state, k, Math.ceil(IT.ops.target(state, k) * f)));
+    }
+    // IT: buy the next system when it costs under 3% of capital and the cushion is comfortable
+    const nx = IT.ops && IT.ops.nextIT(state);
+    if (IT.bot.buyIT !== false && nx && nx.cost < 0.03 * IT.reserves.capital(state) && IT.reserves.solvencyRatio(state) > 1.8 && IT.ops.buyIT(state)) did.push('it');
     // sales partners: sign one (the car dealers) once it is available; 'none' signs nobody
     const wantP = IT.bot.salesPartner || 'dealers';
     if (IT.partners && wantP !== 'none' && !Object.keys(IT.partners.ensure(state).sales).length && IT.partners.salesAvailable(state, wantP) && IT.partners.setSales(state, wantP, true)) did.push('partner:' + wantP);
@@ -79,5 +89,5 @@
     return did;
   }
 
-  IT.bot = { adjustPrices, planActions, segmentLossRatio, investStyle: 'balanced', reserveStrength: 'normal', salesPartner: 'dealers' };
+  IT.bot = { adjustPrices, planActions, segmentLossRatio, investStyle: 'balanced', reserveStrength: 'normal', salesPartner: 'dealers', staff: 'auto' };
 })(globalThis.IT = globalThis.IT || {});

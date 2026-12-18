@@ -14,8 +14,27 @@
   'use strict';
   const C = () => IT.CONFIG;
 
-  function option(state) {
+  function baseOption(state) {
     return C().reinsurance.options.find(o => o.id === state.reinsurance) || C().reinsurance.options[0];
+  }
+  // The option in force: a bigger company keeps more of each claim (retention set at quarter-ends, see turn.js)
+  const grown = new Map();
+  function option(state) { return grownOf(state, baseOption(state)); }
+  function grownOf(state, o) {
+    const r = state.reRetention || 0;
+    if (o.id === 'none' || r <= o.retention) return o;
+    const key = o.id + '|' + r;
+    let g = grown.get(key);
+    if (!g) { g = Object.assign({}, o, { retention: r, limit: Math.max(o.limit, r * C().reinsurance.growRetention.limitTimes) }); grown.set(key, g); }
+    return g;
+  }
+  // called at each quarter-end: the retention steps up (or down) with capital
+  function updateRetention(state) {
+    const G = C().reinsurance.growRetention;
+    if (!G) return;
+    const cap = Math.max(0, IT.reserves.capital(state)) * G.capitalShare;
+    let r = 0; for (const s of G.steps) if (s <= cap) r = s;
+    state.reRetention = r;
   }
 
   function isAvailable(state) { return state.level >= C().reinsurance.unlockLevel; }
@@ -49,7 +68,7 @@
   const layerMemo = new Map();
   function layerShare(prod, o, idx) {
     if (!o.share || !o.limit) return 0;
-    const step = Math.round(idx * 100) / 100, key = prod.key + '|' + o.id + '|' + step + '|' + prod.sev.mean;
+    const step = Math.round(idx * 100) / 100, key = prod.key + '|' + o.id + '|' + o.retention + '|' + step + '|' + prod.sev.mean;
     if (layerMemo.has(key)) return layerMemo.get(key);
     const s = prod.sev, s2 = Math.log(1 + s.cv * s.cv), sd = Math.sqrt(s2), mu = Math.log(s.mean) - s2 / 2;
     const surv = x => {             // P(claim > x), before inflation
@@ -93,5 +112,5 @@
   }
   function monthlyCost(state) { return costFor(state, option(state)); }
 
-  IT.reinsurance = { optionAvailable, option, isAvailable, recover, monthlyCost, costFor, layerShare };
+  IT.reinsurance = { optionAvailable, option, baseOption, grownOf, updateRetention, isAvailable, recover, monthlyCost, costFor, layerShare };
 })(globalThis.IT = globalThis.IT || {});

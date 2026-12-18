@@ -35,6 +35,7 @@
       const n = Math.round(C().start.carPolicies * sd.share);
       for (let m = 0; m < 12; m++) car.segments[si].counts[m] = Math.floor(n / 12) + (m < n % 12 ? 1 : 0);
     });
+    IT.ops.ensure(state);   // staff teams sized for the starting book (auto-staff)
     IT.events.addNews(state, 'Welcome to Johor Bahru: ' + state.meta.companyName + ' opens for business', 'season');
     state.inbox.push({ t: 0, kind: 'welcome', title: 'Welcome, CEO', tip: 'welcome' });
     return state;
@@ -96,6 +97,22 @@
   function setInvestStyle(state, id) {
     if (!IT.investments.setStyle(state, id)) return false;
     record(state, 'invest', [id]);
+    return true;
+  }
+
+  function setTeam(state, k, size) {
+    if (!IT.ops.setTeam(state, k, size)) return false;
+    record(state, 'team', [k, size]);
+    return true;
+  }
+  function setAutoStaff(state, on) {
+    if (!IT.ops.setAuto(state, on)) return false;
+    record(state, 'auto', [!!on]);
+    return true;
+  }
+  function buyIT(state) {
+    if (!IT.ops.buyIT(state)) return false;
+    record(state, 'it', []);
     return true;
   }
 
@@ -180,6 +197,9 @@
       if (j.op === 'price') { const [k, si, p] = j.args; replay.products[k].segments[si].price = p; }
       if (j.op === 'reinsurance') replay.reinsurance = j.args[0];
       if (j.op === 'invest') IT.investments.setStyle(replay, j.args[0]);
+      if (j.op === 'team') IT.ops.setTeam(replay, j.args[0], j.args[1]);
+      if (j.op === 'auto') IT.ops.setAuto(replay, j.args[0]);
+      if (j.op === 'it') IT.ops.buyIT(replay);
       if (j.op === 'partner') IT.partners.setSales(replay, j.args[0], j.args[1]);
       if (j.op === 'strength') { IT.oversight.setStrength(replay, j.args[0]); IT.reserves.recompute(replay); }
       if (j.op === 'licence') IT.progression.unlock(replay, j.args[0]);
@@ -215,6 +235,6 @@
     }
   };
 
-  IT.game = { repairProducts, newGame, playMonth, playQuarter, setPrice, chooseDilemma, setReinsurance, setInvestStyle, setReserveStrength, setSalesPartner, buyLicence, openDistrict, fastForward, replayQuarter, markDev, dev,
+  IT.game = { repairProducts, newGame, playMonth, playQuarter, setPrice, chooseDilemma, setReinsurance, setInvestStyle, setReserveStrength, setSalesPartner, setTeam, setAutoStaff, buyIT, buyLicence, openDistrict, fastForward, replayQuarter, markDev, dev,
     hasReplay: () => !!quarterSnapshot, clearReplay: () => { quarterSnapshot = null; journal = []; } };
 })(globalThis.IT = globalThis.IT || {});

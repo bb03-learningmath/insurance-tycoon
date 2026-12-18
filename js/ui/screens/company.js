@@ -78,7 +78,7 @@
       const st = app.state;
       if (!IT.reinsurance.isAvailable(st)) return `<section class="card"><p>Reinsurance becomes available at <b>level ${IT.CONFIG.reinsurance.unlockLevel}</b>. Until then, every large claim and every flood comes straight out of your own capital.</p></section>`;
       const prem = IT.reserves.premium12(st);
-      const opts = IT.CONFIG.reinsurance.options.map(o => `<article class="card ri-option ${st.reinsurance === o.id ? 'selected' : ''}">
+      const opts = IT.CONFIG.reinsurance.options.map(o0 => { const o = IT.reinsurance.grownOf(st, o0); return `<article class="card ri-option ${st.reinsurance === o.id ? 'selected' : ''}">
         <h2>${F.esc(o.name)}</h2>
         ${o.id === 'none' ? '<p>Keep all premium, carry all risk yourself.</p>' : `
         <ul class="plain small">
@@ -86,13 +86,14 @@
           <li>Disasters: pays ${F.pct(o.share)} of one event's total above <b>${F.rm(o.catRetention)}</b> (up to ${F.rm(o.catLimit)})</li>
           <li>Cost now: about <b>${F.rm(IT.reinsurance.costFor(st, o) * 12)}</b> a year (${F.pct(prem > 0 ? IT.reinsurance.costFor(st, o) * 12 / prem : 0, 1)} of premium)</li></ul>`}
         ${st.reinsurance === o.id ? '<span class="chip good">Current</span>' : IT.reinsurance.optionAvailable(st, o.id) ? `<button class="btn" data-action="ri" data-id="${o.id}">Choose</button>` : `<span class="chip">From level ${o.level}</span>`}
-      </article>`).join('');
+      </article>`; }).join('');
+      const grownNote = st.reRetention && st.reRetention > 250000 ? `<p class="callout">Your company is big enough to keep the first <b>${F.rm(st.reRetention)}</b> of each claim itself, so cover costs less than it did when you were small. Real insurers raise their retention as their capital grows. It is reviewed every quarter.</p>` : '';
       const recov = st.history.months.slice(-12).reduce((a, m) => a + m.recovered, 0), cost = st.history.months.slice(-12).reduce((a, m) => a + m.reCost, 0);
       const idx = st.reIndex || 1;
       const cycle = `<section class="card"><h2>Disaster cover prices ${idx > 1.005 ? `are ${F.pct(idx - 1)} above normal` : 'are normal'}</h2>
         <p>${F.esc(IT.learn.GLOSSARY.hardMarket.analogy)} The price has two parts. Cover for single big claims costs what the reinsurer expects to pay back on your products, plus ${F.pct(IT.CONFIG.reinsurance.margin - 1)}: factories and liability cost far more to reinsure than motorcycles, and the bill grows as you sell them. Disaster cover is a share of premium. After a year with a flood, reinsurers raise the disaster price by about ${F.pct(IT.CONFIG.reinsuranceCycle.hikeAfterFloodYear)}; in quiet years they ease back by ${F.pct(IT.CONFIG.reinsuranceCycle.easePerQuietYear)} a year.
         Floods are also getting a little more likely every year (climate change, ${F.pct(IT.CONFIG.climate.floodProbGrowthPerYear)} a year in this game), so cover tends to get dearer over time.</p></section>`;
-      return `<div class="ri-grid">${opts}</div>${cycle}<section class="card"><h2>Last 12 months</h2><p>You paid reinsurers <b>${F.rm(cost)}</b> and they paid back <b>${F.rm(recov)}</b> on claims settled.
+      return `${grownNote}<div class="ri-grid">${opts}</div>${cycle}<section class="card"><h2>Last 12 months</h2><p>You paid reinsurers <b>${F.rm(cost)}</b> and they paid back <b>${F.rm(recov)}</b> on claims settled.
         Like any insurance, in most years you pay more than you get back. It is there for the bad year.</p></section>`;
     },
     actions: { ri(app, el) { IT.game.setReinsurance(app.state, el.dataset.id); app.toast('Reinsurance updated'); app.render(); } }

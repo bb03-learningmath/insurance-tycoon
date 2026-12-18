@@ -30,7 +30,8 @@
     out.events = IT.events.roll(state);
     IT.events.flavour(state);
 
-    // 2. customers
+    // 2. staff start or leave (auto-staff), then customers
+    IT.ops.beginMonth(state);
     IT.market.step(state);
 
     // 3. premium
@@ -61,7 +62,7 @@
 
     // 5. costs
     const E = C().expenses, policies = P().totalPolicies(state), lines = P().activeKeys(state).length;
-    const staff = E.staffBasePerMonth + E.staffPerPolicyPerMonth * policies;
+    const staff = (E.staffBasePerMonth + E.staffPerPolicyPerMonth * policies) * IT.ops.adminFactor(state) + IT.ops.monthCost(state);
     const rent = E.rentBasePerMonth + E.perProductLinePerMonth * lines + IT.districts.rent(state);
     const handling = E.claimHandlingPerClaim * ctx.reported;
     const reCost = IT.reinsurance.monthlyCost(state);
@@ -79,7 +80,7 @@
     const S = C().satisfaction;
     const avgExcess = ctx.settled > 0 ? ctx.delayExcess / ctx.settled : 0;
     const backlogShare = ctx.capacity > 0 ? ctx.backlog / ctx.capacity : 0;
-    const targetSat = Math.max(0, Math.min(100, S.target - S.delayPenalty * avgExcess - 20 * backlogShare));
+    const targetSat = Math.max(0, Math.min(100, S.target - S.delayPenalty * avgExcess - (S.backlogPenalty || 20) * backlogShare));
     state.satisfaction += S.smoothing * (targetSat - state.satisfaction);
 
     const capital = IT.reserves.capital(state);
@@ -93,7 +94,7 @@
       capital, required, solvency: required > 0 ? capital / required : 99,
       policiesStart, policies, joined, left,
       happened: ctx.happened, reported: ctx.reported, settled: ctx.settled, rejected: ctx.rejected,
-      backlog: ctx.backlog, capacity: ctx.capacity, satisfaction: state.satisfaction,
+      backlog: ctx.backlog, capacity: ctx.capacity, work: ctx.work || 0, salesFactor: state.ops.salesFactor, demand: Math.round(state.ops.demand), satisfaction: state.satisfaction,
       lr: premium > 0 ? incurred / premium : 0, er: premium > 0 ? expenses / premium : 0,
       cr: premium > 0 ? (incurred + expenses) / premium : 0,
       capitalStart, byProduct: ctx.byProduct, events: out.events.map(e => e.id)
@@ -174,6 +175,7 @@
   }
 
   function quarterEnd(state, out) {
+    IT.reinsurance.updateRetention(state);   // a bigger company keeps more of each claim
     const months = state.history.months.slice(-3);
     const q = IT.reports.aggregate(months);
     q.label = IT.reports.quarterLabel(state.t);

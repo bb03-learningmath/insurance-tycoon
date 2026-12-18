@@ -27,11 +27,35 @@
 
     /* ---------- Expenses (all RM, ASSUMED) ---------- */
     expenses: {
-      staffBasePerMonth: 30000,       // core team: CEO, finance, underwriter
-      staffPerPolicyPerMonth: 2.2,    // more customers, more staff
+      staffBasePerMonth: 14000,       // core team: CEO, finance, compliance (claims and sales teams: see operations)
+      staffPerPolicyPerMonth: 1.5,    // admin and customer service: more customers, more staff
       rentBasePerMonth: 15000,        // office in JB
       perProductLinePerMonth: 6000,   // each product line needs specialists
-      claimHandlingPerClaim: 120      // admin cost of handling one claim
+      claimHandlingPerClaim: 20       // postage, surveys and admin for one claim (the handlers' salaries are in operations)
+    },
+
+    /* ---------- Operations: staff teams (iteration 22) ----------
+       Work is counted in "standard claims" and "standard sales": a car claim or a car policy is 1,
+       a factory fire claim or a factory policy is more work (see work below). All numbers ASSUMED. */
+    operations: {
+      teams: {
+        claims: { name: 'Claims handlers', salary: 3500, perHead: 35, hireMonths: 2, min: 2, headroom: 1.6 },     // standard claims a month each
+        sales: { name: 'Underwriters and sales', salary: 4500, perHead: 300, hireMonths: 1, min: 1, headroom: 1.3 } // standard new policies a month each
+      },
+      wageGrowth: 0.03,                  // salaries rise 3% a year
+      severanceMonths: 1,                // letting someone go costs a month's salary
+      work: { claimPer: 5000, claimMax: 6, salePer: 2500, saleMax: 10 },   // work = claim size / RM 5,000 (1 to 12); policy price / RM 2,500 (1 to 30)
+      auto: { fireAbove: 1.25, fireTo: 1.1 },                              // auto-staff lets people go only when a team is 25% too big
+      fraudAtDoor: { slope: 0.5, min: 0.75, max: 1.25 },                   // a stretched sales team lets more fraudsters in
+      it: [
+        { name: 'Online policy portal', cost: 500000, months: 6 },
+        { name: 'Claims app with photo upload', cost: 3000000, months: 6 },
+        { name: 'Automated underwriting rules', cost: 15000000, months: 9 },
+        { name: 'A modern core system', cost: 60000000, months: 12 }
+      ],
+      itGain: 0.15,                      // each IT level: both teams handle 15% more, admin cost per policy 10% lower
+      itAdminSaving: 0.10,
+      itUpkeep: 0.05                     // a year, as a share of what the systems cost
     },
 
     /* ---------- Claims handling capacity ---------- */
@@ -50,6 +74,7 @@
       start: 75,
       target: 85,                // satisfaction drifts towards this when claims are paid on time
       delayPenalty: 25,          // points lost per extra "normal settlement time" of delay
+      backlogPenalty: 90,        // points lost when the month's claims are twice what the team can handle (ASSUMED, iteration 22)
       smoothing: 0.25,           // how fast satisfaction moves each month
       retentionEffect: 0.10,     // +/-10% retention swing between 0 and 100 satisfaction
       newBusinessEffect: 0.30    // +/-30% new customers swing
@@ -155,6 +180,9 @@
     reinsurance: {
       unlockLevel: 35,
       margin: 1.1,                // ASSUMED: the reinsurer charges 10% more than it expects to pay back on single claims
+      // Batch D: as capital grows, the company keeps more of each claim itself (a higher retention), set each quarter-end.
+      // Retention = the largest step not above capitalShare x capital; the limit grows with it. ASSUMED.
+      growRetention: { capitalShare: 0.0005, steps: [250000, 500000, 1000000, 2000000, 5000000, 10000000, 20000000], limitTimes: 20 },
       options: [
         { id: 'none',   name: 'No reinsurance', retention: 0, limit: 0, share: 0, catRetention: 0, catLimit: 0, catRate: 0 },
         // ASSUMED: per claim, the reinsurer pays share x (claim - retention), up to limit.
