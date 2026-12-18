@@ -458,3 +458,52 @@ label.check { display: flex; gap: 8px; align-items: center; font-size: 13px; mar
 }
 .modal h2 { font-size: var(--fs-xl); margin: 2px 0 var(--s2); line-height: 1.25; }
 .dilemma-head h2, .event-banner h2 { margin: 0; }
+
+/* ---------- Johor map (iteration 8) ---------- */
+.map-layout { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: var(--s4); align-items: start; }
+@media (max-width: 1150px) { .map-layout { grid-template-columns: 1fr; } }
+.map-tools { display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--s2); gap: var(--s3); }
+.seg { display: inline-flex; gap: 0; } .seg .btn { border-radius: 0; margin-left: -1px; } .seg .btn:first-child { border-radius: 6px 0 0 6px; } .seg .btn:last-child { border-radius: 0 6px 6px 0; }
+.seg .btn.on { background: var(--c1); color: #fff; border-color: var(--c1); }
+.jbmap { width: 100%; height: auto; display: block; border-radius: 8px; }
+.jbmap .sea { fill: #d6e8f5; }
+.jbmap .land { fill: #eef0e6; stroke: #c9cdb8; stroke-width: .4; }
+.jbmap .other-land { fill: #e3e5e1; stroke: #cfd2cc; stroke-width: .3; }
+.jbmap .sea-lbl { font-size: 2.6px; fill: #8a949e; text-anchor: middle; letter-spacing: .1px; }
+.jbmap .water-lbl { font-size: 2.2px; fill: #6b8fae; font-style: italic; }
+.jbmap .river { fill: none; stroke: #a9cbe6; stroke-width: 1.4; stroke-linecap: round; }
+.jbmap .bridge { stroke: #9aa3ab; stroke-width: .7; stroke-dasharray: .8 .5; }
+.jbmap .road { fill: none; stroke: #d3cfbf; stroke-width: .9; stroke-linecap: round; stroke-linejoin: round; }
+.jbmap .cust { fill: rgba(15, 76, 129, .14); stroke: rgba(15, 76, 129, .45); stroke-width: .3; }
+.jbmap .cust.sel { fill: rgba(15, 76, 129, .28); stroke: var(--c1); stroke-width: .6; }
+.jbmap .pin { stroke: #fff; stroke-width: .25; }
+.jbmap .pin.big { stroke: #222; stroke-width: .35; }
+.pin.motor, .dot.motor, .lg.pin.motor { fill: #1f6fb5; background: #1f6fb5; }
+.pin.property, .dot.property, .lg.pin.property { fill: #d9822b; background: #d9822b; }
+.pin.people, .dot.people, .lg.pin.people { fill: #2e9b6a; background: #2e9b6a; }
+.pin.business, .dot.business, .lg.pin.business { fill: #7a4fb0; background: #7a4fb0; }
+.jbmap .risk { fill: none; stroke: #2a7ab8; stroke-width: .5; stroke-dasharray: 1 .7; }
+.jbmap .flood-blob circle { fill: rgba(30, 110, 190, .42); }
+.jbmap .flood-blob .ripple { fill: none; stroke: rgba(42, 122, 184, .6); stroke-width: .4; transform-box: fill-box; transform-origin: center; animation: ripple 2.4s ease-out infinite; }
+@keyframes ripple { from { transform: scale(.6); opacity: 1; } to { transform: scale(1.35); opacity: 0; } }
+.jbmap .flood-lbl { font-size: 3.4px; font-weight: 700; fill: #0f4c81; }
+.jbmap .area-hit { cursor: pointer; outline: none; }
+.jbmap .area-hit .hit { fill: transparent; }
+.jbmap .area-hit:hover .hit, .jbmap .area-hit:focus .hit { fill: rgba(15, 76, 129, .08); stroke: var(--c1); stroke-width: .4; }
+.jbmap .lbl { font-size: 2.5px; text-anchor: middle; fill: #3b4652; font-weight: 600; paint-order: stroke; stroke: #eef0e6; stroke-width: .8px; }
+.jbmap .lbl.sel { fill: var(--c1); font-size: 2.9px; }
+.map-legend { display: flex; flex-wrap: wrap; gap: 6px var(--s4); margin-top: var(--s2); color: var(--muted); }
+.lg { display: inline-block; width: 10px; height: 10px; border-radius: 50%; vertical-align: -1px; margin-right: 4px; }
+.lg.cust { background: rgba(15, 76, 129, .2); border: 1px solid rgba(15, 76, 129, .5); width: 14px; height: 14px; }
+.lg.pin.big { width: 12px; height: 12px; border: 1.5px solid #222; }
+.lg.risk { border: 1.5px dashed #2a7ab8; width: 14px; height: 14px; }
+.map-panel h2 { margin-top: 0; }
+.map-panel-head { display: flex; justify-content: space-between; align-items: center; }
+.mini-stats { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s2); margin: var(--s2) 0; }
+.mini-stats div { background: var(--surface-2); border-radius: 6px; padding: 6px 10px; }
+.mini-stats dt { font-size: var(--fs-xs); color: var(--muted); } .mini-stats dd { margin: 0; font-weight: 700; font-size: 16px; }
+.stories { list-style: none; padding: 0; margin: 0; }
+.stories li { display: flex; gap: 8px; padding: 7px 0; border-bottom: 1px solid var(--line); font-size: 13px; line-height: 1.4; }
+.stories .dot { flex: none; width: 9px; height: 9px; border-radius: 50%; margin-top: 5px; }
+.stories-mini li { margin-bottom: 4px; }
+@media (prefers-reduced-motion: reduce) { .jbmap .flood-blob .ripple { animation: none; } }

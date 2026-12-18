@@ -58,6 +58,7 @@
     'screen:claims': { title: 'The Claims desk', text: 'Every claim your customers make lands here. Think of it as the queue at a service counter: if too many arrive at once, people wait, and waiting customers get unhappy and leave.' },
     'screen:policies': { title: 'The Policy register', text: 'Your list of customers. Each policy lasts a year and renews in the same month, so a price change reaches customers gradually as their renewal month comes round.' },
     'screen:reports': { title: 'The Management report', text: 'What a board of directors would read. Start with the combined ratio chart: below the 100% line the insurance itself makes money.' },
+    'screen:map': { title: 'The Johor map', text: 'Each pin is a claim, each circle is where your customers live. Turn on "Show flood risk" to see why some areas flood again and again: that is why insurers charge more there.' },
     'screen:licences': { title: 'Licences', text: 'Like a driving licence for each product: you need the right level, the fee, and enough capital left over. The regulator wants proof you can pay claims in a bad year.' },
     'screen:reinsurance': { title: 'Reinsurance', text: GLOSSARY.reinsurance.analogy + ' It costs money every month, so it lowers profit in good years and saves you in bad ones.' },
     firstSteps: { title: 'First steps done', text: 'You know the basic loop now: set prices, play months, read the quarterly report, adjust. From here, grow carefully and level up to unlock new products.' },

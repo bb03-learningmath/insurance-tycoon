@@ -1,5 +1,47 @@
 # Changelog
 
+## Iteration 8: Johor map and claim stories (tag `iter-08`)
+
+The handover's iteration 8 (a stylised map of Johor Bahru), plus **claim stories**, added at the owner's request.
+
+**Problems found:**
+1. The 14 Johor areas existed in the game (each claim has a location, each area a flood risk), but they were only a filter on the Claims desk. Nobody could see *where* things happen.
+2. Floods hit low-lying areas harder, but nothing showed that. "Price by flood zone" was invisible.
+3. Claims were rows of numbers. Nothing reminded the player that each claim is a person or a business.
+
+**What changed:**
+- **New "Johor map" screen**, an original stylised drawing, not a real map:
+  - land, the Straits of Johor, Singapore (grey, for orientation), the Johor river, the two crossings and main roads;
+  - **customer circles** sized by roughly how many customers live in each area;
+  - **claim pins** coloured by product family (motor, home and property, people and health, business), with large claims bigger and outlined;
+  - **during a flood**, low-lying areas fill with rippling blue water and the map says "Flood in progress";
+  - **"Show flood risk"** draws dashed rings sized by how flood-prone each area is;
+  - **click an area** (or Tab to it and press Enter) to see about how many customers live there, its claims and their cost, its flood risk with a plain explanation, and its biggest claim stories;
+  - period buttons: last month, 3 months, 12 months.
+- **Claim stories:** every claim gets a one-line story built from its product, item, cause and area, e.g. "A burst pipe flooded Ah Seng's terrace house in Tebrau. Home & fire · Paid RM 305k".
+  - Names are fictional and mixed; business lines name a type of firm ("a palm oil trader").
+  - Each claim always tells the same story.
+  - The story list mixes products, so one product doesn't take over.
+- **Dashboard:** "From the claims desk" shows two stories from last month, with an "Open the map" button.
+- The map has its own first-visit tip.
+
+**Bugs caught:**
+- The first story list showed only fleet claims, because the biggest claims were all fleets. It now takes the biggest claim of each product in turn.
+- Item names were lower-cased, so "SUV" became "suv". Acronyms and engine sizes now keep their case.
+- Area labels around central JB overlapped (Larkin, Kempas, JB City Centre, Permas Jaya). Each now has its own label position.
+- *(Tooling, not the game:)* my screenshot script waited 30 seconds on every pop-up without a heading label and timed out. Fixed in the script.
+
+**Scores (clarity / professional / easy / fun):**
+- New Johor map: 8 / 8 / 8 / 8.
+- Dashboard: 9 / 8 / 9 / 7 -> 9 / 8 / 9 / 8.
+- Learning value of flood risk: 5 -> 8.
+
+**Known issues left:**
+- In the 12-month view, older paid claims have been trimmed from the save (it keeps the latest 300), so it can show fewer pins than really happened. The map says so.
+- Customers per area are an estimate from each area's population weight. The game doesn't track a home area for each customer.
+
+**Checks:** simulator 200 games: 0 busts, 0 bug flags. Saves load. Replay exact. UI smoke test passes (new step: open the map, click an area, turn on flood risk). Screenshot tool now includes the map; no JavaScript errors on any screen.
+
 ## Iteration 7: game feel and decision cards (tag `iter-07`)
 
 The handover's iteration 7 (game feel), plus **decision cards**, added at the owner's request to make the game less like watching dashboards.

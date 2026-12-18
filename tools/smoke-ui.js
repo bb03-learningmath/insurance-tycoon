@@ -102,6 +102,14 @@ const URL = 'file://' + path.join(__dirname, '..', 'index.html');
     await page.locator('.modal [data-action="close"]').click();
     await expectText('.effects', /claims team capacity/);
   });
+  await step('Johor map: click an area, see its stories', async () => {
+    await page.click('[data-action="go"][data-screen="map"]'); await closeAll();
+    if (!(await page.locator('.jbmap .pin').count())) throw new Error('no claim pins on the map');
+    await page.locator('.jbmap [data-action="map-area"][data-i="3"]').click();
+    await expectText('.map-panel h2', /Skudai/);
+    await page.locator('[data-map="risk"]').check();
+    if (!(await page.locator('.jbmap .risk').count())) throw new Error('flood risk layer missing');
+  });
   await step('near-bankruptcy preset reaches game over', async () => {
     await page.click('[data-action="go"][data-screen="dev"]');
     await page.click('[data-action="preset"][data-id="nearbust"]');

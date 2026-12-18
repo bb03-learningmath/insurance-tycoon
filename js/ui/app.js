@@ -13,6 +13,7 @@
     { id: 'dashboard', label: 'Dashboard' },
     { id: 'pricing', label: 'Pricing desk' },
     { id: 'claims', label: 'Claims desk' },
+    { id: 'map', label: 'Johor map' },
     { id: 'policies', label: 'Policy register' },
     { id: 'reports', label: 'Management report' },
     { id: 'licences', label: 'Licences' },
@@ -271,6 +272,10 @@
     onKey(e) {
       if (e.ctrlKey && e.shiftKey && (e.key === 'D' || e.key === 'd')) {
         this.prefs.dev = !this.prefs.dev; IT.save.setPref('dev', this.prefs.dev); this.render(); e.preventDefault(); return;
+      }
+      // keyboard: Enter or Space on a clickable non-button element (e.g. a map area)
+      if ((e.key === 'Enter' || e.key === ' ') && e.target.dataset && e.target.dataset.action && !/^(button|a|input|select|textarea)$/i.test(e.target.tagName)) {
+        e.preventDefault(); e.target.dispatchEvent(new MouseEvent('click', { bubbles: true })); return;
       }
       if (e.key === 'Escape' && this.modalOpen) { const c = document.querySelector('.modal [data-action="close"]'); if (c) this.closeModal(); return; }
       const tag = (e.target.tagName || '').toLowerCase();
