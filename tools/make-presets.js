@@ -49,10 +49,11 @@ function nearBust(seed) {
 const SEED = 20270101;
 const out = [];
 for (const st of STAGES) {
-  // Try seeds until the stage is reached "on time" (level not more than 1 above the target)
+  // Try seeds until the stage is reached "on time" (level not more than 6 above the target)
+  // and the company is healthy (solvency at least 150%), so a preset shows a typical game
   let s = null;
   for (let k = 0; k < 50 && !s; k++) {
-    try { const c = playUntil(SEED + k, st, 'sensible'); if (!st.level || c.level <= st.level + 6) s = c; } catch (e) { /* try next seed */ }
+    try { const c = playUntil(SEED + k, st, 'sensible'); if (!st.level || (c.level <= st.level + 6 && IT.reserves.solvencyRatio(c) >= 1.5)) s = c; } catch (e) { /* try next seed */ }
   }
   if (!s) throw new Error('Could not build preset ' + st.id);
   if (s.dilemma) IT.dilemmas.autoResolve(s);   // presets open on the Dashboard, not on a waiting decision

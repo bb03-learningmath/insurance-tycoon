@@ -31,6 +31,7 @@
 - **Partner deals came too early.** At level 15 the dealer group brought more cars than a small claims team could handle. The bust rate went from 0% to 1.5%, and inspection warnings more than doubled. It now opens at level 25: 0.5% bust, and warnings are back to normal.
 - **The offer card said "RM 1200m".** It now says "RM 1.2bn". Found in the screenshot.
 - The UI test for the regulator warning relied on the level-50 preset being healthy. The rebuilt preset has thin solvency, which shows a more urgent banner first. The test now gives that company enough cash.
+- **The rebuilt level-50 preset was in a solvency breach (92%)**, which made a poor example save. Found in the screenshots. The preset builder now skips seeds that end with solvency below 150%.
 
  audits and inspections (tag `iter-20`)
 
