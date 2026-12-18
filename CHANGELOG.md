@@ -1,5 +1,34 @@
 # Changelog
 
+## Iteration 4: pricing desk (tag `iter-04`)
+
+**Problems found:**
+1. The 10-column table was too wide. Even at 1440 px the expected-profit column was cut off.
+2. A wall of numbers: nothing showed the customers-vs-profit trade-off or where the market price sat on the slider.
+3. With 11 products the page was very long, with no way to jump between them.
+4. **Bug:** typing in the RM box acted on every keystroke, so typing "3" on the way to "3000" instantly snapped to the minimum price.
+5. Jargon ("risk x1.6"), and no hint whether the "actual loss ratio" was trustworthy or just luck.
+
+**What changed:**
+- **Product tabs**, each showing its expected loss ratio in colour, so underpriced products stand out (e.g. medical card 101% in the late-game save).
+- Each product shows four totals: customers now -> in 12 months, expected premium, expected loss ratio, expected profit.
+- Each customer group is one row with three parts:
+  - **who they are**, in plain words ("claims a lot more than average") plus the actual loss ratio marked *reliable*, *some luck* or *few claims: mostly luck*;
+  - **your price**: an RM box, the % above or below market, a slider with a **market price marker**, and -5% / Market / +5% buttons;
+  - **what this price will do**: customers in 12 months, a **loss-ratio bar with the 60-70% target band shaded**, the expected profit, and a verdict ("Healthy price", "Too cheap…").
+- The RM box now applies only on Enter or when you leave the box, then shows the value after limits. The slider updates live.
+- The previews now say they leave out shocks like floods.
+
+**Bugs caught:** the keystroke-by-keystroke price box (above).
+
+**Scores (clarity / professional / easy / fun):** Pricing desk 6 / 7 / 6 / 6 -> 9 / 8 / 9 / 7. No other screen changed.
+
+**Decisions:** a loss ratio under 55% counts as "very expensive" (amber), because customers drift away. The 60-70% band matches the rule of thumb for 25-35% running costs.
+
+**Known issues left:** none for this screen. (Balance: market prices drift below cost for medical over time. That's intended medical inflation; it gets checked in iteration 9.)
+
+**Checks:** simulator 200 games: 0 busts, 0 bug flags. Saves load. Replay exact. UI smoke test (now also tests the price box and nudge buttons) passes. No JavaScript errors.
+
 ## Iteration 3: claims desk and policy register (tag `iter-03`)
 
 **Problems found:**

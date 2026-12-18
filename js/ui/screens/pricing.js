@@ -1,93 +1,149 @@
 /* =====================================================================
    PRICING DESK - one slider per product and customer group, with a
    live preview of customers and profit over the next 12 months.
+   Layout: product tabs on top; each customer group is a row with
+   [who they are] [price slider] [what this price will do].
    ===================================================================== */
 (function (IT) {
   'use strict';
   const F = IT.fmt, P = IT.products, M = IT.market;
+  const LR_MAX = 1.2; // loss-ratio bar runs 0-120%
 
-  function previewCells(st, key, si) {
+  function actual(st, key, si) {
+    const seg = st.products[key].segments[si], prod = P.get(key);
+    const p = seg.hist.prem.reduce((a, b) => a + b, 0), c = seg.hist.claims.reduce((a, b) => a + b, 0);
+    const expectedClaims = P.policiesIn(seg) * prod.freq * prod.segments[si].risk * seg.hist.prem.length / 12;
+    return { lr: p > 0 ? c / p : null, reliable: expectedClaims >= 30, few: expectedClaims < 10 };
+  }
+
+  function productTotals(st, key) {
+    let now = 0, end = 0, prem = 0, claims = 0, profit = 0;
+    st.products[key].segments.forEach((seg, si) => {
+      const pv = M.preview(st, key, si, seg.price);
+      now += pv.policiesNow; end += pv.policiesEnd; prem += pv.premium; claims += pv.claims; profit += pv.profit;
+    });
+    return { now, end, prem, lr: prem > 0 ? claims / prem : 0, profit };
+  }
+
+  // The "what will happen" part of a row (re-drawn live while dragging)
+  function previewHTML(st, key, si) {
     const seg = st.products[key].segments[si];
     const pv = M.preview(st, key, si, seg.price);
-    const diff = seg.price / pv.market - 1;
-    return {
-      diff: `<span class="${diff > 0.001 ? 'up' : diff < -0.001 ? 'down' : ''}">${diff > 0 ? '+' : ''}${F.pct(diff)}</span>`,
-      newm: pv.newPerMonth.toFixed(pv.newPerMonth < 10 ? 1 : 0),
-      ret: F.pct(pv.retention),
-      end: F.num(pv.policiesEnd) + ` <span class="muted small">(${F.signed(pv.policiesEnd - pv.policiesNow)})</span>`,
-      lr: `<span class="${pv.lossRatio > 0.85 ? 'bad' : pv.lossRatio < 0.6 ? 'good' : ''}">${F.pct(pv.lossRatio)}</span>`,
-      profit: `<span class="${pv.profit >= 0 ? 'good' : 'bad'}">${F.rm(pv.profit)}</span>`,
-      pv
-    };
+    const pos = v => Math.max(0, Math.min(100, v / LR_MAX * 100));
+    const lrCls = pv.lossRatio > 0.8 ? 'bad' : pv.lossRatio < 0.55 ? 'rich' : pv.lossRatio <= 0.72 ? 'good' : 'warn';
+    const change = pv.policiesEnd - pv.policiesNow;
+    const words = pv.lossRatio > 0.8 ? 'Too cheap: claims eat most of the premium'
+      : pv.lossRatio < 0.5 ? 'Very expensive: profitable, but customers will drift away'
+      : pv.lossRatio <= 0.72 ? 'Healthy price' : 'Thin margin';
+    return `<div class="pv-line"><span class="pv-label">Customers (12 mo)</span>
+        <b>${F.num(pv.policiesNow)} &rarr; ${F.num(pv.policiesEnd)}</b> <span class="${change >= 0 ? 'good' : 'bad'} small">(${F.signed(change)})</span>
+        <span class="muted small">&middot; ${pv.newPerMonth.toFixed(pv.newPerMonth < 10 ? 1 : 0)} new/month &middot; ${F.pct(pv.retention)} renew</span></div>
+      <div class="pv-line"><span class="pv-label">Loss ratio</span>
+        <div class="lr-bar" role="img" aria-label="Expected loss ratio ${F.pct(pv.lossRatio)}; target 60 to 70 percent">
+          <span class="lr-band" style="left:${pos(0.6)}%;width:${pos(0.7) - pos(0.6)}%"></span>
+          <span class="lr-mark ${lrCls}" style="left:${pos(pv.lossRatio)}%"></span></div>
+        <b class="lr-val ${lrCls}">${F.pct(pv.lossRatio)}</b></div>
+      <div class="pv-line"><span class="pv-label">Profit (12 mo)</span><b class="${pv.profit >= 0 ? 'good' : 'bad'}">${F.rm(pv.profit)}</b>
+        <span class="muted small">${words}</span></div>`;
   }
 
-  function actualLR(seg) {
-    const p = seg.hist.prem.reduce((a, b) => a + b, 0), c = seg.hist.claims.reduce((a, b) => a + b, 0);
-    return p > 0 ? c / p : null;
+  function rowHTML(st, key, si) {
+    const prod = P.get(key), seg = st.products[key].segments[si], sd = prod.segments[si];
+    const mkt = P.marketPrice(st, key, si), C = IT.CONFIG.market;
+    const min = Math.round(mkt * C.priceSliderMin), max = Math.round(mkt * C.priceSliderMax);
+    const mktPos = (mkt - min) / (max - min) * 100;
+    const diff = seg.price / mkt - 1;
+    const a = actual(st, key, si);
+    const riskWord = sd.risk >= 1.3 ? 'claims a lot more than average' : sd.risk > 1.05 ? 'claims a bit more than average' : sd.risk < 0.95 ? 'claims less than average' : 'average claims';
+    return `<div class="price-row" data-key="${key}" data-si="${si}">
+      <div class="pr-who"><b>${F.esc(sd.name)}</b>
+        <div class="muted small">${F.num(P.policiesIn(seg))} customers &middot; ${riskWord} (x${sd.risk})</div>
+        <div class="small">Actual loss ratio, last 12 months: ${a.lr == null ? '<span class="muted">no data yet</span>'
+          : `<b class="${a.lr > 0.8 ? 'bad' : ''}">${F.pct(a.lr)}</b> <span class="muted">${a.few ? '(few claims: mostly luck)' : a.reliable ? '(reliable)' : '(some luck)'}</span>`}</div></div>
+      <div class="pr-price">
+        <div class="price-line"><span class="rm">RM</span><input type="number" class="price-input" value="${seg.price}" data-price="${key}:${si}" aria-label="Yearly premium for ${F.esc(sd.name)} in RM" min="${min}" max="${max}">
+          <span class="pr-diff" data-cell="diff">${diffHTML(diff)}</span></div>
+        <div class="slider-wrap"><input type="range" min="${min}" max="${max}" step="1" value="${seg.price}" data-price="${key}:${si}" aria-label="Premium slider for ${F.esc(sd.name)}">
+          <span class="mkt-tick" style="left:${mktPos}%" title="Market price ${F.rm(mkt, true)}"><i>market ${F.rm(mkt, true)}</i></span></div>
+        <div class="nudge"><button class="btn small" data-action="nudge" data-k="${key}" data-si="${si}" data-f="0.95">-5%</button>
+          <button class="btn small" data-action="nudge" data-k="${key}" data-si="${si}" data-f="market">Market</button>
+          <button class="btn small" data-action="nudge" data-k="${key}" data-si="${si}" data-f="1.05">+5%</button></div>
+      </div>
+      <div class="pr-preview" data-cell="preview">${previewHTML(st, key, si)}</div>
+    </div>`;
   }
 
-  function productCard(st, key) {
-    const prod = P.get(key), pr = st.products[key];
-    const mkt0 = IT.CONFIG.market;
-    let totProfit = 0;
-    const rows = pr.segments.map((seg, si) => {
-      const c = previewCells(st, key, si), mkt = c.pv.market; totProfit += c.pv.profit;
-      const lr = actualLR(seg);
-      return `<tr data-key="${key}" data-si="${si}">
-        <th scope="row">${F.esc(prod.segments[si].name)}<div class="muted small">risk x${prod.segments[si].risk}</div></th>
-        <td class="num">${F.num(P.policiesIn(seg))}</td>
-        <td class="num">${F.rm(mkt, true)}</td>
-        <td class="slider-cell">
-          <input type="range" min="${Math.round(mkt * mkt0.priceSliderMin)}" max="${Math.round(mkt * mkt0.priceSliderMax)}" step="1" value="${seg.price}"
-            data-price="${key}:${si}" aria-label="Premium for ${F.esc(prod.segments[si].name)}">
-          <div class="price-line"><span class="rm">RM</span><input type="number" class="price-input" value="${seg.price}" data-price="${key}:${si}" aria-label="Premium in RM"> <span data-cell="diff">${c.diff}</span></div>
-        </td>
-        <td class="num" data-cell="newm">${c.newm}</td>
-        <td class="num" data-cell="ret">${c.ret}</td>
-        <td class="num" data-cell="end">${c.end}</td>
-        <td class="num" data-cell="lr">${c.lr}</td>
-        <td class="num" data-cell="profit">${c.profit}</td>
-        <td class="num">${lr == null ? '-' : `<span class="${lr > 0.85 ? 'bad' : ''}">${F.pct(lr)}</span>`}</td>
-      </tr>`;
-    }).join('');
-    return `<section class="card product-card" id="price-${key}">
-      <div class="card-head"><h2>${F.esc(prod.name)}</h2>
-        <div class="muted small">Commission ${F.pct(prod.commission)} &middot; claims ~${(prod.freq * 100).toFixed(prod.freq < 0.1 ? 1 : 0)} per 100 ${F.esc(prod.unit)}s a year &middot; avg claim ${F.rm(P.expectedSeverity(prod) * st.market[key].claimIndex)}</div>
-        <div class="card-actions"><button class="btn small" data-action="price-market" data-key="${key}">Set all to market</button></div></div>
-      <div class="table-scroll"><table class="table pricing">
-        <thead><tr><th>Customer group</th><th class="num">Customers</th><th class="num">Market price</th><th>Your yearly premium</th>
-          <th class="num" title="Expected new customers per month at this price">New / month</th>
-          <th class="num" title="Chance a customer renews when due">Renewal rate</th>
-          <th class="num">Customers in 12 months</th>
-          <th class="num" title="Expected claims as a share of premium at this price">Expected loss ratio</th>
-          <th class="num" title="Expected profit over the next 12 months, after commission and per-policy staff costs, before fixed overheads">Expected profit (12 mo)</th>
-          <th class="num" title="Claims reported / premium over the last 12 months">Actual loss ratio</th></tr></thead>
-        <tbody>${rows}</tbody>
-        <tfoot><tr><td colspan="8" class="num muted">Expected profit, all groups</td><td class="num" data-total="${key}"><b>${F.rm(totProfit)}</b></td><td></td></tr></tfoot>
-      </table></div></section>`;
+  function diffHTML(diff) {
+    if (Math.abs(diff) < 0.005) return '<span class="muted">at market</span>';
+    return `<span class="${diff > 0 ? 'up' : 'down'}">${diff > 0 ? '+' : ''}${F.pct(diff)} vs market</span>`;
+  }
+
+  function totalsHTML(st, key) {
+    const t = productTotals(st, key);
+    return `<div class="stat"><span>Customers now &rarr; in 12 months</span><b>${F.num(t.now)} &rarr; ${F.num(t.end)}</b></div>
+      <div class="stat"><span>Expected premium (12 months)</span><b>${F.rm(t.prem)}</b></div>
+      <div class="stat"><span>Expected loss ratio</span><b class="${t.lr > 0.8 ? 'bad' : t.lr <= 0.72 ? 'good' : ''}">${F.pct(t.lr)}</b></div>
+      <div class="stat"><span>Expected profit (12 months)</span><b class="${t.profit >= 0 ? 'good' : 'bad'}">${F.rm(t.profit)}</b><small>before fixed overheads</small></div>`;
+  }
+
+  function refreshRow(app, key, si) {
+    const row = document.querySelector(`.price-row[data-key="${key}"][data-si="${si}"]`);
+    if (!row) return;
+    const st = app.state, seg = st.products[key].segments[si];
+    row.querySelectorAll('[data-price]').forEach(x => { if (document.activeElement !== x || x.type === 'range') x.value = seg.price; });
+    row.querySelector('[data-cell="diff"]').innerHTML = diffHTML(seg.price / P.marketPrice(st, key, si) - 1);
+    row.querySelector('[data-cell="preview"]').innerHTML = previewHTML(st, key, si);
+    const tot = document.querySelector('[data-totals]'); if (tot) tot.innerHTML = totalsHTML(st, key);
+    const tab = document.querySelector(`.ptab[data-key="${key}"] .ptab-lr`); if (tab) tab.outerHTML = tabLR(st, key);
+  }
+
+  function tabLR(st, key) {
+    const t = productTotals(st, key);
+    return `<span class="ptab-lr ${t.lr > 0.8 ? 'bad' : t.lr <= 0.72 ? 'good' : 'warn'}">${F.pct(t.lr)}</span>`;
   }
 
   IT.ui.screens.pricing = {
     title: 'Pricing desk',
     subtitle: () => 'Set a yearly premium for each customer group. New prices apply to new customers now and to existing ones when they renew.',
     render(app) {
-      const st = app.state;
-      return `<div class="callout small">Rule of thumb: keep the <b>expected loss ratio</b> around 60-70%. Your running costs take another 25-35%, so the combined ratio stays under 100%. Previews are averages: real months will be luckier or unluckier.</div>`
-        + P.activeKeys(st).map(k => productCard(st, k)).join('');
+      const st = app.state, keys = P.activeKeys(st);
+      const v = app.view.pricing || (app.view.pricing = { product: keys[0] });
+      if (!P.isUnlocked(st, v.product)) v.product = keys[0];
+      const key = v.product, prod = P.get(key);
+      const tabs = keys.map(k => `<button class="ptab ${k === key ? 'active' : ''}" data-action="pick" data-key="${k}" data-key2="${k}" aria-pressed="${k === key}">${F.esc(P.get(k).short)} ${tabLR(st, k)}</button>`).join('');
+      return `<div class="callout small"><b>Rule of thumb:</b> keep the expected loss ratio inside the shaded <b>60-70%</b> band. Running costs take another 25-35%, so the combined ratio stays under 100%.
+          Previews are averages for a normal year. They leave out shocks like floods, so real results swing around them.</div>
+        <div class="ptabs" role="toolbar" aria-label="Products (percent = expected loss ratio)">${tabs}</div>
+        <section class="card product-card">
+          <div class="card-head"><h2>${F.esc(prod.name)}</h2>
+            <span class="muted small">Agent commission ${F.pct(prod.commission)} &middot; about ${(prod.freq * 100).toFixed(prod.freq < 0.1 ? 1 : 0)} claims per 100 ${F.esc(prod.unit)}s a year &middot; average claim ${F.rm(P.expectedSeverity(prod) * st.market[key].claimIndex)}</span>
+            <div class="card-actions"><button class="btn small" data-action="price-market" data-key="${key}">Set all to market</button></div></div>
+          <div class="summary-row" data-totals>${totalsHTML(st, key)}</div>
+          <div class="price-head"><span>Customer group</span><span>Your yearly premium</span><span>What this price will do</span></div>
+          ${prod.segments.map((_, si) => rowHTML(st, key, si)).join('')}
+        </section>`;
     },
     onInput(app, el) {
-      if (!el.dataset.price) return;
-      const [key, si] = el.dataset.price.split(':'); const s = Number(si);
-      const price = IT.game.setPrice(app.state, key, s, el.value);
-      const row = el.closest('tr');
-      row.querySelectorAll('[data-price]').forEach(x => { if (x !== el) x.value = price; });
-      const c = previewCells(app.state, key, s);
-      ['diff', 'newm', 'ret', 'end', 'lr', 'profit'].forEach(k => { const cell = row.querySelector(`[data-cell="${k}"]`); if (cell) cell.innerHTML = c[k]; });
-      let tot = 0; app.state.products[key].segments.forEach((_, i) => { tot += M.preview(app.state, key, i, app.state.products[key].segments[i].price).profit; });
-      const t = document.querySelector(`[data-total="${key}"]`); if (t) t.innerHTML = '<b>' + F.rm(tot) + '</b>';
+      if (!el.dataset.price || el.type !== 'range') return; // the RM box waits for Enter / leaving the box
+      const [key, si] = el.dataset.price.split(':');
+      IT.game.setPrice(app.state, key, Number(si), el.value);
+      refreshRow(app, key, Number(si));
     },
-    onChange(app, el) { if (el.dataset.price && el.type === 'number') this.onInput(app, el); },
+    onChange(app, el) {
+      if (!el.dataset.price) return;
+      const [key, si] = el.dataset.price.split(':');
+      IT.game.setPrice(app.state, key, Number(si), el.value);
+      el.value = app.state.products[key].segments[Number(si)].price; // show the value after limits
+      refreshRow(app, key, Number(si));
+    },
     actions: {
+      pick(app, el) { app.view.pricing.product = el.dataset.key; app.render(); },
+      nudge(app, el) {
+        const key = el.dataset.k, si = Number(el.dataset.si), seg = app.state.products[key].segments[si];
+        const target = el.dataset.f === 'market' ? P.marketPrice(app.state, key, si) : seg.price * Number(el.dataset.f);
+        IT.game.setPrice(app.state, key, si, target);
+        refreshRow(app, key, si);
+      },
       'price-market'(app, el) {
         const key = el.dataset.key;
         app.state.products[key].segments.forEach((seg, si) => { IT.game.setPrice(app.state, key, si, P.marketPrice(app.state, key, si)); });

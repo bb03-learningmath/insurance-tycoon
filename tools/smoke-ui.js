@@ -28,11 +28,17 @@ const URL = 'file://' + path.join(__dirname, '..', 'index.html');
   await closeAll();
   await step('pricing slider updates preview', async () => {
     await page.click('[data-action="go"][data-screen="pricing"]');
-    const before = await page.locator('[data-cell="newm"]').first().innerText();
+    const before = await page.locator('[data-cell="preview"]').first().innerText();
     const slider = page.locator('input[type=range]').first();
     await slider.evaluate(el => { el.value = String(Math.round(Number(el.max) * 0.95)); el.dispatchEvent(new Event('input', { bubbles: true })); });
-    const after = await page.locator('[data-cell="newm"]').first().innerText();
+    const after = await page.locator('[data-cell="preview"]').first().innerText();
     if (before === after) throw new Error('preview did not change');
+    // typing in the RM box only applies on Enter, and respects the limits
+    const box = page.locator('.price-input').first();
+    await box.fill('1'); await box.press('Enter');
+    const min = await page.locator('input[type=range]').first().getAttribute('min');
+    if (await box.inputValue() !== min) throw new Error('price box did not clamp to the minimum');
+    await page.click('[data-action="nudge"][data-f="market"]');
   });
   await step('claims desk filter', async () => {
     await page.click('[data-action="go"][data-screen="claims"]');
