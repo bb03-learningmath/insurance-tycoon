@@ -15,7 +15,8 @@
   const FIRMS = { fleet: ['a logistics firm', 'a furniture maker', 'a courier company', 'a building supplier'],
     marine: ['an electronics exporter', 'a palm oil trader', 'a frozen food importer', 'a rubber goods maker'],
     eng: ['a property developer', 'a road contractor', 'a factory builder', 'a port contractor'],
-    wc: ['a construction contractor', 'a furniture factory', 'an oil palm estate', 'a food processing plant'] };
+    wc: ['a construction contractor', 'a furniture factory', 'an oil palm estate', 'a food processing plant'],
+    plant: ['an oil palm estate', 'a rubber estate', 'a family estate', 'an estate cooperative'] };
 
   // phrases by cause; {who} {item} {area}
   const CAUSE = {
@@ -59,7 +60,23 @@
     'Storm damage at port': ["A storm at the port damaged cargo shipped by {who}"],
     'Respiratory illness': ["{who} needed treatment for breathing problems during the haze"],
     'Pandemic illness': ["{who} fell ill with the new virus", "{who} was hospitalised with the new virus near {area}"],
-    'Occupational illness': ["A long-serving worker at {who} fell ill from years of dust"]
+    'Occupational illness': ["A long-serving worker at {who} fell ill from years of dust"],
+    'Estate fire': ["Fire swept through part of {who} near {area}", "A dry-season fire burnt rows of young palms at {who} near {area}"],
+    'Windstorm damage': ["A windstorm flattened trees at {who} near {area}"],
+    'Estate flooding': ["Floodwater stood for weeks at {who} near {area}"],
+    'Lightning strike': ["Lightning set fire to the mill at {who} near {area}"],
+    'Crop failure': ["{who}'s {item} near {area} lost most of a season's crop", "The harvest at {who}'s {item} in {area} failed after weeks without rain"],
+    'Crop flooding': ["Floodwater drowned {who}'s {item} near {area}"],
+    'Pest damage': ["Pests stripped {who}'s {item} in {area}"],
+    'Storm damage to crops': ["A storm battered {who}'s {item} near {area}"],
+    'Disease loss': ["Disease swept through {who}'s {item} near {area}", "{who} lost most of the stock at a {item} in {area} to disease"],
+    'Pond flooding': ["Floodwater washed the prawns out of {who}'s {item} in {area}"],
+    'Power failure': ["A power cut stopped the pumps at {who}'s {item} in {area}"],
+    'Water pollution': ["Polluted water killed the fish at {who}'s {item} near {area}"],
+    'Boat wrecked in storm': ["{who}'s {item} was wrecked at its mooring in {area}", "A storm drove {who}'s {item} onto the rocks off {area}"],
+    'Engine failure at sea': ["{who}'s {item} broke down at sea and was towed back to {area}"],
+    'Collision at sea': ["{who}'s {item} collided with another boat off {area}"],
+    'Nets lost': ["{who} lost a full set of nets off {area}"]
   };
   const FLOOD = ["Floodwater reached {who}'s {item} in {area}", "{who}'s {item} was caught in floodwater in {area}"];
 

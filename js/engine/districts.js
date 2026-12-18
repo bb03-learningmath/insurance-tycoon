@@ -37,16 +37,24 @@
     const w = prod.where ? (prod.where[d.key] || 0) : d.pop;
     return w * (d.rivalsAvoid || 1);
   }
-  // Johor Bahru + Kulai together count as 1, so a game with only those two plays as before
+  // Johor Bahru + Kulai together count as 1, so a game with only those two plays as before.
+  // Products tied to districts (with a "where" table) count each district's weight as it is.
   function norm(prod) {
+    if (prod.where) return 1;
     const b = list().filter(d => d.open).reduce((a, d) => a + weight(prod, d), 0);
     return b > 0 ? b : 1;
   }
   // A product tied to districts (e.g. fishing boats) is sold only where one of them is open
   function canSell(state, key) {
     const prod = IT.products.get(key);
+    if (prod.needs) return prod.needs.some(k => isOpen(state, k));
     if (!prod.where) return true;
     return list().some(d => isOpen(state, d.key) && weight(prod, d) > 0);
+  }
+  // "Kluang, Kota Tinggi or Segamat"
+  function needsText(prod) {
+    const n = (prod.needs || []).map(k => get(k).name);
+    return n.length < 2 ? n.join('') : n.slice(0, -1).join(', ') + ' or ' + n[n.length - 1];
   }
 
   // How many new customers the open districts bring, compared with JB + Kulai alone
@@ -226,5 +234,5 @@
 
   IT.districts = { list, get, startKeys, isOpen, openKeys, weight, reach, newMix, shares, mixIn, claimFactor, riskFactor,
     drawFloodHits, floodExposure, pickPlace, ofClaim, permits, earliest, nextPermitLevel, extraCapital, rent, canOpen, open,
-    initState, canSell, customersByDistrict };
+    initState, canSell, needsText, customersByDistrict };
 })(globalThis.IT = globalThis.IT || {});

@@ -366,6 +366,83 @@
         ],
         items: ['Construction crew', 'Factory workforce', 'Estate workers'],
         causes: ['Workplace injury', 'Fall from height', 'Machinery injury', 'Occupational illness']
+      },
+
+      /* ---------- Agriculture (iteration 14) ----------
+         Every number in this family is ASSUMED. These products are tied to districts:
+         needs   = sold only once at least one of these districts is open
+         where   = how many new customers each open district brings (newPerMonth is per 1.0 of weight)
+         Until the 200-level ladder (iteration 17) they all unlock at level 12. */
+      {
+        key: 'plant', family: 'agriculture', name: 'Plantation cover (oil palm and rubber)', short: 'Plantation', level: 12, licenceFee: 1200000, minCapital: 30000000,
+        unit: 'estate', freq: 0.22,
+        sev: { mean: 45000, cv: 1.3, largeProb: 0.06, largeMin: 400000, alpha: 1.8, cap: 6000000 },
+        marketLossRatio: 0.52, marketInflation: 0.03, claimInflation: 0.035,
+        settleMonths: 4, reportLagMonths: 1, elasticity: 1.5, retention: 0.86, newPerMonth: 1.6,
+        commission: 0.10, fraudRate: 0.01,
+        seasonality: { monsoon: 1.5, raya: 1.0, cny: 1.0, school: 1.0 },
+        needs: ['kluang', 'kt', 'segamat'],
+        where: { kluang: 1.0, kt: 0.9, segamat: 1.1, kulai: 0.3, mersing: 0.4, bp: 0.3, muar: 0.3, tangkak: 0.4, pontian: 0.2 },
+        segments: [
+          { name: 'Oil palm estates', risk: 1.0, share: 0.65 },
+          { name: 'Rubber estates', risk: 1.15, share: 0.35 }
+        ],
+        items: ['oil palm block', 'rubber block', 'mill', 'seedling nursery'],
+        causes: ['Estate fire', 'Windstorm damage', 'Estate flooding', 'Lightning strike']
+      },
+      {
+        key: 'crop', family: 'agriculture', name: 'Smallholder crop cover', short: 'Crop cover', level: 12, licenceFee: 500000, minCapital: 25000000,
+        unit: 'farm', freq: 0.10,
+        sev: { mean: 5000, cv: 0.9, largeProb: 0.01, largeMin: 40000, alpha: 2.5, cap: 250000 },
+        // thin margins: in real life crop insurance is rare and mostly government-backed
+        marketLossRatio: 0.62, marketInflation: 0.03, claimInflation: 0.035,
+        settleMonths: 3, reportLagMonths: 1, elasticity: 2.2, retention: 0.75, newPerMonth: 30,
+        commission: 0.08, fraudRate: 0.03,
+        seasonality: { monsoon: 1.3, raya: 1.0, cny: 1.0, school: 1.0 },
+        needs: ['pontian', 'tangkak'],
+        where: { pontian: 1.0, tangkak: 0.8, kluang: 0.3, segamat: 0.4, muar: 0.3, bp: 0.3, kulai: 0.2 },
+        segments: [
+          { name: 'Pineapple farms', risk: 1.0, share: 0.4 },
+          { name: 'Durian orchards', risk: 0.9, share: 0.3 },
+          { name: 'Vegetable growers', risk: 1.25, share: 0.3 }
+        ],
+        items: ['pineapple farm', 'durian orchard', 'vegetable plot', 'banana farm'],
+        causes: ['Crop failure', 'Crop flooding', 'Pest damage', 'Storm damage to crops']
+      },
+      {
+        key: 'stock', family: 'agriculture', name: 'Livestock and aquaculture', short: 'Livestock & fish farms', level: 12, licenceFee: 800000, minCapital: 27000000,
+        unit: 'farm', freq: 0.14,
+        sev: { mean: 22000, cv: 1.2, largeProb: 0.04, largeMin: 200000, alpha: 2.0, cap: 2000000 },
+        marketLossRatio: 0.57, marketInflation: 0.03, claimInflation: 0.035,
+        settleMonths: 3, reportLagMonths: 0, elasticity: 1.8, retention: 0.82, newPerMonth: 5,
+        commission: 0.10, fraudRate: 0.02,
+        seasonality: { monsoon: 1.2, raya: 1.0, cny: 1.0, school: 1.0 },
+        needs: ['kluang', 'pontian', 'muar'],
+        where: { kluang: 1.0, pontian: 0.6, muar: 0.5, bp: 0.4, segamat: 0.3, mersing: 0.3, kulai: 0.2 },
+        segments: [
+          { name: 'Poultry farms', risk: 1.1, share: 0.5 },
+          { name: 'Fish and prawn ponds', risk: 0.95, share: 0.5 }
+        ],
+        items: ['broiler farm', 'layer farm', 'prawn pond', 'fish cage farm'],
+        causes: ['Disease loss', 'Pond flooding', 'Power failure', 'Water pollution']
+      },
+      {
+        key: 'boat', family: 'agriculture', name: 'Fishing boat cover', short: 'Fishing boats', level: 12, licenceFee: 600000, minCapital: 26000000,
+        unit: 'boat', freq: 0.17,
+        sev: { mean: 11000, cv: 1.2, largeProb: 0.03, largeMin: 150000, alpha: 2.0, cap: 1500000 },
+        // most claims come in the monsoon, when boats are caught out or wrecked at their moorings
+        marketLossRatio: 0.48, marketInflation: 0.03, claimInflation: 0.035,
+        settleMonths: 2, reportLagMonths: 0, elasticity: 2.0, retention: 0.8, newPerMonth: 9,
+        commission: 0.10, fraudRate: 0.03,
+        seasonality: { monsoon: 2.2, raya: 1.0, cny: 1.0, school: 1.0 },
+        needs: ['mersing', 'pontian'],
+        where: { mersing: 1.2, pontian: 1.0, kt: 0.5, muar: 0.3, bp: 0.3, jb: 0.15 },
+        segments: [
+          { name: 'Inshore boats', risk: 1.0, share: 0.65 },
+          { name: 'Deep-sea trawlers', risk: 1.3, share: 0.35 }
+        ],
+        items: ['inshore sampan', 'fibreglass boat', 'trawler', 'nets and engine'],
+        causes: ['Boat wrecked in storm', 'Engine failure at sea', 'Collision at sea', 'Nets lost']
       }
     ],
 
@@ -398,7 +475,8 @@
         cause: 'Flood damage', flood: true,
         headline: 'Flash floods hit Johor after days of heavy rain; low-lying areas under water',
         effects: { car: { freq: 2.2, sev: 1.4 }, moto: { freq: 1.6, sev: 1.2 }, fleet: { freq: 2.0, sev: 1.3 },
-                   home: { freq: 6.0, sev: 1.4 }, eng: { freq: 2.0, sev: 1.3 }, marine: { freq: 1.5, sev: 1.2 } }
+                   home: { freq: 6.0, sev: 1.4 }, eng: { freq: 2.0, sev: 1.3 }, marine: { freq: 1.5, sev: 1.2 },
+                   plant: { freq: 3.0, sev: 1.3 }, crop: { freq: 4.0, sev: 1.2 }, stock: { freq: 2.5, sev: 1.2 }, boat: { freq: 2.0, sev: 1.2 } }
       },
       {
         // ASSUMED: a rare, long shock. Bad for medical and travel, but fewer cars on the road.
@@ -438,6 +516,25 @@
         id: 'haze', name: 'Haze season', prob: 0.02, months: [5, 6, 7, 8], inSeasonProb: 0.06, duration: 2, cause: 'Respiratory illness', needs: ['health'],
         headline: 'Haze returns; air quality index in unhealthy range',
         effects: { health: { freq: 1.25, sev: 1.0 } }
+      },
+      // Agriculture shocks (iteration 14), all ASSUMED.
+      // A dry spell hits every farm at once: the lesson of crop cover.
+      {
+        id: 'drought', name: 'Dry spell', prob: 0.004, months: [5, 6, 7, 8], inSeasonProb: 0.035, duration: 3, cooldownMonths: 24, cause: 'Crop failure', needs: ['crop', 'plant'],
+        headline: 'Weeks without rain: farmers in Pontian and Tangkak report wilting crops',
+        effects: { crop: { freq: 3.5, sev: 1.2 }, plant: { freq: 1.6, sev: 1.0 } }
+      },
+      // Disease spreads from farm to farm
+      {
+        id: 'outbreak', name: 'Farm disease outbreak', prob: 0.012, duration: 2, cooldownMonths: 18, cause: 'Disease loss', needs: ['stock'],
+        headline: 'Disease outbreak on Johor poultry and fish farms; movement of stock restricted',
+        effects: { stock: { freq: 4.0, sev: 1.1 } }
+      },
+      // East-coast storms keep the fishing fleet in harbour and wreck boats at their moorings
+      {
+        id: 'storm', name: 'East-coast storm', prob: 0.004, months: [10, 11, 0], inSeasonProb: 0.08, duration: 1, cooldownMonths: 4, cause: 'Boat wrecked in storm', needs: ['boat'],
+        headline: 'Storm lashes the east coast; fishing boats damaged at Mersing and Endau',
+        effects: { boat: { freq: 3.0, sev: 1.3 }, plant: { freq: 1.2, sev: 1.0 } }
       }
     ],
 

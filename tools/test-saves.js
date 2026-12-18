@@ -16,6 +16,13 @@ for (const f of files) {
     for (let i = 0; i < 12 && !st.flags.gameOver; i++) { if (st.t % 3 === 0) IT.bot.adjustPrices(st, 'sensible'); flags.push(...IT.turn.playMonth(st).flags); }
     const again = IT.save.deserialize(IT.save.serialize(st)); // round-trip
     if (again.t !== st.t || again.cash !== st.cash) throw new Error('save round-trip changed the game');
+    // every product and district of today's game must work in an old save too
+    const all = IT.save.deserialize(fs.readFileSync(path.join(ROOT, f), 'utf8'));
+    if (!all.flags.gameOver) {
+      IT.districts.list().forEach(d => IT.game.dev.openDistrict(all, d.key));
+      IT.products.list().forEach(p => { if (!IT.products.isUnlocked(all, p.key)) IT.game.dev.unlock(all, p.key); });
+      for (let i = 0; i < 12 && !all.flags.gameOver; i++) { if (all.t % 3 === 0) IT.bot.adjustPrices(all, 'sensible'); flags.push(...IT.turn.playMonth(all).flags); }
+    }
     console.log((flags.length ? 'FLAGS' : 'ok   ').padEnd(6), f, flags.length ? JSON.stringify(flags.slice(0, 3)) : '', st.flags.gameOver ? '(game over, expected for nearbust)' : '');
     if (flags.length) bad++;
   } catch (e) { bad++; console.log('FAIL  ', f, e.message); }

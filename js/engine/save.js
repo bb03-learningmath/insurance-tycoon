@@ -35,6 +35,7 @@
     }
     st.meta.version = VERSION;
     if (IT.dilemmas) IT.dilemmas.repair(st);
+    if (IT.game) IT.game.repairProducts(st);
     return st;
   }
 

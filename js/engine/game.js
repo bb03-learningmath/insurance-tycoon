@@ -23,15 +23,7 @@
       inbox: [], news: [], checks: [], tipsSeen: {}, mods: [], dilemma: null, dilemmaLog: [],
       flags: { gameOver: false, gameOverReason: '', negCapitalQuarters: 0 }
     };
-    P().list().forEach(p => {
-      state.market[p.key] = { priceIndex: 1, claimIndex: 1 };
-      state.products[p.key] = {
-        active: false, unlockedAt: null,
-        segments: p.segments.map(() => ({ price: 0, counts: new Array(12).fill(0), prices: new Array(12).fill(0),
-          joined: 0, left: 0, renewed: 0, due: 0, joinedTotal: 0, leftTotal: 0, hist: { prem: [], claims: [] } }))
-      };
-      state.products[p.key].segments.forEach((seg, si) => { seg.price = Math.round(P().marketPrice(state, p.key, si) * (p.key === 'car' ? (C().start.priceVsMarket || 1) : 1)); seg.prices.fill(seg.price); });
-    });
+    P().list().forEach(p => addProduct(state, p));
     IT.districts.initState(state);
     // Starting book: private car customers spread across the 12 renewal months
     const car = state.products.car; car.active = true; car.unlockedAt = 0;
@@ -42,6 +34,22 @@
     IT.events.addNews(state, 'Welcome to Johor Bahru: ' + state.meta.companyName + ' opens for business', 'season');
     state.inbox.push({ t: 0, kind: 'welcome', title: 'Welcome, CEO', tip: 'welcome' });
     return state;
+  }
+
+  // An empty, unsold product (new games, and products added to the game after a save was made)
+  function addProduct(state, p) {
+    state.market[p.key] = state.market[p.key] || { priceIndex: 1, claimIndex: 1 };
+    state.products[p.key] = {
+      active: false, unlockedAt: null,
+      segments: p.segments.map(() => ({ price: 0, counts: new Array(12).fill(0), prices: new Array(12).fill(0),
+        joined: 0, left: 0, renewed: 0, due: 0, joinedTotal: 0, leftTotal: 0, hist: { prem: [], claims: [] } }))
+    };
+    state.products[p.key].segments.forEach((seg, si) => { seg.price = Math.round(P().marketPrice(state, p.key, si) * (p.key === 'car' && state.t === 0 ? (C().start.priceVsMarket || 1) : 1)); seg.prices.fill(seg.price); });
+  }
+  // Called on every load: products added to the game since the save was made start unsold.
+  // (No save-version change needed: nothing old is altered.)
+  function repairProducts(state) {
+    P().list().forEach(p => { if (!state.products[p.key]) addProduct(state, p); });
   }
 
   // ---- replay support ----
@@ -179,6 +187,6 @@
     }
   };
 
-  IT.game = { newGame, playMonth, playQuarter, setPrice, chooseDilemma, setReinsurance, buyLicence, openDistrict, fastForward, replayQuarter, markDev, dev,
+  IT.game = { repairProducts, newGame, playMonth, playQuarter, setPrice, chooseDilemma, setReinsurance, buyLicence, openDistrict, fastForward, replayQuarter, markDev, dev,
     hasReplay: () => !!quarterSnapshot, clearReplay: () => { quarterSnapshot = null; journal = []; } };
 })(globalThis.IT = globalThis.IT || {});

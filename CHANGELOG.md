@@ -1,5 +1,65 @@
 # Changelog
 
+## Iteration 14: agriculture (tag `iter-14`)
+
+**Problem:** the districts opened in iteration 13 had nothing of their own to sell. Pontian's pineapple farms, Kluang's estates and Mersing's fishing fleet were only flavour text. The game had no example of *correlated* risk (one cause hitting many customers at once) except floods.
+
+**What changed:**
+- **Four products in a new Agriculture family** (all numbers ASSUMED), each sold only where it belongs:
+
+  | Product | Needs a branch in | What it teaches |
+  |---|---|---|
+  | Plantation cover (oil palm, rubber) | Kluang, Kota Tinggi or Segamat | Few, big policies; fire, flood and wind |
+  | Smallholder crop cover | Pontian or Tangkak | One bad season hits every farmer at once (thin margins, as in real life) |
+  | Livestock and fish farms | Kluang, Pontian or Muar | Disease spreads from farm to farm |
+  | Fishing boats | Mersing or Pontian | Most claims come in the monsoon |
+
+  All four unlock at level 12 until the longer ladder (iteration 17).
+- **Three new shocks:**
+  - a dry spell (crops, and plantation fires);
+  - a farm disease outbreak;
+  - an east-coast storm (boats).
+  
+  Floods also hit all four products, hardest where they sit in flood-prone districts.
+- **Map:** an agriculture pin (a brown plus sign), and claim stories for estates, farms, ponds and boats ("A storm drove Ravi's trawler onto the rocks off Endau").
+- **Licences:** a "Needs a branch in ..." line on the cards of these products.
+- **Glossary:** "Correlated risk", and a licence tip for each new product.
+- **Bot:** skips a product whose districts aren't open yet instead of waiting for it.
+
+**Bugs caught:**
+- **Unlocking a new product crashed in older saves.** Found while taking screenshots, by unlocking the new products in the level 12 preset ("Cannot set properties of undefined"). Saves made before a product existed had no entry for it. Any product missing from a save is now added on loading, unsold, which needs no save-version change. `tools/test-saves.js` now unlocks every product and opens every district in every saved game, so this can't come back unnoticed.
+- **A clumsy story,** "A rubber estate's estate mill", spotted on the map screenshot. The plantation items were renamed.
+- **The Pricing desk's "expected loss ratio" understates real claims by about 28%** (car, years 3–15). This is not new: version 1 measures the same (1.28 against 1.28). The preview leaves out seasons and shocks by design. **Question for the owner** below.
+
+**Balance (sensible bot, 200 games):**
+| | 20 years | 25 years |
+|---|---|---|
+| Went bust | 0.5% | 0.5% |
+| Median yearly combined ratio | 90.6% | 86.4% |
+| Agriculture bought (of 200 games) | 155–169 | 195–196 |
+
+- With every product and district open, long-run loss ratios at bot prices are: plantation 66%, livestock 64%, fishing boats 65%, crop cover 75%. For comparison, car is 74%.
+- The 25-year combined ratio (86%) is below the 88–96% target band. The company gets very large late in the game. This belongs to the 40-year balance pass in iteration 18.
+- The "hold" and "reckless" bots still go bust in every game.
+- About 230 ms per 20-year game.
+
+**Scores (clarity / professional / easy / fun):**
+| Screen | Before | After |
+|---|---|---|
+| Johor map | 8 / 8 / 8 / 9 | 8 / 8 / 8 / 9 |
+| Licences | 8 / 8 / 8 / 7 | 8 / 8 / 8 / 8 |
+| Pricing desk (15 product tabs in two rows) | 8 / 8 / 7 / 7 | 7 / 8 / 7 / 7 |
+| Dashboard | 9 / 8 / 8 / 7 | 9 / 8 / 8 / 7 |
+
+**Checks:**
+- Presets rebuilt.
+- Simulator: no bug flags.
+- All saves load, play, and take every product and district.
+- Replay exact.
+- UI smoke test passes.
+- 144 screenshots with no JavaScript errors.
+- Accessibility checker: 0 problems.
+
 ## Iteration 13: the 10 districts of Johor (tag `iter-13`)
 
 Version 2 begins (`HANDOVER_V2.md`, section 5.1).

@@ -38,6 +38,8 @@
       detail: 'The share of customers who renew when their policy is due. Price rises and slow claims payments make people leave.' },
     longTail: { term: 'Long tail', analogy: 'Rain that takes years to reach the ground.',
       detail: 'Claims that are reported or settled long after the accident. Profits on long-tail products look good early and can turn bad later.' },
+    correlation: { term: 'Correlated risk', analogy: 'When it rains, every umbrella seller gets busy on the same day.',
+      detail: 'Claims that tend to happen together because one cause hits many customers at once: a drought for every farmer in a district, a disease outbreak for every poultry farm, a storm for every fishing boat. Correlated claims make a year far worse than the average, so they need more capital and reinsurance than the average suggests.' },
     diversification: { term: 'Spreading risk (diversification)', analogy: 'Not keeping all your eggs in one basket: if one basket falls, the others are still whole.',
       detail: 'An insurer with customers in many districts and products is hit less hard by any one flood or bad season. One flood in Segamat hurts a company that sells all over Johor much less than one that sells only in Segamat.' },
     accumulation: { term: 'Accumulation (concentration of risk)', analogy: 'Many eggs in one basket: one accident breaks all of them at once.',
@@ -58,6 +60,10 @@
     health: 'Medical costs rise faster than general prices (medical inflation). If you do not raise premiums every year, a profitable book quietly turns into a loss-maker.',
     marine: 'Marine cargo covers goods moving through the port. Claims are few but can be very large. A single lost container ship cargo can wipe out a year of premium.',
     eng: 'Engineering cover protects construction projects. Claims arrive months after the event and settle years later (long tail). Today\'s profit may not be real until much later.',
+    plant: 'Plantation cover protects oil palm and rubber estates against fire, flood and wind. Few customers, big policies, and weather risk: one dry season of fires or one monsoon flood can bring many large claims together. Sold once you have a branch in Kluang, Kota Tinggi or Segamat.',
+    crop: 'Crop cover pays smallholders when a harvest fails. The catch: one bad season (a drought, a flood) hits every farmer at once, so claims all arrive together. That is why real crop insurance is rare in Malaysia and mostly government-backed. Sold once you have a branch in Pontian or Tangkak.',
+    stock: 'Livestock and aquaculture cover pays poultry, fish and prawn farmers for stock lost to disease, floods or power cuts. Disease spreads from farm to farm, so one outbreak brings many claims. Sold once you have a branch in Kluang, Pontian or Muar.',
+    boat: 'Fishing boat cover pays for boats, engines and nets. Most claims come in the monsoon, when storms catch boats at sea or at their moorings, so expect a quiet year and a busy few months. Sold once you have a branch in Mersing or Pontian.',
     wc: 'Workmen\'s compensation pays workers injured on the job. It is regulated and long-tailed: injuries can take years to settle, so you hold reserves for a long time.'
   };
 

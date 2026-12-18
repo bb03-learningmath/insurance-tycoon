@@ -76,6 +76,14 @@ Choices made where the handover left room. Each one is easy to change.
 - **The bot** opens districts in the default order, one at a time, only when capital after the fee is at least 1.2 times the district's minimum and solvency is at least 200%. With a lower bar it opened Pontian in year 1 with thin capital and busts rose.
 - **Old saves** (version 1) are upgraded to save version 2 with Johor Bahru and Kulai open and every product's customers split between them as in a new game.
 
+## Agriculture (iteration 14)
+- **Products tied to districts** list the districts that allow them (`needs`: at least one must be open) and a market weight per district (`where`). Their new customers per month are counted per 1.0 of district weight, not relative to Johor Bahru, because most of them sell nothing in JB.
+- **Unlock level 12** for all four, as the handover says, until the 200-level ladder (iteration 17). The bot skips a product whose districts aren't open yet instead of waiting for it, so it doesn't block the products after it.
+- **Market loss ratios** were set so the bot's long-run loss ratio lands near the motor book's (about 64–66%). Crop cover is left the hardest (about 75%), as in real life, where crop insurance mostly needs government support.
+- **Correlated shocks:** a dry spell (dry months, crop cover and plantations), a farm disease outbreak (livestock and fish farms) and an east-coast storm (fishing boats). Floods also hit all four products, more so where they sit in flood-prone districts.
+- **Pin shape:** agriculture uses a plus sign in brown, so it differs from the circle, square, diamond and triangle by shape as well as colour.
+- **Products added after a save was made** are added to the save on loading, unsold. No save-version change is needed because nothing old changes. The save test now unlocks every product and opens every district in every old save.
+
 ## Process
 - **Tags on GitHub.** This environment's GitHub connection refuses tag pushes, so each tag also gets a branch with the same content: `claude/tag-v1`, `claude/tag-iter-01`, and so on. The real git tags exist in the local repository and in the zip.
 - **Screenshots** are JPEG (quality 72). The tool takes all 6 presets × 11 screens × 2 sizes, but only start, level 8 and level 12 are committed.

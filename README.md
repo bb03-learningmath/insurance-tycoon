@@ -1,6 +1,6 @@
 # Insurance Tycoon: Johor
 
-A single-player game about running a small general insurer in Johor. You set premiums, pay claims, keep enough money aside for claims that haven't been paid yet, and grow from one product (private car cover) to eleven, and from Johor Bahru and Kulai into all 10 districts of the state. Along the way it teaches how general insurance works.
+A single-player game about running a small general insurer in Johor. You set premiums, pay claims, keep enough money aside for claims that haven't been paid yet, and grow from one product (private car cover) to fifteen, and from Johor Bahru and Kulai into all 10 districts of the state. Along the way it teaches how general insurance works.
 
 All companies, people, the regulator and every number in the game are made up for learning. None of it is real market data. Every invented number in the settings file (`js/config.js`) is marked `ASSUMED`.
 
@@ -62,8 +62,14 @@ The game saves itself in your browser every game quarter (every three turns), so
 | 10 | 2,320 | Marine cargo | RM 1.5m | RM 25m | 1 |
 | 11 | 2,780 | Engineering | RM 2m | RM 30m | 2 |
 | 12 | 3,280 | Workmen's comp | RM 2m | RM 34m | 1 |
+| 12 | 3,280 | Plantation cover (needs a branch in Kluang, Kota Tinggi or Segamat) | RM 1.2m | RM 30m | |
+| 12 | 3,280 | Smallholder crop cover (Pontian or Tangkak) | RM 0.5m | RM 25m | |
+| 12 | 3,280 | Livestock and fish farms (Kluang, Pontian or Muar) | RM 0.8m | RM 27m | |
+| 12 | 3,280 | Fishing boats (Mersing or Pontian) | RM 0.6m | RM 26m | |
 
-"Medical card" is the Malaysian name for individual health insurance that pays hospital bills. Each product behaves differently. Motorcycles claim often but cheaply. Fleets are a few big customers. Home & fire is quiet for months, then a flood brings hundreds of claims at once. Medical costs rise faster than prices. Engineering and workmen's comp claims take years to settle.
+The four agriculture products wait at level 12 until the longer ladder arrives (planned for iteration 17). Each is sold only in the districts it belongs to, so you need a branch office there first.
+
+"Medical card" is the Malaysian name for individual health insurance that pays hospital bills. Each product behaves differently. Motorcycles claim often but cheaply. Fleets are a few big customers. Home & fire is quiet for months, then a flood brings hundreds of claims at once. Medical costs rise faster than prices. Engineering and workmen's comp claims take years to settle. The agriculture products teach *correlated risk*: one dry spell hits every crop farmer at once, a disease spreads from farm to farm, and the monsoon brings most fishing-boat claims in a few months.
 
 ### Districts
 
@@ -79,7 +85,7 @@ A monsoon flood reaches some districts and not others. The more your customers a
 
 ### Things that happen to you
 
-- **Shocks:** monsoon floods (each one reaches some districts and not others; the news says which), a motor fraud ring, repair cost spikes, dengue, port storms, a construction site collapse, haze, and (rarely) a pandemic. Floods hit low-lying areas of Johor hardest.
+- **Shocks:** monsoon floods (each one reaches some districts and not others; the news says which), a motor fraud ring, repair cost spikes, dengue, port storms, a construction site collapse, haze, and (rarely) a pandemic. Agriculture brings a dry spell, a farm disease outbreak and east-coast storms. Floods hit low-lying areas of Johor hardest.
 - **Climate change:** floods become a little more likely and a little more costly every year. The market price shown on the Pricing desk (what competing insurers charge) doesn't include this, so following the market on home insurance slowly loses money.
 - **Reinsurance prices** rise after a year with a flood and ease back in quiet years.
 - **The regulator** writes when your solvency gets thin. Once you reach level 8 it also tests whether you would survive a very large flood and tells you the result. Failing the test brings no penalty, only a warning to buy more reinsurance or build capital.
@@ -91,7 +97,7 @@ Sounds are off at the start; tick **Sounds** at the bottom of the menu. Short ti
 ### Accessibility
 
 - **Keyboard:** everything works without a mouse. Tab moves between buttons, Enter or Space presses them, Escape closes a pop-up, N plays a month and Q a quarter. The first Tab offers "Skip to main content".
-- **Colour:** the colours were chosen to work for colour-blind players. Warning lights show a symbol as well as a colour: ✓ fine, ! watch, ✕ act now. Map pins have a different shape for each product family.
+- **Colour:** the colours were chosen to work for colour-blind players. Warning lights show a symbol as well as a colour: ✓ fine, ! watch, ✕ act now. Map pins have a different shape for each product family (motor circle, property square, people diamond, business triangle, agriculture plus sign).
 - **Text:** nothing is smaller than 12 px, and every text colour meets the WCAG AA contrast guideline (4.5:1).
 - **Motion:** animations are toned down if your computer asks for reduced motion.
 

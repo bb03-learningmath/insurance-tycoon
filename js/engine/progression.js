@@ -66,6 +66,7 @@
     const prod = P().get(key), reasons = [];
     if (P().isUnlocked(state, key)) return { ok: false, reasons: ['Already licensed'] };
     if (state.level < prod.level) reasons.push('Needs company level ' + prod.level + ' (you are level ' + state.level + ')');
+    if (!IT.districts.canSell(state, key)) reasons.push('Needs a branch in ' + IT.districts.needsText(prod));
     if (state.cash < prod.licenceFee) reasons.push('Not enough cash for the licence fee');
     const capAfter = IT.reserves.capital(state) - prod.licenceFee;
     if (capAfter < prod.minCapital) reasons.push('Capital after paying the fee must be at least ' + IT.reports.rm(prod.minCapital));
