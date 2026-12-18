@@ -60,7 +60,7 @@
     const pct = Math.round(value * 100) + '%';
     switch (kind) {
       case 'lr': return 'Loss ratio ' + pct + ': for every RM 100 of premium, RM ' + Math.round(value * 100) + ' went to claims.';
-      case 'er': return 'Expense ratio ' + pct + ': for every RM 100 of premium, RM ' + Math.round(value * 100) + ' went on staff, rent, commission and other costs.';
+      case 'er': return 'Expense ratio ' + pct + ': for every RM 100 of premium, RM ' + Math.round(value * 100) + " went on staff, rent, agents' commission, reinsurance and other costs." + (value > 0.4 ? ' Reinsurance is usually the biggest part once you sell factory and liability cover.' : '');
       case 'cr': return value < 1
         ? 'Combined ratio ' + pct + ': under 100%, so the insurance itself made a profit.'
         : 'Combined ratio ' + pct + ': over 100%, so claims and costs were more than the premium - an underwriting loss.';

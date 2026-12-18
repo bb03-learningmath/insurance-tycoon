@@ -110,7 +110,7 @@
     const people = stats.map(s => { const c = pos(s);
       return `<circle class="cust ${v.area === s.i ? 'sel' : ''}" cx="${c[0].toFixed(1)}" cy="${c[1].toFixed(1)}" r="${(1.6 + 5 * Math.sqrt(s.customers / maxC)).toFixed(1)}"/>`; }).join('');
     // pins: up to 160 claims, spread around their area, on land
-    const pins = stats.flatMap(s => s.claims).sort((a, b) => a.amt - b.amt).slice(-160).map(c => {
+    const pins = stats.flatMap(s => s.claims).filter(c => !(v.hide || {})[FAMILY[c.p]]).sort((a, b) => a.amt - b.amt).slice(-160).map(c => {
       const a = A()[c.loc], big = c.amt >= P.get(c.p).sev.largeMin;
       let lon = a.lon, lat = a.lat;
       for (let i = 0; i < 6; i++) {
@@ -185,7 +185,7 @@
     const people = stats.filter(s => s.customers > 0).map(s => { const c = centre(s.d.key);
       return `<circle class="cust ${v.district === s.d.key ? 'sel' : ''}" cx="${c[0].toFixed(1)}" cy="${(c[1] + 4).toFixed(1)}" r="${(1.6 + 5 * Math.sqrt(s.customers / maxC)).toFixed(1)}"/>`; }).join('');
     // pins: up to 160 claims, each at a spot inside its own district
-    const pins = stats.flatMap(s => s.claims).sort((a, b) => a.amt - b.amt).slice(-160).map(c => {
+    const pins = stats.flatMap(s => s.claims).filter(c => !(v.hide || {})[FAMILY[c.p]]).sort((a, b) => a.amt - b.amt).slice(-160).map(c => {
       const q = spotIn(IT.districts.ofClaim(c), c.id), p = at(vw, q[0], q[1]), big = c.amt >= P.get(c.p).sev.largeMin;
       return pinShape(FAMILY[c.p], p[0], p[1], big ? 1.8 : 1, `pin ${FAMILY[c.p]} ${big ? 'big' : ''}`, `<title>${F.esc(IT.ui.stories.sentence(c))}: ${F.rm(c.amt)}</title>`);
     }).join('');
@@ -293,7 +293,9 @@
           ${jb ? jbSvg(st, stats, v) : stateSvg(st, stats, v)}
           <div class="map-legend small">
             <span><i class="lg cust"></i> Customers (bigger = more)</span>
-            ${fams.map(f => `<span>${legendShape(f)} ${FAMILY_NAME[f]} claim</span>`).join('')}
+            ${fams.length > 1 ? `<span class="muted">Click a family to hide or show its pins:</span>` + fams.map(f => { const on = !(v.hide || {})[f];
+                return `<button class="lg-toggle ${on ? '' : 'off'}" data-action="map-fam" data-f="${f}" aria-pressed="${on}">${legendShape(f)} ${FAMILY_NAME[f]} claim</button>`; }).join('')
+              : fams.map(f => `<span>${legendShape(f)} ${FAMILY_NAME[f]} claim</span>`).join('')}
             <span>${legendShape('motor', true)} Large claim (bigger, outlined)</span>
             ${jb ? '' : '<span><i class="lg dist open"></i> Open</span><span><i class="lg dist ready"></i> Permit ready (+)</span><span><i class="lg dist locked"></i> Not yet</span>'}
             ${v.risk ? '<span><i class="lg risk"></i> Flood risk (bigger ring = worse)</span>' : ''}
@@ -307,6 +309,7 @@
       'map-area'(app, el) { const i = el.dataset.i; app.view.map.area = i === '' || app.view.map.area === Number(i) ? null : Number(i); app.render(); },
       'map-district'(app, el) { const k = el.dataset.k; app.view.map.district = !k || app.view.map.district === k ? null : k; app.render(); },
       'map-zoom'(app, el) { app.view.map.zoom = el.dataset.z; app.view.map.area = null; app.render(); },
+      'map-fam'(app, el) { const h = app.view.map.hide || (app.view.map.hide = {}); h[el.dataset.f] = !h[el.dataset.f]; app.render(); },
       'map-months'(app, el) { app.view.map.months = Number(el.dataset.m); app.render(); },
       'open-district'(app, el) {
         const res = IT.game.openDistrict(app.state, el.dataset.k);

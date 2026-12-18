@@ -110,6 +110,15 @@ Choices made where the handover left room. Each one is easy to change.
 - **Career length 40 years**, with rank thresholds scaled up (Legendary CEO 5,600 points, Respected 4,400, Steady hand 3,100).
 - **Board goals** that turn levels into targets are left for iteration 24, as the handover says.
 
+## Balance and readability (iteration 18)
+- **Reinsurance price = expected recoveries × 1.1 + a disaster charge.** The expected payback is worked out from each product's claim-size pattern and today's claim inflation, so it follows your product mix and grows as claims get dearer. A real reinsurer prices a working layer in much the same way. The price cycle (dearer after floods) now applies only to the disaster part. The margin and disaster rates are ASSUMED.
+- **The autopilot still buys strong cover.** Basic, strong and none all now give similar results over a career, with "none" a little riskier, so this is a real player choice.
+- **Boosts of the same kind replace each other** instead of stacking.
+- **Pace re-fitted** from the points a sensible autopilot earns each year (measured over 40 careers). Ranks re-fitted so that the autopilot usually ends "Respected CEO" and "Legendary" needs better play.
+- **Family view above 12 products** on the Dashboard and in the report, with a button for every product. The Pricing desk always groups by family once there are more than 6 products. The map filter hides pins only; district numbers and stories still count every claim.
+- **The Pricing desk preview is not changed** to include seasons and shocks (about +10% and +13% for car). This is still a question for the owner; for now the note says how far real results usually run above it.
+- **Save size** is not reduced further: a year-35 save is about 1.6 MB, mostly 16,000 open claims (liability claims stay open for years). Autosave drops its oldest slot when browser storage fills.
+
 ## Real map (between batches)
 - **Map data:** official district boundaries (Department of Statistics Malaysia open data, on GitHub), plus Natural Earth for Singapore, Indonesia and roads. OpenStreetMap itself isn't reachable from this build environment. The DOSM boundaries are the official ones, which is what a district map needs. The source is named in the README and in `geo.js`. The DOSM repository has no licence file, so I relied on the Malaysian government open data terms (use allowed with the source named). Please check if that matters to you.
 - **Simplified** to corners about 200 m apart. Small islands under about 5 km² are left out.

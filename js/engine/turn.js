@@ -59,7 +59,7 @@
     const staff = E.staffBasePerMonth + E.staffPerPolicyPerMonth * policies;
     const rent = E.rentBasePerMonth + E.perProductLinePerMonth * lines + IT.districts.rent(state);
     const handling = E.claimHandlingPerClaim * ctx.reported;
-    const reCost = IT.reinsurance.monthlyCost(state, premium);
+    const reCost = IT.reinsurance.monthlyCost(state);
     const expenses = commission + staff + rent + handling + reCost;
     state.cash += premium - expenses - ctx.paidNet;
 

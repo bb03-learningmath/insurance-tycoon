@@ -1,5 +1,64 @@
 # Changelog
 
+## Iteration 18: balance and readability with 25 products (tag `iter-18`)
+
+**Problem:** after iteration 17 the late game was far too easy. Over 40 years the median combined ratio was 66.6% and the company ended with RM 28 billion. With 25 products, the Pricing desk had 25 tabs in one block, and the Dashboard, report and map were crowded.
+
+**What changed:**
+- **Reinsurance is priced on what it covers.** Before, it cost a flat 3.5% or 6.5% of premium. Late in the game, with factories and liability on the books, the reinsurer was paying back about 43% of premium. Now:
+  - cover for single big claims costs what the reinsurer expects to pay back on *your* products, plus 10% (ASSUMED). A motorcycle book is cheap to reinsure; a factory book is expensive;
+  - disaster cover is 1% (basic) or 2% (strong) of premium, and only this part rises after flood years.
+
+  The Reinsurance screen shows the real yearly cost of each option today.
+- **Level-up boosts no longer stack.** A new boost of the same kind replaces the old one.
+- **Points needed re-fitted** to the new balance: level 100 at 4,600 points, 175 at 8,200 and 200 at 9,700.
+- **Career ranks raised** (Legendary 6,100, Respected 5,000, Steady hand 3,500), because the autopilot alone was ending "Legendary" in most careers.
+- **Grouped by product family:**
+  - the Pricing desk shows one row of tabs per family;
+  - with more than 12 products, the Dashboard and the report's loss-ratio chart show one line per family, with a "Show all 25 products" button;
+  - the map legend's families are buttons that hide or show those pins.
+- **Clearer words:**
+  - the Pricing desk says real loss ratios usually run 10–30% above the preview, and why;
+  - the report explains that reinsurance is part of the expense ratio;
+  - new Glossary entry "Commission", and the "Reinsurance" entry explains the price.
+
+**Bugs caught:**
+- **Reinsurance was nearly free for big-claim products** (the cause of the late-game boom). Found by splitting the 40-year combined ratio into its parts: the loss ratio before reinsurance stayed at about 74% all career, but the reinsurer paid back far more than it charged.
+- **The first fix sent every game bust by year 20.** The reinsurer's 30% margin and the price cycle (+17% on average, up to +40%) were both applied to the whole bill. The margin is now 10%, and the cycle applies only to disaster cover.
+- **Boosts stacked:** on average 1.9 were active at once, adding 18% more customers by year 25. Now +9%.
+- **The report's family names were cut off** ("Home and prop..."). Spotted on the screenshot; the label column is wider.
+
+**Why the Pricing desk preview is low** (the open question from iteration 14), measured with car cover over 20 games:
+- busy seasons (monsoon, Hari Raya) add about 10%;
+- shocks (fraud rings, repair cost spikes, floods) add about 13%.
+
+The preview is unchanged; the note now says so.
+
+**Balance:**
+- 200 games × 20 years: 1% bust; median combined ratio 91.0%; level 50 at 9.0 years, level 100 at 18.8; 283 ms per game.
+- 100 games × 40 years: 0% bust; median combined ratio 90.1%; level 100 at 19.3 years; cyber (the last product) at 33.0 years; level 200 in 73 games, median 38.8 years. Median final capital RM 5.4 billion (was RM 28 billion); 2.2 s per game.
+- Reinsurance is a real choice now. Over 40 games × 30 years: no cover means 2 busts, basic 1 and strong 1, with similar final capital.
+- The "hold" and "reckless" bots still go bust in every game.
+
+**Scores (clarity / professional / easy / fun):**
+| Screen | Before | After |
+|---|---|---|
+| Pricing desk (25 products) | 6 / 7 / 5 / 7 | 8 / 8 / 7 / 7 |
+| Dashboard (late game) | 7 / 8 / 7 / 8 | 8 / 8 / 8 / 8 |
+| Management report | 7 / 8 / 7 / 7 | 8 / 8 / 8 / 7 |
+| Map (late game) | 7 / 8 / 7 / 9 | 8 / 8 / 8 / 9 |
+| Reinsurance | 7 / 8 / 7 / 6 | 8 / 8 / 7 / 8 (a real decision now) |
+
+**Checks:**
+- Presets rebuilt.
+- Simulator: no bug flags.
+- All saves (versions 1–4) load and play.
+- Replay exact.
+- Reserves check ok.
+- UI smoke test passes (new steps for the family groups and the map filter).
+- 144 screenshots with no JavaScript errors.
+- axe: 0 problems.
+
 ## Iteration 17: a 200-level ladder (tag `iter-17`)
 
 **Problem:** all 25 products arrived by level 12, so after about 15 years there was nothing left to unlock, and 14 products all sat on the same level. A 40-year career needs a longer ladder, and each level needs to feel like something.

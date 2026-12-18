@@ -35,13 +35,13 @@ The game saves itself in your browser every game quarter (every three turns), so
 | Screen | What it is for |
 |---|---|
 | Dashboard | Five key numbers (cash, reserves, premiums, claims paid, loss ratio), warning lights, next goal, decisions in effect and news |
-| Pricing desk | Set premiums per customer group and see what each price would do |
+| Pricing desk | Set premiums per customer group and see what each price would do. Products are grouped by family |
 | Claims desk | Every claim: where, what happened, how much, and its status |
-| Johor map | The whole state with its 10 districts (open, ready to open, not yet), where your customers live and where claims happen, a story for each claim, a flood-risk layer, and a zoom into greater JB with its 14 areas |
+| Johor map | The whole state with its 10 districts (open, ready to open, not yet), where your customers live and where claims happen, a story for each claim, a flood-risk layer, buttons to show or hide each product family's pins, and a zoom into greater JB with its 14 areas |
 | Policy register | Customers per group and when they renew, month by month |
-| Management report | Quarter-by-quarter and year-by-year results, and which products make money |
+| Management report | Quarter-by-quarter and year-by-year results, and which products (or, with many products, which families) make money |
 | Licences | The product ladder (what you have, what is next and what it needs) and the districts you can open |
-| Reinsurance | From level 35: pay a share of premium so a bigger company takes most of a huge loss |
+| Reinsurance | From level 35: pay a bigger company to take most of any huge claim or disaster. The price follows your products: factories and liability cost far more to reinsure than motorcycles |
 | Inbox | Letters from the regulator, your decisions and licence notes |
 | Glossary | Every term explained, starting with a simple picture |
 | Save & load | Manual save, download a save file, load one, start a new company |
@@ -50,7 +50,7 @@ The game saves itself in your browser every game quarter (every three turns), so
 
 There are **200 levels**, grouped into 12 chapters with a name each ("Opening the doors", "Beyond private cars" … "Mastery"). Every level gives something: a new licence, a district permit, reinsurance, a new decision card, or else a small reward. Every 10th level upgrades your office (claims handled 2% faster each time), every 5th gives a badge, and the others give a short boost such as "8% more new customers for 6 months". The Dashboard shows the next three rewards, and the Licences screen shows your office and badges.
 
-A sensible player reaches level 50 after about 9 years, level 100 after about 18, every product by about year 32 (level 175) and level 200 near the end of a 40-year career.
+A sensible player reaches level 50 after about 9 years, level 100 after about 19, every product by about year 33 (level 175) and level 200 near the end of a 40-year career.
 
 | Level | Points needed | New product | Licence fee | Capital needed after the fee |
 |---|---|---|---|---|
@@ -60,26 +60,26 @@ A sensible player reaches level 50 after about 9 years, level 100 after about 18
 | 18 | 700 | Fleets | RM 0.4m | RM 5m |
 | 24 | 945 | Goods in transit | RM 0.5m | RM 5.5m |
 | 30 | 1,190 | Personal accident | RM 0.3m | RM 6m |
-| 35 | 1,380 | Reinsurance (basic cover; strong cover from level 40) | – | – |
+| 35 | 1,390 | Reinsurance (basic cover; strong cover from level 40) | – | – |
 | 38 | 1,505 | Warehouse and stock (sold mainly in Kulai) | RM 1m | RM 7m |
 | 44 | 1,745 | Home & fire | RM 0.8m | RM 8m |
 | 50 | 1,980 | Travel | RM 0.4m | RM 9m |
-| 56 | 2,325 | Smallholder crop cover (needs a branch in Pontian or Tangkak) | RM 0.5m | RM 10m |
-| 62 | 2,670 | Medical card | RM 1.2m | RM 12m |
-| 68 | 3,015 | Fishing boats (Mersing or Pontian) | RM 0.6m | RM 13m |
-| 74 | 3,360 | Public liability | RM 0.8m | RM 14m |
-| 80 | 3,700 | Marine cargo | RM 1.5m | RM 16m |
-| 86 | 4,045 | Plantation cover (Kluang, Kota Tinggi or Segamat) | RM 1.2m | RM 18m |
-| 93 | 4,450 | Livestock and fish farms (Kluang, Pontian or Muar) | RM 0.8m | RM 20m |
-| 100 | 4,850 | Engineering | RM 2m | RM 22m |
-| 107 | 5,240 | Plant and machinery | RM 0.8m | RM 24m |
-| 114 | 5,635 | Product liability | RM 1.2m | RM 26m |
-| 122 | 6,080 | Workmen's comp | RM 2m | RM 28m |
-| 130 | 6,530 | Industrial all risks | RM 2.5m | RM 30m |
-| 138 | 6,980 | Business interruption (needs industrial all risks or warehouse cover) | RM 1.5m | RM 32m |
-| 148 | 7,540 | Professional indemnity | RM 1m | RM 34m |
-| 160 | 8,210 | Trade credit | RM 1.5m | RM 36m |
-| 175 | 9,050 | Cyber | RM 1.5m | RM 40m |
+| 56 | 2,295 | Smallholder crop cover (needs a branch in Pontian or Tangkak) | RM 0.5m | RM 10m |
+| 62 | 2,610 | Medical card | RM 1.2m | RM 12m |
+| 68 | 2,925 | Fishing boats (Mersing or Pontian) | RM 0.6m | RM 13m |
+| 74 | 3,240 | Public liability | RM 0.8m | RM 14m |
+| 80 | 3,550 | Marine cargo | RM 1.5m | RM 16m |
+| 86 | 3,865 | Plantation cover (Kluang, Kota Tinggi or Segamat) | RM 1.2m | RM 18m |
+| 93 | 4,235 | Livestock and fish farms (Kluang, Pontian or Muar) | RM 0.8m | RM 20m |
+| 100 | 4,600 | Engineering | RM 2m | RM 22m |
+| 107 | 4,935 | Plant and machinery | RM 0.8m | RM 24m |
+| 114 | 5,270 | Product liability | RM 1.2m | RM 26m |
+| 122 | 5,655 | Workmen's comp | RM 2m | RM 28m |
+| 130 | 6,040 | Industrial all risks | RM 2.5m | RM 30m |
+| 138 | 6,425 | Business interruption (needs industrial all risks or warehouse cover) | RM 1.5m | RM 32m |
+| 148 | 6,905 | Professional indemnity | RM 1m | RM 34m |
+| 160 | 7,480 | Trade credit | RM 1.5m | RM 36m |
+| 175 | 8,200 | Cyber | RM 1.5m | RM 40m |
 
 District permits come at levels 20, 34, 48, 60, 66, 76, 84 and 96. Some products are sold only in the districts they belong to, so you need a branch office there first.
 
@@ -101,7 +101,7 @@ A monsoon flood reaches some districts and not others. The more your customers a
 
 - **Shocks:** monsoon floods (each one reaches some districts and not others; the news says which), a motor fraud ring, repair cost spikes, dengue, port storms, a construction site collapse, haze, and (rarely) a pandemic. Agriculture brings a dry spell, a farm disease outbreak and east-coast storms. Industry brings a logistics park fire and a rare recession, and the economy moves in a slow cycle. Floods hit low-lying areas of Johor hardest.
 - **Climate change:** floods become a little more likely and a little more costly every year. The market price shown on the Pricing desk (what competing insurers charge) doesn't include this, so following the market on home insurance slowly loses money.
-- **Reinsurance prices** rise after a year with a flood and ease back in quiet years.
+- **Disaster reinsurance** gets dearer after a year with a flood and eases back in quiet years.
 - **The regulator** writes when your solvency gets thin. Once you reach level 50 it also tests whether you would survive a very large flood and tells you the result. Failing the test brings no penalty, only a warning to buy more reinsurance or build capital.
 
 ### Sounds and tips
@@ -134,7 +134,7 @@ Tick **Developer menu** at the bottom left (or press Ctrl+Shift+D). Using any of
   | `level20` | About level 20, year 4: three motor products, first district permit coming |
   | `level50` | Level 50, year 9: eight products and reinsurance |
   | `level100` | Level 100, year 18: sixteen products, all 10 districts |
-  | `year35` | Year 35 of a career (level 180): all 25 products |
+  | `year35` | Year 35 of a career (about level 190): all 25 products |
   | `nearbust` | Prices far too low; the next quarter ends the game |
 - **Set values:** level, cash, extra reserves (money set aside for claims), or jump to a month.
 - **Unlock** any product, **open** any district and **trigger** any shock.

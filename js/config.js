@@ -79,12 +79,14 @@
     /* ---------- Reinsurance (unlocks at level 35; strong cover at level 40) ---------- */
     reinsurance: {
       unlockLevel: 35,
+      margin: 1.1,                // ASSUMED: the reinsurer charges 10% more than it expects to pay back on single claims
       options: [
-        { id: 'none',   name: 'No reinsurance', retention: 0, limit: 0, share: 0, catRetention: 0, catLimit: 0, rate: 0 },
+        { id: 'none',   name: 'No reinsurance', retention: 0, limit: 0, share: 0, catRetention: 0, catLimit: 0, catRate: 0 },
         // ASSUMED: per claim, the reinsurer pays share x (claim - retention), up to limit.
         // For a disaster (flood etc.) it also pays share x (event total - catRetention), up to catLimit.
-        { id: 'basic',  name: 'Basic cover',  retention: 250000, limit: 5000000,  share: 0.9, catRetention: 3000000, catLimit: 20000000, rate: 0.035 },
-        { id: 'strong', name: 'Strong cover', level: 40, retention: 100000, limit: 10000000, share: 0.9, catRetention: 1500000, catLimit: 40000000, rate: 0.065 }
+        // Price: expected single-claim recoveries x margin, plus catRate x premium for the disaster part.
+        { id: 'basic',  name: 'Basic cover',  retention: 250000, limit: 5000000,  share: 0.9, catRetention: 3000000, catLimit: 20000000, catRate: 0.01 },
+        { id: 'strong', name: 'Strong cover', level: 40, retention: 100000, limit: 10000000, share: 0.9, catRetention: 1500000, catLimit: 40000000, catRate: 0.02 }
       ]
     },
 
@@ -111,7 +113,7 @@
        else an office upgrade, a badge or a small one-off boost (lists below, all ASSUMED). */
     ladder: {
       maxLevel: 200,
-      pace: [[1, 0], [30, 1190], [50, 1980], [100, 4850], [175, 9050], [200, 10750]],
+      pace: [[1, 0], [30, 1190], [50, 1980], [100, 4600], [175, 8200], [200, 9700]],
       // chapter names fit what each chapter unlocks (chapters start at levels 1, 18, 34, 51, 68, 84, 101, 118, 134, 151, 168, 184)
       chapters: ['Opening the doors', 'Beyond private cars', 'A safety net', 'Families and farms', 'Ports and boats',
         'Weathering the monsoon', 'Building Johor', 'Big business', 'The long tail', 'A household name', 'The specialists', 'Mastery'],
@@ -689,7 +691,7 @@
     // DESIGN CHOICE: a career lasts 40 years (iteration 17; it was 20). At the end you get a score
     // and a newspaper front page, then you can keep playing. Rank thresholds are ASSUMED.
     career: { years: 40, gradePoints: { A: 100, B: 75, C: 50, D: 25, E: 0 }, pointsPerLevel: 10,
-      ranks: [[5600, 'Legendary CEO'], [4400, 'Respected CEO'], [3100, 'Steady hand'], [0, 'Survivor']] },
+      ranks: [[6100, 'Legendary CEO'], [5000, 'Respected CEO'], [3500, 'Steady hand'], [0, 'Survivor']] },   // ASSUMED: the sensible autopilot usually ends 'Respected'
 
     // DESIGN CHOICE (not a real-world number): no shocks in the first 4 months, so a new player
     // learns the basics before the first flood. The game starts in January, mid-monsoon.

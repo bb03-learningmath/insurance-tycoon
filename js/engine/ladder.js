@@ -76,7 +76,11 @@
       if (r.kind === 'boost' && !onlyLasting) {
         const b = L.boosts[r.i];
         if (b.sat) state.satisfaction = Math.min(100, state.satisfaction + b.sat);
-        (b.mods || []).forEach(m => state.mods.push({ k: m.k, p: m.p, v: m.v, until: state.t + m.months, src: 'ladder', label: b.name }));
+        // boosts of the same kind don't stack: the new one replaces the old one (and restarts the clock)
+        (b.mods || []).forEach(m => {
+          state.mods = state.mods.filter(x => !(x.src === 'ladder' && x.k === m.k && x.p === m.p));
+          state.mods.push({ k: m.k, p: m.p, v: m.v, until: state.t + m.months, src: 'ladder', label: b.name });
+        });
       }
     });
   }

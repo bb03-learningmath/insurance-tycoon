@@ -110,7 +110,7 @@ const URL = 'file://' + path.join(__dirname, '..', 'index.html');
     for (const s of ['dashboard', 'pricing', 'claims', 'policies', 'reports', 'licences', 'reinsurance']) await page.click(`[data-action="go"][data-screen="${s}"]`);
     await page.click('[data-action="play"][data-kind="quarter"]'); await closeAll();
   });
-  await step('late game: report shows all years, inbox filters, dashboard groups products', async () => {
+  await step('late game: report shows all years, inbox filters, family groups on Dashboard, Pricing, report and map', async () => {
     await page.click('[data-action="go"][data-screen="reports"]');
     await page.click('[data-action="range"][data-r="all"]'); await expectText('.report-range .on', /All \d+ years/);
     await page.click('[data-action="all-q"]');
@@ -119,7 +119,21 @@ const URL = 'file://' + path.join(__dirname, '..', 'index.html');
     const kinds = await page.locator('.inbox-row').evaluateAll(rs => rs.map(r => r.className));
     if (!kinds.length || kinds.some(c => !c.includes('k-letter'))) throw new Error('Regulator filter shows other items');
     await page.click('[data-action="go"][data-screen="dashboard"]');
+    // 25 products: one line per family, a button shows every product under family headings
+    await expectText('[data-action="dash-products"]', /Show all \d+ products/);
+    await page.click('[data-action="dash-products"]');
     if (await page.locator('.group-row').count() < 3) throw new Error('products not grouped by family');
+    await page.click('[data-action="dash-products"]');
+    await page.click('[data-action="go"][data-screen="pricing"]');
+    if (await page.locator('.ptab-row').count() < 5) throw new Error('pricing tabs not grouped by family');
+    await page.click('[data-action="go"][data-screen="reports"]');
+    await expectText('[data-action="rep-products"]', /Show all \d+ products/);
+    await page.click('[data-action="go"][data-screen="map"]');
+    const pins0 = await page.locator('.statemap .pin').count();
+    await page.click('[data-action="map-fam"][data-f="motor"]');
+    if (!(await page.locator('[data-action="map-fam"][data-f="motor"][aria-pressed="false"]').count())) throw new Error('map family filter did not switch off');
+    await page.click('[data-action="map-fam"][data-f="motor"]');
+    if (await page.locator('.statemap .pin').count() !== pins0) throw new Error('map family filter did not come back');
   });
   await step('decision card: answer it and see its effect on the Dashboard', async () => {
     await page.click('[data-action="go"][data-screen="dev"]');

@@ -100,5 +100,5 @@
   }
 
   IT.products = { trueRisk, list, get, expectedSeverity, linkedCost, rayaMonth, seasonFactor, marketPrice, expectedClaimCost,
-    isUnlocked, family, activeKeys, policiesIn, productPolicies, totalPolicies };
+    isUnlocked, family, activeKeys, policiesIn, productPolicies, totalPolicies, phi };
 })(globalThis.IT = globalThis.IT || {});

@@ -110,10 +110,16 @@
       const v = app.view.pricing || (app.view.pricing = { product: keys[0] });
       if (!P.isUnlocked(st, v.product)) v.product = keys[0];
       const key = v.product, prod = P.get(key);
-      const tabs = keys.map(k => `<button class="ptab ${k === key ? 'active' : ''}" data-action="pick" data-key="${k}" data-key2="${k}" aria-pressed="${k === key}">${F.esc(P.get(k).short)} ${tabLR(st, k)}</button>`).join('');
+      const tab = k => `<button class="ptab ${k === key ? 'active' : ''}" data-action="pick" data-key="${k}" data-key2="${k}" aria-pressed="${k === key}">${F.esc(P.get(k).short)} ${tabLR(st, k)}</button>`;
+      // With many products, one row per family (Motor, Property, ...) so a product is easy to find
+      const FAM = IT.ui.FAMILY || {}, FAMN = IT.ui.FAMILY_NAME || {};
+      const fams = [];
+      keys.forEach(k => { const f = FAM[k] || 'motor'; let g = fams.find(x => x.f === f); if (!g) fams.push(g = { f, keys: [] }); g.keys.push(k); });
+      const tabs = keys.length <= 6 ? keys.map(tab).join('')
+        : fams.map(g => `<div class="ptab-row"><span class="ptab-fam">${F.esc(FAMN[g.f] || g.f)}</span><div class="ptab-chips">${g.keys.map(tab).join('')}</div></div>`).join('');
       return `<div class="callout small"><b>Rule of thumb:</b> keep the expected loss ratio inside the shaded <b>60-70%</b> band. Running costs take another 25-35%, so the combined ratio stays under 100%.
-          Previews are averages for a normal year. They leave out shocks like floods, so real results swing around them.</div>
-        <div class="ptabs" role="toolbar" aria-label="Products (percent = expected loss ratio)">${tabs}</div>
+          Previews are averages for a quiet year. They leave out busy seasons (monsoon, Hari Raya) and shocks like floods and fraud rings, so real loss ratios usually run 10-30% above them.</div>
+        <div class="ptabs ${keys.length > 6 ? 'grouped' : ''}" role="toolbar" aria-label="Products (percent = expected loss ratio)">${tabs}</div>
         <section class="card product-card">
           <div class="card-head"><h2>${F.esc(prod.name)}</h2>
             <span class="muted small">Agent commission ${F.pct(prod.commission)} &middot; about ${(prod.freq * 100).toFixed(prod.freq < 0.1 ? 1 : 0)} claims per 100 ${F.esc(prod.unit)}s a year &middot; average claim ${F.rm(P.expectedSeverity(prod) * st.market[key].claimIndex)}</span>

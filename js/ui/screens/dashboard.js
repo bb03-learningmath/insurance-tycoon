@@ -165,8 +165,23 @@
           <td class="num"><span class="lr-pill ${cls}">${lr == null ? '-' : F.pct(lr)}</span> <span class="muted small">${word}</span></td></tr>`;
       };
       const keys = P.activeKeys(st), FAM = IT.ui.FAMILY || {}, FAMN = IT.ui.FAMILY_NAME || {};
+      // Over 12 products: one line per family (totals), with a button to show every product
+      const dv = app.view.dashboard || (app.view.dashboard = {});
+      const byFamily = keys.length > 12 && !dv.allProducts;
+      const famRow = (f, ks) => {
+        let pr = 0, cl = 0, prem = 0, cnt = 0, pol = 0;
+        ks.forEach(k => { st.products[k].segments.forEach(sg => { pr += sg.hist.prem.reduce((a, b) => a + b, 0); cl += sg.hist.claims.reduce((a, b) => a + b, 0); });
+          const b = last && last.byProduct && last.byProduct[k]; if (b) { prem += b.premium; cnt += b.count; } pol += P.productPolicies(st, k); });
+        const lr = pr > 0 ? cl / pr : null;
+        const cls = lr == null ? '' : lr > 0.8 ? 'bad' : lr <= 0.72 ? 'good' : 'warn';
+        const word = lr == null ? '' : lr > 0.8 ? 'losing money' : lr <= 0.72 ? 'healthy' : 'thin';
+        return `<tr><td>${F.esc(FAMN[f])} <span class="muted small">(${ks.length} product${ks.length > 1 ? 's' : ''})</span></td><td class="num">${F.num(pol)}</td><td class="num">${F.rm(prem)}</td><td class="num">${F.num(cnt)}</td>
+          <td class="num"><span class="lr-pill ${cls}">${lr == null ? '-' : F.pct(lr)}</span> <span class="muted small">${word}</span></td></tr>`;
+      };
       const prodRows = keys.length < 6 ? keys.map(prodRow).join('')
-        : Object.keys(FAMN).map(f => { const ks = keys.filter(k => FAM[k] === f); return ks.length ? `<tr class="group-row"><th colspan="5">${F.esc(FAMN[f])}</th></tr>` + ks.map(prodRow).join('') : ''; }).join('');
+        : Object.keys(FAMN).map(f => { const ks = keys.filter(k => FAM[k] === f); if (!ks.length) return '';
+            return byFamily ? famRow(f, ks) : `<tr class="group-row"><th colspan="5">${F.esc(FAMN[f])}</th></tr>` + ks.map(prodRow).join(''); }).join('');
+      const prodToggle = keys.length > 12 ? `<button class="btn small" data-action="dash-products" aria-pressed="${!byFamily}">${byFamily ? `Show all ${keys.length} products` : 'Show families only'}</button>` : '';
       const active = st.events.active.map(e => `<li><span class="chip warn">active</span> <b>${F.esc(IT.events.def(e.id).name)}</b> <span class="muted small">until ${F.month(e.end)}</span></li>`).join('');
       const effects = IT.dilemmas.activeEffects(st);
       const nextProd = P.list().slice().sort((a, b) => a.level - b.level).find(p => !P.isUnlocked(st, p.key));
@@ -188,7 +203,7 @@
           <section class="card"><h2>Company health</h2>${health}</section>
         </div>
         <div class="grid-2 wide-left">
-          <section class="card"><h2>Products</h2><table class="table compact"><thead><tr><th>Product</th><th class="num">Customers</th><th class="num">Premium/mo</th><th class="num">Claims/mo</th><th class="num">Loss ratio, 12 months <span class="help" title="${F.esc(IT.learn.GLOSSARY.lossRatio ? IT.learn.GLOSSARY.lossRatio.analogy : 'Claims as a share of premium')}">?</span></th></tr></thead><tbody>${prodRows}</tbody></table></section>
+          <section class="card"><div class="card-head"><h2>Products</h2>${prodToggle}</div><table class="table compact"><thead><tr><th>${byFamily ? 'Product family' : 'Product'}</th><th class="num">Customers</th><th class="num">Premium/mo</th><th class="num">Claims/mo</th><th class="num">Loss ratio, 12 months <span class="help" title="${F.esc(IT.learn.GLOSSARY.lossRatio ? IT.learn.GLOSSARY.lossRatio.analogy : 'Claims as a share of premium')}">?</span></th></tr></thead><tbody>${prodRows}</tbody></table></section>
           <div class="stack">
           <section class="card"><h2>Next goal</h2>${goal}${distGoal}</section>
           ${nextRewards(st)}
@@ -198,6 +213,9 @@
             <ul class="plain small news-list">${st.news.slice(-4).reverse().map(n => `<li><span class="muted">${F.month(n.t)}</span> ${F.esc(n.text)}</li>`).join('')}</ul></section>
           </div>
         </div>`;
+    },
+    actions: {
+      'dash-products'(app) { const dv = app.view.dashboard || (app.view.dashboard = {}); dv.allProducts = !dv.allProducts; app.render(); }
     }
   };
 })(globalThis.IT = globalThis.IT || {});

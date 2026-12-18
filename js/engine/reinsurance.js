@@ -42,11 +42,56 @@
     return Math.round(Math.min(claim.amt, perClaim + cat));
   }
 
-  // Monthly cost: a percentage of premium written
-  function monthlyCost(state, premium) {
-    if (!isAvailable(state)) return 0;
-    return premium * option(state).rate * (state.reIndex || 1);
+  // What the reinsurer expects to pay on one claim of this product, as a share of the claim's
+  // average cost: E[share x min(limit, (X - retention)+)] / E[X], for claims made `idx` times
+  // dearer by inflation. Worked out from the claim-size pattern (survival curve integrated
+  // over the layer), cached per product, option and 1% step of inflation.
+  const layerMemo = new Map();
+  function layerShare(prod, o, idx) {
+    if (!o.share || !o.limit) return 0;
+    const step = Math.round(idx * 100) / 100, key = prod.key + '|' + o.id + '|' + step + '|' + prod.sev.mean;
+    if (layerMemo.has(key)) return layerMemo.get(key);
+    const s = prod.sev, s2 = Math.log(1 + s.cv * s.cv), sd = Math.sqrt(s2), mu = Math.log(s.mean) - s2 / 2;
+    const surv = x => {             // P(claim > x), before inflation
+      if (x >= s.cap) return 0;
+      const small = 1 - IT.products.phi((Math.log(x) - mu) / sd);
+      const large = x < s.largeMin ? 1 : Math.pow(s.largeMin / x, s.alpha);
+      return (1 - s.largeProb) * small + s.largeProb * large;
+    };
+    const lo = o.retention / step, hi = Math.min(s.cap, (o.retention + o.limit) / step);
+    let layer = 0;
+    if (hi > lo) {                  // integrate the survival curve on a log scale
+      const N = 120, a = Math.log(lo), b = Math.log(hi), h = (b - a) / N;
+      for (let i = 0; i < N; i++) { const x = Math.exp(a + (i + 0.5) * h); layer += surv(x) * x * h; }
+    }
+    const mean = (1 - s.largeProb) * s.mean + s.largeProb * Math.min(s.cap, s.largeMin * s.alpha / (s.alpha - 1));
+    const v = o.share * layer / mean;
+    if (layerMemo.size > 5000) layerMemo.clear();
+    layerMemo.set(key, v);
+    return v;
   }
 
-  IT.reinsurance = { optionAvailable, option, isAvailable, recover, monthlyCost };
+  // Monthly cost of an option. Two parts:
+  //  - per-claim cover: what the reinsurer expects to pay back on this month's claims, plus its margin.
+  //    Products with big claims (factories, liability) cost far more to reinsure than motorcycles.
+  //  - disaster cover: a share of premium, scaled by the reinsurance price cycle (dearer after floods).
+  function costFor(state, o) {
+    if (!isAvailable(state) || !o || o.id === 'none') return 0;
+    let perClaim = 0, premium = 0;
+    for (const key of IT.products.activeKeys(state)) {
+      const prod = IT.products.get(key), pr = state.products[key];
+      const idx = state.market[key].claimIndex;
+      let claims = 0;
+      pr.segments.forEach((seg, si) => {
+        claims += IT.products.policiesIn(seg) * prod.freq * prod.segments[si].risk / 12;
+        premium += seg.monthPremium != null ? seg.monthPremium : IT.market.segmentPremium(seg);
+      });
+      const avg = (1 - prod.sev.largeProb) * prod.sev.mean + prod.sev.largeProb * Math.min(prod.sev.cap, prod.sev.largeMin * prod.sev.alpha / (prod.sev.alpha - 1));
+      perClaim += claims * avg * idx * layerShare(prod, o, idx);
+    }
+    return perClaim * C().reinsurance.margin + premium * o.catRate * (state.reIndex || 1);
+  }
+  function monthlyCost(state) { return costFor(state, option(state)); }
+
+  IT.reinsurance = { optionAvailable, option, isAvailable, recover, monthlyCost, costFor, layerShare };
 })(globalThis.IT = globalThis.IT || {});

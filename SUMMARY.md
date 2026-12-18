@@ -20,11 +20,11 @@ A browser game about running a small general insurer in Johor, built from the ha
 - A headless simulator, a preset builder, save and replay tests, a browser click-through test (keyboard included), and a screenshot tool.
 - JSON save files with version migration, and autosave in the browser.
 
-**Balance at the end of iteration 12** (sensible bot, 200 games x 20 years): 0–2% bust depending on the seeds, median combined ratio about 91%, level 12 reached after about 15 years. A bot that never changes prices, or prices far below the market, goes bust in every game.
+**Balance at the end of iteration 18** (sensible bot): 200 games × 20 years give 1% bust and a median combined ratio of 91%. 100 games × 40 years give 0% bust and 90%. Level 50 comes at about year 9, level 100 at about 19, every product by year 33, and level 200 by year 39 in about three careers in four. A bot that never changes prices, or prices far below the market, goes bust in every game.
 
 ## What is assumed
 
-Every number that shapes the game is in `js/config.js`. The made-up ones are marked `ASSUMED` (43 lines in `js/config.js` contain "ASSUMED"; one note can cover a block of numbers, such as the district table): claim frequencies and sizes, market prices, licence fees, capital rules, shock odds, the climate trend, reinsurance prices, decision costs, points, the level ladder (pace, office upgrades, badges, boosts), and every district number (market size, claim risk, flood chance and depth, office fees, rent, capital and permit levels). None is real market data. The regulator, the companies and the people in claim stories are fictional. The design choices behind the numbers are in `DECISIONS.md`.
+Every number that shapes the game is in `js/config.js`. The made-up ones are marked `ASSUMED` (45 lines in `js/config.js` contain "ASSUMED"; one note can cover a block of numbers, such as the district table): claim frequencies and sizes, market prices, licence fees, capital rules, shock odds, the climate trend, reinsurance prices, decision costs, points, the level ladder (pace, office upgrades, badges, boosts), and every district number (market size, claim risk, flood chance and depth, office fees, rent, capital and permit levels). None is real market data. The regulator, the companies and the people in claim stories are fictional. The design choices behind the numbers are in `DECISIONS.md`.
 
 ## Where to find things
 
@@ -34,8 +34,8 @@ Every number that shapes the game is in `js/config.js`. The made-up ones are mar
 
 ## Known limits
 
-- The Pricing desk's "expected loss ratio" leaves out seasons and shocks, so real car claims run about 28% above it (the same in version 1). Raised with the owner after iteration 14.
-- Late in the game the company gets very large and very profitable: with the 200-level ladder the median combined ratio over 20 years fell to about 82%, and by year 40 the company holds billions of ringgit. Balancing the late game is iteration 18.
+- The Pricing desk's "expected loss ratio" leaves out seasons (about +10% for car) and shocks (about +13%), so real car claims run about 20–30% above it. The Pricing desk now says so. Changing the preview itself is waiting for the owner's answer (raised after iteration 14).
+- The company still grows large over 40 years (median capital about RM 5 billion at the end, premium mostly from medical cards and business lines), but the combined ratio stays around 90% throughout (iteration 18). A 40-year game takes about 2 seconds to simulate.
 
 - Saves grow with the company: a late-game save with every product holds thousands of open claims. Since iteration 16 claims are stored as compact rows, which halved the size (the level 12 preset went from 1.3 MB to 0.7 MB). The year-35 preset is about 1.6 MB. Autosave drops the oldest slot if browser storage fills.
 
@@ -96,6 +96,11 @@ Proposed by the owner; not built yet. Planned for after iteration 12 (version 2)
   - Shariah committee decision cards.
 - **Products:** start with takaful car cover, then takaful home cover.
 - **Cost:** the biggest change yet. It needs a second fund next to the company's own money, in reports, saves and bug checks. It would be labelled as a simplified version, because the rules vary between operators and scholars.
+
+### Small ideas from Batch B (iterations 16–18)
+- Let the player choose their own reinsurance retention (the amount kept on each claim) instead of two fixed options, now that the price follows the risk.
+- A "Show seasons and shocks" switch on the Pricing desk that adds the usual allowance to the preview (waiting for the owner's answer on the preview).
+- Move very old closed months of history into a yearly summary to keep late-game saves under 1 MB.
 
 ### Version 3 ideas (decided by the owner: not in version 2)
 - Shareholders: raising capital by selling part of the company, and paying dividends.

@@ -48,8 +48,18 @@
         const b = byP[k] || (byP[k] = { premium: 0, claims: 0 }); b.premium += q.byProduct[k].premium; b.claims += q.byProduct[k].claims;
       }));
       const totP = Object.keys(byP).reduce((a, k) => a + byP[k].premium, 0) || 1;
-      const prodRows = Object.keys(byP).filter(k => byP[k].premium > 0).map(k => ({ label: IT.products.get(k).short, value: byP[k].claims / byP[k].premium, note: F.rm(byP[k].premium) + (byP[k].premium / totP < 0.03 ? ' · small, jumpy' : '') }))
+      // Over 12 products: bars per family first (button to show every product)
+      const pKeys = Object.keys(byP).filter(k => byP[k].premium > 0);
+      const famView = pKeys.length > 12 && !v.allProducts;
+      let groups = pKeys.map(k => ({ label: IT.products.get(k).short, keys: [k] }));
+      if (famView) {
+        const FAM = IT.ui.FAMILY || {}, FAMN = IT.ui.FAMILY_NAME || {};
+        groups = Object.keys(FAMN).map(f => ({ label: FAMN[f], keys: pKeys.filter(k => FAM[k] === f) })).filter(g => g.keys.length);
+      }
+      const prodRows = groups.map(g => { const pr = g.keys.reduce((a, k) => a + byP[k].premium, 0), cl = g.keys.reduce((a, k) => a + byP[k].claims, 0);
+          return { label: g.label, value: cl / pr, note: F.rm(pr) + (pr / totP < 0.03 ? ' · small, jumpy' : '') }; })
         .sort((a, b) => b.value - a.value);
+      const prodToggle = pKeys.length > 12 ? `<button class="btn small" data-action="rep-products" aria-pressed="${!famView}">${famView ? `Show all ${pKeys.length} products` : 'Show families only'}</button>` : '';
       const prodBars = IT.charts.hbars(prodRows, { ref: 0.7, refLabel: '70%: above this a product struggles to make money after running costs', format: v => F.pct(v), classify: v => v > 0.8 ? 'bad' : v <= 0.7 ? 'good' : 'warn' });
       const explain = lastQ ? `<ul class="explain">${['lr', 'er', 'cr'].map(k => `<li>${F.esc(IT.reports.explain(k, lastQ[k]))}</li>`).join('')}</ul>` : '<p class="muted">Your first quarterly report arrives at the end of March.</p>';
       const rangeBtns = Y.length > 5 ? `<div class="seg report-range" role="group" aria-label="Chart range"><button class="btn small ${!allYears ? 'on' : ''}" aria-pressed="${!allYears}" data-action="range" data-r="5y">Last 5 years, by quarter</button><button class="btn small ${allYears ? 'on' : ''}" aria-pressed="${allYears}" data-action="range" data-r="all">All ${Y.length} years, by year</button></div>` : '';
@@ -59,7 +69,7 @@
           <section class="card"><h2>Capital and reserves</h2>${capChart}
             <p class="muted small">Capital is your safety cushion: cash minus money promised to claimants. Reserves rise when many claims are waiting to be paid.</p></section>
         </div>
-        <section class="card"><h2>Loss ratio by product, last 4 quarters</h2>
+        <section class="card"><div class="card-head"><h2>Loss ratio by ${famView ? 'product family' : 'product'}, last 4 quarters</h2>${prodToggle}</div>
           <p class="muted small">Which products earn their keep. Uses claims as first reported. Numbers after each bar are premium. Products marked "small" have too few customers for the ratio to mean much yet.</p>${prodBars}</section>
         <section class="card">
           <div class="tabs" role="tablist">
@@ -73,6 +83,7 @@
     },
     actions: {
       tab(app, el) { app.view.reports.tab = el.dataset.tab; app.render(); },
+      'rep-products'(app) { app.view.reports.allProducts = !app.view.reports.allProducts; app.render(); },
       range(app, el) { app.view.reports.range = el.dataset.r; app.render(); },
       'all-q'(app) { app.view.reports.allQ = true; app.render(); }
     }
