@@ -67,7 +67,7 @@
             <button class="tab ${v.tab === 'years' ? 'active' : ''}" role="tab" aria-selected="${v.tab === 'years'}" data-action="tab" data-tab="years">Years</button>
           </div>
           <div class="table-scroll">${v.tab === 'quarters'
-            ? `<table class="table"><thead><tr><th>Quarter</th><th class="num">Premium</th><th class="num">Claims cost</th><th class="num">Running costs</th><th class="num">Loss</th><th class="num">Expense</th><th class="num">Combined</th><th class="num">Result</th><th class="num">Customers</th><th class="num">Solvency</th><th class="num">CP</th></tr></thead><tbody>${qRows || '<tr><td colspan="11" class="muted">No quarters yet</td></tr>'}</tbody></table>${moreQ}`
+            ? `<table class="table"><thead><tr><th>Quarter</th><th class="num">Premium</th><th class="num">Claims cost</th><th class="num" title="Running costs: staff, rent, commission">Costs</th><th class="num">Loss</th><th class="num">Expense</th><th class="num">Combined</th><th class="num">Result</th><th class="num">Customers</th><th class="num">Solvency</th><th class="num">CP</th></tr></thead><tbody>${qRows || '<tr><td colspan="11" class="muted">No quarters yet</td></tr>'}</tbody></table>${moreQ}`
             : `<table class="table"><thead><tr><th>Year</th><th>Grade</th><th class="num">Premium</th><th class="num">Loss</th><th class="num">Expense</th><th class="num">Combined</th><th class="num">Result</th><th class="num">Customers</th><th class="num">Solvency</th><th class="num">Level</th></tr></thead><tbody>${yRows || '<tr><td colspan="10" class="muted">No full year yet</td></tr>'}</tbody></table>`}
           </div></section>`;
     },

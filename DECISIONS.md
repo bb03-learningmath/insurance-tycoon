@@ -58,6 +58,12 @@ Choices made where the handover left room. Each one is easy to change.
 - **The "capital has shrunk" warning** needs a 10% fall over 3 years. A gentler rule ("not growing") fired for years in every game during the normal early wait for capital, so it was noise.
 - **Dev fast-forward stops only at floods and pandemics** by default. Stopping at every shock made it useless late in the game.
 
+## Accessibility (iteration 11)
+- Target: WCAG 2.1 AA text contrast (4.5:1), checked with axe-core during development. axe-core is not part of the game, which stays dependency-free.
+- **Colour plus something else, always:** lights get symbols, map pins get shapes, chart lines also differ in thickness or dashes, and numbers carry signs and arrows.
+- **Minimum text size 12 px.** Icons (the help "?" and one-letter claim status symbols) are the only exceptions.
+- The top bar says "points", not "CP"; the full name is on hover and in the Glossary.
+
 ## Process
 - **Tags on GitHub.** This environment's GitHub connection refuses tag pushes, so each tag also gets a branch with the same content: `claude/tag-v1`, `claude/tag-iter-01`, and so on. The real git tags exist in the local repository and in the zip.
 - **Screenshots** are JPEG (quality 72). The tool takes all 6 presets × 11 screens × 2 sizes, but only start, level 8 and level 12 are committed.

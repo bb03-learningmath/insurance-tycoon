@@ -92,7 +92,7 @@
           : m.kind === 'unlock' ? `<p>${F.esc(IT.learn.PRODUCT_TIPS[m.product])}</p>`
           : m.kind === 'welcome' ? `<p>${F.esc(IT.learn.TIPS.welcome.text)}</p>` : `<p>${F.esc(m.body || '')}</p>`;
         const y = F.month(m.t).slice(-4);
-        const head = y !== year ? `<h3 class="inbox-year">${y}</h3>` : ''; year = y;
+        const head = y !== year ? `<h2 class="inbox-year">${y}</h2>` : ''; year = y;
         const open = (m.kind === 'letter' && !m.read) || m === newestLetter || m === all[0];
         return `${head}<details class="inbox-row k-${kindOf(m)}" ${open ? 'open' : ''}><summary>
             <span class="inbox-date">${F.month(m.t).slice(0, 3)}</span><span class="chip inbox-kind k-${kindOf(m)}">${LABEL[kindOf(m)]}</span>

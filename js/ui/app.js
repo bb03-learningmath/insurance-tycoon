@@ -139,10 +139,11 @@
       const st = this.state;
       const scr = IT.ui.screens[this.screen] || IT.ui.screens.dashboard;
       root.innerHTML = `
+        <a class="skip-link" href="#screen" data-action="skip">Skip to main content</a>
         ${this.topbar()}
         <div class="layout">
           <nav class="sidenav" aria-label="Main">${this.nav()}</nav>
-          <main id="screen" class="screen" tabindex="-1">
+          <main id="screen" class="screen" tabindex="0" aria-label="Main content">
             <header class="screen-head"><h1>${F.esc(scr.title)}</h1>${scr.subtitle ? `<p class="muted">${scr.subtitle(this)}</p>` : ''}</header>
             ${scr.render(this)}
           </main>
@@ -165,11 +166,11 @@
         <div class="level" title="Company Points: ${F2.num(st.cp)}${next ? ' / ' + F2.num(next) + ' for next level' : ''}">
           <div class="small">Level <b>${st.level}</b>${next ? '' : ' (max)'}</div>
           <div class="bar" role="progressbar" aria-valuenow="${Math.round(prog * 100)}" aria-valuemin="0" aria-valuemax="100" aria-label="Progress to next level"><i style="width:${(prog * 100).toFixed(0)}%"></i></div>
-          <div class="muted small">${F2.num(st.cp)} CP${next ? ' of ' + F2.num(next) : ''}</div></div>
+          <div class="muted small" title="Company Points: earned each quarter for profit, growth, solvency and happy customers. Enough points raise your level.">${F2.num(st.cp)} points${next ? ' of ' + F2.num(next) : ''}</div></div>
         <div class="kpis">
           <div><span class="muted small">Cash</span><b data-count="${Math.round(st.cash)}" data-count-key="cash">${F2.rm(st.cash)}</b></div>
           <div><span class="muted small">Capital</span><b class="${cap < 0 ? 'neg' : ''}" data-count="${Math.round(cap)}" data-count-key="capital">${F2.rm(cap)}</b></div>
-          <div><span class="muted small">Solvency</span><b><span class="light ${lvl}" aria-hidden="true"></span>${F2.pct(sol)}</b></div>
+          <div><span class="muted small">Solvency</span><b><span class="light ${lvl}" aria-hidden="true"></span>${F2.pct(sol)}<span class="sr-only"> (${lvl === 'ok' ? 'fine' : lvl === 'amber' ? 'below comfort level' : 'danger'})</span></b></div>
         </div>
         <div class="actions">
           ${st.meta.dev ? '<span class="chip dev" title="Developer tools were used in this game">DEV RUN</span>' : ''}
@@ -209,6 +210,9 @@
       if (tc) { this.tipQueue.unshift(tc.dataset.key); tc.remove(); }
       const root = document.getElementById('modal-root');
       root.innerHTML = `<div class="modal-back"><div class="modal ${kind || ''}" role="dialog" aria-modal="true">${html}</div></div>`;
+      // name the dialog after its heading, for screen readers
+      const h = root.querySelector('.modal h2, .modal h1'), dlg = root.querySelector('.modal');
+      if (h && dlg) { h.id = h.id || 'modal-title'; dlg.setAttribute('aria-labelledby', h.id); } else if (dlg) dlg.setAttribute('aria-label', kind || 'Message');
       const btn = root.querySelector('.modal [data-action]'); if (btn) btn.focus({ preventScroll: true }); const m = root.querySelector('.modal'); if (m) m.scrollTop = 0;
     },
     closeModal() {
@@ -278,6 +282,13 @@
       if ((e.key === 'Enter' || e.key === ' ') && e.target.dataset && e.target.dataset.action && !/^(button|a|input|select|textarea)$/i.test(e.target.tagName)) {
         e.preventDefault(); e.target.dispatchEvent(new MouseEvent('click', { bubbles: true })); return;
       }
+      // keep Tab inside an open pop-up
+      if (e.key === 'Tab' && this.modalOpen) {
+        const f = [...document.querySelectorAll('.modal button, .modal [href], .modal input, .modal select, .modal [tabindex]:not([tabindex="-1"])')].filter(x => !x.disabled);
+        if (f.length) { const i = f.indexOf(document.activeElement);
+          if (e.shiftKey && i <= 0) { f[f.length - 1].focus(); e.preventDefault(); } else if (!e.shiftKey && i === f.length - 1) { f[0].focus(); e.preventDefault(); } else if (i < 0) { f[0].focus(); e.preventDefault(); } }
+        return;
+      }
       if (e.key === 'Escape' && this.modalOpen) { const c = document.querySelector('.modal [data-action="close"]'); if (c) this.closeModal(); return; }
       const tag = (e.target.tagName || '').toLowerCase();
       if (tag === 'input' || tag === 'select' || tag === 'textarea' || this.modalOpen || e.ctrlKey || e.metaKey || e.altKey) return;
@@ -319,6 +330,7 @@
   IT.ui.actions = {
     play(app, el) { app.play(el.dataset.kind); },
     print() { window.print(); },
+    skip(app, el) { const s = document.getElementById('screen'); if (s) s.focus(); },
     go(app, el) {
       app.screen = el.dataset.screen;
       if (app.state) { app.state.tipsSeen['visit:' + app.screen] = true; app.checkFirstSteps(); }

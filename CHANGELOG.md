@@ -1,5 +1,65 @@
 # Changelog
 
+## Iteration 11: accessibility and clarity (tag `iter-11`)
+
+The handover's iteration 11: colours that work for colour-blind players, full keyboard use, readable fonts and plain-language labels.
+
+**How it was tested:**
+- A standard accessibility checker (axe-core, used only for testing and not shipped with the game) on all 12 screens and 5 kinds of pop-up, with the start, level 12 and near-bankruptcy saves;
+- a sideways-overflow and font-size scan at 1024 and 1280 px;
+- a new keyboard-only test in the UI smoke test.
+
+**Problems found:**
+1. **Contrast:** the "Next quarter" button (3.7:1), amber warning text (3.8:1), the orange NEWS label (3.9:1) and a chart label made faint by transparency (2.8:1) were all below the 4.5:1 minimum for readable text.
+2. **Colour alone:** warning lights were green, amber or red dots with no other difference. Map claim pins differed only by colour (orange and green look alike to many colour-blind players).
+3. **Keyboard:**
+   - pop-ups didn't keep keyboard focus inside them, so Tab wandered to the page behind;
+   - there was no "skip to content" link;
+   - the focus outline was pale blue, hard to see on white.
+4. **Screen readers:**
+   - pop-ups had no name;
+   - two tables had an empty header;
+   - the map marked itself as a picture but contained clickable areas;
+   - inbox year headings skipped a level;
+   - the main area couldn't be scrolled with the keyboard.
+5. **Small text:** 9 kinds of label were 10–11 px (badges, chips, small headings, calendar cells).
+6. **Narrow screens:** the quarters table in the Management report scrolled sideways at 1024 px.
+7. **Labels:** the top bar showed "4,175 CP" with no explanation.
+
+**What changed:**
+- Darker blue for "Next quarter", darker amber for warning text, darker orange for the NEWS label, solid text for chart labels. Every text colour now passes 4.5:1. The chart colours were already a standard colour-blind-safe set (Okabe–Ito) and are unchanged.
+- **Warning lights have symbols:** ✓ fine, ! watch, ✕ act now, in the top bar, the warning strip and the cards. Screen readers hear "fine", "below comfort level" or "danger".
+- **Map pins have shapes:** motor = circle, home and property = square, people and health = diamond, business = triangle. Same in the legend and the story lists.
+- **Keyboard:**
+  - "Skip to main content" is the first thing Tab reaches;
+  - Tab stays inside an open pop-up, and Escape closes it;
+  - a strong dark-blue focus outline everywhere (light blue on the dark top bar);
+  - the main area can be focused and scrolled.
+- **Screen readers:**
+  - every pop-up is named after its heading;
+  - empty table headers have hidden labels;
+  - the map is a labelled group of buttons;
+  - inbox years are proper headings.
+- **Text:** nothing readable is below 12 px (the "?" help icons and one-letter claim status symbols are icons). Small text went from 11 to 12 px and from 12 to 13 px.
+- **Narrow screens:** tables use tighter padding under 1100 px; the report column "Running costs" became "Costs", with the full name on hover. No screen scrolls sideways at 1024 px.
+- **Labels:** the top bar says "4,175 points of 4,600" and explains Company Points on hover.
+- **Layout:** in Company health, the change note sits on its own line under the customer count.
+- README: a new Accessibility section.
+
+**Bugs caught:** besides the accessibility problems above (all fixed), none.
+
+**Scores (clarity / professional / easy / fun):**
+- Accessibility checker: 6 kinds of problem on 12 screens -> 0 on all screens and pop-ups.
+- Keyboard use: 5 -> 8.
+- Colour-blind safety: 6 -> 9.
+- Other screens: unchanged or slightly better (larger small text).
+
+**Known issues left:**
+- The map's 160 claim pins can't each be reached by keyboard; areas can, and an area's claims are listed in the side panel.
+- Charts are pictures. Their numbers are also in the tables underneath (Management report) or the cards (Dashboard).
+
+**Checks:** accessibility checker: no problems. UI smoke test passes (new keyboard-only step). Replay exact; saves load; simulator 0 bug flags. 72 screenshots, no JavaScript errors.
+
 ## Iteration 10: the late game (tag `iter-10`)
 
 The handover's iteration 10: load the level 8 and level 12 saves, fast-forward several years, and fix anything slow, cluttered or broken with many products.

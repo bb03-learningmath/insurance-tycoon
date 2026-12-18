@@ -17,6 +17,16 @@
     pa: 'people', travel: 'people', health: 'people' };
   const FAMILY_NAME = { motor: 'Motor', property: 'Home and property', people: 'People and health', business: 'Business' };
   IT.ui.FAMILY = FAMILY; IT.ui.FAMILY_NAME = FAMILY_NAME;
+  // each family has its own shape as well as its own colour (colour-blind friendly):
+  // motor = circle, home and property = square, people and health = diamond, business = triangle
+  function pinShape(fam, cx, cy, r, cls, inner) {
+    const f = n => n.toFixed(2);
+    if (fam === 'property') return `<rect class="${cls}" x="${f(cx - r * 0.9)}" y="${f(cy - r * 0.9)}" width="${f(r * 1.8)}" height="${f(r * 1.8)}">${inner}</rect>`;
+    if (fam === 'people') return `<path class="${cls}" d="M${f(cx)} ${f(cy - r * 1.25)}L${f(cx + r * 1.25)} ${f(cy)}L${f(cx)} ${f(cy + r * 1.25)}L${f(cx - r * 1.25)} ${f(cy)}Z">${inner}</path>`;
+    if (fam === 'business') return `<path class="${cls}" d="M${f(cx)} ${f(cy - r * 1.3)}L${f(cx + r * 1.2)} ${f(cy + r * 0.9)}L${f(cx - r * 1.2)} ${f(cy + r * 0.9)}Z">${inner}</path>`;
+    return `<circle class="${cls}" cx="${f(cx)}" cy="${f(cy)}" r="${f(r)}">${inner}</circle>`;
+  }
+  const legendShape = (fam, big) => `<svg class="lg-svg" viewBox="-2 -2 4 4" width="14" height="14" aria-hidden="true">${pinShape(fam, 0, 0, big ? 1.6 : 1.1, 'pin ' + fam + (big ? ' big' : ''), '')}</svg>`;
 
   const LAND = [[0, 0], [100, 0], [100, 58], [95, 63], [93, 72], [94, 80], [86, 83], [76, 81], [64, 84], [54, 86], [45, 84], [36, 83], [26, 84], [16, 82], [6, 80], [0, 78]];
   const SG = [[18, 91], [32, 88.5], [48, 89.5], [62, 89], [76, 92], [80, 96], [70, 100], [40, 100], [22, 98]];
@@ -56,12 +66,13 @@
     const pins = stats.flatMap(s => s.claims).sort((a, b) => a.amt - b.amt).slice(-160).map(c => {
       const a = A()[c.loc], h = hash(c.id), ang = (h % 360) * Math.PI / 180, d = 1 + (h >>> 9) % 50 / 10;
       const big = c.amt >= P.get(c.p).sev.largeMin;
-      return `<circle class="pin ${FAMILY[c.p]} ${big ? 'big' : ''}" cx="${(X(a.x) + Math.cos(ang) * d * 1.3).toFixed(1)}" cy="${(a.y + Math.sin(ang) * d).toFixed(1)}" r="${big ? 1.6 : 0.85}"><title>${F.esc(IT.ui.stories.sentence(c))}: ${F.rm(c.amt)}</title></circle>`;
+      const cx = X(a.x) + Math.cos(ang) * d * 1.3, cy = a.y + Math.sin(ang) * d;
+      return pinShape(FAMILY[c.p], cx, cy, big ? 1.6 : 0.85, `pin ${FAMILY[c.p]} ${big ? 'big' : ''}`, `<title>${F.esc(IT.ui.stories.sentence(c))}: ${F.rm(c.amt)}</title>`);
     }).join('');
     const labels = stats.map(s => `<g class="area-hit" data-action="map-area" data-i="${s.i}" tabindex="0" role="button" aria-label="${F.esc(s.a.name)}: about ${F.num(s.customers)} customers, ${s.claims.length} claims">
         <circle cx="${X(s.a.x)}" cy="${s.a.y}" r="6" class="hit"/>
         <text x="${(X(s.a.x) + (LBL[s.i] ? LBL[s.i][0] : 0)).toFixed(1)}" y="${(s.a.y + (LBL[s.i] ? LBL[s.i][1] : s.a.y > 70 ? -7.2 : 8.6)).toFixed(1)}" class="lbl ${v.area === s.i ? 'sel' : ''}">${F.esc(s.a.name)}</text></g>`).join('');
-    return `<svg class="jbmap" viewBox="0 14 160 86" role="img" aria-label="Stylised map of Johor Bahru with your customers and claims">
+    return `<svg class="jbmap" viewBox="0 14 160 86" role="group" aria-label="Stylised map of Johor Bahru with your customers and claims">
       <rect y="14" width="160" height="86" class="sea"/>
       <polygon points="${poly(LAND)}" class="land"/>
       <polygon points="${poly(SG)}" class="other-land"/>
@@ -100,7 +111,7 @@
 
   function storyList(list) {
     if (!list.length) return '<p class="muted">No claims here in this period.</p>';
-    return '<ul class="stories">' + list.map(s => `<li><span class="dot ${FAMILY[s.claim.p]}" aria-hidden="true"></span><span>${F.esc(s.text)}.<br><span class="muted small">${F.esc(P.get(s.claim.p).short)} &middot; ${F.esc(s.outcome)}</span></span></li>`).join('') + '</ul>';
+    return '<ul class="stories">' + list.map(s => `<li><span class="story-shape" aria-hidden="true">${legendShape(FAMILY[s.claim.p])}</span><span>${F.esc(s.text)}.<br><span class="muted small">${F.esc(P.get(s.claim.p).short)} &middot; ${F.esc(s.outcome)}</span></span></li>`).join('') + '</ul>';
   }
 
   IT.ui.screens.map = {
@@ -120,8 +131,8 @@
           ${svg(st, stats, v)}
           <div class="map-legend small">
             <span><i class="lg cust"></i> Customers (bigger = more)</span>
-            ${fams.map(f => `<span><i class="lg pin ${f}"></i> ${FAMILY_NAME[f]} claim</span>`).join('')}
-            <span><i class="lg pin big motor"></i> Large claim</span>
+            ${fams.map(f => `<span>${legendShape(f)} ${FAMILY_NAME[f]} claim</span>`).join('')}
+            <span>${legendShape('motor', true)} Large claim (bigger, outlined)</span>
             ${v.risk ? '<span><i class="lg risk"></i> Flood risk</span>' : ''}
           </div>
           ${v.months === 12 ? '<p class="muted small">Older paid claims drop off the list after a while, so the 12-month view may show fewer pins than really happened.</p>' : ''}

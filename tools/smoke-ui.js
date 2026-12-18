@@ -24,6 +24,25 @@ const URL = 'file://' + path.join(__dirname, '..', 'index.html');
   await step('start screen shows', () => expectText('.modal', /Start new company/));
   await step('start new company', async () => { await page.fill('#start-name', 'Test Insurance Bhd'); await page.click('[data-action="start-new"]'); await expectText('.company', /Test Insurance Bhd/); });
   await step('welcome tip appears', () => expectText('.tipcard', /Welcome/));
+  await step('keyboard only: skip link, menu, play a month, pop-up keeps focus, Escape', async () => {
+    await page.evaluate(() => { document.querySelectorAll('.tipcard').forEach(e => e.remove()); IT.App.prefs.tips = false; document.activeElement && document.activeElement.blur(); });
+    if (!(await page.evaluate(() => document.querySelector('#app a, #app button, #app input, #app [tabindex]').classList.contains('skip-link')))) throw new Error('the skip link is not the first thing Tab reaches');
+    await page.focus('.skip-link'); await page.keyboard.press('Enter');
+    if (!(await page.evaluate(() => document.activeElement.id === 'screen'))) throw new Error('skip link does not move focus to the main content');
+    await page.focus('nav [data-screen="pricing"]'); await page.keyboard.press('Enter'); await expectText('h1', /Pricing desk/);
+    await page.focus('nav [data-screen="dashboard"]'); await page.keyboard.press('Enter');
+    await page.focus('#screen'); await page.keyboard.press('n');
+    await page.waitForTimeout(200);
+    if (await page.locator('.modal').count()) {
+      for (let i = 0; i < 12; i++) await page.keyboard.press('Tab');
+      if (!(await page.evaluate(() => !!document.activeElement.closest('.modal')))) throw new Error('Tab left the open pop-up');
+      if (!(await page.evaluate(() => !!document.querySelector('.modal').getAttribute('aria-labelledby') || !!document.querySelector('.modal').getAttribute('aria-label')))) throw new Error('pop-up has no name');
+      await closeAll();
+    }
+    await expectText('.date .big', /Feb 2027/);
+    // undo the month so the following steps see the state they expect
+    await page.evaluate(() => { const A = IT.App; A.loadState(IT.game.newGame({ seed: A.state.meta.seed, companyName: A.state.meta.companyName }), true); });
+  });
   await step('next month', async () => { await page.click('[data-action="play"][data-kind="month"]'); await closeAll(); await expectText('.date .big', /Feb 2027/); });
   await step('next quarter shows report', async () => {
     for (let i = 0; i < 4; i++) { await page.click('[data-action="play"][data-kind="quarter"]'); const m = await page.locator('.modal .kicker').allInnerTexts(); if (m.some(t => /Quarterly report/i.test(t))) return; await closeAll(); }

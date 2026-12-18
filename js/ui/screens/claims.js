@@ -165,7 +165,7 @@
         <section class="card"><div class="card-head"><h2>${F.esc(prod.name)}</h2><span class="muted small">${F.num(P.productPolicies(st, k))} ${F.esc(prod.unit)}s insured</span></div>
           <div class="table-scroll"><table class="table"><thead><tr><th>Customer group</th><th class="num">Customers</th><th class="num">Price now</th><th class="num">Joined 12m</th><th class="num">Left 12m</th><th class="num">Renewed</th><th class="num">Renewing</th></tr></thead><tbody>${detailRows}</tbody></table></div>
           <h3>Renewal calendar</h3><p class="muted small">Customers renewing in each month (darker = more). The outlined month is now. Hover for the price each group pays.</p>
-          <div class="table-scroll"><table class="table register"><thead><tr><th></th>${months.map((m, i) => `<th class="cal-h ${i === mNow ? 'now' : ''}">${m}</th>`).join('')}</tr></thead><tbody>${calRows}</tbody></table></div>
+          <div class="table-scroll"><table class="table register"><thead><tr><th><span class="sr-only">Customer group</span></th>${months.map((m, i) => `<th class="cal-h ${i === mNow ? 'now' : ''}">${m}</th>`).join('')}</tr></thead><tbody>${calRows}</tbody></table></div>
         </section>
         <section class="card"><h2>Price changes and customer reactions</h2>
           <p class="muted small">Compares the 3 months before each price change with the 3 months after. Renewal rate = share of customers due who renewed.</p>

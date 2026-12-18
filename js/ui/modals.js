@@ -42,7 +42,7 @@
       const helped = prev ? v >= pv : null;
       return `<tr class="${cls || ''}"><th>${name}</th><td class="num ${k === 'uw' ? (v >= 0 ? 'good' : 'bad') : ''}">${F.rm(v)}</td>${prev ? `<td class="num muted">${F.rm(pv)}</td><td class="num small ${ch == null ? '' : helped ? 'good' : 'bad'}">${ch == null ? '' : (ch > 0 ? '+' : '') + F.pct(ch)}</td>` : ''}</tr>`;
     };
-    return `<table class="table compact pnl"><thead><tr><th></th><th class="num">${labels[0]}</th>${prev ? `<th class="num">${labels[1]}</th><th class="num">Change</th>` : ''}</tr></thead><tbody>
+    return `<table class="table compact pnl"><thead><tr><th><span class="sr-only">Item</span></th><th class="num">${labels[0]}</th>${prev ? `<th class="num">${labels[1]}</th><th class="num">Change</th>` : ''}</tr></thead><tbody>
       ${row('Premium earned', 'premium', 1)}
       ${row('Claims cost <span class="muted small">(paid + change in reserves)</span>', 'incurred', -1)}
       ${row('Running costs <span class="muted small">(staff, rent, commission, handling, reinsurance)</span>', 'expenses', -1)}

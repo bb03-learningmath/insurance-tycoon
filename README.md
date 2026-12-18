@@ -28,6 +28,12 @@ You lose if cash runs out, or if capital (cash minus reserves) stays below zero 
 
 The **Glossary** explains every term with a simple picture first.
 
+**Accessibility.**
+- **Keyboard:** the whole game works without a mouse. Tab moves between buttons, Enter or Space presses them, Escape closes a pop-up, N plays a month and Q a quarter. The first Tab offers "Skip to main content".
+- **Colour:** colours are chosen to work for colour-blind players. Warning lights show a symbol as well as a colour: ✓ fine, ! watch, ✕ act now. Map pins have a shape per product family.
+- **Text:** no text is smaller than 12 px.
+- **Motion:** animations are reduced if your computer asks for reduced motion.
+
 ## Saving
 
 - The game autosaves every quarter in your browser and keeps the last 8.
