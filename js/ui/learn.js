@@ -48,6 +48,12 @@
       detail: 'Cover for the income a business loses while it is shut after damage. It is sold alongside property cover, and it claims when the property claims: a big factory fire brings a property claim and an interruption claim together.' },
     economicCycle: { term: 'Economic cycle', analogy: 'Good harvest years and lean years, but for the whole economy.',
       detail: 'The economy moves through good years and bad years, roughly every eight years in this game. In bad years more businesses fail to pay their bills, so trade credit claims rise. A recession makes it much worse for a year.' },
+    liability: { term: 'Liability insurance', analogy: 'Paying for the broken window when your child\'s football goes through the neighbour\'s glass.',
+      detail: 'Cover for the damage a business does to OTHER people: a shopper who slips, a faulty product, a professional\'s mistake. The person hurt has to find out and make a claim, often years later, so liability claims are long-tail.' },
+    reserveDeterioration: { term: 'Reserve deterioration', analogy: 'Budgeting RM 500 for a car repair that turns out to cost RM 700.',
+      detail: 'When claims already on the books turn out to cost more than the reserves set aside for them. A court ruling that raises damages makes every open liability claim dearer at once, and the extra cost lands in this year\'s results.' },
+    pricingUncertainty: { term: 'Pricing without history', analogy: 'Guessing the price of a new dish before anyone has ordered it.',
+      detail: 'For a new kind of risk such as cyber, there are too few past claims to know the right price. Everyone guesses. In this game each career has its own true level of cyber claims, and only your claims tell you whether the market price is too high or too low.' },
     seasonality: { term: 'Seasonality', analogy: 'Busy and quiet seasons, like a durian stall.',
       detail: 'Claims rise in the monsoon (Nov-Jan), around Hari Raya and Chinese New Year (balik kampung traffic), and travel claims spike in school holidays.' }
   };
@@ -74,6 +80,10 @@
     git: 'Goods in transit covers loads on lorries: theft, accidents and damage in handling. Claims are frequent and small to medium. Cross-border loads over the Causeway are riskier and pay more.',
     plantm: 'Plant and machinery covers cranes, excavators and factory machines. A crane collapse is rare and expensive; breakdowns are more common and smaller.',
     credit: 'Trade credit pays a business when its customer does not pay its bills. Claims follow the economy: quiet in good years, then a wave of unpaid invoices in a downturn. A recession can turn a profitable year into a loss.',
+    pl: 'Public liability pays when a business hurts the public: a shopper slips, a signboard falls, guests get food poisoning. Many claims arrive a year or more after the accident, and take years to settle, so today\'s profit is only a first guess (long tail).',
+    prodl: 'Product liability pays when goods a manufacturer sold hurt someone or must be recalled. Muar\'s furniture makers export worldwide, so a claim can come from overseas years later. Long tail, with rare, very large claims.',
+    cyber: 'Cyber pays businesses hit by hackers, ransomware and data leaks. Claims come quickly, but nobody has much claims history, so the market price is a guess: in some careers it is too cheap, in others too dear. Watch your own loss ratio and adjust. Ransomware waves bring many claims at once.',
+    pi: 'Professional indemnity pays when a doctor, engineer, accountant or lawyer makes a costly mistake. Claims are few but large, and are often made years after the work, so it has the longest tail in the game.',
     wc: 'Workmen\'s compensation pays workers injured on the job. It is regulated and long-tailed: injuries can take years to settle, so you hold reserves for a long time.'
   };
 

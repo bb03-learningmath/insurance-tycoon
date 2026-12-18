@@ -38,6 +38,14 @@
       }
       ev.claims = k;
     }
+    // A court ruling raises the cost of liability claims for good, including claims already open
+    // (their reserves were set too low: "reserve deterioration")
+    Object.keys(e.claimsJump || {}).forEach(k => {
+      if (!P().isUnlocked(state, k)) return;
+      const j = 1 + e.claimsJump[k];
+      state.market[k].claimIndex *= j;
+      state.claims.open.forEach(c => { if (c.p === k) { c.amt = Math.round(c.amt * j); c.rec = Math.round(c.rec * j); c.est = Math.round(c.est * j); } });
+    });
     // Some events bring a single huge claim with them (e.g. site collapse)
     (e.bigClaims || []).forEach(b => {
       if (!P().isUnlocked(state, b.product)) return;

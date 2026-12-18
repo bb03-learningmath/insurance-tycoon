@@ -91,6 +91,14 @@ Choices made where the handover left room. Each one is easy to change.
 - **The economy** is a slow wave (`economy.periodMonths` 96, `swing` 0.4, ASSUMED) that moves trade credit claims up to 40% above or below normal. Its starting point comes from the game's seed, so replays match. A recession (rare, not before year 3, at most every 7 years) triples credit claims for a year.
 - **Pin shape:** industry uses a slate-grey hexagon.
 
+## Liability and financial (iteration 16)
+- **Long tail through the reporting delay.** Each product's `reportLagMonths` is the average wait before a claim is reported (random, so some take many years). The existing reserve for claims not yet reported (expected monthly claims × average wait) handles it. `tools/check-reserves.js` shows it lands within 0.8–1.4 times the real amount.
+- **Cyber's true risk comes from the seed**, not the random number stream, so replays match and the player can't change it. The pricing desk shows the market's view, not the true one: the player has to learn from the claims.
+- **The court ruling raises open claims too**, so the player sees reserves that were too low ("reserve deterioration") in one month's result.
+- **Products with `itemCauses`** pick a cause that fits the business. Their stories name the business (the item) instead of a random firm.
+- **Compact saves:** claims are saved as rows, with the cause as its position in the product's list. The game still uses objects in memory. Version 2 saves still hold objects, and loading accepts both.
+- **Pin:** liability uses a crimson star.
+
 ## Real map (between batches)
 - **Map data:** official district boundaries (Department of Statistics Malaysia open data, on GitHub), plus Natural Earth for Singapore, Indonesia and roads. OpenStreetMap itself isn't reachable from this build environment. The DOSM boundaries are the official ones, which is what a district map needs. The source is named in the README and in `geo.js`. The DOSM repository has no licence file, so I relied on the Malaysian government open data terms (use allowed with the source named). Please check if that matters to you.
 - **Simplified** to corners about 200 m apart. Small islands under about 5 km² are left out.

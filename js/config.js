@@ -552,6 +552,84 @@
         ],
         items: ['furniture exporter', 'electronics supplier', 'food wholesaler', 'textile trader'],
         causes: ['Buyer went bust', 'Buyer paid very late', 'Overseas buyer defaulted']
+      },
+
+      /* ---------- Liability and financial (iteration 16) ----------
+         Every number in this family is ASSUMED. Liability claims are "long tail": the accident
+         or mistake happens now, but the claim is often reported years later (reportLagMonths is
+         the average wait) and takes years more to settle. Cyber is the opposite: quick claims,
+         but almost no history to price from, so each game draws its own true cyber risk
+         (`uncertain`: between 0.65 and 1.45 times what the market expects, from the seed).
+         Until the 200-level ladder (iteration 17) they all unlock at level 12. */
+      {
+        key: 'pl', family: 'liability', name: 'Public liability', short: 'Public liability', level: 12, licenceFee: 800000, minCapital: 28000000,
+        unit: 'business', freq: 0.04,
+        sev: { mean: 25000, cv: 1.5, largeProb: 0.03, largeMin: 300000, alpha: 1.9, cap: 5000000 },
+        marketLossRatio: 0.6, marketInflation: 0.04, claimInflation: 0.05,
+        settleMonths: 30, reportLagMonths: 18, elasticity: 1.3, retention: 0.86, newPerMonth: 7,
+        commission: 0.12, fraudRate: 0.04,
+        seasonality: { monsoon: 1.1, raya: 1.1, cny: 1.1, school: 1.0 },
+        where: { jb: 1.0, kulai: 0.5, bp: 0.5, muar: 0.5, kluang: 0.4, pontian: 0.3, segamat: 0.3, tangkak: 0.2, kt: 0.3, mersing: 0.2 },
+        segments: [
+          { name: 'Shops and restaurants', risk: 1.0, share: 0.6 },
+          { name: 'Malls, venues and events', risk: 1.3, share: 0.4 }
+        ],
+        items: ['restaurant', 'shopping mall', 'night market stall', 'concert venue', 'hotel'],
+        causes: ['Customer slipped on a wet floor', 'Injury at an event', 'Falling signboard', 'Food poisoning']
+      },
+      {
+        key: 'prodl', family: 'liability', name: 'Product liability', short: 'Product liability', level: 12, licenceFee: 1200000, minCapital: 34000000,
+        unit: 'manufacturer', freq: 0.02,
+        sev: { mean: 60000, cv: 1.8, largeProb: 0.04, largeMin: 800000, alpha: 1.6, cap: 15000000 },
+        marketLossRatio: 0.55, marketInflation: 0.04, claimInflation: 0.05,
+        settleMonths: 36, reportLagMonths: 24, elasticity: 1.3, retention: 0.88, newPerMonth: 3,
+        commission: 0.10, fraudRate: 0.02,
+        seasonality: { monsoon: 1.0, raya: 1.0, cny: 1.0, school: 1.0 },
+        where: { muar: 1.2, bp: 0.8, jb: 0.6, kulai: 0.5, kluang: 0.3, tangkak: 0.3 },
+        segments: [
+          { name: 'Furniture makers', risk: 1.0, share: 0.5 },
+          { name: 'Food and electrical exporters', risk: 1.2, share: 0.5 }
+        ],
+        items: ['furniture maker', 'snack maker', 'electrical goods maker', 'toy importer'],
+        causes: ['Faulty product injury', 'Product recall', 'Furniture collapse', 'Contaminated food'],
+        // the causes that fit each item, so a snack maker never has a furniture collapse
+        itemCauses: [['Furniture collapse', 'Product recall'], ['Contaminated food', 'Product recall'],
+          ['Faulty product injury', 'Product recall'], ['Faulty product injury', 'Product recall']]
+      },
+      {
+        key: 'cyber', family: 'liability', name: 'Cyber', short: 'Cyber', level: 12, licenceFee: 1500000, minCapital: 40000000,
+        unit: 'business', freq: 0.06,
+        sev: { mean: 45000, cv: 1.6, largeProb: 0.03, largeMin: 500000, alpha: 1.7, cap: 8000000 },
+        marketLossRatio: 0.55, marketInflation: 0.04, claimInflation: 0.06,
+        settleMonths: 6, reportLagMonths: 2, elasticity: 1.5, retention: 0.84, newPerMonth: 4,
+        commission: 0.10, fraudRate: 0.02,
+        seasonality: { monsoon: 1.0, raya: 1.0, cny: 1.0, school: 1.0 },
+        uncertain: { min: 0.65, max: 1.45 },
+        where: { jb: 1.0, kulai: 0.4, bp: 0.3, muar: 0.3, kluang: 0.3 },
+        segments: [
+          { name: 'Small businesses', risk: 1.0, share: 0.6 },
+          { name: 'Clinics, schools and online shops', risk: 1.3, share: 0.4 }
+        ],
+        items: ['online shop', 'private clinic', 'tuition centre', 'logistics office', 'law firm'],
+        causes: ['Ransomware attack', 'Customer data leak', 'Hacked payment email', 'Website taken down']
+      },
+      {
+        key: 'pi', family: 'liability', name: 'Professional indemnity', short: 'Professional indemnity', level: 12, licenceFee: 1000000, minCapital: 36000000,
+        unit: 'professional firm', freq: 0.03,
+        sev: { mean: 70000, cv: 1.4, largeProb: 0.04, largeMin: 600000, alpha: 1.8, cap: 10000000 },
+        marketLossRatio: 0.6, marketInflation: 0.04, claimInflation: 0.05,
+        settleMonths: 30, reportLagMonths: 30, elasticity: 1.2, retention: 0.9, newPerMonth: 4,
+        commission: 0.10, fraudRate: 0.02,
+        seasonality: { monsoon: 1.0, raya: 1.0, cny: 1.0, school: 1.0 },
+        where: { jb: 1.0, kulai: 0.3, bp: 0.4, muar: 0.4, kluang: 0.4, segamat: 0.2 },
+        segments: [
+          { name: 'Clinics and doctors', risk: 1.2, share: 0.4 },
+          { name: 'Engineers and architects', risk: 1.1, share: 0.3 },
+          { name: 'Accountants and lawyers', risk: 0.8, share: 0.3 }
+        ],
+        items: ['clinic', 'engineering firm', 'architect', 'accounting firm', 'law firm'],
+        causes: ['Medical negligence', 'Design error', 'Accounting mistake', 'Wrong legal advice'],
+        itemCauses: [['Medical negligence'], ['Design error'], ['Design error'], ['Accounting mistake'], ['Wrong legal advice']]
       }
     ],
 
@@ -666,6 +744,18 @@
         headline: 'Exports slump and factories cut shifts; economists say Johor has entered a recession',
         effects: { credit: { freq: 3.0, sev: 1.2 }, git: { freq: 1.1, sev: 1.0 }, ware: { freq: 1.1, sev: 1.0 }, bi: { freq: 1.2, sev: 1.0 } },
         newBiz: { '*': 0.9 }
+      },
+      // Liability and financial shocks (iteration 16), ASSUMED.
+      {
+        id: 'ransomware', name: 'Ransomware wave', prob: 0.006, minMonth: 24, duration: 3, cooldownMonths: 36, cause: 'Ransomware attack', needs: ['cyber'],
+        headline: 'A ransomware gang locks the computers of hundreds of Malaysian businesses',
+        effects: { cyber: { freq: 4.0, sev: 1.3 } }
+      },
+      {
+        id: 'lawsuit', name: 'Landmark court ruling', prob: 0.003, minMonth: 48, duration: 1, cooldownMonths: 120, cause: 'Court ruling', needs: ['pl', 'prodl', 'pi'],
+        headline: 'Court awards record damages; lawyers expect bigger injury claims from now on',
+        claimsJump: { pl: 0.1, prodl: 0.1, pi: 0.1 },
+        effects: {}
       }
     ],
 

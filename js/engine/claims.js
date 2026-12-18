@@ -33,7 +33,7 @@
     const place = opts.district ? IT.districts.placeIn(state, opts.district, !!opts.flood)
       : IT.districts.pickPlace(state, key, !!opts.flood, opts.eventUid ? state.events.active.find(e => e.uid === opts.eventUid) : null);
     const amt = Math.max(50, Math.round(gross)), ev = opts.eventUid || 0;
-    const loc = place.loc, item = R().int(state, prod.items.length), cause = opts.cause || R().pick(state, prod.causes);
+    const loc = place.loc, item = R().int(state, prod.items.length), cause = opts.cause || R().pick(state, prod.itemCauses ? prod.itemCauses[item] : prod.causes);
     const rec = IT.reinsurance.recover(state, { amt, ev });
     const est = Math.max(0, Math.round((amt - rec) * R().lognormal(state, 1, cfg.estimateNoise)));
     const inv = fraud ? R().next(state) < cfg.fraudInvestigateChance : R().next(state) < cfg.randomInvestigateChance;
@@ -77,7 +77,7 @@
       const eff = IT.events.effectFor(state, key);
       const season = P().seasonFactor(prod, month, yearIndex);
       const sevIndex = state.market[key].claimIndex * eff.sev * IT.dilemmas.modifier(state, 'sev', key);
-      const where = IT.districts.claimFactor(state, key, month) * (prod.economy ? IT.events.economyIndex(state) : 1);
+      const where = IT.districts.claimFactor(state, key, month) * (prod.economy ? IT.events.economyIndex(state) : 1) * (prod.uncertain ? P().trueRisk(state, key) : 1);
       pr.segments.forEach((seg, si) => {
         const n = P().policiesIn(seg);
         if (n <= 0) return;

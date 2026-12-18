@@ -87,6 +87,18 @@
 
   function totalPolicies(state) { return activeKeys(state).reduce((a, k) => a + productPolicies(state, k), 0); }
 
-  IT.products = { list, get, expectedSeverity, linkedCost, rayaMonth, seasonFactor, marketPrice, expectedClaimCost,
+  // A new kind of risk with little history (cyber): each game has its own true level of claims,
+  // somewhere between `uncertain.min` and `uncertain.max` times what the market expects.
+  // Taken from the seed (not the random stream), so replays match. Prices and the pricing desk's
+  // preview don't know it: the player finds out from the claims.
+  function trueRisk(state, key) {
+    const u = get(key).uncertain; if (!u) return 1;
+    let h = (state.meta.seed ^ 0x9e3779b9) >>> 0;
+    for (const ch of key) h = Math.imul(h ^ ch.charCodeAt(0), 2654435761) >>> 0;
+    h = (h ^ (h >>> 15)) >>> 0;
+    return u.min + (u.max - u.min) * (h % 10000) / 10000;
+  }
+
+  IT.products = { trueRisk, list, get, expectedSeverity, linkedCost, rayaMonth, seasonFactor, marketPrice, expectedClaimCost,
     isUnlocked, family, activeKeys, policiesIn, productPolicies, totalPolicies };
 })(globalThis.IT = globalThis.IT || {});

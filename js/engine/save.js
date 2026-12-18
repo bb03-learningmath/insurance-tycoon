@@ -9,19 +9,50 @@
 (function (IT) {
   'use strict';
   const FORMAT = 'insurance-tycoon-save';
-  const VERSION = 2;
+  const VERSION = 3;
   const AUTO_KEYS = 8;
   const PREFIX = 'insurance-tycoon:';
 
   // Each entry upgrades a save from version N to N+1.
   const MIGRATIONS = {
     // 1 -> 2 (iteration 13): the 10 districts. Old games open with Johor Bahru and Kulai, like a new game.
-    1: function (state) { IT.districts.initState(state); return state; }
+    1: function (state) { IT.districts.initState(state); return state; },
+    // 2 -> 3 (iteration 16): claims are stored as compact rows (see packClaims). Version 2 saves
+    // still hold one object per claim, which unpackClaims leaves as they are.
+    2: function (state) { return state; }
   };
+
+  // ---- compact claims (iteration 16) ----
+  // A late game holds thousands of open claims. As objects with field names, they made saves over
+  // 1 MB. In the file each claim is one row of numbers; the cause is stored as its place in the
+  // product's list of causes when it is there. The game itself still works with objects.
+  const COLS = ['id', 'p', 's', 'occ', 'rep', 'due', 'amt', 'rec', 'est', 'st', 'loc', 'item', 'cause'];
+  function packClaim(c) {
+    const causes = IT.products.get(c.p).causes, ci = causes.indexOf(c.cause);
+    const row = [c.id, c.p, c.s, c.occ, c.rep, c.due, c.amt, c.rec, c.est, c.st, c.loc, c.item, ci >= 0 ? ci : c.cause];
+    const flags = (c.fraud ? 1 : 0) | (c.inv ? 2 : 0);
+    const extra = [c.d || 0, flags, c.ev || 0, c.paidAt == null ? -1 : c.paidAt];
+    while (extra.length && (extra[extra.length - 1] === 0 || (extra.length === 4 && extra[3] === -1))) extra.pop();
+    return row.concat(extra);
+  }
+  function unpackClaim(r) {
+    if (!Array.isArray(r)) return r;   // a version 2 claim object
+    const c = {};
+    COLS.forEach((k, i) => { c[k] = r[i]; });
+    if (typeof c.cause === 'number') c.cause = IT.products.get(c.p).causes[c.cause];
+    const [d, flags, ev, paidAt] = r.slice(COLS.length);
+    if (d) c.d = d;
+    if (ev) c.ev = ev;
+    if (flags & 1) c.fraud = true;
+    if (flags & 2) c.inv = true;
+    if (paidAt != null && paidAt >= 0) c.paidAt = paidAt;
+    return c;
+  }
 
   function serialize(state, label) {
     return JSON.stringify({ format: FORMAT, version: VERSION, savedAt: new Date().toISOString(), label: label || '',
-      dev: !!state.meta.dev, seed: state.meta.seed, month: state.t, state });
+      dev: !!state.meta.dev, seed: state.meta.seed, month: state.t,
+      state: Object.assign({}, state, { claims: Object.assign({}, state.claims, { open: state.claims.open.map(packClaim), closed: state.claims.closed.map(packClaim) }) }) });
   }
 
   function deserialize(text) {
@@ -33,6 +64,8 @@
       if (!MIGRATIONS[v]) throw new Error('No migration from save version ' + v);
       st = MIGRATIONS[v](st); v++;
     }
+    st.claims.open = st.claims.open.map(unpackClaim);
+    st.claims.closed = st.claims.closed.map(unpackClaim);
     st.meta.version = VERSION;
     if (IT.dilemmas) IT.dilemmas.repair(st);
     if (IT.game) IT.game.repairProducts(st);

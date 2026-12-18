@@ -72,10 +72,14 @@ The game saves itself in your browser every game quarter (every three turns), so
 | 12 | 3,280 | Goods in transit | RM 0.5m | RM 26m | |
 | 12 | 3,280 | Plant and machinery | RM 0.8m | RM 30m | |
 | 12 | 3,280 | Trade credit | RM 1.5m | RM 38m | |
+| 12 | 3,280 | Public liability | RM 0.8m | RM 28m | |
+| 12 | 3,280 | Product liability | RM 1.2m | RM 34m | |
+| 12 | 3,280 | Cyber | RM 1.5m | RM 40m | |
+| 12 | 3,280 | Professional indemnity | RM 1m | RM 36m | |
 
-The four agriculture and six industry products wait at level 12 until the longer ladder arrives (planned for iteration 17). Each is sold only in the districts it belongs to, so you need a branch office there first.
+The four agriculture, six industry and four liability products wait at level 12 until the longer ladder arrives (planned for iteration 17). Each is sold only in the districts it belongs to, so you need a branch office there first.
 
-"Medical card" is the Malaysian name for individual health insurance that pays hospital bills. Each product behaves differently. Motorcycles claim often but cheaply. Fleets are a few big customers. Home & fire is quiet for months, then a flood brings hundreds of claims at once. Medical costs rise faster than prices. Engineering and workmen's comp claims take years to settle. The agriculture products teach *correlated risk*: one dry spell hits every crop farmer at once, a disease spreads from farm to farm, and the monsoon brings most fishing-boat claims in a few months. The industry products teach *linked* and *economic* risk: a factory fire brings a business interruption claim with it, one fire in the Kulai logistics park can reach several warehouses, and trade credit claims rise when the economy turns down.
+"Medical card" is the Malaysian name for individual health insurance that pays hospital bills. Each product behaves differently. Motorcycles claim often but cheaply. Fleets are a few big customers. Home & fire is quiet for months, then a flood brings hundreds of claims at once. Medical costs rise faster than prices. Engineering and workmen's comp claims take years to settle. The agriculture products teach *correlated risk*: one dry spell hits every crop farmer at once, a disease spreads from farm to farm, and the monsoon brings most fishing-boat claims in a few months. The industry products teach *linked* and *economic* risk: a factory fire brings a business interruption claim with it, one fire in the Kulai logistics park can reach several warehouses, and trade credit claims rise when the economy turns down. The liability products teach the *long tail*: a shopper's fall or a doctor's mistake can be claimed years later, so a year that looks profitable may turn out not to be. Cyber teaches *pricing without history*: in each career the true cost of cyber claims is different, and only your own claims tell you whether the market price is right.
 
 ### Districts
 
@@ -151,6 +155,7 @@ node tools/simulate.js --games 200 --years 20   # how often a sensible bot goes 
 node tools/make-presets.js                       # rebuild the time-machine saves
 node tools/test-saves.js                         # every preset and an old save (tests/fixtures/) still load and play
 node tools/test-replay.js                        # replaying a quarter gives exactly the same result
+node tools/check-reserves.js                     # reserves for claims not yet reported, against the claims that really were
 node tools/smoke-ui.js                           # clicks through the real game in a hidden browser, keyboard included
 node tools/screenshot.js my-folder               # pictures of every screen, plus any JavaScript errors
 node tools/axe-check.js                          # accessibility check (needs axe-core: see the top of the file)

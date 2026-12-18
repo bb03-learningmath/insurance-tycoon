@@ -22,7 +22,9 @@
     ware: ['a logistics company', 'a supermarket chain', 'a cold-chain operator', 'an online retailer'],
     git: ['a haulier', 'a Causeway freight firm', 'a courier company', 'a removals firm'],
     plantm: ['a crane hire firm', 'a road builder', 'a port operator', 'a quarry'],
-    credit: ['a furniture exporter', 'an electronics supplier', 'a food wholesaler', 'a textile trader'] };
+    credit: ['a furniture exporter', 'an electronics supplier', 'a food wholesaler', 'a textile trader'],
+    pl: ['a mamak restaurant', 'a shopping mall', 'a hotel', 'a night market operator', 'an events company'],
+    cyber: ['an online shop', 'a private clinic', 'a tuition centre', 'a logistics office', 'a law firm'] };
 
   // phrases by cause; {who} {item} {area}
   const CAUSE = {
@@ -103,7 +105,24 @@
     'Theft of equipment': ["An {item} belonging to {who} vanished from a site in {area}"],
     'Buyer went bust': ["A customer of {who} in {area} went bust owing months of invoices"],
     'Buyer paid very late': ["A buyer of {who} in {area} stopped paying for six months"],
-    'Overseas buyer defaulted': ["An overseas buyer never paid {who} for a shipment from {area}"]
+    'Overseas buyer defaulted': ["An overseas buyer never paid {who} for a shipment from {area}"],
+    'Customer slipped on a wet floor': ["A shopper slipped on a wet floor at {who} in {area} and is suing", "A diner broke a hip on a wet floor at {who} in {area}"],
+    'Injury at an event': ["A crowd surge hurt visitors at an event run by {who} in {area}"],
+    'Falling signboard': ["A signboard from {who} fell on a parked car and a passer-by in {area}"],
+    'Food poisoning': ["Twenty guests fell ill after a wedding dinner catered by {who} in {area}"],
+    'Faulty product injury': ["A child was hurt by a faulty product from {who} in {area}", "A buyer was burnt by a faulty heater made by {who} in {area}"],
+    'Product recall': ["{who} in {area} had to recall a whole batch of goods"],
+    'Furniture collapse': ["A bunk bed from {who} in {area} collapsed in a buyer's home overseas"],
+    'Contaminated food': ["A batch of snacks from {who} in {area} was found contaminated"],
+    'Ransomware attack': ["Hackers locked every computer at {who} in {area} and demanded a ransom", "Ransomware shut {who} in {area} for a week"],
+    'Customer data leak': ["Customer records from {who} in {area} were leaked online"],
+    'Hacked payment email': ["A fake supplier email tricked {who} in {area} into paying the wrong bank account"],
+    'Website taken down': ["Attackers knocked {who}'s website in {area} offline for days"],
+    'Medical negligence': ["A patient is suing {who} in {area} over a missed diagnosis"],
+    'Design error': ["Cracks in a building designed by {who} in {area} led to a claim"],
+    'Accounting mistake': ["An error in accounts prepared by {who} in {area} cost a client a large tax bill"],
+    'Wrong legal advice': ["A client of {who} in {area} lost a property deal after wrong advice"],
+    'Court ruling': ["A court ruling raised the damages owed by {who} in {area}"]
   };
   const FLOOD = ["Floodwater reached {who}'s {item} in {area}", "{who}'s {item} was caught in floodwater in {area}"];
 
@@ -111,6 +130,8 @@
 
   function who(c) {
     const h = hash(c.id);
+    const prod = IT.products.get(c.p);
+    if (prod.itemCauses) { const it = prod.items[c.item] || 'business'; return (/^[aeiou]/i.test(it) ? 'an ' : 'a ') + it; }  // the business the cause belongs to
     if (FIRMS[c.p]) return FIRMS[c.p][h % FIRMS[c.p].length];
     return PEOPLE[h % PEOPLE.length];
   }

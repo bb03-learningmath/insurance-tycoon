@@ -1,5 +1,66 @@
 # Changelog
 
+## Iteration 16: liability and financial (tag `iter-16`)
+
+**Problem:** every claim in the game was reported within a few months of the accident. Real liability insurance is different: a shopper's fall or a doctor's mistake may only turn into a claim years later, so an insurer can't know this year's true profit for a long time. The game also had nothing new to price: every product had a reliable market price.
+
+**What changed:**
+- **Four products in a new Liability and financial family** (all numbers ASSUMED), at level 12 until the longer ladder (iteration 17):
+
+  | Product | Average wait before a claim is reported | What it teaches |
+  |---|---|---|
+  | Public liability | 18 months | Injuries to the public, claimed late (long tail) |
+  | Product liability | 24 months | Faulty goods, often from Muar's furniture exporters; rare huge claims |
+  | Cyber | 2 months | Pricing without history: each career has its own true cyber risk (0.65–1.45 times what the market expects) |
+  | Professional indemnity | 30 months | Mistakes by clinics, engineers, accountants and lawyers; the longest tail |
+- **Two new shocks:**
+  - a ransomware wave (cyber claims four times as often for three months);
+  - a rare landmark court ruling that makes liability claims 10% dearer for good, *including the claims already open*. Reserves set earlier turn out too low ("reserve deterioration").
+- **Map:** a liability pin (a crimson star) and claim stories ("A fake supplier email tricked a law firm in Johor Bahru into paying the wrong bank account").
+- **Glossary:** "Liability insurance", "Reserve deterioration", "Pricing without history", and a licence tip for each product.
+- **Smaller saves:** claims are now stored as compact rows. The level 12 preset went from 1.3 MB to 0.7 MB. The save version is now 3; version 1 and 2 saves still load (a version 2 save was added to the test saves).
+- **New check, `tools/check-reserves.js`:** plays 30-year games with every product and compares the reserve for claims not yet reported with the claims that really were still unreported.
+
+**Bugs caught:**
+- **Cyber's hidden risk came out far too low in many games** (as low as 0.08 instead of at least 0.65). Found by printing the value for 30 games. A number in the calculation turned negative; it is now kept positive, and 200 games give 0.67–1.44.
+- **Stories didn't match the business.** "Medical negligence" at a law firm, a "furniture collapse" at a snack maker. Spotted on the Claims desk screenshot. Each type of business now has its own causes.
+
+**Long-tail check** (6 games × 30 years, every product open):
+
+| Product | Reserve estimate ÷ real unreported claims | Final loss ratio, years 3–10 |
+|---|---|---|
+| Public liability | 1.10 | 72% |
+| Product liability | 1.20 | 64% |
+| Professional indemnity | 1.36 | 66% |
+| Cyber | 1.00 | 63% |
+| Workmen's comp (for comparison) | 0.96 | 71% |
+| Engineering (for comparison) | 0.80 | 69% |
+
+The reserves are a little cautious for the slowest products, which is safe. On the Pricing desk, a liability product looks more profitable early on than it finally is, because many of its claims haven't arrived yet. That is the lesson.
+
+**Balance (sensible bot, 200 games × 20 years):**
+- 0.5% went bust; median combined ratio 90.6%; about 300 ms per game.
+- The liability products were bought in 119–135 games.
+- The "hold" and "reckless" bots still go bust in every game.
+
+**Scores (clarity / professional / easy / fun):**
+| Screen | Before | After |
+|---|---|---|
+| Claims desk ("late" tags now matter) | 8 / 8 / 8 / 8 | 8 / 8 / 8 / 8 |
+| Licences (26 cards) | 8 / 8 / 7 / 8 | 8 / 8 / 7 / 8 |
+| Pricing desk (25 tabs) | 6 / 7 / 6 / 7 | 6 / 7 / 5 / 7 |
+| Map (seven pin shapes) | 8 / 8 / 8 / 9 | 8 / 8 / 8 / 9 |
+
+**Checks:**
+- Presets rebuilt.
+- Simulator: no bug flags.
+- All saves (versions 1, 2 and 3) load and play.
+- Replay exact.
+- UI smoke test passes.
+- 144 screenshots with no JavaScript errors.
+- Accessibility checker: 0 problems.
+- Reserve check: all in range.
+
 ## Between batches: a real map of Johor
 
 **Problem (raised by the owner after Batch A):** the hand-drawn state map was too simple. Its northern border bent inwards in a way the real border with Pahang does not.
