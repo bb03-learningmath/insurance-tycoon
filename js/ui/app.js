@@ -143,7 +143,7 @@
     // ---------------- drawing ----------------
     render() {
       const root = document.getElementById('app');
-      if (!this.state) { root.innerHTML = ''; return; }
+      if (!this.state) { root.innerHTML = ''; if (IT.ui.mapPanel) IT.ui.mapPanel.update(this); return; }
       const st = this.state;
       const scr = IT.ui.screens[this.screen] || IT.ui.screens.dashboard;
       root.innerHTML = `
@@ -158,6 +158,7 @@
         </div>
         ${this.ticker()}`;
       if (scr.after) scr.after(this, document.getElementById('screen'));
+      if (IT.ui.mapPanel) IT.ui.mapPanel.update(this);
       IT.ui.feel.animateCounts(root);
     },
 
@@ -298,7 +299,10 @@
         return;
       }
       if (e.key === 'Escape' && this.modalOpen) { const c = document.querySelector('.modal [data-action="close"]'); if (c) this.closeModal(); return; }
+      const mp = IT.ui.mapPanel;
+      if (e.key === 'Escape' && mp && mp.open && !this.modalOpen && this.screen !== 'map') { mp.toggle(this, false); return; }
       const tag = (e.target.tagName || '').toLowerCase();
+      if ((e.key === 'm' || e.key === 'M') && mp && this.state && this.screen !== 'map' && !/^(input|select|textarea)$/.test(tag) && !this.modalOpen && !e.ctrlKey && !e.metaKey && !e.altKey) { mp.toggle(this); return; }
       if (tag === 'input' || tag === 'select' || tag === 'textarea' || this.modalOpen || e.ctrlKey || e.metaKey || e.altKey) return;
       if (e.key === 'n' || e.key === 'N') this.play('month');
       if (e.key === 'q' || e.key === 'Q') this.play('quarter');

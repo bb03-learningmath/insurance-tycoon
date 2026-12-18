@@ -36,6 +36,8 @@ const AXE = fs.readFileSync(axePath, 'utf8');
   for (const s of ['dashboard', 'pricing', 'claims', 'ops', 'map', 'policies', 'reports', 'licences', 'reinsurance', 'invest', 'oversight', 'partners', 'takaful', 'inbox', 'learn', 'saves', 'dev']) {
     await page.click(`nav [data-screen="${s}"]`); await page.waitForTimeout(150); await run(s);
   }
+  await page.click('nav [data-screen="dashboard"]'); await page.click('.mp-handle'); await page.waitForTimeout(2800); await run('map panel');   // after the live show has played
+  await page.keyboard.press('Escape'); await page.waitForTimeout(600);
   const modal = async (label, fn) => { await page.evaluate(fn); await page.waitForTimeout(400); await run(label); await page.evaluate(() => IT.App.closeModal()); };
   await modal('modal:career', () => { IT.App.queue.push({ type: 'career', c: IT.reports.career(IT.App.state) }); IT.App.flush(); });
   await modal('modal:flood', () => { const s = IT.App.state; IT.events.start(s, 'flood'); IT.App.queue.push({ type: 'event', ev: s.events.active.slice(-1)[0], def: IT.events.def('flood') }); IT.App.flush(); });

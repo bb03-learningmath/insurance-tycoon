@@ -14,7 +14,7 @@ The game saves itself in your browser every game quarter (every three turns), so
 
 ## How to play
 
-**One turn is one month.** Press **Next month** (or the N key), or **Next quarter** (Q) to play three months at once. You start in January 2027 with RM 6 million and 3,000 private car customers.
+**One turn is one month.** Press **Next month** (or the N key), or **Next quarter** (Q) to play three months at once. The **Johor map** tab on the right edge (or the M key) slides in a live map of the state on any screen. You start in January 2027 with RM 6 million and 3,000 private car customers.
 
 **What you are trying to do.** Collect more in premiums than you pay out in claims and running costs, keep a safety cushion the regulator is happy with, and grow. The cushion is measured by the *solvency ratio*: your capital divided by the capital the regulator requires. Above 150% the regulator leaves you alone; below 150% it writes to you; below 100% you can't buy new licences. You can always see it at the top of the screen. After 40 years a newspaper front page gives you a career score and a rank. You can then start again or keep playing.
 
@@ -38,6 +38,7 @@ The game saves itself in your browser every game quarter (every three turns), so
 | Pricing desk | Set premiums per customer group and see what each price would do in a calm year, plus the likely range for a real one. Products are grouped by family. A note says when the market is soft or hard, or a kind of claim has just become dearer |
 | Claims desk | Every claim: where, what happened, how much, and its status |
 | Johor map | The whole state with its 10 districts (open, ready to open, not yet), where your customers live and where claims happen, a story for each claim, a flood-risk layer, buttons to show or hide each product family's pins, and a zoom into greater JB with its 14 areas |
+| Map panel (any screen) | The "Johor map" tab on the right edge, or M: Johor from above, with floods filling the districts they reach, this month's claims popping up as pins and a feed of the six biggest. Click a district to open it on the Johor map screen |
 | Policy register | Customers per group and when they renew, month by month |
 | Management report | Quarter-by-quarter and year-by-year results, and which products (or, with many products, which families) make money |
 | Licences | The product ladder (what you have, what is next and what it needs) and the districts you can open |
@@ -204,7 +205,7 @@ node tools/test-saves.js                         # every preset and an old save 
 node tools/test-replay.js                        # replaying a quarter gives exactly the same result
 node tools/check-reserves.js                     # reserves for claims not yet reported, against the claims that really were
 node tools/smoke-ui.js                           # clicks through the real game in a hidden browser, keyboard included
-node tools/screenshot.js my-folder               # pictures of every screen, plus any JavaScript errors
+node tools/screenshot.js my-folder               # pictures of every screen and the map panel, plus any JavaScript errors
 node tools/axe-check.js                          # accessibility check (needs axe-core: see the top of the file)
 ```
 
@@ -217,7 +218,7 @@ The simulator uses the same autopilot as Fast-forward. With the current settings
 | `index.html` | Open this to play |
 | `js/config.js` | All the numbers that shape the game |
 | `js/engine/` | The game rules: customers, claims, reserves, districts, shocks, levels, decisions, saving. No screen code. |
-| `js/ui/` | Screens, pop-ups, charts, map (with its outlines in `geo.js`), glossary, tips, sounds |
+| `js/ui/` | Screens, pop-ups, charts, map (with its outlines in `geo.js`), the slide-in map panel (`mappanel.js`), glossary, tips, sounds |
 | `css/styles.css` | The look |
 | `presets/` | Generated time-machine saves |
 | `tools/` | Simulator, preset builder, tests, screenshots, accessibility check |

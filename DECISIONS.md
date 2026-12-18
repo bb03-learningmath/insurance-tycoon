@@ -118,7 +118,13 @@ The owner found the game "still very corporate-y with blocks of text" and asked 
   - a cartoon with the headline and a "What it means for you" box;
   - "See it on the map" for shocks, then a thumbnail in the news ticker.
 
-## More luck (iteration 27)
+## Map panel (iteration 28)
+- **Closed by default.** A new player first sees the Dashboard as before, with the tab inviting a click. Once opened, the panel stays open between visits (a browser setting, like Sounds), not part of the save.
+- **It covers the right of the screen rather than squeezing it.** At 1024 pixels wide, squeezing would leave the screens too narrow. The screens get a little extra right margin so the closed tab never hides a button.
+- **The live show plays once per month.** Floods filling and pins popping on every click would soon annoy; the panel redraws silently otherwise.
+- **The whole-state view only.** The greater-JB zoom stays on the full map screen; a panel this narrow is too small for 14 areas.
+- **Shortcut M.** N and Q already play a month and a quarter; M for map is easy to remember.
+
 - **Three kinds of luck, as the owner chose:** the market's mood (price cycle), claim cost jumps, and good and bad years per product. All three are drawn each January from the game's own dice, so replays stay exact.
 - **Soft −5%, hard +7%.** At −7% the soft market added busts without teaching more. The mood moves one point a month so it is never a sudden cliff.
 - **Jumps hit new claims only, from year 6, and rivals follow within 12 months.** Raising open claims too, with no catch-up and from year 3, almost tripled the bust rate (see CHANGELOG). The lesson "reprice when costs jump" survives: for a year the company that waits is underpriced.

@@ -292,6 +292,23 @@ const URL = 'file://' + path.join(__dirname, '..', 'index.html');
     await page.click('[data-action="go"][data-screen="dashboard"]'); await closeAll();
     await expectText('.takaful-card', /In the fund/);
   });
+  await step('map panel: slides in, shows claims, closes, opens a district', async () => {
+    await page.click('[data-action="go"][data-screen="dev"]');
+    await page.click('[data-action="preset"][data-id="level50"]'); await closeAll();
+    await page.click('[data-action="go"][data-screen="claims"]'); await closeAll();
+    await page.click('.mp-handle');
+    await page.waitForSelector('.mp.open .satmap');
+    await expectText('.mp-body', /Johor from above/);
+    if (await page.locator('.mp-feed li').count() < 1) throw new Error('no claims in the panel feed');
+    await page.keyboard.press('Escape');
+    if (await page.locator('.mp.open').count()) throw new Error('Escape did not close the panel');
+    await page.keyboard.press('m');
+    if (!(await page.locator('.mp.open').count())) throw new Error('M did not open the panel');
+    await page.click('.mp .area-hit[data-k="muar"]');
+    await expectText('.map-panel h2', /Muar/);
+    if (!(await page.locator('#mappanel[hidden]').count())) throw new Error('panel should hide on the map screen');
+    await page.evaluate(() => IT.ui.mapPanel.toggle(IT.App, false));
+  });
   await step('near-bankruptcy preset reaches game over', async () => {
     await page.click('[data-action="go"][data-screen="dev"]');
     await page.click('[data-action="preset"][data-id="nearbust"]');

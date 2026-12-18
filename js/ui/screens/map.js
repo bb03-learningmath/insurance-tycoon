@@ -175,31 +175,47 @@
     });
   }
 
+  // the side panel's "from above" look: a deep-sea gradient and a speckled, hilly texture on the land (drawn, not photos)
+  const SAT_DEFS = `<defs>
+    <linearGradient id="mp-sea" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0e4a6e"/><stop offset=".6" stop-color="#0b3a58"/><stop offset="1" stop-color="#082c45"/></linearGradient>
+    <filter id="mp-terrain" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.09" numOctaves="4" seed="7" result="n"/>
+      <feColorMatrix in="n" type="matrix" values="0 0 0 0 .55  0 0 0 0 .6  0 0 0 0 .35  0 0 0 1.6 -.55" result="tint"/>
+      <feComposite in="tint" in2="SourceGraphic" operator="in" result="t2"/>
+      <feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="t2"/></feMerge></filter></defs>`;
+
   function stateSvg(st, stats, v) {
     const vw = VIEW.state, maxC = Math.max(1, ...stats.map(s => s.customers));
     const flood = floodNow(st);
     const land = G().land.map(l => `<path d="${ringPath(vw, l.ring)}" class="other-land"/>`).join('');
     const roads = G().roads.filter(r => r.major).map(r => `<path d="${linePath(vw, r.line)}" class="road"/>`).join('');
     const shapes = stats.map(s => `<path d="${distPath(vw, s.d.key)}" class="dist ${s.status.cls} ${v.district === s.d.key ? 'sel' : ''}"/>`).join('');
-    const water = flood ? stats.filter(s => floodReaches(flood, s.d.key)).map(s => `<path d="${distPath(vw, s.d.key)}" class="dist-flood"/>`).join('') : '';
+    // in the side panel (v.panel) the flood water fills in and new pins pop up, one after another, once per month (v.animate)
+    const water = flood ? stats.filter(s => floodReaches(flood, s.d.key)).map((s, i) => `<path d="${distPath(vw, s.d.key)}" class="dist-flood${v.animate ? ' fl' : ''}"${v.animate ? ` style="animation-delay:${(i * 0.25).toFixed(2)}s"` : ''}/>`).join('') : '';
     const risk = v.risk ? stats.map(s => { const c = centre(s.d.key), x = s.d.floodHit * s.d.floodDepth;
       return `<circle class="risk" cx="${c[0].toFixed(1)}" cy="${(c[1] + 4).toFixed(1)}" r="${(3 + 5 * x).toFixed(1)}" style="opacity:${Math.min(1, 0.3 + x * 0.3).toFixed(2)}"/>`; }).join('') : '';
     const people = stats.filter(s => s.customers > 0).map(s => { const c = centre(s.d.key);
       return `<circle class="cust ${v.district === s.d.key ? 'sel' : ''}" cx="${c[0].toFixed(1)}" cy="${(c[1] + 4).toFixed(1)}" r="${(1.6 + 5 * Math.sqrt(s.customers / maxC)).toFixed(1)}"/>`; }).join('');
     // pins: up to 160 claims, each at a spot inside its own district
+    let fresh = 0;
     const pins = stats.flatMap(s => s.claims).filter(c => !(v.hide || {})[FAMILY[c.p]]).sort((a, b) => a.amt - b.amt).slice(-160).map(c => {
       const q = spotIn(IT.districts.ofClaim(c), c.id), p = at(vw, q[0], q[1]), big = c.amt >= P.get(c.p).sev.largeMin;
-      return pinShape(FAMILY[c.p], p[0], p[1], big ? 1.8 : 1, `pin ${FAMILY[c.p]} ${big ? 'big' : ''}`, `<title>${F.esc(IT.ui.stories.sentence(c))}: ${F.rm(c.amt)}</title>`);
+      const pop = v.animate && c.rep === st.t - 1 && fresh < 40;
+      const pin = pinShape(FAMILY[c.p], p[0], p[1], big ? 1.8 : 1, `pin ${FAMILY[c.p]} ${big ? 'big' : ''}${pop ? ' newpin' : ''}`, `<title>${F.esc(IT.ui.stories.sentence(c))}: ${F.rm(c.amt)}</title>`);
+      if (!pop) return pin;
+      const d = (0.3 + 0.06 * fresh++).toFixed(2);
+      return pin.replace(/^<(\w+) class="/, `<$1 style="animation-delay:${d}s" class="`) + (big ? `<circle class="ring" cx="${p[0].toFixed(2)}" cy="${p[1].toFixed(2)}" r="1.8" style="animation-delay:${d}s"/>` : '');
     }).join('');
+    const act = v.panel ? 'mp-district' : 'map-district';
     const labels = stats.map(s => { const c = centre(s.d.key);
-      return `<g class="area-hit" data-action="map-district" data-k="${s.d.key}" tabindex="0" role="button" aria-label="${F.esc(s.d.name)}, ${s.status.text}: about ${F.num(s.customers)} customers, ${s.claims.length} claims">
+      return `<g class="area-hit" data-action="${act}" data-k="${s.d.key}" tabindex="0" role="button" aria-label="${F.esc(s.d.name)}, ${s.status.text}: about ${F.num(s.customers)} customers, ${s.claims.length} claims${v.panel ? '. Opens the Johor map screen' : ''}">
         <text x="${c[0].toFixed(1)}" y="${(c[1] - 3).toFixed(1)}" class="lbl dl ${v.district === s.d.key ? 'sel' : ''}">${F.esc(s.d.name)}</text>
-        <text x="${c[0].toFixed(1)}" y="${(c[1] + 0.2).toFixed(1)}" class="lbl st ${s.status.cls}">${s.status.cls === 'ready' ? '+ ' : ''}${F.esc(s.status.text)}</text></g>`; }).join('');
+        ${v.panel ? '' : `<text x="${c[0].toFixed(1)}" y="${(c[1] + 0.2).toFixed(1)}" class="lbl st ${s.status.cls}">${s.status.cls === 'ready' ? '+ ' : ''}${F.esc(s.status.text)}</text>`}</g>`; }).join('');
     // the district shapes are clickable too (labels carry the keyboard focus)
-    const hits = stats.map(s => `<path d="${distPath(vw, s.d.key)}" class="dist-hit" data-action="map-district" data-k="${s.d.key}"/>`).join('');
+    const hits = stats.map(s => `<path d="${distPath(vw, s.d.key)}" class="dist-hit" data-action="${act}" data-k="${s.d.key}"/>`).join('');
     const t = (lon, lat, cls, txt, rot) => { const q = at(vw, lon, lat); return `<text x="${q[0].toFixed(1)}" y="${q[1].toFixed(1)}" class="${cls}"${rot ? ` transform="rotate(${rot} ${q[0].toFixed(1)} ${q[1].toFixed(1)})"` : ''}>${txt}</text>`; };
-    return `<svg class="jbmap statemap" viewBox="0 0 ${vw.w} ${vw.h}" role="group" aria-label="Map of the state of Johor with its 10 districts, your customers and claims">
-      <rect width="${vw.w}" height="${vw.h}" class="sea"/>
+    return `<svg class="jbmap statemap${v.panel ? ' satmap' : ''}" viewBox="0 0 ${vw.w} ${vw.h}" role="group" aria-label="${v.panel ? 'Satellite-style map' : 'Map'} of the state of Johor with its 10 districts, your customers and claims">
+      ${v.panel ? SAT_DEFS : ''}<rect width="${vw.w}" height="${vw.h}" class="sea"/>
       ${land}${shapes}${roads}${water}${hits}${risk}${people}${pins}${labels}
       ${t(102.56, 2.55, 'sea-lbl', 'Melaka')}${t(102.62, 2.84, 'sea-lbl', 'Negeri Sembilan')}${t(103.45, 2.86, 'sea-lbl', 'Pahang')}
       ${t(103.85, 1.33, 'sea-lbl', 'Singapore')}${t(104.30, 1.19, 'sea-lbl', 'Indonesia (Riau Islands)')}
@@ -275,6 +291,9 @@
     if (!list.length) return '<p class="muted">No claims here in this period.</p>';
     return '<ul class="stories">' + list.map(s => `<li><span class="story-shape" aria-hidden="true">${legendShape(FAMILY[s.claim.p])}</span><span>${F.esc(s.text)}.<br><span class="muted small">${F.esc(P.get(s.claim.p).short)} &middot; ${F.esc(s.outcome)}</span></span></li>`).join('') + '</ul>';
   }
+
+  // for the slide-in map panel (js/ui/mappanel.js)
+  IT.ui.mapParts = { districtStats, stateSvg, floodNow, floodReaches, legendShape };
 
   IT.ui.screens.map = {
     title: 'Johor map',

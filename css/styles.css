@@ -640,3 +640,65 @@ ol.chain li { margin-bottom: var(--s2); }
 .kpi-row.five { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 @media (max-width: 1150px) { .kpi-row.five { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .pin.takaful, .dot.takaful, .lg.pin.takaful { fill: #00796b; background: #00796b; }
+
+/* ---------- map panel: Johor from above, slides in from the right (js/ui/mappanel.js) ---------- */
+.mp { position: fixed; right: 0; top: 60px; bottom: var(--ticker-h); width: min(440px, 100vw); z-index: 30; transform: translateX(100%); transition: transform .5s cubic-bezier(.2,.8,.2,1); }
+.mp.open { transform: none; }
+.mp[hidden] { display: none; }
+.mp-handle { position: absolute; left: -34px; top: 34%; width: 34px; padding: 12px 0; border: 0; border-radius: 10px 0 0 10px; background: #0d2236; color: #fff; font: inherit; font-weight: 700; font-size: 13px;
+  writing-mode: vertical-rl; transform: rotate(180deg); cursor: pointer; box-shadow: -3px 4px 14px rgba(0,0,0,.3); display: flex; align-items: center; gap: 6px; }
+.mp-handle span { transform: rotate(90deg); }
+.mp-handle:hover { background: #17395a; }
+.mp-handle:focus-visible, .mp-close:focus-visible, .mp .area-hit:focus-visible { outline: 3px solid #9cc8f2; outline-offset: 2px; }
+.mp-body { height: 100%; overflow-y: auto; background: #0d2236; color: #e8f0f7; box-shadow: -10px 0 40px rgba(0,0,0,.35); visibility: hidden; transition: visibility 0s .5s; }
+.mp.open .mp-body { visibility: visible; transition: none; }
+.mp-head { display: flex; align-items: center; gap: 10px; padding: 8px 12px; background: #0a1a2a; border-bottom: 1px solid #24435f; position: sticky; top: 0; z-index: 2; }
+.mp-head h2 { font-size: 15px; margin: 0; color: #fff; }
+.mp-live { background: #c81d14; color: #fff; font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 10px; letter-spacing: .05em; }
+.mp-month { color: #b9c7d6; font-size: 13px; }
+.mp-close { margin-left: auto; background: none; border: 0; color: #fff; font-size: 18px; width: 32px; height: 32px; border-radius: 6px; cursor: pointer; }
+.mp-close:hover { background: rgba(255,255,255,.12); }
+.mp-map { position: relative; }
+.mp-map svg { display: block; width: 100%; height: auto; }
+.mp-clouds { position: absolute; inset: 0; pointer-events: none; animation: mp-drift 14s linear infinite;
+  background: radial-gradient(ellipse 30% 14% at 20% 30%, rgba(255,255,255,.22), transparent 70%), radial-gradient(ellipse 25% 10% at 70% 60%, rgba(255,255,255,.18), transparent 70%), radial-gradient(ellipse 22% 9% at 45% 85%, rgba(255,255,255,.14), transparent 70%); }
+.jbmap.satmap .sea { fill: url(#mp-sea); }
+.jbmap.satmap .other-land { fill: #3d5a35; filter: url(#mp-terrain); opacity: .8; stroke: none; }
+.jbmap.satmap .dist { stroke: rgba(255,255,240,.55); stroke-width: .35; filter: url(#mp-terrain); fill: #2d5228; }
+.jbmap.satmap .dist:nth-of-type(3n) { fill: #355f2e; } .jbmap.satmap .dist:nth-of-type(3n+2) { fill: #45703a; }
+.jbmap.satmap .dist.locked { fill: #3a4f33; }
+.jbmap.satmap .road { stroke: #efe2c2; stroke-width: .45; opacity: .75; fill: none; }
+.jbmap.satmap .lbl { fill: #fff; paint-order: stroke; stroke: rgba(0,0,0,.7); stroke-width: .7; }
+.jbmap.satmap .sea-lbl { fill: #bfdcf0; opacity: .85; }
+.jbmap.satmap .cust { fill: rgba(255,214,120,.3); stroke: #ffd678; stroke-width: .3; }
+.jbmap.satmap .pin { stroke: #fff; stroke-width: .3; }
+.jbmap.satmap .dist-flood { fill: #2f8fe0; fill-opacity: .55; stroke: #9fd4ff; stroke-width: .5; }
+.jbmap.satmap .dist-flood.fl { fill-opacity: 0; animation: mp-flood 1.6s ease-out forwards; }
+.jbmap.satmap .newpin { transform-box: fill-box; transform-origin: center; animation: mp-pop .45s cubic-bezier(.3,1.6,.5,1) both; }
+.jbmap.satmap .ring { fill: none; stroke: #fff; stroke-width: .4; transform-box: fill-box; transform-origin: center; animation: mp-ring 1s ease-out both; opacity: 0; }
+.jbmap.satmap .flood-lbl { fill: #9fd4ff; }
+.jbmap.satmap .dist-hit { cursor: pointer; }
+.mp-flood { margin: 0; padding: 8px 12px; background: #123d63; border-bottom: 1px solid #24435f; font-size: 13px; }
+.mp-sum { display: flex; justify-content: space-between; gap: 8px; padding: 8px 12px; font-size: 13px; color: #b9c7d6; border-bottom: 1px solid #24435f; }
+.mp-sum b { color: #fff; }
+.mp-feed { list-style: none; margin: 0; padding: 0; font-size: 13px; line-height: 1.35; }
+.mp-feed li { display: flex; gap: 8px; align-items: flex-start; padding: 7px 12px; border-bottom: 1px solid #24435f; }
+.mp-feed li .lg-svg { flex: none; margin-top: 2px; }
+.mp-feed b { color: #ffd678; } .mp-feed b.amt { color: #fff; }
+.mp-feed.anim li { animation: mp-slide .4s ease-out both; }
+.mp-empty { padding: 12px; color: #b9c7d6; font-size: 13px; margin: 0; }
+.mp-foot { display: flex; align-items: center; gap: 10px; padding: 10px 12px; }
+.mp-foot .muted { color: #b9c7d6; }
+.mp-foot .btn { background: rgba(255,255,255,.1); color: #fff; border-color: rgba(255,255,255,.35); }
+body.has-mp .screen { padding-right: calc(var(--s5) + 30px); }
+body.mp-open #toast-root { right: calc(min(440px, 100vw) + 16px); }
+@keyframes mp-flood { to { fill-opacity: .55; } }
+@keyframes mp-pop { from { transform: scale(0); } to { transform: scale(1); } }
+@keyframes mp-ring { 0% { transform: scale(.4); opacity: 1; } 100% { transform: scale(3.2); opacity: 0; } }
+@keyframes mp-drift { from { background-position: 0 0; } to { background-position: 80px 0; } }
+@keyframes mp-slide { from { transform: translateX(30px); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .mp, .mp-body { transition: none; } .mp-clouds, .jbmap.satmap .ring { animation: none; display: none; }
+  .jbmap.satmap .newpin, .mp-feed.anim li { animation: none; } .jbmap.satmap .dist-flood.fl { animation: none; fill-opacity: .55; }
+}
+@media print { .mp { display: none; } }

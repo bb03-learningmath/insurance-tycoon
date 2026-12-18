@@ -1,5 +1,26 @@
 # Changelog
 
+## Iteration 28: the Johor map slides in from the right (tag `iter-28`)
+
+**Problem:** the owner found the game "still very corporate-y with blocks of text". The map, the most visual part, was hidden on its own screen, so most of the time the player saw only numbers.
+
+**What changed:**
+- **A "Johor map" tab on the right edge of every screen.** Click it, or press **M**, and a map panel slides in from the right: "Johor from above". **Escape** or the ✕ closes it. The game remembers whether you left it open.
+- **It looks like a view from a plane, not a chart:** forest-green districts with a hilly texture, a deep-blue sea, cream roads, white names and slowly drifting clouds. It is all drawn in code (no photos or map tiles), so the game still runs offline from the file.
+- **It comes alive each month:**
+  - floodwater fills the districts a flood has reached, one after another, with a line in words naming them;
+  - this month's claims pop up as pins where they happened, and big claims send out a white ring;
+  - underneath, the six biggest claims of the month slide in as a short feed ("Muar · Seawater got into cargo… · RM 842k"), with the number and total cost of all claims.
+  The show plays once per month; clicking around the game does not replay it.
+- **Click a district** in the panel to jump to the full Johor map screen with that district open. "Open the full map" does the same for the whole state. The panel hides on the Johor map screen itself, where the big map already is.
+- **Accessible:** the tab and ✕ are real buttons that say whether the map is open; the closed panel is skipped by screen readers and the keyboard; pins keep their family shapes, so colour is never the only signal; with "reduce motion" switched on, nothing animates.
+- **Tools:** the screenshots now include `mappanel` (the Dashboard with the panel open), the smoke test opens and closes the panel with the mouse and the keyboard, and the accessibility check also checks the open panel.
+- **No game numbers changed.** The engine and saves are untouched (save version stays 11).
+
+**Bugs caught:**
+- **The new green look lost to the old map colours.** The full map's "open district" colour rule was more specific than the panel's, so open districts stayed pale beige. Found on the first screenshot; the panel's rules now name both map classes.
+- **The accessibility check failed on faint text.** It looked at the feed while its lines were still fading in. The check now waits for the live show to finish (the finished text passes).
+
 ## Iteration 27: more luck, and final polish (tag `iter-27`)
 
 **Problem:** once a player found good prices, every year looked much like the last. The owner asked for more randomness, built from the three factors that matter most in real insurance: the market's price cycle, sudden jumps in claim costs, and good and bad years for each product.
