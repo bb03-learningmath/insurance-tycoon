@@ -117,6 +117,19 @@
     return false;
   }
 
+  // The latest game, overwritten after every month (iteration 31). If browser storage is full,
+  // the oldest quarterly autosaves make room: the latest game matters most.
+  function saveLatest(state) {
+    const ls = store(); if (!ls) return false;
+    const text = serialize(state, 'Latest save');
+    const next = Number(ls.getItem(PREFIX + 'autoNext') || 0);
+    for (let k = 0; k <= AUTO_KEYS; k++) {
+      try { ls.setItem(PREFIX + 'latest', text); return true; }
+      catch (e) { if (k < AUTO_KEYS) ls.removeItem(PREFIX + 'auto' + ((next + k) % AUTO_KEYS)); }
+    }
+    return false;
+  }
+
   function saveSlot(state, slot) {
     const ls = store(); if (!ls) return false;
     ls.setItem(PREFIX + slot, serialize(state, slot));
@@ -126,7 +139,7 @@
   function listSlots() {
     const ls = store(); if (!ls) return [];
     const out = [];
-    const keys = ['manual'].concat(Array.from({ length: AUTO_KEYS }, (_, i) => 'auto' + i));
+    const keys = ['latest', 'manual'].concat(Array.from({ length: AUTO_KEYS }, (_, i) => 'auto' + i));
     keys.forEach(k => {
       const raw = ls.getItem(PREFIX + k); if (!raw) return;
       try { const o = JSON.parse(raw); out.push({ slot: k, savedAt: o.savedAt, month: o.month, dev: o.dev, label: o.label }); } catch (e) { /* skip */ }
@@ -142,5 +155,5 @@
   function setPref(k, v) { const ls = store(); if (ls) ls.setItem(PREFIX + 'pref:' + k, JSON.stringify(v)); }
   function getPref(k, d) { const ls = store(); if (!ls) return d; const r = ls.getItem(PREFIX + 'pref:' + k); return r == null ? d : JSON.parse(r); }
 
-  IT.save = { FORMAT, VERSION, serialize, deserialize, autosave, saveSlot, listSlots, loadSlot, setPref, getPref };
+  IT.save = { FORMAT, VERSION, serialize, deserialize, autosave, saveLatest, saveSlot, listSlots, loadSlot, setPref, getPref };
 })(globalThis.IT = globalThis.IT || {});

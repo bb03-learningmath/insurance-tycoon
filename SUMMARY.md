@@ -15,6 +15,7 @@ A browser game about running a small general insurer in Johor, built from the ha
 - Takaful (iteration 25): a participants' fund kept apart from the company's money, with the wakalah fee, surplus sharing, qard, retakaful and Shariah-compliant investments, and takaful car cover from 2037 at level 50.
 - Takaful home and the Shariah committee (iteration 26): takaful home cover (after takaful car, level 62), three Shariah committee decision cards (non-compliant shares, late-payment charges, a hibah gift after floods), a Dashboard takaful card, and new Glossary entries.
 - More luck (iteration 27): the market's mood (soft or hard markets), permanent jumps in one kind of claim cost (car parts, hospital bills, building materials), and good and bad years for each product, shown on the Pricing desk, in the news and in the annual report.
+- Reassurance (iteration 31): the game saves after every month and when closed, a "✓ Saved" note in the top bar (amber if saving failed), undo of the last month, and a double-check before buying a licence, opening a branch or ordering IT.
 - Colour and less text (iteration 30): a colour and icon for each product family, cartoon faces on decision cards, long introductions cut to one sentence with "more", and drawings in empty spaces. Before and after pictures: `screenshots/batch-f-before-after/`.
 - Breaking news and good news in bright comic style (iteration 29): 26 cartoons, a front-page pop-up with "What it means for you" for big shocks and big wins (at most one a month), corner news flashes for smaller stories, cartoons in the ticker, Inbox clippings, the annual report and the autopilot report, and a setting for how much pops up.
 - A Johor map that slides in from the right on every screen (iteration 28): a satellite-style view with floods filling the districts they reach, this month's claims popping up, and a feed of the biggest claims.
@@ -31,7 +32,7 @@ A browser game about running a small general insurer in Johor, built from the ha
 - A headless simulator, a preset builder, save and replay tests, a browser click-through test (keyboard included), and a screenshot tool.
 - JSON save files with version migration, and autosave in the browser.
 
-**Balance at the end of iteration 30** (unchanged since iteration 27: Batch F changed no game numbers) (sensible bot: auto-staff, Balanced investments, Normal reserves, the car dealers signed, every co-insurance offer followed, takaful at default settings): 1,200 games × 20 years give 1.3% bust and a median combined ratio of 91.2%; 100 games × 40 years give 1% bust and 90.1%. Level 50 comes at about year 9, level 100 at about 18.5, takaful car at year 10 and takaful home at about 11.5, every product by year 32, and level 200 by year 38 in 90 careers out of 100. The takaful fund shares a surplus in 86% of years and needs a qard in 14%. A 20-year game takes about 455 ms (520–550 ms on a slower day for the test machine, with the same code). A bot that never changes prices, or prices far below the market, goes bust in every game.
+**Balance at the end of iteration 31** (unchanged since iteration 27: iterations 28–31 changed no game numbers) (sensible bot: auto-staff, Balanced investments, Normal reserves, the car dealers signed, every co-insurance offer followed, takaful at default settings): 1,200 games × 20 years give 1.3% bust and a median combined ratio of 91.2%; 100 games × 40 years give 1% bust and 90.1%. Level 50 comes at about year 9, level 100 at about 18.5, takaful car at year 10 and takaful home at about 11.5, every product by year 32, and level 200 by year 38 in 90 careers out of 100. The takaful fund shares a surplus in 86% of years and needs a qard in 14%. A 20-year game takes about 455 ms (520–550 ms on a slower day for the test machine, with the same code). A bot that never changes prices, or prices far below the market, goes bust in every game.
 
 ## What is assumed
 
@@ -108,6 +109,14 @@ Built in iterations 25 and 26 (see the feature list above). The original plan, k
   - Shariah committee decision cards.
 - **Products:** start with takaful car cover, then takaful home cover.
 - **Cost:** the biggest change yet. It needs a second fund next to the company's own money, in reports, saves and bug checks. It would be labelled as a simplified version, because the rules vary between operators and scholars.
+
+### Reassurance ideas not built yet (owner to decide)
+- A "Learner" safety net: if the company goes bust in the first 5 years, offer a restart from the last safe quarter, clearly marked like DEV RUN.
+- A clear countdown before game over ("If the next quarter looks like this one, your licence is revoked") with a "Show me how to fix it" button.
+- A "Since you last played" summary when a saved game is opened.
+- "This is normal" notes on bad news caused by bad luck (the luck system knows which swings were luck).
+- A backup reminder about once a game year ("Your game lives only in this browser. Download a backup?").
+- A visible "Year 9 of 40 · Chapter 3 of 12" progress line.
 
 ### Small ideas from Batch F (iterations 28–30)
 - The map panel could zoom into greater JB too, and show a little animated rain cloud over flood districts before a flood is announced (a hint from the weather service).

@@ -79,7 +79,13 @@
         if (IT.game.setTeam(st, k, size)) app.toast(IT.CONFIG.operations.teams[k].name + ': ' + IT.fmt.num(size) + (size > tm.n ? ' (new people start soon)' : ''));
         app.render();
       },
-      'ops-it'(app) { if (IT.game.buyIT(app.state)) app.toast('IT system ordered'); app.render(); }
+      'ops-it'(app) {
+        const x = IT.ops.nextIT(app.state);
+        if (!x) return;
+        IT.ui.spendCheck(app, { cost: x.cost, title: 'Order the ' + (x.name || 'next IT system') + '?', yes: 'Yes, order it', permanent: 'An order cannot be cancelled.' }, () => {
+          if (IT.game.buyIT(app.state)) app.toast('IT system ordered'); app.render();
+        });
+      }
     }
   };
 })(globalThis.IT = globalThis.IT || {});

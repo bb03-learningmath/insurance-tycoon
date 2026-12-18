@@ -85,5 +85,14 @@
     return `<div class="empty-art"><svg viewBox="0 0 120 90" width="96" height="72" aria-hidden="true"><ellipse cx="60" cy="80" rx="44" ry="6" fill="#000" opacity=".08"/>${EMPTY[kind || 'quiet']}</svg><p class="muted">${text}</p></div>`;
   }
 
-  Object.assign(IT.ui, { FAM_COLOR, famIcon, famOf, face, more, empty });
+  // the lines of a spend double-check: what it costs and what is left afterwards
+  function spendCheck(app, o, run) {
+    const st = app.state, cash = st.cash, cap = IT.reserves.capital(st), c = o.cost;
+    const lines = [`It costs <b>${F.rm(c)}</b> (${F.pct(cash > 0 ? c / cash : 1)} of your cash). ${o.permanent || 'You cannot get this money back.'}`,
+      `Afterwards: cash <b>${F.rm(cash - c)}</b>, capital <b>${F.rm(cap - c)}</b>.`].concat(o.extra || []);
+    const warn = c > cash * 0.5 ? 'This uses more than half of your cash. A flood soon after could leave you short.' : '';
+    app.confirmSpend({ title: o.title, lines, warn, yes: o.yes }, run);
+  }
+
+  Object.assign(IT.ui, { spendCheck, FAM_COLOR, famIcon, famOf, face, more, empty });
 })(globalThis.IT = globalThis.IT || {});

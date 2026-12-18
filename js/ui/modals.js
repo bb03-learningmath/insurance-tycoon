@@ -163,6 +163,15 @@
         <div class="btn-row end">${s.map ? '<button class="btn" data-action="news-map">See it on the map</button>' : ''}<button class="btn primary" data-action="close">Brace for claims</button></div>`;
     },
 
+    // A double-check before a big, permanent spend (iteration 31). "Not now" has the focus, so Enter is safe.
+    confirm(app, item) {
+      const o = item.o;
+      return `<div class="kicker">Please check</div><h2>${F.esc(o.title)}</h2>
+        <ul class="confirm-list">${o.lines.map(l => `<li>${l}</li>`).join('')}</ul>
+        ${o.warn ? `<p class="callout warn small">${o.warn}</p>` : ''}
+        <div class="btn-row end"><button class="btn" data-action="close">Not now</button><button class="btn primary" data-action="confirm-yes">${F.esc(o.yes)}</button></div>`;
+    },
+
     // Good news (and claim-cost jumps): the same front page, green for a win
     goodnews(app, item) {
       const s = item.story;

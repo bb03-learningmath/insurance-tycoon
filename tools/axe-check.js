@@ -41,6 +41,7 @@ const AXE = fs.readFileSync(axePath, 'utf8');
   const modal = async (label, fn) => { await page.evaluate(fn); await page.waitForTimeout(400); await run(label); await page.evaluate(() => IT.App.closeModal()); };
   await modal('modal:career', () => { IT.App.queue.push({ type: 'career', c: IT.reports.career(IT.App.state) }); IT.App.flush(); });
   await modal('modal:flood', () => { const s = IT.App.state; IT.events.start(s, 'flood'); IT.App.queue.push({ type: 'event', ev: s.events.active.slice(-1)[0], def: IT.events.def('flood') }); IT.App.flush(); });
+  await modal('modal:confirm', () => { IT.ui.spendCheck(IT.App, { cost: 2000000, title: 'Buy a test licence?', yes: 'Yes, buy the licence' }, () => {}); });
   await modal('modal:goodnews', () => { const s = IT.App.state; IT.App.queue.push({ type: 'goodnews', story: { tone: 'good', art: 'overtake', title: 'You climb to number 2', sub: 'A test headline', t: s.t - 1, means: '<p>Test.</p>' } }); IT.App.flush(); });
   await page.evaluate(() => { IT.ui.news.flash(IT.App, { tone: 'bad', art: 'dengue', title: 'Dengue outbreak', sub: 'A test flash' }); IT.App.view.inbox = { f: 'clips', limit: 40 }; IT.App.screen = 'inbox'; IT.App.render(); });
   await page.waitForTimeout(500); await run('news flash + clippings');

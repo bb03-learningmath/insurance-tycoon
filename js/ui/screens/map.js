@@ -292,6 +292,17 @@
     return '<ul class="stories">' + list.map(s => `<li><span class="story-shape" aria-hidden="true">${legendShape(FAMILY[s.claim.p])}</span><span>${F.esc(s.text)}.<br><span class="muted small">${F.esc(P.get(s.claim.p).short)} &middot; ${F.esc(s.outcome)}</span></span></li>`).join('') + '</ul>';
   }
 
+  // opening a branch: double-check first (iteration 31), then open
+  IT.ui.districtCheck = (app, k) => {
+    const d = IT.districts.get(k);
+    IT.ui.spendCheck(app, { cost: d.fee, title: 'Open a branch in ' + d.name + '?', yes: 'Yes, open the branch', permanent: 'A branch stays open for good.',
+      extra: [`Then rent of <b>${F.rm(d.rent)}</b> a month, and the regulator wants <b>${F.rm(d.capitalAdd)}</b> more capital from you.`] }, () => {
+      const res = IT.game.openDistrict(app.state, k);
+      if (res.ok) { app.queue.push({ type: 'district', key: k }); app.render(); app.flush(); }
+      else app.toast(res.reasons.join('. '), 'bad');
+    });
+  };
+
   // for the slide-in map panel (js/ui/mappanel.js)
   IT.ui.mapParts = { districtStats, stateSvg, floodNow, floodReaches, legendShape };
 
@@ -332,11 +343,7 @@
       'map-zoom'(app, el) { app.view.map.zoom = el.dataset.z; app.view.map.area = null; app.render(); },
       'map-fam'(app, el) { const h = app.view.map.hide || (app.view.map.hide = {}); h[el.dataset.f] = !h[el.dataset.f]; app.render(); },
       'map-months'(app, el) { app.view.map.months = Number(el.dataset.m); app.render(); },
-      'open-district'(app, el) {
-        const res = IT.game.openDistrict(app.state, el.dataset.k);
-        if (res.ok) { app.queue.push({ type: 'district', key: el.dataset.k }); app.render(); app.flush(); }
-        else app.toast(res.reasons.join('. '), 'bad');
-      }
+      'open-district'(app, el) { IT.ui.districtCheck(app, el.dataset.k); }
     },
     onChange(app, el) { if (el.dataset.map === 'risk') { app.view.map.risk = el.checked; app.render(); } }
   };

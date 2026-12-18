@@ -1,5 +1,28 @@
 # Changelog
 
+## Iteration 31: you can't lose your game by accident (tag `iter-31`)
+
+**Problem:** the owner asked whether the game autosaves, and suggested showing when progress was last saved. It saved only at the end of each quarter, showed nothing on the main screen, and said nothing if saving failed. There was also no way to take back a month, and big purchases happened on a single click.
+
+**What changed:**
+- **The game now saves after every month**, and also when the tab is closed or the phone switches to another app. This "latest save" is overwritten each time; the copies of the last 8 quarters stay as backups. If the browser's storage is full, old quarterly copies make room for the latest save.
+- **A "✓ Saved" note in the top bar**, with the time it was saved. If the browser refuses to save (full storage, private browsing), it turns amber: "⚠ Not saved – download a backup". Either way, clicking it opens Save & load.
+- **"Continue" on the start screen says when the game was saved**, for example "Continue (Mar 2035, saved today 9:41)".
+- **Undo last month.** An "↶ Undo" button (or the U key) after Next month or Next quarter takes the game back to before you pressed it, once. The dice are put back too, so playing the same month again with the same choices gives the same result: Undo fixes decisions, not luck. Undo is not offered after a game over.
+- **A double-check before big, permanent spends:** buying a licence, opening a branch office, ordering an IT system. The check shows:
+  - the cost, and its share of your cash;
+  - cash and capital afterwards;
+  - for a branch, the monthly rent and the extra capital the regulator will want;
+  - a warning if the spend uses more than half your cash.
+  "Not now" has the focus, so pressing Enter by mistake spends nothing.
+- **Tools:** the smoke test checks the saved note, the monthly save, that undo restores the month exactly, that replaying gives the same result, and that "Not now" spends nothing. The accessibility check covers the double-check box.
+- **No game numbers changed.** The save format is unchanged (version 11); the latest save is one extra copy in browser storage.
+
+**Bugs caught:**
+- **The top bar overflowed at laptop width.** The new note and button squeezed the company name onto three lines. Now the note is one compact line plus the time, and the "General insurer, Johor Bahru" line hides below 1400 pixels.
+- **The first wording of the double-check was wrong:** it said a licence "cannot be undone once you play on", but Undo can take back the month in which it was bought. It now says what is really permanent ("A licence cannot be sold back").
+- **Old smoke steps bought licences and opened branches with one click.** They now press "Yes" in the double-check.
+
 ## Iteration 30: colour and less text (tag `iter-30`)
 
 **Problem:** many screens still opened with long paragraphs, the 27 products all looked alike, and the people bringing decisions were two grey letters in a circle.

@@ -158,7 +158,9 @@ Sounds are off at the start; tick **Sounds** at the bottom of the menu. Short ti
 
 ## Saving
 
-- The game saves itself every game quarter and keeps the last 8 of these autosaves in your browser. They are listed on **Save & load**, each with a **Load** button.
+The game saves itself in your browser after every month and when you close it; the "✓ Saved" note in the top bar shows when. If it turns amber, download a backup from Save & load. **Undo** (or U) takes back the last Next month or Next quarter, once.
+
+- At the end of every game quarter it also keeps a copy, and holds the last 8 of these autosaves in your browser. They are listed on **Save & load**, each with a **Load** button.
 - **Save & load** has one manual slot, plus **Download save file** and **Load save file** to keep a save safe or move it to another computer.
 - Save files record which version of the save format they use, and older ones are upgraded when loaded.
 

@@ -118,6 +118,13 @@ The owner found the game "still very corporate-y with blocks of text" and asked 
   - a cartoon with the headline and a "What it means for you" box;
   - "See it on the map" for shocks, then a thumbnail in the news ticker.
 
+## Saving and undo (iteration 31)
+- **One step of undo, not many.** It is enough to fix a slip, and keeps the game's choices meaningful. Undo puts the dice back, so it cannot be used to re-roll a flood.
+- **No undo out of a game over.** That would be the "Learner" safety net, which changes how hard the game is; it is on the ideas list for the owner to decide.
+- **Undo is not a developer action**, so it does not mark the save as a DEV RUN: it only returns the game to a position the player really reached.
+- **The double-check appears for every licence, branch and IT order,** not only expensive ones. These happen a few dozen times in a whole career and cannot be reversed, so one extra click is worth it. Decision-card choices are not double-checked, because the cost is already printed on each choice.
+- **The latest save beats old backups for storage space.** A year-35 game is about 1.9 MB and browsers allow about 5 MB, so late in a career only two or three copies fit.
+
 ## Colour and less text (iteration 30)
 - **Family colours = map pin colours**, so the colour means the same thing everywhere. Colour is never the only signal: every family also has its own icon and its name.
 - **Decision cards keep their full text.** Shortening them would hide part of what the player needs to decide; only explanations that can wait get a "more".

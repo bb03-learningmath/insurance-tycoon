@@ -34,6 +34,8 @@
     prefs: { dev: false, tips: true, sound: false },
     view: {},            // per-screen UI memory (filters, sorting, selected tab)
     lastFastForward: null,
+    lastSave: null,      // { ok, at (time), t (game month) }: shown in the top bar
+    undo: null,          // the game as it was before the last Next month / Next quarter
 
     init() {
       this.prefs.dev = IT.save.getPref('dev', false);
@@ -43,6 +45,9 @@
       document.addEventListener('keydown', e => this.onKey(e));
       document.addEventListener('input', e => this.onInput(e));
       document.addEventListener('change', e => this.onChange(e));
+      // save when the tab closes or the phone switches to another app
+      window.addEventListener('pagehide', () => this.saveNow());
+      document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') this.saveNow(); });
       const hash = (location.hash || '').replace('#', '');
       // screenshot / test hook: index.html#preset=level50&screen=claims
       const params = new URLSearchParams(hash);
@@ -56,7 +61,8 @@
     // ---------------- state ----------------
     loadState(st, quiet) {
       this.state = st; this.queue = []; IT.game.clearReplay();
-      this.view = {};
+      this.view = {}; this.undo = null;
+      this.saveNow();
       this.render();
       if (st.dilemma && !st.flags.gameOver) { this.queue.push({ type: 'dilemma' }); this.flush(); }
       if (!quiet) this.toast('Loaded: ' + st.meta.companyName + ', ' + F.month(st.t));
@@ -75,6 +81,7 @@
       const st = this.state;
       if (!st || st.flags.gameOver || this.modalOpen) return;
       const reports = [], before = IT.ui.news.snapshot(st);
+      const undoText = IT.save.serialize(st, 'Undo'), undoT = st.t;
       do {
         const r = IT.game.playMonth(st);
         reports.push(r);
@@ -82,8 +89,44 @@
         if (r.gameOver || r.events.length || r.dilemma || r.career) break;  // stop to show the news or a decision
       } while (kind === 'quarter' && st.t % 3 !== 0);
       IT.ui.feel.play('month');
+      // one step back is allowed, but not out of a game over (that would be a different, easier game)
+      this.undo = st.flags.gameOver ? null : { text: undoText, t: undoT };
+      this.saveNow();
       this.handleReports(reports, before);
       this.render();
+    },
+
+    // ---------------- saving and undo ----------------
+    saveNow() {
+      if (!this.state) return;
+      const ok = IT.save.saveLatest(this.state);
+      this.lastSave = { ok, at: Date.now(), t: this.state.t };
+      const chip = document.querySelector('.topbar .savechip');
+      if (chip) chip.outerHTML = this.saveChip();
+    },
+    saveChip() {
+      const s = this.lastSave;
+      if (!s) return '';
+      const when = new Date(s.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      return s.ok
+        ? `<button class="savechip ok" data-action="go" data-screen="saves" title="Your game (${F.month(Math.max(0, s.t))}) is saved in this browser. Open Save & load"><span><span aria-hidden="true">&#10003;</span> Saved</span><small>at ${when}</small></button>`
+        : `<button class="savechip bad" data-action="go" data-screen="saves" title="This browser refused to save. Download a backup file from Save & load"><span><span aria-hidden="true">&#9888;</span> Not saved</span><small>download a backup</small></button>`;
+    },
+    undoMonth() {
+      const u = this.undo; if (!u) return;
+      const st = IT.save.deserialize(u.text);
+      document.getElementById('modal-root').innerHTML = ''; this.modalOpen = false;
+      this.state = st; this.queue = []; this.undo = null; IT.game.clearReplay();
+      document.querySelectorAll('#toast-root .flash').forEach(e => e.remove());
+      this.saveNow();
+      this.render();
+      this.toast('Back to the start of ' + F.month(st.t) + '. Change what you like, then play on.');
+    },
+    // a double-check before a big, permanent spend; run() does it
+    confirmSpend(o, run) {
+      this.pendingSpend = run;
+      this.queue.unshift({ type: 'confirm', o });
+      this.flush();
     },
 
     handleReports(reports, before) {
@@ -184,6 +227,8 @@
         </div>
         <div class="actions">
           ${st.meta.dev ? '<span class="chip dev" title="Developer tools were used in this game">DEV RUN</span>' : ''}
+          ${this.saveChip()}
+          ${this.undo && !st.flags.gameOver ? `<button class="btn ghost undo" data-action="undo" title="Go back to the start of ${F.month(this.undo.t)}, before you pressed Next. Shortcut: U"><span aria-hidden="true">&#8630;</span> Undo</button>` : ''}
           ${st.flags.gameOver ? '<span class="chip bad">GAME OVER</span>'
             : `<button class="btn" data-action="play" data-kind="month" title="Shortcut: N">Next month</button>
                <button class="btn primary" data-action="play" data-kind="quarter" title="Shortcut: Q">Next quarter</button>`}
@@ -308,6 +353,7 @@
       if ((e.key === 'm' || e.key === 'M') && mp && this.state && this.screen !== 'map' && !/^(input|select|textarea)$/.test(tag) && !this.modalOpen && !e.ctrlKey && !e.metaKey && !e.altKey) { mp.toggle(this); return; }
       if (tag === 'input' || tag === 'select' || tag === 'textarea' || this.modalOpen || e.ctrlKey || e.metaKey || e.altKey) return;
       if (e.key === 'n' || e.key === 'N') this.play('month');
+      if ((e.key === 'u' || e.key === 'U') && this.undo) this.undoMonth();
       if (e.key === 'q' || e.key === 'Q') this.play('quarter');
     },
 
@@ -335,15 +381,27 @@
         ${this.prefs.dev ? '<label class="field">Seed (optional, developer) <input id="start-seed" placeholder="random"></label>' : ''}
         <div class="btn-row">
           <button class="btn primary" data-action="start-new">Start new company</button>
-          ${slots.length ? `<button class="btn" data-action="start-continue" data-slot="${slots[0].slot}">Continue (${F.esc(slots[0].label || slots[0].slot)}, ${F.month(slots[0].month || 0)})</button>` : ''}
+          ${slots.length ? `<button class="btn" data-action="start-continue" data-slot="${slots[0].slot}">Continue (${F.month(slots[0].month || 0)}, saved ${F.esc(savedWhen(slots[0].savedAt))})</button>` : ''}
           <button class="btn" data-action="upload">Load save file</button>
         </div>`, 'start');
     }
   };
 
+  // "today 9:41", "yesterday 21:05" or "3 Dec 2026"
+  function savedWhen(iso) {
+    if (!iso) return 'earlier';
+    const d = new Date(iso), now = new Date(), hm = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    const day = x => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
+    const diff = Math.round((day(now) - day(d)) / 86400000);
+    return diff === 0 ? 'today ' + hm : diff === 1 ? 'yesterday ' + hm : d.toLocaleDateString([], { day: 'numeric', month: 'short', year: 'numeric' });
+  }
+  IT.ui.savedWhen = savedWhen;
+
   // Actions shared by all screens
   IT.ui.actions = {
     play(app, el) { app.play(el.dataset.kind); },
+    undo(app) { app.undoMonth(); },
+    'confirm-yes'(app) { const run = app.pendingSpend; app.pendingSpend = null; app.closeModal(); if (run) run(); },
     print() { window.print(); },
     skip(app, el) { const s = document.getElementById('screen'); if (s) s.focus(); },
     go(app, el) {

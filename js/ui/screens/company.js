@@ -58,14 +58,15 @@
     },
     actions: {
       buy(app, el) {
-        const res = IT.game.buyLicence(app.state, el.dataset.key);
-        if (res.ok) { app.queue.push({ type: 'unlock', key: el.dataset.key }); app.render(); app.flush(); }
-        else app.toast(res.reasons.join('. '), 'bad');
+        const key = el.dataset.key, p = P.get(key);
+        IT.ui.spendCheck(app, { cost: p.licenceFee, title: 'Buy the ' + p.name + ' licence?', yes: 'Yes, buy the licence', permanent: 'A licence cannot be sold back.' }, () => {
+          const res = IT.game.buyLicence(app.state, key);
+          if (res.ok) { app.queue.push({ type: 'unlock', key }); app.render(); app.flush(); }
+          else app.toast(res.reasons.join('. '), 'bad');
+        });
       },
       'lic-open-district'(app, el) {
-        const res = IT.game.openDistrict(app.state, el.dataset.k);
-        if (res.ok) { app.queue.push({ type: 'district', key: el.dataset.k }); app.render(); app.flush(); }
-        else app.toast(res.reasons.join('. '), 'bad');
+        IT.ui.districtCheck(app, el.dataset.k);
       }
     }
   };
@@ -158,7 +159,7 @@
   /* ---------------- Save & load ---------------- */
   IT.ui.screens.saves = {
     title: 'Save & load',
-    subtitle: () => 'The game autosaves every quarter in this browser (last 8 kept). Download a file to keep a save safe or move it to another computer.',
+    subtitle: () => 'The game saves itself in this browser after every month and when you close it, and keeps a copy of each of the last 8 quarters. Download a file to keep a save safe or move it to another computer or phone.',
     render(app) {
       const st = app.state, slots = IT.save.listSlots();
       const rows = slots.map(s => `<tr><td>${F.esc(s.slot === 'manual' ? 'Manual save' : s.label || s.slot)}</td><td>${F.month(s.month || 0)}</td><td class="muted small">${F.esc(new Date(s.savedAt).toLocaleString())}</td>

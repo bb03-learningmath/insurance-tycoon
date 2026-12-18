@@ -166,6 +166,7 @@ const URL = 'file://' + path.join(__dirname, '..', 'index.html');
       if (!d) return null; IT.game.dev.setLevel(st, IT.ladder.max()); st.cash += 1e9; IT.App.view.map = { zoom: 'state', district: d.key, area: null, months: 1, risk: false }; IT.App.render(); return d.key; });
     if (!k) return;   // every district already open in this preset
     await page.click(`.map-panel [data-action="open-district"][data-k="${k}"]`);
+    await page.click('.modal [data-action="confirm-yes"]');   // the double-check (iteration 31)
     await expectText('.modal', /Branch office opens/); await closeAll();
     if (!(await page.evaluate(k => IT.districts.isOpen(IT.App.state, k), k))) throw new Error('district did not open');
     await page.click('[data-action="go"][data-screen="licences"]'); await closeAll();
@@ -249,7 +250,7 @@ const URL = 'file://' + path.join(__dirname, '..', 'index.html');
     if (after !== before + 5) throw new Error('hiring did not add 5: ' + before + ' -> ' + after);
     await expectText('.ops-team', /hired/);
     await page.evaluate(() => { IT.App.state.cash += 1e7; IT.App.render(); });
-    if (await page.locator('[data-action="ops-it"]').count()) { await page.click('[data-action="ops-it"]'); await expectText('.screen', /Ready/); }
+    if (await page.locator('[data-action="ops-it"]').count()) { await page.click('[data-action="ops-it"]'); await page.click('.modal [data-action="confirm-yes"]'); await expectText('.screen', /Ready/); }
     await page.click('[data-action="ops-auto"]');
     if (!(await page.evaluate(() => IT.App.state.ops.auto))) throw new Error('auto-staff did not come back on');
   });
@@ -327,6 +328,27 @@ const URL = 'file://' + path.join(__dirname, '..', 'index.html');
     await page.click('[data-action="go"][data-screen="inbox"]'); await closeAll();
     await page.click('[data-action="inbox-filter"][data-f="clips"]');
     if (!(await page.locator('.clip').count())) throw new Error('no news clippings');
+  });
+  await step('reassurance: saved note, undo last month, double-check before a spend', async () => {
+    await page.click('[data-action="go"][data-screen="dev"]');
+    await page.click('[data-action="preset"][data-id="level50"]'); await closeAll();
+    await expectText('.topbar .savechip', /Saved/);
+    const before = await page.evaluate(() => ({ t: IT.App.state.t, cash: IT.App.state.cash, rng: IT.App.state.rng }));
+    await page.click('[data-action="play"][data-kind="month"]'); await closeAll();
+    const once = await page.evaluate(() => ({ t: IT.App.state.t, cash: IT.App.state.cash }));
+    if (!(await page.evaluate(() => !!localStorage.getItem('insurance-tycoon:latest')))) throw new Error('no monthly save');
+    await page.click('[data-action="undo"]');
+    const back = await page.evaluate(() => ({ t: IT.App.state.t, cash: IT.App.state.cash, rng: IT.App.state.rng }));
+    if (JSON.stringify(back) !== JSON.stringify(before)) throw new Error('undo did not restore the month');
+    await page.click('[data-action="play"][data-kind="month"]'); await closeAll();
+    const again = await page.evaluate(() => ({ t: IT.App.state.t, cash: IT.App.state.cash }));
+    if (JSON.stringify(again) !== JSON.stringify(once)) throw new Error('replaying the month after undo gave a different result');
+    await page.click('[data-action="go"][data-screen="licences"]'); await closeAll();
+    const cash = await page.evaluate(() => IT.App.state.cash);
+    await page.locator('[data-action="buy"]').first().click();
+    await expectText('.modal', /please check/i);
+    await page.keyboard.press('Escape');
+    if (cash !== await page.evaluate(() => IT.App.state.cash)) throw new Error('"Not now" still spent money');
   });
   await step('near-bankruptcy preset reaches game over', async () => {
     await page.click('[data-action="go"][data-screen="dev"]');
