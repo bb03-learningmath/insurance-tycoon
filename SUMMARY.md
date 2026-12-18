@@ -15,6 +15,7 @@ A browser game about running a small general insurer in Johor, built from the ha
 - Takaful (iteration 25): a participants' fund kept apart from the company's money, with the wakalah fee, surplus sharing, qard, retakaful and Shariah-compliant investments, and takaful car cover from 2037 at level 50.
 - Takaful home and the Shariah committee (iteration 26): takaful home cover (after takaful car, level 62), three Shariah committee decision cards (non-compliant shares, late-payment charges, a hibah gift after floods), a Dashboard takaful card, and new Glossary entries.
 - More luck (iteration 27): the market's mood (soft or hard markets), permanent jumps in one kind of claim cost (car parts, hospital bills, building materials), and good and bad years for each product, shown on the Pricing desk, in the news and in the annual report.
+- Colour and less text (iteration 30): a colour and icon for each product family, cartoon faces on decision cards, long introductions cut to one sentence with "more", and drawings in empty spaces. Before and after pictures: `screenshots/batch-f-before-after/`.
 - Breaking news and good news in bright comic style (iteration 29): 26 cartoons, a front-page pop-up with "What it means for you" for big shocks and big wins (at most one a month), corner news flashes for smaller stories, cartoons in the ticker, Inbox clippings, the annual report and the autopilot report, and a setting for how much pops up.
 - A Johor map that slides in from the right on every screen (iteration 28): a satellite-style view with floods filling the districts they reach, this month's claims popping up, and a feed of the biggest claims.
 - All 10 districts of Johor (iteration 13). Johor Bahru and Kulai are open from the start; the other eight open with district permits earned at levels 20–96. Each district has its own market size, everyday claim risk and flood risk; each flood reaches some districts and not others.
@@ -30,7 +31,7 @@ A browser game about running a small general insurer in Johor, built from the ha
 - A headless simulator, a preset builder, save and replay tests, a browser click-through test (keyboard included), and a screenshot tool.
 - JSON save files with version migration, and autosave in the browser.
 
-**Balance at the end of iteration 27** (sensible bot: auto-staff, Balanced investments, Normal reserves, the car dealers signed, every co-insurance offer followed, takaful at default settings): 1,200 games × 20 years give 1.3% bust and a median combined ratio of 91.2%; 100 games × 40 years give 1% bust and 90.1%. Level 50 comes at about year 9, level 100 at about 18.5, takaful car at year 10 and takaful home at about 11.5, every product by year 32, and level 200 by year 38 in 90 careers out of 100. The takaful fund shares a surplus in 86% of years and needs a qard in 14%. A 20-year game takes about 455 ms. A bot that never changes prices, or prices far below the market, goes bust in every game.
+**Balance at the end of iteration 30** (unchanged since iteration 27: Batch F changed no game numbers) (sensible bot: auto-staff, Balanced investments, Normal reserves, the car dealers signed, every co-insurance offer followed, takaful at default settings): 1,200 games × 20 years give 1.3% bust and a median combined ratio of 91.2%; 100 games × 40 years give 1% bust and 90.1%. Level 50 comes at about year 9, level 100 at about 18.5, takaful car at year 10 and takaful home at about 11.5, every product by year 32, and level 200 by year 38 in 90 careers out of 100. The takaful fund shares a surplus in 86% of years and needs a qard in 14%. A 20-year game takes about 455 ms (520–550 ms on a slower day for the test machine, with the same code). A bot that never changes prices, or prices far below the market, goes bust in every game.
 
 ## What is assumed
 
@@ -107,6 +108,13 @@ Built in iterations 25 and 26 (see the feature list above). The original plan, k
   - Shariah committee decision cards.
 - **Products:** start with takaful car cover, then takaful home cover.
 - **Cost:** the biggest change yet. It needs a second fund next to the company's own money, in reports, saves and bug checks. It would be labelled as a simplified version, because the rules vary between operators and scholars.
+
+### Small ideas from Batch F (iterations 28–30)
+- The map panel could zoom into greater JB too, and show a little animated rain cloud over flood districts before a flood is announced (a hint from the weather service).
+- Keep the news clippings in the save, so a 40-year career has a scrapbook to look back on at the end.
+- A short sound for each front page (a newspaper thump, a cheer), when Sounds is on.
+- Comic pictures for the decision cards themselves, not only faces.
+- More family colour: the Management report's product table and the Policy register could use the family icons too.
 
 ### Small ideas from Batch E (iterations 25–27)
 - A rival that starts a price war in the soft market (named in the news) and a small chance it goes bust in the following hard market.

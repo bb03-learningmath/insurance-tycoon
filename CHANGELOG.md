@@ -1,5 +1,26 @@
 # Changelog
 
+## Iteration 30: colour and less text (tag `iter-30`)
+
+**Problem:** many screens still opened with long paragraphs, the 27 products all looked alike, and the people bringing decisions were two grey letters in a circle.
+
+**What changed:**
+- **Each product family has its own colour and icon**, the same colours as the map pins: Motor blue (a car), People and health green (a person), Home and property orange (a house), Business purple (a briefcase), Agriculture brown (a leaf), Industry and logistics grey (a factory), Liability and financial red (scales), Takaful teal (a shield). They appear on the Pricing desk (family rows, a coloured edge on each product button, the product's heading) and on every Licences card.
+- **Cartoon faces on decision cards**, in the comic style: each person (claims manager, head of sales, compliance officer, the Shariah committee...) always has the same face, with a clue to their job (a clipboard, a red tie, a tick badge, a white cap). All 19 kinds of card now name who is asking.
+- **Long text shortened to its first sentence, with "more"** to open the rest:
+  - every screen's introduction under its title;
+  - the Pricing desk's rule of thumb;
+  - each product's description on the Licences screen.
+  The decision cards keep their full text, because the player needs all of it to choose well.
+- **Drawings in empty spaces** instead of a grey line: a coffee cup when there are no claims yet (Johor map, map panel), an envelope for an empty Inbox, a newspaper for empty clippings.
+- **Before and after pictures** of five screens are in `screenshots/batch-f-before-after/`.
+- **No game numbers changed** (save version stays 11).
+- **Speed note:** a 20-year game measured 520–550 ms today, against about 455 ms in iteration 27. The game-rules code is exactly the same as then (checked with git), so this is the test machine running slower, not the game. It is above the 500 ms target on this machine; worth re-measuring on another day.
+
+**Bugs caught:**
+- **Two family colours were too pale for white writing.** Filling the chosen product button with its family colour left white text on orange (2.9 : 1) and green (3.5 : 1), below the 4.5 : 1 that small text needs. Caught by checking the colours before the accessibility run. The chosen button keeps the dark blue and shows its family as a coloured edge instead; the family names stay dark, with the colour in the icon.
+- **"More" could have cut through bold text.** A first sentence ending inside `<b>...</b>` would break the page. The helper now leaves the text whole when the first sentence has an unclosed tag.
+
 ## Iteration 29: breaking news and good news, in comics (tag `iter-29`)
 
 **Problem:** shocks arrived as a plain box of text, good moments (overtaking a rival, a new office) passed by as one line in the ticker, and the news ticker was words only. The owner chose bright, flat comic pictures for the news.

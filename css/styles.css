@@ -751,3 +751,22 @@ body.mp-open #toast-root { right: calc(min(440px, 100vw) + 16px); }
 .clip-grid { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
 @media (prefers-reduced-motion: reduce) { .modal-back .modal.event .front, .modal-back .modal.goodnews .front, .flash { animation: none; } }
 @media (max-width: 600px) { .front .ribbon b { font-size: 20px; } .front-cap { margin-top: -20px; } .front-cap h2 { font-size: 19px; } .paper-strip { flex-direction: column; align-items: flex-start; } }
+
+/* ---------- colour and pictures instead of text (iteration 30) ---------- */
+.fam-icon { flex: none; vertical-align: -5px; }
+.ptab { border-left: 4px solid var(--fam, var(--line)); }
+.ptab.active { border-left-color: var(--fam, var(--brand)); }
+.ptab-fam { display: inline-flex; align-items: center; gap: 6px; font-weight: 800; color: var(--ink); }
+.product-card .card-head h2, .lic-head { display: flex; align-items: center; gap: 8px; }
+.lic-head h2 { margin: 0; }
+details.more > summary { cursor: pointer; list-style: none; }
+details.more > summary::-webkit-details-marker { display: none; }
+.more-link { color: var(--brand); font-weight: 600; text-decoration: underline; white-space: nowrap; font-size: .92em; }
+details.more[open] .more-link { display: none; }
+details.more > summary:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 3px; }
+.screen-head .sub { margin: 0; max-width: 900px; }
+.dilemma-head .face { flex: none; width: 64px; height: 64px; border-radius: 50%; }
+.empty-art { display: flex; flex-direction: column; align-items: center; text-align: center; padding: var(--s3) var(--s2); gap: var(--s2); }
+.empty-art p { margin: 0; max-width: 380px; }
+.mp-empty .empty-art { background: #f4f7fb; border-radius: 8px; margin: 10px 12px; }
+.mp-empty .empty-art p { color: #4b5563; }

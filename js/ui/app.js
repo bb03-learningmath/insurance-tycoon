@@ -153,7 +153,7 @@
         <div class="layout">
           <nav class="sidenav" aria-label="Main">${this.nav()}</nav>
           <main id="screen" class="screen" tabindex="0" aria-label="Main content">
-            <header class="screen-head"><h1>${F.esc(scr.title)}</h1>${scr.subtitle ? `<p class="muted">${scr.subtitle(this)}</p>` : ''}</header>
+            <header class="screen-head"><h1>${F.esc(scr.title)}</h1>${scr.subtitle ? `<div class="muted sub">${IT.ui.more(scr.subtitle(this))}</div>` : ''}</header>
             ${scr.render(this)}
           </main>
         </div>

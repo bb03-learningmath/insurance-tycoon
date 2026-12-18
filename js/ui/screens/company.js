@@ -15,9 +15,9 @@
         const on = P.isUnlocked(st, p.key), chk = IT.progression.canUnlock(st, p.key);
         const status = on ? 'licensed' : st.level >= p.level ? 'available' : 'locked';
         return `<article class="card licence ${status}">
-          <div class="lic-head"><span class="lic-level">L${p.level}</span><h2>${F.esc(p.name)}</h2>
+          <div class="lic-head"><span class="lic-level">L${p.level}</span>${IT.ui.famIcon(IT.ui.famOf(p.key), 24)}<h2>${F.esc(p.name)}</h2>
             <span class="chip ${status === 'licensed' ? 'good' : status === 'available' ? 'info' : ''}">${{ licensed: 'Licensed', available: 'Available', locked: 'Locked' }[status]}</span></div>
-          <p class="small">${F.esc(IT.learn.PRODUCT_TIPS[p.key])}</p>
+          <div class="small">${IT.ui.more(F.esc(IT.learn.PRODUCT_TIPS[p.key]))}</div>
           ${on ? `<p class="muted small">Selling since ${F.month(p.key === 'car' ? 0 : st.products[p.key].unlockedAt)} &middot; ${F.num(P.productPolicies(st, p.key))} customers</p>` : `
           <ul class="checklist small">
             <li class="${st.level >= p.level ? 'done' : ''}">Company level ${p.level}</li>
@@ -133,8 +133,8 @@
       const tabs = `<div class="tabs" role="tablist">${this.FILTERS.map(([k, l]) => `<button class="tab ${v.f === k ? 'active' : ''}" role="tab" aria-selected="${v.f === k}" data-action="inbox-filter" data-f="${k}">${l} <span class="muted small">${count(k)}</span></button>`).join('')}</div>`;
       const more = list.length > shown.length ? `<button class="btn" data-action="inbox-more">Show older (${list.length - shown.length} more)</button>` : '';
       if (v.f === 'clips') return `<section class="card">${tabs}${clips.length ? `<p class="muted small">The big stories of recent months, cut out of the paper. Older ones drop off after a while.</p><div class="clip-grid">${clips.map(n => { const a = IT.ui.news.artFor(n);
-          return `<figure class="clip ${n.kind}"><img src="${IT.ui.comics.url(a)}" alt="${F.esc(IT.ui.comics.alt(a))}" width="240" height="120"><figcaption><span class="muted small">${F.month(n.t)}</span> ${F.esc(n.text)}</figcaption></figure>`; }).join('')}</div>` : '<p class="muted">No big stories yet. When a shock or a big win makes the news, its cartoon is kept here.</p>'}</section>`;
-      return all.length ? `<section class="card">${tabs}<div class="inbox-list">${rows || '<p class="muted">Nothing here yet.</p>'}</div>${more}</section>` : '<p class="muted">Nothing yet.</p>';
+          return `<figure class="clip ${n.kind}"><img src="${IT.ui.comics.url(a)}" alt="${F.esc(IT.ui.comics.alt(a))}" width="240" height="120"><figcaption><span class="muted small">${F.month(n.t)}</span> ${F.esc(n.text)}</figcaption></figure>`; }).join('')}</div>` : IT.ui.empty('No big stories yet. When a shock or a big win makes the news, its cartoon is kept here.', 'paper')}</section>`;
+      return all.length ? `<section class="card">${tabs}<div class="inbox-list">${rows || IT.ui.empty('Nothing here yet.', 'mail')}</div>${more}</section>` : IT.ui.empty('Nothing yet. Letters, decisions and licences will arrive here.', 'mail');
     },
     actions: {
       'inbox-filter'(app, el) { app.view.inbox.f = el.dataset.f; app.view.inbox.limit = 40; app.render(); },

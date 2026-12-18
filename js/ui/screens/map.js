@@ -260,7 +260,7 @@
       <p>You trade in <b>${open.length} of 10</b> districts. ${pm.free > 0 ? `<b>You have ${pm.free} district permit${pm.free > 1 ? 's' : ''} to use.</b> Click a district marked "Permit ready".` : nx ? `Your next district permit comes at level ${nx}.` : ''}</p>
       <p class="muted small">Click a district for its numbers, its flood risk and its stories.</p>
       ${busiest.length ? `<p>Most claims: ${busiest.map(s => `<b>${F.esc(s.d.name)}</b> (${s.claims.length})`).join(', ')}.</p>
-      <h3 class="small-h">Claim stories</h3>${storyList(stories)}` : '<p class="muted">No claims yet. Play a month and pins will appear where your customers claim.</p>'}`;
+      <h3 class="small-h">Claim stories</h3>${storyList(stories)}` : IT.ui.empty('No claims yet. Play a month and pins will appear where your customers claim.')}`;
   }
 
   function panel(st, stats, v, months) {

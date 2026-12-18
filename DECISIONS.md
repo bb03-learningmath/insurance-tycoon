@@ -118,6 +118,11 @@ The owner found the game "still very corporate-y with blocks of text" and asked 
   - a cartoon with the headline and a "What it means for you" box;
   - "See it on the map" for shocks, then a thumbnail in the news ticker.
 
+## Colour and less text (iteration 30)
+- **Family colours = map pin colours**, so the colour means the same thing everywhere. Colour is never the only signal: every family also has its own icon and its name.
+- **Decision cards keep their full text.** Shortening them would hide part of what the player needs to decide; only explanations that can wait get a "more".
+- **Faces are drawn from the role's name**, so the claims manager always looks the same. They are made-up people, not portraits.
+
 ## Breaking news (iteration 29)
 - **Which shocks are "big":** flood, pandemic, fraud ring, construction collapse, logistics park fire, recession, market crash, court ruling, east-coast storm and ransomware: the ones that cost the most or change the game for months. Repair spikes, dengue, port storms, haze, dry spells and farm disease are flashes. The list is in `js/ui/news.js` (it changes no game number, so it is not in the config).
 - **A claim-cost jump gets a front page only if it hits a product you sell**, because only then is there something to do (reprice).

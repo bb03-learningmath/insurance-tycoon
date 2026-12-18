@@ -77,7 +77,7 @@
             const d = IT.districts.get(IT.districts.ofClaim(c));
             return `<li style="animation-delay:${(0.5 + i * 0.25).toFixed(2)}s">${M.legendShape(IT.ui.FAMILY[c.p], c.amt >= IT.products.get(c.p).sev.largeMin)}
               <span><b>${F.esc(d ? d.name : 'Johor')}</b> &middot; ${F.esc(IT.ui.stories.sentence(c))} &middot; <b class="amt">${F.rm(c.amt)}</b></span></li>`; }).join('')}</ul>`
-          : '<p class="mp-empty">No claims last month. Play a month and they will pop up here.</p>'}
+          : '<div class="mp-empty">' + IT.ui.empty('No claims last month. Play a month and they will pop up here.') + '</div>'}
         <div class="mp-foot"><button class="btn small" data-action="mp-full">Open the full map</button><span class="muted small">Click a district to look closer.</span></div>`;
     },
 

@@ -89,7 +89,10 @@
 
   // Who brings each decision to the CEO (roles only; characters may come later)
   const ASKER = { flood_backlog: 'Claims manager', fleet_deal: 'Head of sales', workshop_fraud: 'Claims manager', viral_complaint: 'Customer service',
-    agency_commission: 'Head of sales', radio_campaign: 'Marketing', regulator_review: 'Compliance officer', claims_system: 'IT manager', flood_relief: 'Office manager' };
+    agency_commission: 'Head of sales', radio_campaign: 'Marketing', regulator_review: 'Compliance officer', claims_system: 'IT manager', flood_relief: 'Office manager',
+    pandemic_cover: 'Claims manager', coins_offer: 'Head of underwriting', partner_ask: 'Head of sales', buy_book: 'Finance director',
+    shariah_shares: 'Shariah committee', shariah_late: 'Shariah committee', shariah_hibah: 'Shariah committee',
+    insp_reserves: 'Compliance officer', insp_claims: 'Compliance officer', insp_pricing: 'Compliance officer' };
 
   // Which districts a flood reached, and how many of your customers live there
   function floodDistricts(st, hit) {
@@ -105,7 +108,7 @@
       const v = IT.dilemmas.view(app.state);
       if (!v) return '';
       const who = ASKER[v.id] || 'Your team';
-      return `<div class="dilemma-head"><span class="avatar" aria-hidden="true">${F.esc(who.split(' ').map(w => w[0]).join('').slice(0, 2))}</span>
+      return `<div class="dilemma-head"><img class="face" src="${IT.ui.face(who + v.id, who)}" alt="" width="64" height="64">
           <div><div class="kicker">Decision needed &middot; ${F.esc(who)}</div><h2>${F.esc(v.title)}</h2></div></div>
         <p class="lead">${F.esc(v.text)}</p>
         <div class="choices" role="group" aria-label="Your options">${v.choices.map(c => `<button class="choice" data-action="decide" data-i="${c.i}">

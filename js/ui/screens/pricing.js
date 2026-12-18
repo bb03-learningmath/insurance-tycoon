@@ -129,18 +129,17 @@
       const v = app.view.pricing || (app.view.pricing = { product: keys[0] });
       if (!P.isUnlocked(st, v.product)) v.product = keys[0];
       const key = v.product, prod = P.get(key);
-      const tab = k => `<button class="ptab ${k === key ? 'active' : ''}" data-action="pick" data-key="${k}" data-key2="${k}" aria-pressed="${k === key}">${F.esc(P.get(k).short)} ${tabLR(st, k)}</button>`;
+      const tab = k => `<button class="ptab ${k === key ? 'active' : ''}" style="--fam:${IT.ui.FAM_COLOR[IT.ui.famOf(k)]}" data-action="pick" data-key="${k}" data-key2="${k}" aria-pressed="${k === key}">${F.esc(P.get(k).short)} ${tabLR(st, k)}</button>`;
       // With many products, one row per family (Motor, Property, ...) so a product is easy to find
       const FAM = IT.ui.FAMILY || {}, FAMN = IT.ui.FAMILY_NAME || {};
       const fams = [];
       keys.forEach(k => { const f = FAM[k] || 'motor'; let g = fams.find(x => x.f === f); if (!g) fams.push(g = { f, keys: [] }); g.keys.push(k); });
       const tabs = keys.length <= 6 ? keys.map(tab).join('')
-        : fams.map(g => `<div class="ptab-row"><span class="ptab-fam">${F.esc(FAMN[g.f] || g.f)}</span><div class="ptab-chips">${g.keys.map(tab).join('')}</div></div>`).join('');
-      return `<div class="callout small"><b>Rule of thumb:</b> keep the expected loss ratio inside the shaded <b>60-70%</b> band. Running costs take another 25-35%, so the combined ratio stays under 100%.
-          The big number is the average for a calm year. The striped band and "A real year" add busy seasons (monsoon, Hari Raya), shocks like floods and fraud rings, and plain chance: small groups with few claims swing the most.</div>
+        : fams.map(g => `<div class="ptab-row"><span class="ptab-fam">${IT.ui.famIcon(g.f, 20)} ${F.esc(FAMN[g.f] || g.f)}</span><div class="ptab-chips">${g.keys.map(tab).join('')}</div></div>`).join('');
+      return `<div class="callout small">${IT.ui.more('<b>Rule of thumb:</b> keep the expected loss ratio inside the shaded <b>60-70%</b> band. Running costs take another 25-35%, so the combined ratio stays under 100%. The big number is the average for a calm year. The striped band and "A real year" add busy seasons (monsoon, Hari Raya), shocks like floods and fraud rings, and plain chance: small groups with few claims swing the most.')}</div>
         <div class="ptabs ${keys.length > 6 ? 'grouped' : ''}" role="toolbar" aria-label="Products (percent = expected loss ratio)">${tabs}</div>
         <section class="card product-card">
-          <div class="card-head"><h2>${F.esc(prod.name)}</h2>
+          <div class="card-head"><h2>${IT.ui.famIcon(IT.ui.famOf(key), 26)} ${F.esc(prod.name)}</h2>
             <span class="muted small">Agent commission ${F.pct(prod.commission)} &middot; about ${(prod.freq * 100).toFixed(prod.freq < 0.1 ? 1 : 0)} claims per 100 ${F.esc(prod.unit)}s a year &middot; average claim ${F.rm(P.expectedSeverity(prod) * st.market[key].claimIndex)}</span>
             <div class="card-actions"><button class="btn small" data-action="price-market" data-key="${key}">Set all to market</button></div></div>
           ${prod.takaful ? `<p class="callout small"><b>Takaful:</b> customers pay a <i>contribution</i> into their own fund. You keep the wakalah fee (${F.pct(IT.takaful.ensure(st).fee, 0)}); the loss ratio here is the fund's. A low loss ratio means a surplus to share in December. <button class="btn small" data-action="go" data-screen="takaful">Open Takaful</button></p>` : ''}
