@@ -274,6 +274,22 @@ const URL = 'file://' + path.join(__dirname, '..', 'index.html');
     await closeAll();
     await expectText('.board-card', /Board goals/);
   });
+  await step('takaful: the fund, the wakalah fee, retakaful', async () => {
+    await page.click('[data-action="go"][data-screen="dev"]');
+    await page.click('[data-action="preset"][data-id="year35"]'); await closeAll();
+    await page.click('[data-action="go"][data-screen="takaful"]'); await closeAll();
+    await expectText('.screen', /participants' fund now/);
+    await page.evaluate(() => { const t = IT.App.state.takaful; t.feeAt = -99; t.shareAt = -99; IT.App.render(); });
+    const fee = await page.evaluate(() => IT.App.state.takaful.fee), want = fee === 0.3 ? 0.2 : 0.3;
+    await page.click(`[data-action="tk-set"][data-what="fee"][data-v="${want}"]`);
+    if (await page.evaluate(() => IT.App.state.takaful.fee) !== want) throw new Error('fee did not change');
+    await page.click('[data-action="tk-set"][data-what="retakaful"][data-v="strong"]');
+    if (await page.evaluate(() => IT.App.state.takaful.re) !== 'strong') throw new Error('retakaful did not change');
+    await expectText('.ri-option.selected', /Strong retakaful/);
+    await page.click('[data-action="go"][data-screen="pricing"]'); await closeAll();
+    await page.evaluate(() => { IT.App.view.pricing = Object.assign(IT.App.view.pricing || {}, { product: 'tcar' }); IT.App.render(); });
+    await expectText('.product-card', /Takaful/);
+  });
   await step('near-bankruptcy preset reaches game over', async () => {
     await page.click('[data-action="go"][data-screen="dev"]');
     await page.click('[data-action="preset"][data-id="nearbust"]');

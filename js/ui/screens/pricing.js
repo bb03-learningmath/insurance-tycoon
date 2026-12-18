@@ -127,8 +127,9 @@
           <div class="card-head"><h2>${F.esc(prod.name)}</h2>
             <span class="muted small">Agent commission ${F.pct(prod.commission)} &middot; about ${(prod.freq * 100).toFixed(prod.freq < 0.1 ? 1 : 0)} claims per 100 ${F.esc(prod.unit)}s a year &middot; average claim ${F.rm(P.expectedSeverity(prod) * st.market[key].claimIndex)}</span>
             <div class="card-actions"><button class="btn small" data-action="price-market" data-key="${key}">Set all to market</button></div></div>
+          ${prod.takaful ? `<p class="callout small"><b>Takaful:</b> customers pay a <i>contribution</i> into their own fund. You keep the wakalah fee (${F.pct(IT.takaful.ensure(st).fee, 0)}); the loss ratio here is the fund's. A low loss ratio means a surplus to share in December. <button class="btn small" data-action="go" data-screen="takaful">Open Takaful</button></p>` : ''}
           <div class="summary-row" data-totals>${totalsHTML(st, key)}</div>
-          <div class="price-head"><span>Customer group</span><span>Your yearly premium</span><span>What this price will do</span></div>
+          <div class="price-head"><span>Customer group</span><span>Your yearly ${prod.takaful ? 'contribution' : 'premium'}</span><span>What this price will do</span></div>
           ${prod.segments.map((_, si) => rowHTML(st, key, si)).join('')}
         </section>`;
     },

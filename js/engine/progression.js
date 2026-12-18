@@ -72,6 +72,7 @@
     const prod = P().get(key), reasons = [];
     if (P().isUnlocked(state, key)) return { ok: false, reasons: ['Already licensed'] };
     if (state.level < prod.level) reasons.push('Needs company level ' + prod.level + ' (you are level ' + state.level + ')');
+    if (prod.minYear && state.t < prod.minYear * 12) reasons.push('Opens in year ' + (prod.minYear + 1) + ' of play (' + IT.reports.yearLabel(prod.minYear * 12) + ')');
     if (!IT.districts.canSell(state, key)) reasons.push('Needs a branch in ' + IT.districts.needsText(prod));
     if (prod.needsProduct && !prod.needsProduct.some(k => P().isUnlocked(state, k))) reasons.push('Sold alongside ' + prod.needsProduct.map(k => P().get(k).short).join(' or ') + ': buy one of those first');
     if (state.cash < prod.licenceFee) reasons.push('Not enough cash for the licence fee');

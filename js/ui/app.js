@@ -22,6 +22,7 @@
     { id: 'invest', label: 'Investments' },
     { id: 'oversight', label: 'Audit & regulator' },
     { id: 'partners', label: 'Partners' },
+    { id: 'takaful', label: 'Takaful' },
     { id: 'inbox', label: 'Inbox' },
     { id: 'learn', label: 'Glossary' },
     { id: 'saves', label: 'Save & load' },

@@ -1,5 +1,35 @@
 # Changelog
 
+## Iteration 25: the takaful fund (tag `iter-25`)
+
+**Problem:** takaful (Islamic insurance) works differently from everything else in the game. The customers' money belongs to them, in a fund the company only looks after. The game had no way to keep two pots of money apart.
+
+**What changed:**
+- **The participants' risk fund**, kept apart from the company's money. Each takaful contribution splits in two: the **wakalah fee** is the company's income (and pays the agents' commission), and the rest goes into the fund.
+- **The fund pays** its claims and its retakaful, and **earns** a return from sukuk and Shariah-approved shares.
+- **Qard:** if the fund holds less than it owes claimants, the company must lend it the difference with no interest. It is repaid only from later surpluses.
+- **December surplus:** the fund keeps a cushion (10% of a year's contributions), repays any qard, then shares the rest: 50%, 70% or 90% back to the customers (the player chooses) and the rest to the company. A refund brings up to 15% more new takaful customers and slightly better renewals for a year.
+- **Three levers:**
+  - the wakalah fee, 15–35% (once a year);
+  - the customers' share of a surplus (once a year);
+  - retakaful: none, standard or strong (any time).
+- **Takaful car** is the first takaful product, so the fund has something to run. It opens in **2037 (year 11 of play) for a company at level 50 or above**, as the owner asked. It is a market of its own and does not take customers from Car.
+- **A Takaful screen** (in the menu after Partners), with a step-by-step "RM 100" explanation, the fund's numbers, the levers and a year-by-year table.
+- **Reports and checks:**
+  - the annual report gets a takaful line, and the P&L shows the fees and the fund's money moving to or from the company;
+  - new bug checks: the fund never holds less than it owes, its reserves match its claims, and the qard is never negative;
+  - the money check now includes the takaful flows.
+- **Also:**
+  - pricing for takaful products says "contribution";
+  - the map gets a pentagon pin for takaful;
+  - the Glossary gets takaful, wakalah fee, qard, retakaful and surplus sharing;
+  - the company holds 5% of a year's contributions as extra capital, to stand behind a qard.
+- **Saves:** version 10 (fixture `save-v9-level50.json`). **Tests:** a replay test for the takaful levers, and a click-through step for the Takaful screen.
+
+**Bugs caught:**
+- **The fund never had a surplus to share.** In the first test, 14 years of takaful car left the fund just above what it owed. Every spare ringgit went into the cushion and the growing claims, so the "share with customers" lever did nothing. Found by printing each year's fund. Takaful car is now priced a little above conventional car (a 62% market loss ratio instead of 67%), as takaful usually is, and the cushion is 10% instead of 15%. The fund now shares a surplus in about 3 years out of 4.
+- **Levels came a year early again.** Level 200 arrived at year 37.0 because of the points for a surplus year. Those points are cut from 10 to 4. The final check comes after iteration 27.
+
 ## Iteration 24: rivals, the board and your office (tag `iter-24`)
 
 **Problem:** the company grew alone in an empty market. Nobody competed with it, nobody set it targets, and getting bigger changed nothing you could see. This was the "more lively" part of Batch D.

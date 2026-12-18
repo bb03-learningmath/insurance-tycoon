@@ -10,7 +10,7 @@
   'use strict';
   const FORMAT = 'insurance-tycoon-save';
   const C = () => IT.CONFIG;
-  const VERSION = 9;
+  const VERSION = 10;
   const AUTO_KEYS = 8;
   const PREFIX = 'insurance-tycoon:';
 
@@ -41,7 +41,9 @@
     7: function (state) { IT.ops.ensure(state); return state; },
     // 8 -> 9 (iteration 24): rivals (sized to where normal growth puts them by now) and board goals
     // (a save made in January gets this year's goals; any other, next year's at the end of December)
-    8: function (state) { IT.rivals.ensure(state); IT.board.ensure(state); if (state.t % 12 === 0) IT.board.setGoals(state, true); return state; }
+    8: function (state) { IT.rivals.ensure(state); IT.board.ensure(state); if (state.t % 12 === 0) IT.board.setGoals(state, true); return state; },
+    // 9 -> 10 (iteration 25): the takaful fund (empty; the licence opens in year 11 of play)
+    9: function (state) { IT.takaful.ensure(state); return state; }
   };
 
   // ---- compact claims (iteration 16) ----

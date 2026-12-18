@@ -210,6 +210,36 @@
       rankGap: 1.6                                    // climbing a place is a goal only if the next insurer is at most 1.6x your size
     },
 
+    /* ---------- Takaful fund (iteration 25) ----------
+       A simplified wakalah model. Analogy: a kampung savings pot. Neighbours put money into a shared
+       pot to help whoever has a bad day; you are paid a fee to look after the pot, but the pot is theirs.
+         contribution -> wakalah fee (company income) + the rest into the participants' risk fund
+         the fund pays claims and retakaful, and earns from Shariah-compliant investments (sukuk)
+         if the fund runs short, the company lends it money with no interest (qard)
+         each December, a surplus first repays the qard, then is shared: participants' share back
+         to the customers, the rest to the company (a performance fee)
+       Rules vary between takaful operators and scholars; this is a teaching version. */
+    takaful: {
+      fees: [0.15, 0.20, 0.25, 0.30, 0.35], fee: 0.25,               // ASSUMED: the wakalah fee, a share of each contribution
+      shares: [0.5, 0.7, 0.9], share: 0.7,                             // ASSUMED: participants' share of a surplus
+      changeEveryMonths: 12,                                           // fee and surplus share change at most once a year
+      cushion: 0.10,                                                   // ASSUMED: the fund keeps 10% of a year's contributions before sharing a surplus
+      qardBuffer: 0.03,                                                // a qard tops the fund up to its claims plus 3% of a year's contributions
+      // a refund (as a share of contributions) brings more customers and better renewals next year
+      refund: { newBiz: 2.0, retention: 0.5, maxNewBiz: 0.15, maxRetention: 0.04, months: 12 },   // ASSUMED
+      invest: { name: 'Sukuk and Shariah-approved shares', mean: 0.04, sd: 0.03 },   // ASSUMED: yearly return and swing
+      capitalCharge: 0.05,                                             // ASSUMED: the company holds 5% of a year's contributions, to back a qard
+      surplusPoints: 4,                                                // ASSUMED: points in a year the fund shares a surplus (small: levels stay on time)
+      retakaful: [
+        { id: 'none', name: 'No retakaful', text: 'The fund carries every claim itself.', cost: {}, retention: 0, share: 0 },
+        { id: 'standard', name: 'Standard retakaful', text: 'Big single claims over RM 150k, and floods once the fund has paid RM 2m in one event.',
+          cost: { tcar: 0.03, thome: 0.09 }, retention: 150000, limit: 5000000, share: 0.9, catRetention: 2000000, catLimit: 40000000 },     // ASSUMED
+        { id: 'strong', name: 'Strong retakaful', text: 'Claims over RM 50k, and floods from RM 750k in one event.',
+          cost: { tcar: 0.05, thome: 0.14 }, retention: 50000, limit: 5000000, share: 0.9, catRetention: 750000, catLimit: 60000000 }      // ASSUMED
+      ],
+      retakafulDefault: 'standard'
+    },
+
     /* ---------- Solvency and regulator (fictional) ---------- */
     regulator: {
       name: 'Lembaga Penyeliaan Insurans',   // fictional regulator
@@ -818,6 +848,28 @@
         items: ['clinic', 'engineering firm', 'architect', 'accounting firm', 'law firm'],
         causes: ['Medical negligence', 'Design error', 'Accounting mistake', 'Wrong legal advice'],
         itemCauses: [['Medical negligence'], ['Design error'], ['Design error'], ['Accounting mistake'], ['Wrong legal advice']]
+      },
+      /* ---------- Takaful (iteration 25-26) ----------
+         Islamic insurance, simplified. The customers' contributions go into a fund that belongs to
+         them (the participants' risk fund); the company runs it for a fee (wakalah, see `takaful` below)
+         and pays the agents' commission out of that fee. Claims are paid from the fund, not by the company.
+         Takaful customers are a market of their own (they want a Shariah-compliant product), so these
+         products do not take customers from Car or Home. Every number here is ASSUMED. */
+      {
+        key: 'tcar', family: 'takaful', takaful: true, minYear: 10, name: 'Takaful car (comprehensive)', short: 'Takaful car', level: 50, licenceFee: 1000000, minCapital: 15000000,
+        unit: 'car', freq: 0.12,
+        sev: { mean: 4500, cv: 1.0, largeProb: 0.02, largeMin: 40000, alpha: 2.5, cap: 600000 },
+        marketLossRatio: 0.62, marketInflation: 0.03, claimInflation: 0.035,
+        settleMonths: 2, reportLagMonths: 0, elasticity: 2.2, retention: 0.87, newPerMonth: 40,
+        commission: 0.10, fraudRate: 0.02,
+        seasonality: { monsoon: 1.25, raya: 1.15, cny: 1.1, school: 1.05 },
+        segments: [
+          { name: 'Young drivers (under 26)', risk: 1.6, share: 0.25 },
+          { name: 'Family drivers', risk: 1.0, share: 0.5 },
+          { name: 'Experienced drivers (50+)', risk: 0.8, share: 0.25 }
+        ],
+        items: ['Compact hatchback', 'Sedan', 'MPV', 'SUV', 'Pickup'],
+        causes: ['Collision', 'Collision', 'Collision', 'Windscreen', 'Theft', 'Fire']
       }
     ],
 

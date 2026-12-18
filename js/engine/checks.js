@@ -42,7 +42,7 @@
 
     // 4. money must reconcile: capital change = underwriting result
     if (rec) {
-      const diff = (rec.capital - rec.capitalStart) - rec.uw - (rec.invest || 0);
+      const diff = (rec.capital - rec.capitalStart) - rec.uw - (rec.invest || 0) - (rec.takaful || 0);
       if (Math.abs(diff) > 2) flag('LEDGER', 'Capital moved by RM ' + Math.round(rec.capital - rec.capitalStart) + ' but the result was RM ' + Math.round(rec.uw + (rec.invest || 0)));
       if (rec.premium > 20000 && (rec.lr < -3 || rec.lr > 25)) flag('RATIO', 'Loss ratio outside a sensible range: ' + Math.round(rec.lr * 100) + '%');
       if (rec.premium > 20000 && rec.er > 3) flag('RATIO', 'Expense ratio outside a sensible range: ' + Math.round(rec.er * 100) + '%');
@@ -66,6 +66,9 @@
       const pm = IT.districts.permits(state);
       if (pm.used > pm.total && !state.meta.dev) flag('DISTRICT', pm.used + ' districts opened with only ' + pm.total + ' permits');
     }
+
+    // 6b. the takaful fund
+    if (IT.takaful) IT.takaful.check(state, flag);
 
     // 7. other ranges
     if (state.satisfaction < 0 || state.satisfaction > 100) flag('RANGE', 'Satisfaction outside 0-100');

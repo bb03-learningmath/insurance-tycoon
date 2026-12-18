@@ -637,3 +637,6 @@ ol.chain li { margin-bottom: var(--s2); }
 .board-verdict li { margin: 2px 0; }
 .office-card svg { max-height: 180px; display: block; margin: 0 auto; }
 @media (max-width: 1150px) { .lively .league-card { grid-column: span 2; } }
+.kpi-row.five { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+@media (max-width: 1150px) { .kpi-row.five { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.pin.takaful, .dot.takaful, .lg.pin.takaful { fill: #00796b; background: #00796b; }

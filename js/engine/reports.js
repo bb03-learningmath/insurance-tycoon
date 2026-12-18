@@ -32,6 +32,8 @@
       premium, incurred, expenses, reCost: sum('reCost'), commission: sum('commission'), staff: sum('staff'),
       rent: sum('rent'), handling: sum('handling'), paidNet: sum('paidNet'), recovered: sum('recovered'),
       oneOff: sum('oneOff'), profit: sum('profit'), uw: sum('uw'), invest: sum('invest'),
+      takaful: sum('takaful'), contrib: sum('contrib'), tkFee: sum('tkFee'), tkPaid: sum('tkPaid'), tkRe: sum('tkRe'), tkInv: sum('tkInv'), tkLent: sum('tkLent'),
+      fund: last.fund || 0, fundOwed: last.fundOwed || 0, qard: last.qard || 0,
       reported: sum('reported'), settled: sum('settled'), rejected: sum('rejected'),
       joined: sum('joined'), left: sum('left'),
       lr: premium > 0 ? incurred / premium : 0,

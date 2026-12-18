@@ -121,3 +121,18 @@ process.exitCode = (Math.round(r.state.cash) === Math.round(s.cash) && s.rng ===
   console.log('December: board goals', g.board.goals.map(x => x.k).join('/'), 'rival stances', g.rivals.list.map(r => r.stance).join('/'), 'replay identical:', ok);
   if (!ok) process.exitCode = 1;
 }
+
+// Takaful choices made mid-quarter must replay exactly too
+{
+  const g = IT.game.newGame({ seed: 41 });
+  while (g.t < 126) { if (g.t % 3 === 0) { IT.bot.adjustPrices(g, 'sensible'); IT.bot.planActions(g, 'sensible'); } IT.game.playMonth(g); }
+  if (!IT.takaful.active(g)) { g.level = Math.max(g.level, 50); g.cash += 3e7; IT.progression.unlock(g, 'tcar'); }
+  IT.game.playMonth(g); IT.game.playMonth(g); IT.game.playMonth(g);   // t=129: a quarter starts, snapshot taken
+  IT.game.playMonth(g);
+  const a = IT.game.setTakaful(g, 'fee', 0.35), b = IT.game.setTakaful(g, 'retakaful', 'strong'), c = IT.game.setTakaful(g, 'fee', 0.15);
+  IT.game.playMonth(g); IT.game.playMonth(g);
+  const rr = IT.game.replayQuarter(g);
+  const ok = rr && Math.round(rr.state.cash) === Math.round(g.cash) && rr.state.rng === g.rng && rr.state.takaful.fund === g.takaful.fund && rr.state.takaful.fee === 0.35 && rr.state.takaful.re === 'strong';
+  console.log('takaful: fee set', a, 'retakaful set', b, 'second fee change refused', !c, 'fund', g.takaful.fund, 'replay identical:', ok);
+  if (!ok || !a || !b || c) process.exitCode = 1;
+}

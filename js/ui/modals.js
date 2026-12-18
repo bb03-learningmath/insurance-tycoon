@@ -43,10 +43,11 @@
       return `<tr class="${cls || ''}"><th>${name}</th><td class="num ${k === 'uw' ? (v >= 0 ? 'good' : 'bad') : ''}">${F.rm(v)}</td>${prev ? `<td class="num muted">${F.rm(pv)}</td><td class="num small ${ch == null ? '' : helped ? 'good' : 'bad'}">${ch == null ? '' : (ch > 0 ? '+' : '') + F.pct(ch)}</td>` : ''}</tr>`;
     };
     return `<table class="table compact pnl"><thead><tr><th><span class="sr-only">Item</span></th><th class="num">${labels[0]}</th>${prev ? `<th class="num">${labels[1]}</th><th class="num">Change</th>` : ''}</tr></thead><tbody>
-      ${row('Premium earned', 'premium', 1)}
+      ${row(r.tkFee ? 'Premium earned <span class="muted small">(incl. ' + F.rm(r.tkFee) + ' takaful fees)</span>' : 'Premium earned', 'premium', 1)}
       ${row('Claims cost <span class="muted small">(paid + change in reserves)</span>', 'incurred', -1)}
       ${row('Running costs <span class="muted small">(staff, rent, commission, handling, reinsurance)</span>', 'expenses', -1)}
       ${row('Underwriting result', 'uw', 1, 'total')}
+      ${r.takaful ? `<tr><th>Takaful fund <span class="muted small">(${r.takaful > 0 ? 'your share of a surplus, qard repaid' : 'qard lent to the fund'})</span></th><td class="num ${r.takaful >= 0 ? 'good' : 'bad'}">${F.rm(r.takaful)}</td>${prev ? '<td></td><td></td>' : ''}</tr>` : ''}
       ${r.oneOff ? `<tr><th>One-off costs <span class="muted small">(licences, decisions)</span></th><td class="num">-${F.rm(r.oneOff)}</td>${prev ? '<td></td><td></td>' : ''}</tr>` : ''}
     </tbody></table>`;
   }
@@ -188,6 +189,10 @@
         ${y.board ? `<div class="callout board-verdict"><b>The board's verdict: ${y.board.met} of ${y.board.of} goals met${y.board.allMet ? ', the grade goes up one step' : ''}.</b>
           <ul class="plain">${y.board.goals.map(x => `<li><span class="chip ${x.met ? 'good' : 'bad'}">${x.met ? 'Met' : 'Missed'}</span> ${F.esc(x.text)} <span class="muted small">(${F.esc(x.now)}${x.met ? ', +' + x.cp + ' points' : ''})</span></li>`).join('')}</ul></div>` : ''}
         ${y.league ? `<p class="small">Johor league table: you finish the year <b>number ${y.league.rank} of ${y.league.of}</b> with ${F.pct(y.league.share)} of the market${y.league.from && y.league.from !== y.league.rank ? ` (number ${y.league.from} in January)` : ''}.${y.league.top ? ` ${F.esc(y.league.top)} is still the biggest.` : ' You are the biggest insurer in Johor.'}</p>` : ''}
+        ${y.takaful ? `<div class="callout takaful-year"><b>Takaful fund:</b> contributions ${F.rm(y.takaful.contrib)}, claims ${F.rm(y.takaful.paid)}, your wakalah fees ${F.rm(y.takaful.fee)}.
+          ${y.takaful.refund > 0 ? `A surplus was shared: <b>${F.rm(y.takaful.refund)}</b> back to the customers and ${F.rm(y.takaful.opShare)} to you.` : y.takaful.lent > 0 ? `The fund ran short: you lent it a qard of <b>${F.rm(y.takaful.lent)}</b>.` : 'No surplus to share this year.'}
+          ${y.takaful.repaid > 0 ? ` The fund repaid ${F.rm(y.takaful.repaid)} of its qard.` : ''}${y.takaful.qard > 0 ? ` It still owes you ${F.rm(y.takaful.qard)}.` : ''}
+          <button class="btn small" data-action="go" data-screen="takaful">Open Takaful</button></div>` : ''}
         ${y.audit ? `<p class="callout">${y.audit.clean ? '<span class="chip good">Clean audit</span> The external auditor signed off this year\'s accounts.' : '<span class="chip bad">Audit objection</span> The auditor found reserves about ' + F.rm(y.audit.topUp) + ' too thin. They are back to Normal and the top-up is in this year\'s results.'}</p>` : ''}
         <p>Now <b>${F.num(st.cp)} CP</b>, level <b>${st.level}</b>.</p>
         ${avail.length ? `<p class="callout">Licences you can apply for: <b>${avail.map(p => F.esc(p.short)).join(', ')}</b></p>` : ''}

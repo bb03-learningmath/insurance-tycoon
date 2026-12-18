@@ -34,7 +34,7 @@
       : IT.districts.pickPlace(state, key, !!opts.flood, opts.eventUid ? state.events.active.find(e => e.uid === opts.eventUid) : null);
     const amt = Math.max(50, Math.round(gross)), ev = opts.eventUid || 0;
     const loc = place.loc, item = R().int(state, prod.items.length), cause = opts.cause || R().pick(state, prod.itemCauses ? prod.itemCauses[item] : prod.causes);
-    const rec = IT.reinsurance.recover(state, { amt, ev });
+    const rec = IT.takaful && IT.takaful.isTakaful(key) ? IT.takaful.recover(state, { amt, ev }) : IT.reinsurance.recover(state, { amt, ev });
     const est = Math.max(0, Math.round((amt - rec) * R().lognormal(state, 1, cfg.estimateNoise)));
     const inv = fraud ? R().next(state) < cfg.fraudInvestigateChance : R().next(state) < cfg.randomInvestigateChance;
     // Built in one go, with "empty" fields left out to keep saves small (missing = false / none).
@@ -134,7 +134,9 @@
         else {
           c.st = 'P';
           const net = c.amt - c.rec;
-          ctx.paidNet += net; ctx.paidGross += c.amt; ctx.recovered += c.rec;
+          // a takaful claim is paid by the participants' fund, not by the company
+          if (IT.takaful && IT.takaful.isTakaful(c.p)) ctx.tkPaid = (ctx.tkPaid || 0) + net;
+          else { ctx.paidNet += net; ctx.paidGross += c.amt; ctx.recovered += c.rec; }
           ctx.byProduct[c.p].paid += net;
           const prod = P().get(c.p);
           const normal = Math.max(1, prod.settleMonths);
@@ -159,10 +161,12 @@
     return n;
   }
 
-  // Sum of estimates for reported, unpaid claims = "case reserves"
+  // Sum of estimates for reported, unpaid claims = "case reserves" (the company's own: takaful claims
+  // belong to the participants' fund, see takaful.js)
   function caseReserves(state) {
     let s = 0;
-    for (const c of state.claims.open) if (c.st === 'O' || c.st === 'I') s += c.est;
+    const tk = IT.takaful && IT.takaful.keys().length ? IT.takaful.isTakaful : null;
+    for (const c of state.claims.open) if ((c.st === 'O' || c.st === 'I') && !(tk && tk(c.p))) s += c.est;
     return s;
   }
 

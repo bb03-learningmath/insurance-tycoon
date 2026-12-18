@@ -20,7 +20,7 @@
     let total = 0;
     for (const key of P().activeKeys(state)) {
       const prod = P().get(key);
-      if (!prod.reportLagMonths) continue;
+      if (!prod.reportLagMonths || prod.takaful) continue;
       const pr = state.products[key];
       let monthly = 0;
       pr.segments.forEach((seg, si) => { monthly += P().policiesIn(seg) * P().expectedClaimCost(state, key, si) / 12; });
@@ -52,7 +52,7 @@
   function requiredCapital(state) {
     const r = C().regulator;
     return Math.max(r.capitalFloor, r.premiumCharge * premium12(state) + r.reserveCharge * state.finance.reserves) + (state.districts ? IT.districts.extraCapital(state) : 0)
-      + (IT.investments ? IT.investments.capitalCharge(state) : 0);
+      + (IT.investments ? IT.investments.capitalCharge(state) : 0) + (IT.takaful ? IT.takaful.capitalCharge(state) : 0);
   }
 
   function capital(state) { return state.cash - state.finance.reserves; }

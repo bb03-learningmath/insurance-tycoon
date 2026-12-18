@@ -44,6 +44,7 @@ The game saves itself in your browser every game quarter (every three turns), so
 | Investments | Choose how the money waiting to pay claims is invested: Safe, or from level 25 Balanced or Bold (more return on average, bigger swings, more capital needed) |
 | Operations | Your claims handlers and underwriters: how busy they are, hiring (or leave it to auto-staff), and IT systems that make everyone more productive |
 | Partners | Sign sales partners (car dealers, a bank, a comparison website), see your shared risks (co-insurance), the motor pool levy and customers bought from other insurers |
+| Takaful | From 2037 and level 50: the participants' fund for Islamic insurance. Set the wakalah fee, how much of a surplus goes back to customers, and retakaful; see the fund year by year |
 | Audit & regulator | Choose how carefully to reserve (Cautious, Normal, Optimistic); see yearly audits, regulator inspections, open warnings with deadlines, and fines |
 | Reinsurance | From level 35: pay a bigger company to take most of any huge claim or disaster. The price follows your products: factories and liability cost far more to reinsure than motorcycles |
 | Inbox | Letters from the regulator and the board, your decisions and licence notes |
@@ -112,6 +113,10 @@ Four other Johor insurers compete with you: Seri Mahkota General, Tanjung Assura
 Each January your board of directors writes with three goals for the year: always a combined ratio target, plus two of customer growth, satisfaction, solvency, a new district, a new product or a higher place in the league table. Targets fit the company's size. The Dashboard shows how each goal is going (on track, close, behind). In December the board gives its verdict in the annual report: points for each goal met, and if you meet them all, the year grade goes up one step.
 
 Level-ups bring office upgrades, and the building on the Dashboard grows with them: shophouse, office floor (level 10), own building (level 70), tower (level 110) and landmark tower (level 176). Each stage brings 1% more new customers, because people trust a bigger name.
+
+### Takaful (Islamic insurance)
+
+From 2037 (year 11 of play) a company at level 50 can apply for a takaful licence. Takaful customers pay a *contribution* into a fund that belongs to them; the company looks after it for a fee (the wakalah fee) and pays its agents and staff out of that fee. The fund pays the claims and its retakaful (takaful's reinsurance), and earns a little from sukuk. If it runs short, the company must lend it money with no interest (a qard). Each December a surplus first repays any qard, then is shared between the customers (a refund that wins and keeps customers) and the company. A high fee earns more now but leaves the fund thin. The game uses a simplified version: rules vary between takaful operators and Shariah scholars.
 
 ### Partners
 

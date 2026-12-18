@@ -110,11 +110,23 @@ Choices made where the handover left room. Each one is easy to change.
 - **Career length 40 years**, with rank thresholds scaled up (Legendary CEO 5,600 points, Respected 4,400, Steady hand 3,100).
 - **Board goals** that turn levels into targets are left for iteration 24, as the handover says.
 
+## The takaful fund (iteration 25)
+- **A simplified wakalah model**, the most common one in Malaysia. Real operators mix wakalah with other contracts (mudharabah for investment profit, for example), and scholars differ on details such as whether the operator may take any of a surplus. The game says it is simplified wherever takaful appears.
+- **The fund's money is not the company's.** Its cash, claims and reserves are kept out of the company's cash, reserves, combined ratio, solvency and audit. The company's income from takaful is the wakalah fee (counted as premium) plus its share of a surplus. A qard lent is a cost when it is lent and income when it is repaid. That is stricter than real accounts, which can hold a qard as an asset, but it makes the risk visible to a beginner.
+- **The company pays the agents' commission and all running costs out of the fee**, as a wakalah operator does.
+- **Default fee 25% and 70% of a surplus to customers.** In simulation over 20 takaful years, a 25% fee earns the company about RM 99m, a 35% fee slightly less (the fund rarely has a surplus and the company lends qard in 28% of years), and 15% about RM 76m with twice the refunds. The best fee is not the highest one.
+- **The cushion before sharing is 10% of a year's contributions**, so the fund does not share money it will need for claims already on the way.
+- **A refund brings customers:** new takaful customers go up by twice the refund rate (at most 15%), renewals by half of it (at most 4%), for 12 months.
+- **The licence needs both the year (2037, year 11 of play) and level 50.** Level 50 comes at about year 9, so for a sensible player the year is usually what decides.
+- **Takaful car is a separate market** of 40 new customers a month (car: 95). Takaful customers want a Shariah-compliant product, so it does not take customers from Car.
+- **Takaful car came in iteration 25, not 26,** so the fund had real business to test with. Iteration 26 adds takaful home cover.
+
 ## Owner's answers after Batch D (December 2026)
 1. **"Increase the stochasticity" means more randomness in the game itself**, not only the range shown on the Pricing desk. The range stays; more randomness in results is to be planned for the next batch.
 2. **Rivals keep the defaults:** they never go out of business and never try to buy the player.
 3. **Auto-staff stays on by default** for now.
 4. **Expanding to other states goes on the back burner.** It stays in the SUMMARY ideas list, not planned.
+6. **More randomness: the three biggest factors** go into iteration 27: market price cycles (soft and hard markets), claim cost jumps, and good and bad years per product. Old claims coming back and lumpier sales are left out.
 5. **The takaful licence needs both a minimum year and a minimum level** (proposed: year 10 and level 50, which arrive at about the same time).
 
 ## Rivals, board goals and the office (iteration 24)

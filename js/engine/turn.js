@@ -37,7 +37,7 @@
     // 3. premium
     const ctx = { happened: 0, reported: 0, settled: 0, rejected: 0, paidNet: 0, paidGross: 0, recovered: 0,
       delayExcess: 0, capacity: 0, backlog: 0, byProduct: {} };
-    let premium = 0, commission = 0, joined = 0, left = 0;
+    let premium = 0, commission = 0, joined = 0, left = 0, contrib = 0;
     for (const key of P().activeKeys(state)) {
       const prod = P().get(key), pr = state.products[key];
       let pp = 0, pol = 0;
@@ -46,7 +46,10 @@
         seg.monthPremium = sp; seg.monthClaims = 0;
         pp += sp; pol += P().policiesIn(seg); joined += seg.joined || 0; left += seg.left || 0;
       });
-      premium += pp; commission += pp * prod.commission * IT.dilemmas.modifier(state, 'commission', key);
+      // takaful: the contribution goes to the participants' fund; the company earns only the wakalah fee
+      // (and pays the agents' commission out of it)
+      if (prod.takaful) { contrib += pp; premium += pp * IT.takaful.ensure(state).fee; } else premium += pp;
+      commission += pp * prod.commission * IT.dilemmas.modifier(state, 'commission', key);
       ctx.byProduct[key] = { premium: pp, claims: 0, paid: 0, count: 0, policies: pol };
     }
 
@@ -68,6 +71,8 @@
     const reCost = IT.reinsurance.monthlyCost(state);
     const expenses = commission + staff + rent + handling + reCost;
     state.cash += premium - expenses - ctx.paidNet;
+    // 5a. the takaful fund: its claims, retakaful and investments; a qard if it runs short; the December surplus
+    const tk = IT.takaful.step(state, ctx, contrib, out);
     // 5b. investment income on the float (kept apart from the underwriting result)
     const inv = IT.investments.step(state, out);
 
@@ -89,7 +94,8 @@
       t: state.t, premium, commission, staff, rent, handling, reCost, expenses,
       paidNet: ctx.paidNet, paidGross: ctx.paidGross, recovered: ctx.recovered, incurred, uw, oneOff,
       invest: inv.income, investRate: inv.rate,
-      profit: uw + inv.income - oneOff, // capital change apart from dev edits
+      profit: uw + inv.income + tk.flow - oneOff, // capital change apart from dev edits
+      takaful: tk.flow, contrib, tkFee: tk.fee, tkPaid: tk.paid, tkRe: tk.re, tkInv: tk.inv, tkLent: tk.lent, fund: state.takaful.fund, fundOwed: state.takaful.reserves, qard: state.takaful.qard,
       cash: state.cash, reserves: f.reserves, caseReserves: f.caseReserves, ibnr: f.ibnr,
       capital, required, solvency: required > 0 ? capital / required : 99,
       policiesStart, policies, joined, left,
@@ -99,6 +105,8 @@
       cr: premium > 0 ? (incurred + expenses) / premium : 0,
       capitalStart, byProduct: ctx.byProduct, events: out.events.map(e => e.id)
     };
+    // no takaful business yet: leave its fields out (keeps saves small)
+    if (!contrib && !tk.flow && !rec.fund && !rec.qard && !rec.fundOwed) ['takaful', 'contrib', 'tkFee', 'tkPaid', 'tkRe', 'tkInv', 'tkLent', 'fund', 'fundOwed', 'qard'].forEach(k => { delete rec[k]; });
     compact(rec);
     state.history.months.push(rec);
     // keep per-product detail only for the last 36 months (keeps saves small)
@@ -156,7 +164,7 @@
   // Long games: keep saves small. Quarters older than 3 years lose per-product detail and
   // the points breakdown; months older than 10 years keep only what charts and the career page use.
   const MONTH_KEEP = ['t', 'premium', 'incurred', 'expenses', 'paidNet', 'uw', 'profit', 'cash', 'reserves', 'capital', 'required',
-    'solvency', 'policies', 'satisfaction', 'lr', 'er', 'cr', 'events'];
+    'solvency', 'policies', 'satisfaction', 'lr', 'er', 'cr', 'events', 'takaful', 'contrib'];
   function thinHistory(state) {
     const Q = state.history.quarters;
     for (let i = 0; i < Q.length - 12; i++) { const q = Q[i]; if (q.byProduct) { delete q.byProduct; delete q.awards; delete q.levelResult; } }
@@ -217,6 +225,8 @@
     const prev = state.history.years[state.history.years.length - 1];
     y.grade = IT.reports.grade(y, prev);
     y.awards = IT.progression.yearAwards(state, y);
+    // the takaful fund shared a surplus with its participants
+    if (out.takafulYear && out.takafulYear.refund > 0) y.awards.push({ reason: 'Takaful fund in surplus: ' + IT.reports.rm(out.takafulYear.refund) + ' shared with participants', cp: C().takaful.surplusPoints });
     // the board's verdict on this year's goals (points for each goal met; all met lifts the grade)
     const bv = IT.board.verdict(state, y);
     if (bv) {
@@ -245,6 +255,7 @@
       y.reIndex = state.reIndex;
       if (floodYear && IT.reinsurance.isAvailable(state)) IT.events.addNews(state, 'Reinsurers raise disaster cover prices after another flood year', 'shock');
     }
+    if (out.takafulYear) y.takaful = out.takafulYear;
     if (out.audit) y.audit = { clean: out.audit.clean, topUp: out.audit.topUp, strength: out.audit.strength };
     compact(y);
     state.history.years.push(y);

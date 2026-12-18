@@ -30,7 +30,7 @@
     const prod = P().get(key), seg = prod.segments[si];
     const mkt = P().marketPrice(state, key, si);
     const priceEffect = Math.pow(mkt / Math.max(1, price), prod.elasticity);
-    return prod.newPerMonth * seg.share * reach(state) * priceEffect * satFactor(state, C().satisfaction.newBusinessEffect) * IT.dilemmas.modifier(state, 'newBiz', key) * IT.events.newBizFactor(state, key) * IT.districts.reach(state, key) * (state.ops ? state.ops.salesFactor : 1) * outside(state);
+    return prod.newPerMonth * seg.share * reach(state) * priceEffect * satFactor(state, C().satisfaction.newBusinessEffect) * IT.dilemmas.modifier(state, 'newBiz', key) * IT.events.newBizFactor(state, key) * IT.districts.reach(state, key) * (state.ops ? state.ops.salesFactor : 1) * outside(state) * (prod.takaful ? IT.takaful.loyalty(state, 'newBiz') : 1);
   }
 
   // Chance an existing customer renews at this price
@@ -38,7 +38,7 @@
     const prod = P().get(key);
     const mkt = P().marketPrice(state, key, si);
     const priceEffect = Math.pow(mkt / Math.max(1, price), prod.elasticity * 0.6);
-    const r = prod.retention * priceEffect * satFactor(state, C().satisfaction.retentionEffect) * IT.dilemmas.modifier(state, 'retention', key);
+    const r = prod.retention * priceEffect * satFactor(state, C().satisfaction.retentionEffect) * IT.dilemmas.modifier(state, 'retention', key) * (prod.takaful ? IT.takaful.loyalty(state, 'retention') : 1);
     return Math.max(0, Math.min(C().market.maxRetention, r));
   }
 

@@ -70,9 +70,16 @@
     // sales partners: sign one (the car dealers) once it is available; 'none' signs nobody
     const wantP = IT.bot.salesPartner || 'dealers';
     if (IT.partners && wantP !== 'none' && !Object.keys(IT.partners.ensure(state).sales).length && IT.partners.salesAvailable(state, wantP) && IT.partners.setSales(state, wantP, true)) did.push('partner:' + wantP);
+    // takaful: the defaults (25% fee, 70% of a surplus to customers, standard retakaful) unless the simulator asks for others
+    if (IT.takaful && IT.takaful.active(state)) {
+      const t = IT.takaful.ensure(state);
+      if (IT.bot.tkFee && t.fee !== IT.bot.tkFee && IT.takaful.setFee(state, IT.bot.tkFee)) did.push('tkfee');
+      if (IT.bot.tkShare && t.share !== IT.bot.tkShare && IT.takaful.setShare(state, IT.bot.tkShare)) did.push('tkshare');
+      if (IT.bot.retakaful && t.re !== IT.bot.retakaful && IT.takaful.setRetakaful(state, IT.bot.retakaful)) did.push('retakaful');
+    }
     if (IT.investments && IT.investments.style(state).id !== wantInv && IT.investments.setStyle(state, wantInv)) did.push('invest:' + wantInv);
     for (const prod of P().list().slice().sort((a, b) => a.level - b.level)) {
-      if (P().isUnlocked(state, prod.key) || prod.level > state.level) continue;
+      if (P().isUnlocked(state, prod.key) || prod.level > state.level || (prod.minYear && state.t < prod.minYear * 12)) continue;
       if (!IT.districts.canSell(state, prod.key)) continue;   // its districts aren't open yet
       if (prod.needsProduct && !prod.needsProduct.some(k => P().isUnlocked(state, k))) continue;
       const chk = IT.progression.canUnlock(state, prod.key);

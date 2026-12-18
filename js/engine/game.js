@@ -29,6 +29,7 @@
     IT.investments.ensure(state);
     IT.oversight.ensure(state);
     IT.partners.ensure(state);
+    IT.takaful.ensure(state);
     // Starting book: private car customers spread across the 12 renewal months
     const car = state.products.car; car.active = true; car.unlockedAt = 0;
     P().get('car').segments.forEach((sd, si) => {
@@ -115,6 +116,14 @@
   function buyIT(state) {
     if (!IT.ops.buyIT(state)) return false;
     record(state, 'it', []);
+    return true;
+  }
+
+  // takaful levers: what = 'fee' | 'share' | 'retakaful'
+  const TK_SET = { fee: (s, v) => IT.takaful.setFee(s, v), share: (s, v) => IT.takaful.setShare(s, v), retakaful: (s, v) => IT.takaful.setRetakaful(s, v) };
+  function setTakaful(state, what, v) {
+    if (!TK_SET[what] || !TK_SET[what](state, v)) return false;
+    record(state, 'takaful', [what, v]);
     return true;
   }
 
@@ -207,6 +216,7 @@
       if (j.op === 'licence') IT.progression.unlock(replay, j.args[0]);
       if (j.op === 'dilemma') IT.dilemmas.choose(replay, j.args[0]);
       if (j.op === 'district') IT.districts.open(replay, j.args[0]);
+      if (j.op === 'takaful') TK_SET[j.args[0]](replay, j.args[1]);
     });
     while (replay.t < target && !replay.flags.gameOver) { applyUpTo(replay.t); reports.push(IT.turn.playMonth(replay)); }
     applyUpTo(replay.t);
@@ -237,6 +247,6 @@
     }
   };
 
-  IT.game = { repairProducts, newGame, playMonth, playQuarter, setPrice, chooseDilemma, setReinsurance, setInvestStyle, setReserveStrength, setSalesPartner, setTeam, setAutoStaff, buyIT, buyLicence, openDistrict, fastForward, replayQuarter, markDev, dev,
+  IT.game = { repairProducts, newGame, playMonth, playQuarter, setPrice, chooseDilemma, setReinsurance, setInvestStyle, setReserveStrength, setSalesPartner, setTakaful, setTeam, setAutoStaff, buyIT, buyLicence, openDistrict, fastForward, replayQuarter, markDev, dev,
     hasReplay: () => !!quarterSnapshot, clearReplay: () => { quarterSnapshot = null; journal = []; } };
 })(globalThis.IT = globalThis.IT || {});
