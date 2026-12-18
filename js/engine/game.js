@@ -43,11 +43,18 @@
     return state;
   }
 
-  // ---- replay support: remember the state at the start of each quarter ----
+  // ---- replay support ----
+  // We remember the state at the start of each quarter, plus a journal of the
+  // player's decisions since then (prices, reinsurance, licences), so a replay
+  // repeats exactly what happened. A developer action restarts the replay point.
   let quarterSnapshot = null;
+  let journal = [];
+
+  function snapshot(state) { quarterSnapshot = { t: state.t, text: IT.save.serialize(state) }; journal = []; }
+  function record(state, op, args) { if (quarterSnapshot) journal.push({ t: state.t, op, args }); }
 
   function playMonth(state) {
-    if (state.t % 3 === 0) quarterSnapshot = { t: state.t, text: IT.save.serialize(state) };
+    if (state.t % 3 === 0) snapshot(state);
     return IT.turn.playMonth(state);
   }
 
@@ -61,6 +68,7 @@
   function setPrice(state, key, si, price) {
     const mkt = P().marketPrice(state, key, si), M = C().market;
     const p = Math.round(Math.max(mkt * M.priceSliderMin, Math.min(mkt * M.priceSliderMax, Number(price) || mkt)));
+    if (state.products[key].segments[si].price !== p) record(state, 'price', [key, si, p]);
     state.products[key].segments[si].price = p;
     return p;
   }
@@ -68,22 +76,29 @@
   function setReinsurance(state, id) {
     if (!IT.reinsurance.isAvailable(state)) return false;
     if (!C().reinsurance.options.some(o => o.id === id)) return false;
+    record(state, 'reinsurance', [id]);
     state.reinsurance = id; return true;
   }
 
-  function buyLicence(state, key) { return IT.progression.unlock(state, key); }
+  function buyLicence(state, key) {
+    const r = IT.progression.unlock(state, key);
+    if (r.ok) record(state, 'licence', [key]);
+    return r;
+  }
 
   // ---------------- developer tools ----------------
-  function markDev(state, action) {
+  function markDev(state, action, keepReplayPoint) {
     state.meta.dev = true;
     state.meta.devActions.push({ t: state.t, action });
     if (state.meta.devActions.length > 100) state.meta.devActions.shift();
+    // a developer change can't be replayed, so the replay starts from here
+    if (!keepReplayPoint) snapshot(state);
   }
 
   // Autopilot: keep prices, nudge them sensibly each quarter, stop when something big happens.
   function fastForward(state, quarters, opts) {
     opts = opts || {};
-    if (!opts.noMark) markDev(state, 'fast-forward ' + quarters + ' quarters');
+    if (!opts.noMark) markDev(state, 'fast-forward ' + quarters + ' quarters', true);
     const log = { quartersPlayed: 0, stopReason: null, months: [], quarters: [], events: [], levelUps: [], letters: [], startT: state.t };
     const stopOn = opts.stopOn || { event: true, level: true, gameOver: true };
     for (let q = 0; q < quarters; q++) {
@@ -110,12 +125,22 @@
 
   function replayQuarter(state) {
     if (!quarterSnapshot) return null;
-    const target = state.t;
+    const target = state.t, from = quarterSnapshot.t, steps = journal.slice();
     const replay = IT.save.deserialize(quarterSnapshot.text);
-    markDev(replay, 'replayed quarter from ' + IT.reports.monthLabel(quarterSnapshot.t));
+    replay.meta.dev = true;
+    replay.meta.devActions.push({ t: replay.t, action: 'replayed from ' + IT.reports.monthLabel(from) });
     const reports = [];
-    while (replay.t < target && !replay.flags.gameOver) reports.push(IT.turn.playMonth(replay));
-    return { state: replay, reports, from: quarterSnapshot.t };
+    // re-apply each recorded decision at the month it was made (including "now")
+    const applyUpTo = t => steps.filter(j => j.t === t).forEach(j => {
+      if (j.op === 'price') { const [k, si, p] = j.args; replay.products[k].segments[si].price = p; }
+      if (j.op === 'reinsurance') replay.reinsurance = j.args[0];
+      if (j.op === 'licence') IT.progression.unlock(replay, j.args[0]);
+    });
+    while (replay.t < target && !replay.flags.gameOver) { applyUpTo(replay.t); reports.push(IT.turn.playMonth(replay)); }
+    applyUpTo(replay.t);
+    // keep the same replay point, so it can be replayed again
+    quarterSnapshot = { t: from, text: quarterSnapshot.text }; journal = steps;
+    return { state: replay, reports, from };
   }
 
   const dev = {
@@ -138,5 +163,5 @@
   };
 
   IT.game = { newGame, playMonth, playQuarter, setPrice, setReinsurance, buyLicence, fastForward, replayQuarter, markDev, dev,
-    hasReplay: () => !!quarterSnapshot, clearReplay: () => { quarterSnapshot = null; } };
+    hasReplay: () => !!quarterSnapshot, clearReplay: () => { quarterSnapshot = null; journal = []; } };
 })(globalThis.IT = globalThis.IT || {});

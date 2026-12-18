@@ -38,8 +38,17 @@ const URL = 'file://' + path.join(__dirname, '..', 'index.html');
     await page.click('[data-action="go"][data-screen="claims"]');
     await page.selectOption('[data-filter="status"]', 'P');
     const st = await page.locator('.claims-table .status').allInnerTexts();
-    if (st.some(s => s !== 'Paid')) throw new Error('filter not applied');
+    if (st.some(s => !/Paid/.test(s))) throw new Error('filter not applied');
     await page.click('[data-action="sort"][data-k="amt"]');
+    await page.click('[data-action="clear-filters"]');
+    await page.click('[data-action="status-filter"][data-st="O"]');
+    const st2 = await page.locator('.claims-table .status').allInnerTexts();
+    if (st2.some(s => !/Open/.test(s))) throw new Error('status card filter not applied');
+    await page.check('[data-filter="large"]');
+  });
+  await step('policy register product switch', async () => {
+    await page.click('[data-action="go"][data-screen="policies"]');
+    await expectText('.screen', /Price changes and customer reactions/);
   });
   for (const s of ['policies', 'reports', 'licences', 'reinsurance', 'inbox', 'learn', 'saves']) await step('open ' + s, async () => { await page.click(`[data-action="go"][data-screen="${s}"]`); await expectText('.screen-head h1', /\w/); });
   await step('manual save', async () => { await page.click('[data-action="go"][data-screen="saves"]'); await page.click('[data-action="save-manual"]'); await expectText('.screen', /Manual save/); });

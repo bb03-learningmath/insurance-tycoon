@@ -20,6 +20,7 @@
   F.rmAxis = n => { const a = Math.abs(n), sg = n < 0 ? '-' : ''; if (a >= 1e6) return sg + 'RM ' + +(a / 1e6).toFixed(2) + 'm'; if (a >= 1e3) return sg + 'RM ' + +(a / 1e3).toFixed(1) + 'k'; return sg + 'RM ' + Math.round(a); };
   F.pct = (x, d) => (x == null || !isFinite(x)) ? '-' : (x * 100).toFixed(d == null ? 0 : d) + '%';
   F.month = t => IT.reports.monthLabel(t);
+  F.monthShort = t => { const l = IT.reports.monthLabel(t); return l.slice(0, 4) + "'" + l.slice(-2); }; // Feb '38
   F.signed = n => (n > 0 ? '+' : '') + F.num(n);
   F.claimNo = id => 'CLM-' + String(id).padStart(6, '0');
   IT.fmt = F;

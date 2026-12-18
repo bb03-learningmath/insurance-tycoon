@@ -21,7 +21,8 @@ Choices made where the handover left room. Each one is easy to change.
 - **Hari Raya** moves about 11 days earlier each year, so its month drifts across the calendar. Chinese New Year is treated as February.
 - **Levels never go down**, but points can, so bad quarters delay the next level.
 - **Autopilot** adjusts prices only. It never buys licences or reinsurance, because those are your decisions. The simulator's bot does buy them.
-- **Replay quarter** restores the state at the start of the current quarter and replays to now with the same seed. Price changes made mid-quarter are not replayed.
+- **Replay quarter** restores the state at the start of the current quarter, then replays to now with the same seed and the same decisions (prices, reinsurance, licences), using a journal. A developer action restarts the replay point, because developer changes can't be replayed. (Changed in iteration 3; before that, mid-quarter decisions were lost.)
+- **Price-change log** keeps the last 80 changes, including autopilot nudges.
 
 ## Balance (V1 baseline, tuned properly in iteration 9)
 - Market prices are worked out from expected claims ÷ a market loss ratio, so changing claim frequency or size keeps prices sensible.

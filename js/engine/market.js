@@ -40,6 +40,16 @@
       const salesSeason = prod.salesSeasonal ? P().seasonFactor(prod, month, yearIndex) : 1;
       pr.segments.forEach((seg, si) => {
         const price = seg.price;
+        // remember price changes, so the register can show how customers reacted
+        if (seg.lastPrice == null) seg.lastPrice = price;
+        if (price !== seg.lastPrice) {
+          const h = seg.hist, sum = a => (a || []).slice(-3).reduce((x, y) => x + y, 0);
+          state.priceLog = state.priceLog || [];
+          state.priceLog.push({ t: state.t, p: key, s: si, from: seg.lastPrice, to: price,
+            before: { joined: sum(h.joined), left: sum(h.left), due: sum(h.due) }, after: { joined: 0, left: 0, due: 0, months: 0 } });
+          if (state.priceLog.length > 80) state.priceLog.shift();
+          seg.lastPrice = price;
+        }
         // 1) renewals: this month's cohort decides whether to stay
         const due = seg.counts[month];
         const stay = R().binomial(state, due, retentionRate(state, key, si, price));
@@ -50,6 +60,18 @@
         seg.joined = joined; seg.left = due - stay; seg.renewed = stay; seg.due = due;
         seg.joinedTotal = (seg.joinedTotal || 0) + joined;
         seg.leftTotal = (seg.leftTotal || 0) + (due - stay);
+        // last 12 months of movements (older saves start these empty)
+        ['joined', 'left', 'due'].forEach(k => {
+          const arr = seg.hist[k] || (seg.hist[k] = []);
+          arr.push(k === 'joined' ? joined : k === 'left' ? due - stay : due);
+          if (arr.length > 12) arr.shift();
+        });
+        // fill in the 3 months after each recent price change
+        (state.priceLog || []).forEach(e => {
+          if (e.p === key && e.s === si && e.after.months < 3 && state.t >= e.t) {
+            e.after.joined += joined; e.after.left += due - stay; e.after.due += due; e.after.months++;
+          }
+        });
       });
     }
   }

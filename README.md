@@ -34,7 +34,7 @@ Tick **Developer menu** at the bottom left (or press Ctrl+Shift+D). Anything you
 - **Time machine.** Ready-made saves: start, level 3, level 5, level 8, level 12, near bankruptcy.
 - **Set values:** level, cash, extra reserves, jump to a month.
 - **Unlock** any product, **trigger** any shock event.
-- **Seed and replay.** Rerun the current quarter with the same seed; with the same decisions the result is identical.
+- **Seed and replay.** Rerun the current quarter with the same seed and the same decisions; the result is identical.
 - **Bug checks.** After every month the game checks for impossible states and lists them.
 
 You can also open a preset straight from the address bar: `index.html#preset=level8&screen=claims`.
@@ -47,6 +47,7 @@ Every tunable number is in `js/config.js`, and every made-up number is marked `A
 node tools/simulate.js --games 200 --years 20   # how often the bot goes bust, how fast levels come, bug flags
 node tools/make-presets.js                       # rebuild the time-machine saves
 node tools/test-saves.js                         # presets and old saves still load and play
+node tools/test-replay.js                        # replay gives exactly the same result
 node tools/smoke-ui.js                           # clicks through the real game in a headless browser
 node tools/screenshot.js my-folder               # screenshots of every screen
 ```

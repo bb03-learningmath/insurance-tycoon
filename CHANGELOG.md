@@ -1,5 +1,36 @@
 # Changelog
 
+## Iteration 3: claims desk and policy register (tag `iter-03`)
+
+**Problems found:**
+1. Claims rows were two lines tall, so only about 10 claims fit on screen.
+2. The Open / Investigating / Paid / Rejected boxes looked clickable but did nothing.
+3. Big claims were lost among small ones: no large-claim filter, highlight or claim-number search.
+4. Statuses were told apart by colour only.
+5. The policy register ran off the side at 1024 px and didn't show "who joined and left after price changes", which the brief asks for.
+
+**What changed:**
+- **Claims desk:** the status boxes are now one-click filters (click again to clear). New: claim-number search, a "Large claims (RM 50k+)" switch, a "Clear filters" button, and a running total of the filtered claims. Rows are one line with short dates (Feb '38). Claims of RM 100k+ are highlighted. Each status has a symbol as well as a colour (● Open, ◆ Investigating, ✓ Paid, ✕ Rejected). Sort arrows show on every sortable column; "+RI" marks claims a reinsurer shares; "(late)" marks claims reported long after the accident.
+- **Policy register:** totals for the last 12 months (joined, left, renewal rate); a "Book by product" table where clicking a product opens its customer groups; prices shown against the market; the renewal calendar in its own table that fits at 1024 px; and a new **"Price changes and customer reactions"** table comparing new customers and renewal rate in the 3 months before and after each price change.
+- **Engine:** each customer group now keeps 12 months of joiners and leavers, plus a log of price changes. Old saves load fine and show "collecting data" until the history fills. Presets regenerated.
+
+**Bugs caught:**
+- **"Replay this quarter" was not exact** when fast-forward stopped mid-quarter, or when you changed prices or used a developer action after the quarter started. Replay now keeps a journal of your decisions (prices, reinsurance, licences) and repeats them at the right month; a developer action restarts the replay point. New test `tools/test-replay.js` confirms identical results, including replaying twice.
+- Two smoke-test checks broke on the new status symbols and pop-up order; the tests are fixed.
+
+**Scores (clarity / professional / easy / fun):**
+| Screen | Before | After |
+|---|---|---|
+| Claims desk | 7 / 7 / 6 / 5 | 8 / 8 / 8 / 6 |
+| Policy register | 6 / 6 / 6 / 5 | 8 / 8 / 8 / 6 |
+No screen got worse.
+
+**Decisions:** the large-claim threshold is RM 50k for the filter and RM 100k for highlighting. The price-change table shows the newest 12 changes.
+
+**Known issues left:** the pricing table scrolls sideways at 1024 px (iteration 4). Autopilot price nudges also appear in the price-change table. That's correct, but busy in long fast-forwards.
+
+**Checks:** simulator 200 games: 0 busts, 0 bug flags. Presets (regenerated) and the V1 fixture save load and play. Replay test, UI smoke test: pass. No JavaScript errors.
+
 ## Iteration 2: home dashboard (tag `iter-02`)
 
 **Problems found:**
