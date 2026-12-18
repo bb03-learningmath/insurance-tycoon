@@ -49,6 +49,11 @@ const AXE = fs.readFileSync(axePath, 'utf8');
   await modal('modal:dilemma', () => { const s = IT.App.state; s.dilemma = null; IT.dilemmas.roll(s, { events: [{ id: 'flood' }] }, null); IT.App.queue.push({ type: 'dilemma' }); IT.App.flush(); });
   await modal('modal:quarter', () => { const s = IT.App.state; IT.App.queue.push({ type: 'quarter', q: s.history.quarters.at(-1) }); IT.App.flush(); });
   await modal('modal:year', () => { const s = IT.App.state; IT.App.queue.push({ type: 'year', y: s.history.years.at(-1), q: s.history.quarters.at(-1) }); IT.App.flush(); });
+  // phone layout: the bottom bar and the fold-away menu
+  await page.setViewportSize({ width: 412, height: 915 });
+  await page.click('[data-action="nav-toggle"].navtoggle'); await page.waitForTimeout(400);
+  await page.click('nav [data-screen="pricing"]'); await page.waitForTimeout(300); await run('phone: pricing');
+  await page.click('.navtoggle'); await page.waitForTimeout(400); await run('phone: menu open');
   await b.close();
   for (const [k, v] of Object.entries(all)) console.log(`[${v.impact}] ${k}: ${v.help}\n   on ${JSON.stringify(v.where)}\n   e.g. ${v.ex.join('\n        ')}`);
   errors.forEach(e => console.log('JS error: ' + e));

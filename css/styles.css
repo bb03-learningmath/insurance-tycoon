@@ -783,3 +783,55 @@ details.more > summary:focus-visible { outline: 3px solid var(--focus); outline-
 .topbar .btn.undo { color: #e8f0f7; border-color: rgba(255,255,255,.3); }
 .savechip > span { white-space: nowrap; }
 @media (max-width: 1400px) { .brand .muted { display: none; } .company { max-width: 190px; } }
+
+/* ---------- phone layout (iteration 32) ----------
+   Below 720px wide: a compact top bar, the time buttons in a bar at the
+   bottom (where a thumb reaches), the menu folded behind a menu button,
+   cards in one column and wide tables scrolling inside their own box. */
+.navtoggle, .nav-back { display: none; }
+@media (max-width: 720px) {
+  :root { --bar-h: 56px; }
+  #app { height: calc(100vh - var(--ticker-h) - var(--bar-h)); height: calc(100dvh - var(--ticker-h) - var(--bar-h)); }
+  .topbar { flex-wrap: wrap; gap: 6px var(--s3); padding: 6px var(--s3); min-height: 0; }
+  .navtoggle { display: inline-flex; font-size: 20px; padding: 0 10px; height: 38px; }
+  .topbar .btn.navtoggle { background: rgba(255,255,255,.12); color: #fff; border-color: rgba(255,255,255,.35); }
+  .brand { display: none; }
+  .date .big { font-size: var(--fs-md); }
+  .level { min-width: 0; flex: 1; }
+  .kpis { order: 5; width: 100%; justify-content: space-between; gap: var(--s2); border-top: 1px solid rgba(255,255,255,.15); padding-top: 4px; }
+  .kpis b { font-size: var(--fs-base); }
+  /* the time buttons: fixed above the news ticker */
+  .actions { position: fixed; left: 0; right: 0; bottom: var(--ticker-h); height: var(--bar-h); z-index: 20; margin: 0; padding: 8px var(--s3); gap: 6px; background: var(--brand-ink); border-top: 1px solid rgba(255,255,255,.18); box-shadow: 0 -2px 8px rgba(0,0,0,.18); }
+  .actions .btn { height: 40px; padding: 0 10px; }
+  .actions [data-action="play"] { flex: 1; justify-content: center; min-width: 0; }
+  .actions .chip.dev { position: absolute; top: -22px; left: 8px; font-size: 11px; padding: 1px 6px; }
+  .actions .chip.bad { flex: 1; text-align: center; }
+  .savechip { padding: 2px 8px; } .savechip small { display: none; }
+  /* the menu slides in from the left */
+  .sidenav { position: fixed; top: 0; bottom: 0; left: 0; width: min(290px, 85vw); z-index: 45; transform: translateX(-100%); visibility: hidden; transition: transform .25s ease, visibility 0s .25s; box-shadow: 4px 0 20px rgba(0,0,0,.25); }
+  .sidenav.open { transform: none; visibility: visible; transition: transform .25s ease; }
+  .sidenav a { padding-top: 11px; padding-bottom: 11px; }
+  body.nav-open .nav-back { display: block; position: fixed; inset: 0; background: rgba(15,23,35,.45); z-index: 44; }
+  .screen { padding: var(--s3) var(--s3) var(--s5); }
+  .card { padding: var(--s3); }
+  /* one column */
+  .grid-2, .grid-3, .map-layout { grid-template-columns: minmax(0, 1fr); }
+  .kpi-row, .kpi-row.five, .summary-row, .summary-row.six, .fs-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* wide tables scroll sideways inside their own box */
+  .table { display: block; overflow-x: auto; max-width: 100%; -webkit-overflow-scrolling: touch; }
+  /* pop-ups, toasts and the map panel */
+  .modal-back { padding: var(--s2); align-items: flex-end; }
+  .modal { padding: var(--s4) var(--s3); max-height: calc(100dvh - var(--s4)); }
+  #toast-root { left: var(--s2); right: var(--s2); bottom: calc(var(--ticker-h) + var(--bar-h) + 8px); max-width: none; }
+  .mp { top: 0; bottom: calc(var(--ticker-h) + var(--bar-h)); width: 100vw; z-index: 46; }
+  .mp-handle { display: none; }
+  body.mp-open #toast-root { right: var(--s2); }
+  .tabs { flex-wrap: wrap; }
+  body.has-mp .screen { padding-right: var(--s3); }
+  .hero-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .light-strip { grid-template-columns: minmax(0, 1fr); gap: var(--s2); }
+  .product-card .summary-row, .summary-row.six { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .summary-row .stat { flex: 1 1 40%; min-width: 0; }
+  .grid-2.wide-left, .lively .league-card { grid-template-columns: minmax(0, 1fr); grid-column: auto; }
+  .hbar-row { grid-template-columns: 96px minmax(0, 1fr) 44px; } .hbar-note { grid-column: 2 / -1; min-width: 0; margin-top: -6px; }
+}

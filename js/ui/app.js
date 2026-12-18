@@ -34,6 +34,7 @@
     prefs: { dev: false, tips: true, sound: false },
     view: {},            // per-screen UI memory (filters, sorting, selected tab)
     lastFastForward: null,
+    navOpen: false,      // phone layout: is the fold-away menu open?
     lastSave: null,      // { ok, at (time), t (game month) }: shown in the top bar
     undo: null,          // the game as it was before the last Next month / Next quarter
 
@@ -194,7 +195,8 @@
         <a class="skip-link" href="#screen" data-action="skip">Skip to main content</a>
         ${this.topbar()}
         <div class="layout">
-          <nav class="sidenav" aria-label="Main">${this.nav()}</nav>
+          <nav id="sidenav" class="sidenav${this.navOpen ? ' open' : ''}" aria-label="Main">${this.nav()}</nav>
+          <div class="nav-back" data-action="nav-toggle" aria-hidden="true"></div>
           <main id="screen" class="screen" tabindex="0" aria-label="Main content">
             <header class="screen-head"><h1>${F.esc(scr.title)}</h1>${scr.subtitle ? `<div class="muted sub">${IT.ui.more(scr.subtitle(this))}</div>` : ''}</header>
             ${scr.render(this)}
@@ -203,7 +205,19 @@
         ${this.ticker()}`;
       if (scr.after) scr.after(this, document.getElementById('screen'));
       if (IT.ui.mapPanel) IT.ui.mapPanel.update(this);
+      document.body.classList.toggle('nav-open', !!this.navOpen);   // phone menu shade follows the menu
       IT.ui.feel.animateCounts(root);
+    },
+
+    // phone layout: the menu folds away behind the menu button
+    setNav(open) {
+      this.navOpen = open;
+      const nav = document.getElementById('sidenav'), b = document.querySelector('.navtoggle');
+      if (nav) nav.classList.toggle('open', open);
+      if (b) b.setAttribute('aria-expanded', open ? 'true' : 'false');
+      document.body.classList.toggle('nav-open', open);
+      if (open && nav) { const a = nav.querySelector('a.active') || nav.querySelector('a'); if (a) a.focus(); }
+      else if (b && getComputedStyle(b).display !== 'none') b.focus();
     },
 
     topbar() {
@@ -213,6 +227,7 @@
       const prog = next ? Math.max(0, Math.min(1, (st.cp - prev) / (next - prev))) : 1;
       const q = Math.floor((st.t % 12) / 3) + 1;
       return `<header class="topbar">
+        <button class="btn ghost navtoggle" data-action="nav-toggle" aria-controls="sidenav" aria-expanded="${this.navOpen ? 'true' : 'false'}" aria-label="Menu"><span aria-hidden="true">&#9776;</span></button>
         <div class="brand"><div class="logo" aria-hidden="true">${IT.ui.logo()}</div>
           <div><div class="company">${F2.esc(st.meta.companyName)}</div><div class="muted small">General insurer, Johor Bahru</div></div></div>
         <div class="date"><div class="big">${F2.month(st.t)}</div><div class="muted small">Quarter ${q} &middot; year ${Math.floor(st.t / 12) + 1} of play</div></div>
@@ -346,6 +361,7 @@
           if (e.shiftKey && i <= 0) { f[f.length - 1].focus(); e.preventDefault(); } else if (!e.shiftKey && i === f.length - 1) { f[0].focus(); e.preventDefault(); } else if (i < 0) { f[0].focus(); e.preventDefault(); } }
         return;
       }
+      if (e.key === 'Escape' && this.navOpen && !this.modalOpen) { this.setNav(false); return; }
       if (e.key === 'Escape' && this.modalOpen) { const c = document.querySelector('.modal [data-action="close"]'); if (c) this.closeModal(); return; }
       const mp = IT.ui.mapPanel;
       if (e.key === 'Escape' && mp && mp.open && !this.modalOpen && this.screen !== 'map') { mp.toggle(this, false); return; }
@@ -404,8 +420,9 @@
     'confirm-yes'(app) { const run = app.pendingSpend; app.pendingSpend = null; app.closeModal(); if (run) run(); },
     print() { window.print(); },
     skip(app, el) { const s = document.getElementById('screen'); if (s) s.focus(); },
+    'nav-toggle'(app) { app.setNav(!app.navOpen); },
     go(app, el) {
-      app.screen = el.dataset.screen;
+      app.screen = el.dataset.screen; app.navOpen = false;
       if (app.state) { app.state.tipsSeen['visit:' + app.screen] = true; app.checkFirstSteps(); }
       app.render(); const s = document.getElementById('screen'); if (s) s.focus();
       if (app.screen === 'pricing') app.tip('premium'); else app.tip('screen:' + app.screen);

@@ -118,6 +118,12 @@ The owner found the game "still very corporate-y with blocks of text" and asked 
   - a cartoon with the headline and a "What it means for you" box;
   - "See it on the map" for shocks, then a thumbnail in the news ticker.
 
+## Phone layout (iteration 32)
+- **One page that rearranges itself below 720 pixels**, not a separate phone version: every screen, rule and save stays the same, so nothing can drift apart.
+- **The time buttons move, they are not copied**: the same buttons sit in the bottom bar on a phone, so keyboard shortcuts, tests and screen readers see one set.
+- **Tables scroll sideways rather than turning into cards.** The claims list and register are read across a row; a sideways scroll keeps that.
+- **The map tab on the screen's edge is hidden on phones.** The map is in the menu, and the M key and the news "See it on the map" button still open the panel.
+
 ## Saving and undo (iteration 31)
 - **One step of undo, not many.** It is enough to fix a slip, and keeps the game's choices meaningful. Undo puts the dice back, so it cannot be used to re-roll a flood.
 - **No undo out of a game over.** That would be the "Learner" safety net, which changes how hard the game is; it is on the ideas list for the owner to decide.

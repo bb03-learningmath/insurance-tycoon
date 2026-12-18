@@ -10,7 +10,9 @@ All companies, people, the regulator and every number in the game are made up fo
 2. Double-click `index.html`. It opens in your web browser. It needs no internet and no installation.
 3. Type a company name and press **Start new company**.
 
-The game saves itself in your browser every game quarter (every three turns), so you can close the tab and carry on later.
+The game saves itself in your browser after every month, so you can close the tab and carry on later.
+
+**On a phone** the same page rearranges itself: Next month and Next quarter sit at the bottom of the screen, and the menu opens from the ☰ button at the top left.
 
 ## How to play
 
@@ -210,6 +212,7 @@ node tools/test-replay.js                        # replaying a quarter gives exa
 node tools/check-reserves.js                     # reserves for claims not yet reported, against the claims that really were
 node tools/smoke-ui.js                           # clicks through the real game in a hidden browser, keyboard included
 node tools/screenshot.js my-folder               # pictures of every screen and the map panel, plus any JavaScript errors
+node tools/phone-check.js my-folder              # every screen as a phone shows it; reports anything wider than the screen
 node tools/axe-check.js                          # accessibility check (needs axe-core: see the top of the file)
 ```
 

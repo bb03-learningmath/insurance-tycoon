@@ -1,5 +1,29 @@
 # Changelog
 
+## Iteration 32: play on a phone (tag `iter-32`)
+
+**Problem:** the owner reads on a phone. The game was built for a computer screen, so on a phone:
+- the top bar ran off the edge, which hid **Next month** and **Next quarter**: time could not move forward;
+- the menu took nearly half the screen;
+- the dashboard's number boxes were squeezed to a few letters wide.
+
+**What changed (only on screens narrower than 720 pixels; the computer layout is unchanged):**
+- **Time buttons at the bottom**, where a thumb reaches them, just above the news ticker: the saved note, Undo, Next month and Next quarter.
+- **A compact top bar**: the menu button (☰), the month, the level bar, then cash, capital and solvency on one line.
+- **The menu folds away** behind ☰ and slides in from the left. Choosing a screen (or tapping outside, or Escape) closes it.
+- **One column**: dashboard boxes two by two, warning lights stacked, cards full width.
+- **Wide tables scroll sideways inside their own box** (claims list, policy register, league table) instead of squeezing.
+- **Pop-ups, toasts and the map panel** fit the phone: pop-ups sit at the bottom like a phone sheet, the map panel opens full width.
+- **The game page carries a short description** (a `claude:search` line) for when it is published as a private Claude link.
+- **New tool:** `node tools/phone-check.js [folder]` opens every screen as a Pixel 7 and an iPhone 13 would (3 saved games, 20 screens each) and reports anything wider than the screen. The smoke test plays a month from a phone and checks the menu. The accessibility check also runs at phone size, with the menu open.
+
+**Bugs caught:**
+- **An invisible shade blocked the time buttons** after choosing a screen from the phone menu: the menu closed, but the darkened layer behind it stayed. The new phone smoke step found it; the shade now follows the menu on every redraw.
+- **Cards stopped 45 pixels short of the right edge**: room kept for the map tab, which phones don't show. Found in the phone screenshots.
+- **The ☰ icon was grey on dark blue**, nearly invisible. Now white.
+
+**Balance (unchanged, no game numbers touched):** 200 × 20 years: 2.5% bust, median combined ratio 91.1%, level 50 at year 9.0, level 100 at 18.5, 422 ms a game. 100 × 40 years: 1% bust, median combined ratio 90.1%, level 200 at year 38.0. Hold and reckless styles: 100% bust.
+
 ## Iteration 31: you can't lose your game by accident (tag `iter-31`)
 
 **Problem:** the owner asked whether the game autosaves, and suggested showing when progress was last saved. It saved only at the end of each quarter, showed nothing on the main screen, and said nothing if saving failed. There was also no way to take back a month, and big purchases happened on a single click.
