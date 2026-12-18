@@ -327,6 +327,18 @@
        prob = ASSUMED chance per month (inSeasonProb used during the listed months)
        effects: per product key, multiply claim frequency (freq) and size (sev) while active
     */
+    /* ---------- Climate change and the reinsurance cycle (iteration 9) ----------
+       ASSUMED, illustrative only (not a forecast): each year floods become a little more
+       likely and a little more severe. Competitors' prices do NOT include this, as in real
+       markets that price from past claims, so it slowly squeezes flood-exposed products. */
+    climate: { floodProbGrowthPerYear: 0.02, floodSevGrowthPerYear: 0.01, stressTestLevel: 8 },
+    // ASSUMED (all three numbers): after a year with a flood, reinsurers raise prices 10%; in quiet years they ease back 6%; never more than 40% above normal.
+    reinsuranceCycle: { hikeAfterFloodYear: 0.1, easePerQuietYear: 0.06, maxIndex: 1.4 },
+    // DESIGN CHOICE: a career lasts 20 years. At the end you get a score and a newspaper front
+    // page, then you can keep playing.
+    career: { years: 20, gradePoints: { A: 100, B: 75, C: 50, D: 25, E: 0 }, pointsPerLevel: 50,
+      ranks: [[2600, 'Legendary CEO'], [2000, 'Respected CEO'], [1400, 'Steady hand'], [0, 'Survivor']] },
+
     // DESIGN CHOICE (not a real-world number): no shocks in the first 4 months, so a new player
     // learns the basics before the first flood. The game starts in January, mid-monsoon.
     eventGraceMonths: 4,
@@ -338,6 +350,14 @@
         headline: 'Flash floods hit Johor after days of heavy rain; low-lying areas under water',
         effects: { car: { freq: 2.2, sev: 1.4 }, moto: { freq: 1.6, sev: 1.2 }, fleet: { freq: 2.0, sev: 1.3 },
                    home: { freq: 6.0, sev: 1.4 }, eng: { freq: 2.0, sev: 1.3 }, marine: { freq: 1.5, sev: 1.2 } }
+      },
+      {
+        // ASSUMED: a rare, long shock. Bad for medical and travel, but fewer cars on the road.
+        id: 'pandemic', name: 'Pandemic', prob: 0.0025, minMonth: 36, duration: 8, cooldownMonths: 180, cause: 'Pandemic illness',
+        headline: 'New virus spreads across the region; movement restrictions announced',
+        effects: { health: { freq: 1.6, sev: 1.1 }, travel: { freq: 2.2, sev: 1.0 }, pa: { freq: 1.1, sev: 1.0 }, wc: { freq: 1.25, sev: 1.0 },
+                   car: { freq: 0.75, sev: 1.0 }, moto: { freq: 0.9, sev: 1.0 }, fleet: { freq: 0.85, sev: 1.0 }, tpo: { freq: 0.75, sev: 1.0 } },
+        newBiz: { travel: 0.25, '*': 0.85 }
       },
       {
         id: 'fraud', name: 'Motor fraud ring', prob: 0.018, duration: 3, cooldownMonths: 12, cause: 'Staged accident', fraudShare: 0.3,
@@ -422,6 +442,13 @@
         def: 0, choices: [
           { label: 'Invest', hint: 'A big one-off cost; claims team handles 25% more for good.', cost: { fixed: 150000, prem: 0.3 }, sat: 2, mods: [{ k: 'capacity', p: '*', v: 1.25, months: 0 }], result: 'After a bumpy launch month, claims flow faster than ever.' },
           { label: 'Not now', hint: 'Nothing changes. The offer may come back.', result: 'You stay with the old system for now.' } ] },
+      { id: 'pandemic_cover', trigger: 'pandemic', needsAny: ['travel', 'health'], title: 'Do our policies cover the pandemic?',
+        text: 'Thousands of travel and medical claims linked to the virus are arriving. Some policy wordings are unclear about pandemics. Your lawyers say you could refuse many of them.',
+        def: 0, choices: [
+          { label: 'Pay every reasonable claim', hint: 'Costly now, but customers trust you (satisfaction +6).', sat: 6, result: 'You announce that pandemic claims will be paid. Customers notice.' },
+          { label: 'Apply the exclusion strictly', hint: 'Medical and travel claims about 20% cheaper for 8 months, but satisfaction -10 and 15% fewer new customers for 6 months.', sat: -10,
+            mods: [{ k: 'sev', p: 'health', v: 0.8, months: 8 }, { k: 'sev', p: 'travel', v: 0.8, months: 8 }, { k: 'newBiz', p: '*', v: 0.85, months: 6 }],
+            result: 'Many claims are refused. The newspapers are not kind.' } ] },
       { id: 'flood_relief', trigger: 'flood_after', title: 'Help flood victims?',
         text: 'Families in the flooded areas are cleaning up. A local relief fund asks businesses for donations.',
         def: 1, choices: [

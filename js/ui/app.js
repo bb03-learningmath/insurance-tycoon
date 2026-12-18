@@ -74,7 +74,7 @@
         const r = IT.game.playMonth(st);
         reports.push(r);
         if (r.quarter || r.year) IT.save.autosave(st);
-        if (r.gameOver || r.events.length || r.dilemma) break;  // stop to show the news or a decision
+        if (r.gameOver || r.events.length || r.dilemma || r.career) break;  // stop to show the news or a decision
       } while (kind === 'quarter' && st.t % 3 !== 0);
       IT.ui.feel.play('month');
       this.handleReports(reports);
@@ -90,6 +90,7 @@
         });
         r.letters.forEach(l => this.queue.push({ type: 'letter', letter: l }));
         if (r.year) this.queue.push({ type: 'year', y: r.year, q: r.quarter });
+        if (r.career) this.queue.push({ type: 'career', c: r.career });
         else if (r.quarter) this.queue.push({ type: 'quarter', q: r.quarter });
         if (r.dilemma) this.queue.push({ type: 'dilemma' });
         if (r.level) this.queue.push({ type: 'level', res: r.level });
@@ -199,7 +200,7 @@
     // ---------------- modals, toasts, tips ----------------
     modal(html, kind, item) {
       this.modalOpen = true;
-      const snd = { level: 'level', unlock: 'stamp', decision: 'decide', gameover: 'bad' }[kind]
+      const snd = { level: 'level', career: 'level', unlock: 'stamp', decision: 'decide', gameover: 'bad' }[kind]
         || (kind === 'event' && item && item.def.id === 'flood' ? 'flood' : null)
         || (kind === 'quarter' && item ? (item.q.cr < 1 ? 'good' : 'bad') : null);
       if (snd) IT.ui.feel.play(snd);
@@ -326,6 +327,7 @@
     },
     close(app) { app.closeModal(); },
     'dismiss-tip'(app, el) { el.closest('.tipcard').remove(); app.showTip(); },
+    'new-game'(app) { document.getElementById('modal-root').innerHTML = ''; app.modalOpen = false; app.queue = []; app.showStart(); },
     decide(app, el) {
       const res = IT.game.chooseDilemma(app.state, Number(el.dataset.i));
       document.getElementById('modal-root').innerHTML = ''; app.modalOpen = false;

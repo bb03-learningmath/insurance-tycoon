@@ -43,9 +43,15 @@
 
   // Licences and reinsurance (used by simulator and preset generator, not by autopilot)
   function planActions(state, style) {
+    style = style || 'sensible';
     const did = [];
     if (style === 'reckless') return did;
-    if (IT.reinsurance.isAvailable(state) && state.reinsurance === 'none') { state.reinsurance = 'basic'; did.push('reinsurance:basic'); }
+    if (IT.reinsurance.isAvailable(state)) {
+      // sensible: basic cover, upgraded to strong once home insurance (very flood-exposed) is sold.
+      // Not when capital is thin: strong cover costs more each month, which thins capital further.
+      const want = style === 'sensible' && P().isUnlocked(state, 'home') ? 'strong' : 'basic';
+      if (state.reinsurance !== want && (state.reinsurance === 'none' || style === 'sensible')) { state.reinsurance = want; did.push('reinsurance:' + want); }
+    }
     for (const prod of P().list()) {
       if (P().isUnlocked(state, prod.key) || prod.level > state.level) continue;
       const chk = IT.progression.canUnlock(state, prod.key);

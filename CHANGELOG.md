@@ -1,5 +1,72 @@
 # Changelog
 
+## Iteration 9: balance, climate change, pandemic and the 20-year career (tag `iter-09`)
+
+The handover's iteration 9 (balance pass), plus a **climate trend**, a **pandemic shock** and a **20-year career ending**, added at the owner's request.
+
+**Problems found:**
+1. The game had no end and no score, so there was nothing to aim for after level 12.
+2. Floods were equally likely in 2027 and 2047. Climate change, one of the biggest real issues for Malaysian insurers, was missing.
+3. Reinsurance always cost the same, even right after a disaster.
+4. There was no pandemic, though one is a classic shock that hits some products and helps others.
+5. Balance: with these new risks, the game had to stay hard but winnable.
+
+**What changed:**
+- **Climate trend:** each year floods become about 2% more likely and 1% more severe. Competitors' prices don't include this, as in real markets that price from past claims, so flood-exposed products slowly get squeezed.
+- **Climate stress test:** at level 8 the regulator writes once. It tests your company against a flood costing twice your worst month of claims in the last 3 years. The letter shows what your disaster reinsurance would pay back, and what the flood would do to your solvency.
+- **Reinsurance prices move:**
+  - about 10% dearer after a year with a flood;
+  - 6% cheaper after each quiet year;
+  - never more than 40% above normal.
+  - The Reinsurance screen shows a card ("Reinsurance prices are 25% above normal") with a plain explanation.
+- **Pandemic shock:** rare (it can only start after year 3) and lasts about 8 months.
+  - Medical and travel claims jump, and travel sales collapse.
+  - Fewer cars on the road, so motor claims drop.
+  - A decision card follows: pay every reasonable claim, or apply the pandemic exclusion strictly.
+- **20-year career ending:** after 20 years a fictional newspaper front page ("The Johor Ledger") gives:
+  - a career score: yearly grades, level reached and final capital;
+  - a rank (Survivor, Steady hand, Respected CEO, Legendary CEO);
+  - your best and hardest year, floods weathered, customers and decisions taken;
+  - a choice: **Start a new company** or **Keep playing**.
+- **Prudent autopilot:** when it answers a decision card for you and capital is thin, it now picks the cheapest option, not the default.
+- Glossary: *climate change*, *exclusion*, *hard market*.
+
+**Balance (sensible bot, 150 games x 20 years, same seeds):**
+| | Before (new risks off) | After |
+|---|---|---|
+| Went bust | 0% | 2.7% (official simulator, 200 games: 1.5%) |
+| Median final capital | RM 321m | RM 171m |
+| Median yearly combined ratio | 89.1% | 91.9% |
+| Level 12 reached | year 14.3 | year 15 |
+| Median career score | 2,725 | 2,575 |
+A bot that never changes prices, or prices 28% under market, still goes bust in every game.
+
+Every bust left is the same story. Claims ran above premiums in the first 2–3 years, the company stayed too small to buy the next licence, and it limped on for years before failing. A real player can see this coming (the regulator writes, the dashboard warns) and change course.
+
+Each new product now changes which shocks hurt you:
+- home insurance brings floods and the climate trend;
+- travel and medical bring the pandemic;
+- marine brings the port strike.
+
+**Bugs caught:**
+- The simulator's bot bought *strong* reinsurance whenever capital was thin. Strong cover costs more each month, which thinned capital further: a death spiral that caused most of the early busts. It now buys strong cover only once it sells home insurance.
+- The climate letter at first ignored reinsurance, so a well-protected company was told it would breach the minimum. It now takes off what disaster cover pays back. It also showed "RM 19,803,936"; it now says "RM 19.8m".
+- The career page always said "20 years", even for a save already past year 20. It now uses the real number.
+- The Reinsurance screen's new card touched the cards above it. Spacing fixed.
+- *(Tooling:)* the UI smoke test closed the game-over pop-up before checking it. Fixed in the test.
+
+**Scores (clarity / professional / easy / fun):**
+- Career page (new): 8 / 8 / 9 / 9.
+- Reinsurance screen: 7 / 7 / 7 / 5 -> 8 / 8 / 8 / 6.
+- Inbox (climate letter): learning value 6 -> 8.
+- Long-game motivation (is there a reason to keep playing?): 4 -> 8.
+
+**Known issues left:**
+- The climate trend and the pandemic numbers are illustrative, not forecasts.
+- The pandemic is rare (about 4 in 10 twenty-year games see one). Use Developer > Trigger event to see it.
+
+**Checks:** simulator 200 games x 20 years: 1.5% busts, 0 bug flags. Presets rebuilt; all saves load. Replay exact (including decision cards). UI smoke test passes. 72 screenshots plus career, climate letter, reinsurance prices and pandemic card; no JavaScript errors.
+
 ## Iteration 8: Johor map and claim stories (tag `iter-08`)
 
 The handover's iteration 8 (a stylised map of Johor Bahru), plus **claim stories**, added at the owner's request.

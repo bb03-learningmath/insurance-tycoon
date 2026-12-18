@@ -43,7 +43,7 @@
   // Monthly cost: a percentage of premium written
   function monthlyCost(state, premium) {
     if (!isAvailable(state)) return 0;
-    return premium * option(state).rate;
+    return premium * option(state).rate * (state.reIndex || 1);
   }
 
   IT.reinsurance = { option, isAvailable, recover, monthlyCost };

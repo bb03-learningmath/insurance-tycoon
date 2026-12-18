@@ -20,6 +20,8 @@ Your main levers:
 
 - **Johor map.** See where your customers live and where claims happen, with a one-line story for each claim. Turn on "Show flood risk" to see which areas flood most.
 
+- **Your career.** The game starts in January 2027. After 20 years a newspaper front page gives your career score and rank; then you can start again or keep playing. Watch out: floods get a little more likely every year (climate change), reinsurance gets dearer after flood years, and a pandemic can strike.
+
 Sounds are off by default. Switch them on with **Sounds** at the bottom of the menu.
 
 You lose if cash runs out, or if capital (cash minus reserves) stays below zero at two quarter-ends in a row.

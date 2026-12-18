@@ -69,6 +69,9 @@
     ensure(state);
     const S = C().dilemmaSettings;
     if (state.flags.gameOver || state.dilemma || state.t < S.firstMonth) return null;
+    // a pandemic brings the "do we cover it?" decision, if you sell travel or medical cover
+    const pc = def('pandemic_cover');
+    if (pc && out.events.some(e => e.id === 'pandemic') && pc.needsAny.some(k => state.products[k] && state.products[k].active)) return makePending(state, pc, rec);
     // a flood that started this month always brings the claims-backlog decision
     if (out.events.some(e => e.id === 'flood')) return makePending(state, def('flood_backlog'), rec);
     // two months after a flood: the relief-fund request
@@ -119,11 +122,18 @@
     return { title: d.title, label: ch.label, result, cost, happened: happens };
   }
 
-  // Simulator / autopilot / skipped: take the default choice
+  // Simulator / autopilot / skipped: take the default choice, but when capital is thin
+  // (solvency under 150%) take the cheapest option instead, as a prudent CEO would
   function autoResolve(state) {
     ensure(state);
-    if (state.dilemma) return choose(state, def(state.dilemma.id).def || 0, true);
-    return null;
+    if (!state.dilemma) return null;
+    const d = def(state.dilemma.id);
+    let idx = d.def || 0;
+    if (IT.reserves.solvencyRatio(state) < 1.5) {
+      const costs = d.choices.map(ch => costOf(state, ch));
+      if (costs[idx] > 0) idx = costs.indexOf(Math.min(...costs));
+    }
+    return choose(state, idx, true);
   }
 
   // For the UI: the pending card with its costs worked out

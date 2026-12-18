@@ -86,5 +86,48 @@
     };
   }
 
-  IT.reports = { MONTHS, monthLabel, quarterLabel, yearLabel, aggregate, grade, explain, regulatorLetter };
+  // Climate stress test: what if a flood twice as bad as your worst month so far hit tomorrow?
+  function climateLetter(state) {
+    const R = C().regulator, months = state.history.months.slice(-36);
+    const worst = Math.max(...months.map(m => m.incurred), 0);
+    const gross = Math.round(worst * 2);
+    // what disaster reinsurance would pay back on one event of that size
+    const o = C().reinsurance.options.find(x => x.id === state.reinsurance) || { share: 0, catLimit: 0, catRetention: 0 };
+    const back = Math.round(o.share * Math.min(o.catLimit, Math.max(0, gross - o.catRetention)));
+    const loss = gross - back;
+    const rm = x => 'RM ' + (x >= 1e6 ? (x / 1e6).toFixed(1) + 'm' : Math.round(x / 1e3) + 'k');
+    const cap = IT.reserves.capital(state), req = IT.reserves.requiredCapital(state);
+    const after = req > 0 ? (cap - loss) / req : 0, pct = Math.round(after * 100) + '%';
+    const verdict = after >= 1.5 ? 'You would remain comfortably solvent. No action is required.'
+      : after >= 1 ? 'You would remain solvent, but below our comfort level. We recommend stronger disaster reinsurance or a larger capital buffer.'
+      : 'You would breach the regulatory minimum. We expect you to strengthen reinsurance and capital before the next monsoon season.';
+    return { t: state.t, kind: 'letter', level: after >= 1.5 ? 'info' : after >= 1 ? 'amber' : 'red',
+      title: 'Climate stress test results',
+      from: R.name + ' (' + R.short + ') - Insurance Supervision Department',
+      to: 'The Board of Directors, ' + state.meta.companyName,
+      body: 'Floods in Johor are becoming more frequent and more severe. We have tested insurers against a flood costing twice your worst month of claims in the last three years (' + rm(gross) + ').' + (back > 0 ? ' Your disaster reinsurance would pay back about ' + rm(back) + ', leaving you ' + rm(loss) + ' to carry.' : ' You have no disaster reinsurance, so you would carry all of it.') + ' Your solvency ratio would fall from ' + Math.round(cap / req * 100) + '% to ' + pct + '. ' + verdict };
+  }
+
+  // 20-year career summary: score, rank, and facts for the newspaper front page
+  function career(state) {
+    const K = C().career, Y = state.history.years, M = state.history.months;
+    const gradePts = Y.reduce((a, y) => a + (K.gradePoints[y.grade.letter] || 0), 0);
+    const levelPts = state.level * K.pointsPerLevel;
+    const capM = Math.max(0, IT.reserves.capital(state)) / 1e6;
+    const capPts = Math.round(Math.min(600, 60 * Math.sqrt(capM)));
+    const score = gradePts + levelPts + capPts;
+    const rank = K.ranks.find(r => score >= r[0])[1];
+    const best = Y.slice().sort((a, b) => a.cr - b.cr)[0], worst = Y.slice().sort((a, b) => b.cr - a.cr)[0];
+    const floods = M.filter(m => m.events && m.events.includes('flood')).length;
+    const pandemic = M.some(m => m.events && m.events.includes('pandemic'));
+    const customers = IT.products.totalPolicies(state);
+    const products = IT.products.activeKeys(state).length;
+    const decisions = (state.dilemmaLog || []).length;
+    const profit = M.reduce((a, m) => a + m.uw, 0);
+    return { score, rank, gradePts, levelPts, capPts, capital: IT.reserves.capital(state), best: best && { label: best.label, cr: best.cr }, worst: worst && { label: worst.label, cr: worst.cr },
+      floods, pandemic, customers, products, decisions, profit, level: state.level,
+      grades: Y.map(y => y.grade.letter).join(''), years: Y.length, startYear: C().start.year };
+  }
+
+  IT.reports = { MONTHS, climateLetter, career, monthLabel, quarterLabel, yearLabel, aggregate, grade, explain, regulatorLetter };
 })(globalThis.IT = globalThis.IT || {});

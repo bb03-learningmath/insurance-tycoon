@@ -71,6 +71,31 @@
         <p class="muted small">Every cost and effect here is invented for the game. Effects show on the Dashboard under "Decisions in effect".</p>`;
     },
 
+    career(app, item) {
+      const c = item.c, st = app.state, name = st.meta.companyName;
+      const endYear = c.startYear + c.years - 1;
+      const head = c.customers > 30000 ? `${F.esc(name)} marks ${c.years} years as one of Johor's big insurers`
+        : c.profit > 0 ? `${F.esc(name)} celebrates ${c.years} profitable years in Johor` : `${F.esc(name)} survives ${c.years} hard years`;
+      const facts = [
+        `Grew from 3,000 car policies to <b>${F.num(c.customers)}</b> customers across <b>${c.products}</b> product${c.products > 1 ? 's' : ''}.`,
+        c.floods ? `Weathered <b>${c.floods}</b> flood${c.floods > 1 ? 's' : ''}${c.pandemic ? ' and a pandemic' : ''}.` : (c.pandemic ? 'Weathered a pandemic.' : `${c.years} years without a major flood: a lucky run.`),
+        c.best ? `Best year: <b>${F.esc(c.best.label)}</b> (combined ratio ${F.pct(c.best.cr)}). Hardest: <b>${F.esc(c.worst.label)}</b> (${F.pct(c.worst.cr)}).` : '',
+        `<b>${c.decisions}</b> big decisions taken along the way.`
+      ];
+      return `<div class="paper"><div class="paper-mast">The Johor Ledger<span>${F.esc(IT.fmt.month(st.t - 1))} &middot; fictional newspaper</span></div>
+          <h2 class="paper-head">${head}</h2>
+          <p class="paper-sub">${facts[0].replace(/<[^>]+>/g, '')} The company was founded in ${c.startYear}.</p></div>
+        <div class="career-score"><div><div class="kicker">${c.years}-year career</div><div class="score">${F.num(c.score)}</div><div class="rank">${F.esc(c.rank)}</div></div>
+          <table class="table compact"><tbody>
+            <tr><th>Yearly grades <span class="muted small">${F.esc(c.grades)}</span></th><td class="num">${F.num(c.gradePts)}</td></tr>
+            <tr><th>Level reached (${c.level})</th><td class="num">${F.num(c.levelPts)}</td></tr>
+            <tr><th>Capital at the end (${F.rm(c.capital)})</th><td class="num">${F.num(c.capPts)}</td></tr>
+            <tr class="total"><th>Career score</th><td class="num">${F.num(c.score)}</td></tr></tbody></table></div>
+        <ul class="career-facts">${facts.filter(Boolean).map(f => `<li>${f}</li>`).join('')}</ul>
+        <p class="muted small">Ranks: Legendary CEO 2,600+, Respected CEO 2,000+, Steady hand 1,400+. The scoring is a game design choice.</p>
+        <div class="btn-row end"><button class="btn" data-action="new-game">Start a new company</button><button class="btn primary" data-action="close">Keep playing</button></div>`;
+    },
+
     decision(app, item) {
       const r = item.res;
       return `<div class="kicker">Decision made</div><h2>${F.esc(r.label)}</h2>

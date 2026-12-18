@@ -14,7 +14,8 @@ const URL = 'file://' + path.join(__dirname, '..', 'index.html');
   page.setDefaultTimeout(5000);
   const step = async (name, fn) => { try { await fn(); console.log('ok   ', name); } catch (e) { await page.screenshot({ path: path.join(__dirname, '..', 'screenshots', 'smoke-fail-' + name.replace(/\W+/g, '-') + '.png') }).catch(() => {}); fails.push(name + ': ' + e.message.split('\n')[0]); console.log('FAIL ', name, e.message.split('\n')[0]); } };
   // close pop-ups; a decision card is answered with its first choice
-  const closeAll = async () => { for (let i = 0; i < 30; i++) {
+  const closeAll = async (keepGameOver) => { for (let i = 0; i < 30; i++) {
+    if (keepGameOver && await page.locator('.modal .gameover').count()) break;
     const ch = page.locator('.modal .choice'); if (await ch.count()) { await ch.first().click(); continue; }
     const b = page.locator('.modal [data-action="close"]'); if (await b.count() === 0) break; await b.first().click(); } };
   const expectText = async (sel, re) => { const t = await page.locator(sel).first().innerText(); if (!re.test(t)) throw new Error(`"${sel}" text did not match ${re}: ${t.slice(0, 80)}`); };
@@ -117,8 +118,8 @@ const URL = 'file://' + path.join(__dirname, '..', 'index.html');
       const go = page.locator('[data-action="play"][data-kind="quarter"]');
       if (await go.count() === 0) break;
       await go.click();
+      await closeAll(true);
       if (await page.locator('.gameover').count()) break;
-      await closeAll();
     }
     await expectText('.modal', /has closed/);
     await closeAll();

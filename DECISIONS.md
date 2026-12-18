@@ -40,6 +40,16 @@ Choices made where the handover left room. Each one is easy to change.
 - Unanswered cards (simulator, autopilot, an old save) take the card's default option at the start of the next month, so games without a player still work. Answers go in the replay journal.
 - A flood always brings the "claims are piling up" card, so a flood becomes a decision, not only a bill.
 
+## Climate, pandemic and career (iteration 9)
+- Added at the owner's request. All numbers are ASSUMED and in `config.js` under `climate`, `reinsuranceCycle`, `career` and the `pandemic` event.
+- **Climate growth is small (2% a year more likely, 1% more severe).** At 3% and 1.5%, about 3 in 100 bot games went bust and median capital fell by about 70%. The point is a slow squeeze you can see and plan for, not a game you can't win.
+- **Competitors don't price climate in.** So the player can't simply follow the market on home insurance late in the game. This is the lesson.
+- **The reinsurance price index** rises after flood years and eases in quiet years, capped at +40%. Without a cap it ratcheted up for good after a run of floods.
+- **The pandemic is a shock, not a product.** It changes claims and sales across products for about 8 months, at most once in 15 years.
+- **Career score** = yearly grades + 50 per level + up to 600 for final capital (growing with the square root of capital, so huge capital doesn't drown out the rest). It appears once, after 20 years; you can keep playing.
+- **The sensible bot** buys strong reinsurance only once it sells home insurance, never just because capital is thin. **Autopilot decisions** pick the cheapest option when solvency is below 150%.
+- **Target difficulty:** 1–3% busts for a sensible but simple bot over 20 years, 100% for careless pricing.
+
 ## Process
 - **Tags on GitHub.** This environment's GitHub connection refuses tag pushes, so each tag also gets a branch with the same content: `claude/tag-v1`, `claude/tag-iter-01`, and so on. The real git tags exist in the local repository and in the zip.
 - **Screenshots** are JPEG (quality 72). The tool takes all 6 presets × 11 screens × 2 sizes, but only start, level 8 and level 12 are committed.

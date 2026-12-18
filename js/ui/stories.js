@@ -58,6 +58,7 @@
     'Staged accident': ["A suspicious crash involving {who}'s {item} was reported in {area}"],
     'Storm damage at port': ["A storm at the port damaged cargo shipped by {who}"],
     'Respiratory illness': ["{who} needed treatment for breathing problems during the haze"],
+    'Pandemic illness': ["{who} fell ill with the new virus", "{who} was hospitalised with the new virus near {area}"],
     'Occupational illness': ["A long-serving worker at {who} fell ill from years of dust"]
   };
   const FLOOD = ["Floodwater reached {who}'s {item} in {area}", "{who}'s {item} was caught in floodwater in {area}"];

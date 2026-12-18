@@ -57,11 +57,15 @@
         <ul class="plain small">
           <li>Each claim: reinsurer pays <b>${F.pct(o.share)}</b> of the part above <b>${F.rm(o.retention)}</b> (up to ${F.rm(o.limit)})</li>
           <li>Disasters: pays ${F.pct(o.share)} of one event's total above <b>${F.rm(o.catRetention)}</b> (up to ${F.rm(o.catLimit)})</li>
-          <li>Cost: <b>${F.pct(o.rate, 1)}</b> of premium, about <b>${F.rm(prem * o.rate)}</b> a year</li></ul>`}
+          <li>Cost: <b>${F.pct(o.rate * (st.reIndex || 1), 1)}</b> of premium, about <b>${F.rm(prem * o.rate * (st.reIndex || 1))}</b> a year</li></ul>`}
         ${st.reinsurance === o.id ? '<span class="chip good">Current</span>' : `<button class="btn" data-action="ri" data-id="${o.id}">Choose</button>`}
       </article>`).join('');
       const recov = st.history.months.slice(-12).reduce((a, m) => a + m.recovered, 0), cost = st.history.months.slice(-12).reduce((a, m) => a + m.reCost, 0);
-      return `<div class="ri-grid">${opts}</div><section class="card"><h2>Last 12 months</h2><p>You paid reinsurers <b>${F.rm(cost)}</b> and they paid back <b>${F.rm(recov)}</b> on claims settled.
+      const idx = st.reIndex || 1;
+      const cycle = `<section class="card"><h2>Reinsurance prices ${idx > 1.005 ? `are ${F.pct(idx - 1)} above normal` : 'are normal'}</h2>
+        <p>${F.esc(IT.learn.GLOSSARY.hardMarket.analogy)} After a year with a flood, reinsurers raise prices by about ${F.pct(IT.CONFIG.reinsuranceCycle.hikeAfterFloodYear)}; in quiet years they ease back by ${F.pct(IT.CONFIG.reinsuranceCycle.easePerQuietYear)} a year.
+        Floods are also getting a little more likely every year (climate change, ${F.pct(IT.CONFIG.climate.floodProbGrowthPerYear)} a year in this game), so cover tends to get dearer over time.</p></section>`;
+      return `<div class="ri-grid">${opts}</div>${cycle}<section class="card"><h2>Last 12 months</h2><p>You paid reinsurers <b>${F.rm(cost)}</b> and they paid back <b>${F.rm(recov)}</b> on claims settled.
         Like any insurance, in most years you pay more than you get back. It is there for the bad year.</p></section>`;
     },
     actions: { ri(app, el) { IT.game.setReinsurance(app.state, el.dataset.id); app.toast('Reinsurance updated'); app.render(); } }

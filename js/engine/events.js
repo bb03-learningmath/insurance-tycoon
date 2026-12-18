@@ -44,10 +44,30 @@
       // cooldown: e.g. at most one big flood per monsoon season
       const cd = e.cooldownMonths || 0;
       if (cd && state.events.log.some(l => l.id === e.id && state.t - l.t < cd)) continue;
-      const p = (e.months && e.months.includes(month)) ? (e.inSeasonProb || e.prob) : e.prob;
+      if (e.minMonth && state.t < e.minMonth) continue;
+      let p = (e.months && e.months.includes(month)) ? (e.inSeasonProb || e.prob) : e.prob;
+      if (e.flood) p *= climateFactor(state, 'prob');
       if (R().next(state) < p) { started.push(start(state, e.id)); break; }
     }
     return started;
+  }
+
+  // Climate trend: 1.0 in year 1, growing a little each year
+  function climateFactor(state, kind) {
+    const c = C().climate; if (!c) return 1;
+    const g = kind === 'prob' ? c.floodProbGrowthPerYear : c.floodSevGrowthPerYear;
+    return Math.pow(1 + g, state.t / 12);
+  }
+
+  // Some events also change how many new customers buy (e.g. nobody buys travel cover in a pandemic)
+  function newBizFactor(state, key) {
+    let f = 1;
+    for (const a of state.events.active) {
+      if (a.end < state.t) continue;
+      const nb = def(a.id).newBiz; if (!nb) continue;
+      f *= nb[key] != null ? nb[key] : (nb['*'] != null ? nb['*'] : 1);
+    }
+    return f;
   }
 
   // Combined effect of all active events on one product
@@ -57,7 +77,9 @@
       if (a.end < state.t) continue;
       const e = def(a.id), fx = e.effects[key];
       if (!fx) continue;
-      out.freq *= fx.freq; out.sev *= fx.sev;
+      // climate change makes floods worse: the extra claims grow each year
+      const cf = e.flood ? climateFactor(state, 'sev') : 1;
+      out.freq *= 1 + (fx.freq - 1) * cf; out.sev *= 1 + (fx.sev - 1) * cf;
       out.fraudShare = Math.max(out.fraudShare, e.fraudShare || 0);
       if (!out.eventUid && e.cause) { out.eventUid = a.uid; out.cause = e.cause; out.flood = !!e.flood; }
     }
@@ -81,5 +103,5 @@
     if (m === 9) addNews(state, 'Meteorological department warns northeast monsoon season is near', 'season');
   }
 
-  IT.events = { def, start, roll, effectFor, expire, addNews, flavour, isRelevant };
+  IT.events = { climateFactor, newBizFactor, def, start, roll, effectFor, expire, addNews, flavour, isRelevant };
 })(globalThis.IT = globalThis.IT || {});

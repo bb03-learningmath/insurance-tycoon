@@ -190,9 +190,29 @@
     y.cpGained = res.gained; y.levelResult = res;
     if (res.levelUp) out.level = res;
     y.level = state.level; y.cp = state.cp;
+    // reinsurance cycle: prices rise after a flood year, ease in quiet years
+    const RC = C().reinsuranceCycle;
+    if (RC) {
+      const floodYear = state.events.log.some(l => l.id === 'flood' && l.t > state.t - 12);
+      const before = state.reIndex || 1;
+      state.reIndex = floodYear ? Math.min(RC.maxIndex, before * (1 + RC.hikeAfterFloodYear)) : Math.max(1, before * (1 - RC.easePerQuietYear));
+      y.reIndex = state.reIndex;
+      if (floodYear && IT.reinsurance.isAvailable(state)) IT.events.addNews(state, 'Reinsurers raise disaster cover prices after another flood year', 'shock');
+    }
     compact(y);
     state.history.years.push(y);
     out.year = y;
+    // regulator climate stress test, once, when the company is big enough to matter
+    const CL = C().climate;
+    if (CL && state.level >= CL.stressTestLevel && !state.flags.climateTest) {
+      state.flags.climateTest = state.t;
+      const l = IT.reports.climateLetter(state); out.letters.push(l); state.inbox.push(l);
+    }
+    // end of a 20-year career: a summary (you can keep playing)
+    if (C().career && state.history.years.length === C().career.years && !state.flags.careerEnd) {
+      state.flags.careerEnd = state.t;
+      out.career = IT.reports.career(state);
+    }
   }
 
   function endGame(state, out, reason) {
