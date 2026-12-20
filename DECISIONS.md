@@ -118,6 +118,10 @@ The owner found the game "still very corporate-y with blocks of text" and asked 
   - a cartoon with the headline and a "What it means for you" box;
   - "See it on the map" for shocks, then a thumbnail in the news ticker.
 
+## District pace (iteration 33)
+- **Muar, Mersing and Tangkak wait for level 60** (the owner's request: "put three of them to only unlock at level 60"). These three were chosen because they are the furthest from Johor Bahru. Pontian, Kluang and Batu Pahat stay early, because the plantation, crop and fishing products need one of them.
+- **The permit levels themselves are unchanged** (20, 34, 48, 60, 66, 76, 84, 96). Each permit before level 60 now has exactly one obvious place to go.
+
 ## Phone layout (iteration 32)
 - **One page that rearranges itself below 720 pixels**, not a separate phone version: every screen, rule and save stays the same, so nothing can drift apart.
 - **The time buttons move, they are not copied**: the same buttons sit in the bottom bar on a phone, so keyboard shortcuts, tests and screen readers see one set.

@@ -396,7 +396,10 @@
     // The default order is the order above (HANDOVER_V2 5.1).
     districtPermitLevels: [20, 34, 48, 60, 66, 76, 84, 96],
     // ASSUMED: Kota Tinggi and Segamat carry the worst flood risk, so they wait for these levels.
-    districtEarliest: { kt: 84, segamat: 96 },
+    // Iteration 33 (owner's request): Muar, Mersing and Tangkak, far from Johor Bahru, wait for level 60,
+    // so the first three permits (levels 20, 34, 48) go to Pontian, Kluang and Batu Pahat.
+    districtEarliest: { muar: 60, mersing: 60, tangkak: 60, kt: 84, segamat: 96 },
+    districtEarliestWhy: { muar: 'Too far from Johor Bahru', mersing: 'Too far from Johor Bahru', tangkak: 'Too far from Johor Bahru', kt: 'Too flood-prone', segamat: 'Too flood-prone' },
 
     /* ---------- Products ----------
        freq      = ASSUMED claims per policy per year (before segment risk)

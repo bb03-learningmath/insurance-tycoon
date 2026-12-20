@@ -1,5 +1,17 @@
 # Changelog
 
+## Iteration 33: the far districts wait for level 60 (tag `iter-33`)
+
+**Problem:** the owner felt the Johor map opened too fast. At level 20 the map marked six districts "Permit ready" at once, so more than half of Johor looked unlocked. Only one permit is given at level 20, but any of the six could take it.
+
+**What changed:**
+- **Muar, Mersing and Tangkak now open only from level 60**, like Kota Tinggi (84) and Segamat (96). Their reason reads "Too far from Johor Bahru before level 60".
+- So the first three permits (levels 20, 34 and 48) can go only to Pontian, Kluang and Batu Pahat, and the map shows at most three districts ready at once before level 60.
+- The reasons are kept in a new list in config.js, `districtEarliestWhy`.
+- Districts already opened in old saves stay open.
+
+**Balance:** no change. The test players are short of capital and open Muar at about year 12.3, already past level 60, so the new limit only stops a rich player from rushing the far districts. 200 × 20 years: 2.5% bust, median combined ratio 91.1%, level 50 at year 9.0, level 100 at 18.5. 100 × 40 years: 1% bust, level 200 at 38.0. Districts open at median years 9.5 (Pontian), 10.8, 11.5, 12.3 (Muar), 16.8, 19.0, 19.8 and 20.3 (Segamat). Hold and reckless styles: 100% bust.
+
 ## Iteration 32: play on a phone (tag `iter-32`)
 
 **Problem:** the owner reads on a phone. The game was built for a computer screen, so on a phone:

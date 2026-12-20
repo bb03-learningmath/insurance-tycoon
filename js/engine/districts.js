@@ -204,7 +204,7 @@
       const nx = nextPermitLevel(state);
       reasons.push(nx ? 'Needs a district permit (next one at level ' + nx + ')' : 'No district permits left');
     }
-    if (state.level < earliest(key)) reasons.push('Too flood-prone before level ' + earliest(key));
+    if (state.level < earliest(key)) reasons.push(((C().districtEarliestWhy || {})[key] || 'Not open') + ' before level ' + earliest(key));
     if (state.cash < d.fee) reasons.push('Not enough cash for the office fee');
     const capAfter = IT.reserves.capital(state) - d.fee;
     if (capAfter < d.minCapital) reasons.push('Capital after paying the fee must be at least ' + IT.reports.rm(d.minCapital));

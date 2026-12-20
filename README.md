@@ -99,7 +99,7 @@ District permits come at levels 20, 34, 48, 60, 66, 76, 84 and 96. Some products
 
 ### Districts
 
-You start with customers in **Johor Bahru** and **Kulai**. The other eight districts (Pontian, Kluang, Batu Pahat, Muar, Mersing, Tangkak, Kota Tinggi and Segamat) open one at a time with district permits. You choose where to use each permit. Kota Tinggi (level 84) and Segamat (level 96) carry the worst flood risk and can't be opened earlier.
+You start with customers in **Johor Bahru** and **Kulai**. The other eight districts (Pontian, Kluang, Batu Pahat, Muar, Mersing, Tangkak, Kota Tinggi and Segamat) open one at a time with district permits. You choose where to use each permit. Muar, Mersing and Tangkak, the furthest from Johor Bahru, open from level 60. Kota Tinggi (level 84) and Segamat (level 96) carry the worst flood risk and can't be opened earlier.
 
 | What a district gives | What it costs |
 |---|---|
