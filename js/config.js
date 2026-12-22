@@ -1122,10 +1122,22 @@
       earlyMonths: 30, earlyChance: 0.6,   // ASSUMED the first years bring more cards, while there is less else to do
       storyShare: 0.6 },                   // ASSUMED when a person's story card and another card could both come, the person wins this often
     // The people you keep meeting (iteration 36). All invented. "look" is how the face is drawn.
-    peopleSettings: { maxTrust: 5 },
+    // Trust that matters (iteration 39): from `loyalFrom` hearts a person quietly helps you, at `hurtFrom` or below they do the
+    // opposite. Always on while it lasts. ASSUMED and small: together a few percent, so kindness pays but never replaces good prices.
+    peopleSettings: { maxTrust: 5, loyalFrom: 3, hurtFrom: -2,
+      gives: {
+        aishah: { loyal: [{ k: 'capacity', p: '*', v: 1.06 }, 'Her team handles 6% more claims'], hurt: [{ k: 'capacity', p: '*', v: 0.95 }, 'Her team handles 5% fewer claims'] },
+        tan: { loyal: [{ k: 'sev', p: 'car', v: 0.985 }, 'He sends you his careful drivers: car claims cost 1.5% less'], hurt: [{ k: 'sev', p: 'car', v: 1.015 }, 'He sends his careful drivers elsewhere: car claims cost 1.5% more'], until: 'tan_retire' },
+        mei: { loyal: [{ k: 'newBiz', p: '*', v: 1.04 }, 'She brings 4% more new customers'], hurt: [{ k: 'newBiz', p: '*', v: 0.96 }, 'She brings 4% fewer new customers'] },
+        rokiah: { loyal: [{ k: 'newBiz', p: '*', v: 1.03 }, 'She recommends you to everyone in the queue: 3% more new customers'], hurt: [{ k: 'newBiz', p: '*', v: 0.97 }, 'She warns the queue about you: 3% fewer new customers'] },
+        ravi: { loyal: [{ k: 'sev', p: 'motor', v: 0.985 }, 'His friends drive more carefully: motor claims cost 1.5% less'], hurt: [{ k: 'sev', p: 'motor', v: 1.015 }, 'His friends pad their repair bills: motor claims cost 1.5% more'] },
+        siti: { loyal: [{ k: 'retention', p: '*', v: 1.004 }, 'The teachers\' room stays with you: 0.4% more customers renew'], hurt: [{ k: 'retention', p: '*', v: 0.996 }, 'The teachers\' room looks around: 0.4% fewer customers renew'] },
+        helena: { loyal: [{ k: 'retention', p: '*', v: 1.004 }, 'Her agents leave your customers in peace: 0.4% more of them renew'], hurt: [{ k: 'retention', p: '*', v: 0.996 }, 'Her agents call your customers twice a week: 0.4% fewer renew'] }
+      } },
     people: [
       { id: 'aishah', name: 'Aishah', role: 'Claims manager', about: 'Runs your claims desk. Fair, quick, and never without a cup of teh tarik.', look: { skin: 1, tudung: '#7a4fb0', shirt: '#1f6fb5', bg: '#9be1ff' } },
       { id: 'tan', name: 'Uncle Tan', role: 'Agent', about: 'Thirty years of selling insurance from a table in a coffee shop.', look: { skin: 0, hair: '#c9ced4', shirt: '#e2231a', bg: '#ffe14d', glasses: true } },
+      { id: 'mei', name: 'Mei Ling', role: 'Agent, Uncle Tan\'s daughter', about: 'Took over her father\'s coffee shop table. Three telephones, no patience for paper.', look: { skin: 0, hair: '#111111', long: true, shirt: '#d6417b', bg: '#ffd0e6' } },
       { id: 'rokiah', name: 'Makcik Rokiah', role: 'Customer, nasi lemak seller', about: 'Up at four every morning. Her sambal is famous in Larkin.', look: { skin: 2, tudung: '#d6417b', shirt: '#2e9b6a', bg: '#a7f0c7' } },
       { id: 'ravi', name: 'Ravi', role: 'Customer, young driver', about: 'Nineteen, a new licence, an old car and very big plans.', look: { skin: 3, hair: '#111111', shirt: '#d9822b', bg: '#ffb3a7' } },
       { id: 'helena', rival: true, name: 'Madam Helena', role: 'Boss of Seri Mahkota General', about: 'Runs the biggest insurer in Johor. Always early, always elegant, always ahead of you. For now.', look: { skin: 0, hair: '#5a2036', long: true, shirt: '#2b1b4d', bg: '#e9d5ff', glasses: true } },
@@ -1264,6 +1276,85 @@
         def: 0, choices: [
           { label: 'Send every customer a one-page guide', hint: 'What is covered and what is not, in plain words.', cost: { fixed: 6000, prem: 0.005 }, trust: 1, sat: 2, result: 'She checks the spelling and finds nothing. High praise.' },
           { label: 'Point to page 14 of her policy', hint: 'You are right, and it costs nothing.', trust: -2, sat: -1, result: '"Nobody reads page 14," she says. She has a point.' } ] },
+
+      // ---- iteration 39: the later years. Mei Ling takes over her father's table, and old friends grow up. All numbers ASSUMED.
+      { id: 'mei_app', who: 'mei', after: 'tan_retire', wait: 4, pic: 'calm', title: 'Mei Ling wants to sell by phone',
+        text: 'Mei Ling puts three telephones on her father\'s old table. "People buy shoes at midnight," she says. "Why not insurance?" She needs a proper app.',
+        def: 0, choices: [
+          { label: 'Pay for the app', hint: '6% more new customers for a year.', cost: { fixed: 40000, prem: 0.01 }, trust: 2, mods: [{ k: 'newBiz', p: '*', v: 1.06, months: 12 }], result: 'The first policy is sold at 2:14 in the morning, to a baker.' },
+          { label: 'Keep it personal: the table is enough', hint: 'More car customers stay for a year.', mods: [{ k: 'retention', p: 'car', v: 1.004, months: 12 }], result: 'She sighs, orders another kopi, and still answers messages at midnight.' } ] },
+      { id: 'mei_star', who: 'mei', after: 'mei_app', wait: 9, pic: 'office', title: 'A video star wants to sell your cover',
+        text: 'Mei Ling knows someone with four hundred thousand followers. "He will praise any product," she says. "He never reads what he sells."',
+        def: 0, choices: [
+          { label: 'Yes, if he explains what is not covered', hint: '4% more new customers for 8 months, and no surprises later.', cost: { fixed: 25000, prem: 0.004 }, trust: 1, cp: 2, mods: [{ k: 'newBiz', p: '*', v: 1.04, months: 8 }], result: '"This part you do NOT get," he shouts at the camera. It becomes his most watched video.' },
+          { label: 'Let him say what he likes', hint: '9% more new customers for 5 months. About 4 chances in 10 that people feel tricked.', cost: { fixed: 25000, prem: 0.004 }, chance: 0.6, failTrust: -1, mods: [{ k: 'newBiz', p: '*', v: 1.09, months: 5 }], failMods: [{ k: 'newBiz', p: '*', v: 0.94, months: 6 }], result: 'The phones do not stop ringing.', failResult: 'He promised that "everything is covered". It is not. The comments are not kind.' },
+          { label: 'No stars', hint: 'Nothing changes.', trust: -1, result: 'He dances for another insurer.' } ] },
+      { id: 'mei_dad', who: 'mei', after: 'mei_star', wait: 12, pic: 'calm', title: 'Uncle Tan is bored',
+        text: 'Uncle Tan has grown forty orchids and does not know what to do next. "Can he come back two mornings a week?" asks Mei Ling. "He is driving my mother crazy."',
+        def: 0, choices: [
+          { label: 'Give him his old chair', hint: 'New agents listen to him: car claims cost 1% less for a year.', cost: { fixed: 15000 }, trust: 2, sat: 1, mods: [{ k: 'sev', p: 'car', v: 0.99, months: 12 }], result: 'He teaches the young agents one rule: "First ask. Then listen. Then sell."' },
+          { label: 'Suggest more orchids', hint: 'No cost.', trust: -1, result: 'He now has ninety orchids. Every branch office gets one.' } ] },
+      { id: 'mei_agency', who: 'mei', after: 'mei_dad', wait: 16, minLevel: 84, pic: 'office', title: 'Mei Ling runs forty agents now',
+        text: 'The coffee shop table has become an agency with forty people. Mei Ling could sell only your policies, or everybody\'s. "Customers like to compare," she says. "But I like you."',
+        def: 1, choices: [
+          { label: 'Ask her to sell only yours', hint: '7% more new customers for 18 months, but commission is 3% higher.', trust: -1, mods: [{ k: 'newBiz', p: '*', v: 1.07, months: 18 }, { k: 'commission', p: '*', v: 1.03, months: 18 }], result: 'The sign on the door has one name on it: yours.' },
+          { label: 'Let her offer everyone, and earn your place', hint: 'Customers who compare and still choose you stay longer.', trust: 2, mods: [{ k: 'retention', p: '*', v: 1.004, months: 18 }], result: '"Most of them pick you anyway," she reports. "I show them all five prices first."' } ] },
+
+      { id: 'rokiah_branches', who: 'rokiah', after: 'rokiah_shop', wait: 18, minLevel: 50, pic: 'fire', title: 'Makcik Rokiah has five shops',
+        text: 'Five shops, sixty staff, one big kitchen that cooks the sambal for all of them. "If that kitchen burns," asks Makcik Rokiah, "who pays while my shops are empty?"',
+        def: 0, choices: [
+          { label: 'Tell her: build a second kitchen first', hint: 'Insurance pays for a loss. It does not cook. Johor\'s business owners like honest advice.', trust: 2, cp: 3, mods: [{ k: 'newBiz', p: '*', v: 1.03, months: 8 }], result: 'The second kitchen opens in Kulai. The sambal is even better there, but do not tell her.' },
+          { label: 'Sell her cover for the lost income', hint: 'She is covered. If something happens, it will be a big claim.', chance: 0.75, trust: 1, failTrust: 2, sat: 1, mods: [{ k: 'newBiz', p: '*', v: 1.03, months: 8 }], failMods: [{ k: 'sev', p: '*', v: 1.02, months: 3 }], result: 'Two calm years. She sleeps well, and sends lunch.', failResult: 'The kitchen floods in the first month. You pay her staff for six weeks. All of Johor hears that you did.' } ] },
+      { id: 'rokiah_book', who: 'rokiah', after: 'rokiah_branches', wait: 24, minLevel: 100, pic: 'class', title: 'Makcik Rokiah writes a cookbook',
+        text: 'Chapter one is called "The day someone hit my car". She wants to thank you by name, and asks you to write one page about risk. Between the rendang and the satay.',
+        def: 0, choices: [
+          { label: 'Write the page yourself', hint: 'It takes you three evenings. 4% more new customers for 10 months.', trust: 1, sat: 1, mods: [{ k: 'newBiz', p: '*', v: 1.04, months: 10 }], result: '"A little chilli in every pot, not all of it in one." People quote it at weddings.' },
+          { label: 'Let the marketing team do it', hint: 'Quick and correct.', cost: { fixed: 8000 }, mods: [{ k: 'newBiz', p: '*', v: 1.02, months: 10 }], result: 'It is a very correct page. Everyone turns straight to the satay.' } ] },
+
+      { id: 'ravi_fleet', who: 'ravi', after: 'ravi_vans', wait: 16, minLevel: 40, pic: 'crash', title: 'Ravi\'s thirty vans',
+        text: 'Ravi owns thirty vans now.',
+        textBy: ['Ravi owns thirty vans now, all insured with you. Four drivers cause most of the crashes. "They remind me of me," he says.', 'Ravi owns thirty vans now. His other insurer has doubled the price: four drivers cause most of the crashes. He is back in your office, with cake.'],
+        def: 0, choices: [
+          { label: 'Send the four to a driving school', hint: 'Motor claims cost 1.5% less for a year.', cost: { fixed: 12000, prem: 0.003 }, trust: 2, mods: [{ k: 'sev', p: 'motor', v: 0.985, months: 12 }], result: 'Three of them become careful. The fourth becomes a teacher at the driving school.' },
+          { label: 'Charge for the crashes', hint: 'Fair, and it costs you nothing. A better record will bring the price down.', trust: -1, cp: 2, result: 'He pins the price of every crash on the kitchen wall. The wall works.' } ] },
+      { id: 'ravi_tired', who: 'ravi', after: 'ravi_fleet', wait: 18, minLevel: 80, pic: 'crash', title: 'Fourteen hours behind the wheel',
+        text: 'It is the week before the holidays and everybody wants a parcel. Ravi\'s drivers work fourteen hours a day. "Only until Friday," he says. His cover does not allow it.',
+        def: 0, choices: [
+          { label: 'Say no: tired drivers kill people', hint: 'Ravi loses money this week. Motor claims cost 1% less for 6 months.', trust: -1, sat: 1, cp: 2, mods: [{ k: 'sev', p: 'motor', v: 0.99, months: 6 }], result: 'He is angry until Thursday. On Thursday, a tired driver of another company falls asleep on the highway.' },
+          { label: 'Look away until Friday', hint: 'About 4 chances in 10 of a crash that everyone hears about.', chance: 0.6, trust: 1, failTrust: -2, result: 'Every parcel arrives. You sleep badly all week.', failResult: 'Two vans, one lorry, one very long night. Ravi never asks for this again.', failMods: [{ k: 'sev', p: 'motor', v: 1.02, months: 8 }, { k: 'newBiz', p: '*', v: 0.97, months: 6 }] } ] },
+      { id: 'ravi_talk', who: 'ravi', after: 'ravi_tired', wait: 24, minLevel: 120, pic: 'class', title: 'Ravi talks to nineteen-year-olds',
+        text: 'Ravi has a hundred vans, two children and grey hair. He wants to talk to new drivers in every school in Johor, and asks whether you will pay for the petrol.',
+        def: 0, choices: [
+          { label: 'Pay, and go along once', hint: 'Motor claims cost 1.5% less for 18 months.', cost: { fixed: 30000, prem: 0.003 }, trust: 2, sat: 1, mods: [{ k: 'sev', p: 'motor', v: 0.985, months: 18 }], result: '"I said I was careful," he tells them. "Then I met a lamp post."' },
+          { label: 'Wish him luck', hint: 'No cost.', result: 'He goes anyway, in a van with your sticker on it.' } ] },
+
+      { id: 'siti_head', who: 'siti', after: 'siti_flood', wait: 20, minLevel: 55, pic: 'class', title: 'Head teacher Siti has an idea',
+        text: 'Teacher Siti is head of the school now. She wants to teach every class what insurance is: sharing, risk and reading page 14. She asks you for the book.',
+        def: 0, choices: [
+          { label: 'Write it without your logo', hint: 'It helps everyone, rivals too. Customers notice that.', cost: { fixed: 20000, prem: 0.003 }, trust: 2, sat: 2, cp: 3, result: 'Two hundred schools use it. Madam Helena orders a copy for her own staff.' },
+          { label: 'Write it with your logo on every page', hint: '3% more new customers for 8 months, but the parents grumble.', cost: { fixed: 15000 }, trust: -1, sat: -1, mods: [{ k: 'newBiz', p: '*', v: 1.03, months: 8 }], result: 'A parent counts the logos: sixty-one.' } ] },
+      { id: 'siti_pupil', who: 'siti', after: 'siti_head', wait: 24, minLevel: 110, pic: 'office', title: 'The girl from the front row',
+        text: 'Do you remember the girl who asked whether the unlucky one gets a lot? She is an actuary now, and looking for a job. Siti has sent her to you with a letter and a box of chalk.',
+        def: 0, choices: [
+          { label: 'Hire her', hint: 'She finds mistakes nobody else saw: claims cost 1% less for 18 months.', cost: { fixed: 30000, prem: 0.004 }, trust: 2, mods: [{ k: 'sev', p: '*', v: 0.99, months: 18 }], result: 'On her first day she hangs a sentence above her desk: "Everyone puts in a little."' },
+          { label: 'No job free this year', hint: 'No cost.', trust: -1, result: 'Madam Helena hires her on Tuesday.' } ] },
+
+      { id: 'aishah_head', who: 'aishah', after: 'aishah_offer', wait: 20, minLevel: 60, pic: 'office', title: 'Aishah needs a second in command',
+        text: 'The claims desk has become a floor. "I sign everything myself," says Aishah. "Last night I signed a birthday card as approved." She wants to train someone to share the work.',
+        def: 0, choices: [
+          { label: 'Give her a year to train two people', hint: 'The team is 4% slower for 3 months, then 6% faster for 15.', cost: { fixed: 20000, prem: 0.004 }, trust: 2, mods: [{ k: 'capacity', p: '*', v: 0.96, months: 3 }, { k: 'capacity', p: '*', v: 1.06, months: 18 }], result: 'She goes home at six. The first evening, nobody knows what to do with that.' },
+          { label: 'Hire two people from outside', hint: 'Faster at once: 5% for 9 months. Her own team hoped for the job.', cost: { fixed: 30000, prem: 0.004 }, trust: -1, mods: [{ k: 'capacity', p: '*', v: 1.05, months: 9 }], result: 'They are very good. They also put milk in the wrong fridge.' } ] },
+      { id: 'aishah_robot', who: 'aishah', after: 'aishah_head', wait: 24, minLevel: 95, pic: 'computer', title: 'A computer that says yes or no',
+        text: 'A company sells a program that decides claims in one second. Aishah tested it. "It is fast," she says. "But it says no to old people twice as often, and it cannot tell me why."',
+        def: 0, choices: [
+          { label: 'Let it say yes, never no', hint: 'Easy claims go fast. A person looks at every "no". The team handles 8% more for a year.', cost: { fixed: 60000, prem: 0.006 }, trust: 2, cp: 3, mods: [{ k: 'capacity', p: '*', v: 1.08, months: 12 }], result: 'The easy half is paid in a second. For the hard half, there is Aishah.' },
+          { label: 'Let it decide everything', hint: 'The team handles 15% more for a year. About an even chance that the regulator asks why.', cost: { fixed: 60000, prem: 0.004 }, chance: 0.5, trust: -2, failTrust: -2, mods: [{ k: 'capacity', p: '*', v: 1.15, months: 12 }], failMods: [{ k: 'newBiz', p: '*', v: 0.94, months: 8 }, { k: 'capacity', p: '*', v: 0.95, months: 4 }], result: 'It is quick, and quiet. Aishah keeps a list of its strangest answers.', failResult: 'An eighty-year-old is refused in one second. The newspaper needs only one more. You switch it off.' },
+          { label: 'Not yet', hint: 'Nothing changes.', trust: 1, result: '"Ask me again when it can explain itself," says Aishah.' } ] },
+      { id: 'aishah_letter', who: 'aishah', after: 'aishah_robot', wait: 24, minLevel: 140, pic: 'office', title: 'Aishah\'s ten thousandth claim',
+        text: 'Aishah has closed her ten thousandth big claim. She keeps one letter from every year in a shoe box. "This is what we really make," she says. "Not policies. Mornings after."',
+        def: 0, choices: [
+          { label: 'Hang the letters in the entrance', hint: 'Everyone who walks in reads one. More customers stay for 18 months.', cost: { fixed: 10000 }, trust: 2, sat: 2, mods: [{ k: 'retention', p: '*', v: 1.003, months: 18 }], result: 'The first letter is about nasi lemak and a borrowed car.' },
+          { label: 'Give her a gold watch', hint: 'A classic.', cost: { fixed: 25000 }, trust: 1, result: 'It is always five minutes fast. So is she.' } ] },
 
       // these two can come back
       { id: 'late_payers', who: 'aishah', after: 'aishah_lane', wait: 3, repeat: true, cooldownMonths: 40, pic: 'paper', title: 'Some customers pay late',

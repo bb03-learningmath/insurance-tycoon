@@ -345,6 +345,8 @@
         ${IT.ui.rewards.choices(st)}
         <div class="btn-row end">${prods.length ? '<button class="btn" data-action="goto-licences">Open Licences</button>' : ''}${r.newPermits ? '<button class="btn" data-action="goto-map">Open the map</button>' : ''}${IT.ladder.waiting(st).length ? '<button class="btn ghost" data-action="close">Decide later</button>' : '<button class="btn primary" data-action="close">Continue</button>'}</div>`;
     },
+    // back after a break: where you were, and what waits (iteration 39)
+    welcome: (app, item) => IT.ui.welcome.modal(app, item),
     // January: swap goals or make them harder (iteration 38)
     goals: (app, item) => IT.ui.goals.modal(app, item),
     // a level reward: choose one, then see it (iteration 37)

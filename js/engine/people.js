@@ -46,10 +46,24 @@
   }
   function note(state, d, idx, happened) {
     if (!d.who) return;
-    const p = ensure(state), ch = d.choices[idx];
+    const p = ensure(state), ch = d.choices[idx]; memo.delete(p);
     p.seen[d.id] = [state.t, idx, happened ? 1 : 0];
     const t = (happened ? ch.trust : (ch.failTrust != null ? ch.failTrust : 0)) || 0, max = C().peopleSettings.maxTrust;
     if (t) p.trust[d.who] = Math.max(-max, Math.min(max, trust(state, d.who) + t));
+  }
+
+  // ---- trust that matters (iteration 39): what each person quietly does for you, or against you ----
+  function giveOf(state, id) {
+    const S = C().peopleSettings, g = (S.gives || {})[id], t = trust(state, id); if (!g) return null;
+    if (g.until && ensure(state).seen[g.until]) return null;   // the person has left
+    return t >= S.loyalFrom ? g.loyal : t <= S.hurtFrom ? g.hurt : null;
+  }
+  // Asked for thousands of times a month, so it is worked out once and again only when a card changes something
+  const memo = new WeakMap();
+  function effects(state) {
+    const p = ensure(state); let m = memo.get(p);
+    if (!m) { m = C().people.map(x => giveOf(state, x.id)).filter(Boolean).map(g => g[0]); memo.set(p, m); }
+    return m;
   }
 
   // For the UI: everyone, with their story so far
@@ -57,9 +71,9 @@
     const p = ensure(state);
     return (C().people || []).map(x => {
       const steps = cards(x.id).filter(d => p.seen[d.id]).map(d => { const [t, c, ok] = p.seen[d.id], ch = d.choices[c]; return { t, id: d.id, title: d.title, label: ch.label, text: ok ? ch.result : (ch.failResult || ch.result) }; }).sort((a, b) => a.t - b.t);
-      return { person: x, met: steps.length > 0, trust: trust(state, x.id), steps, more: cards(x.id).some(d => isStory(d) && !p.seen[d.id]) };
+      return { person: x, met: steps.length > 0, trust: trust(state, x.id), gives: giveOf(state, x.id), left: !!((C().peopleSettings.gives || {})[x.id] || {}).until && !!p.seen[C().peopleSettings.gives[x.id].until], steps, more: cards(x.id).some(d => isStory(d) && !p.seen[d.id]) };
     });
   }
 
-  IT.people = { ensure, find, trust, cards, isStory, ready, textOf, chance, note, view };
+  IT.people = { ensure, find, trust, cards, isStory, ready, textOf, chance, note, effects, view };
 })(globalThis.IT = globalThis.IT || {});

@@ -38,7 +38,9 @@ const AXE = fs.readFileSync(axePath, 'utf8');
   }
   await page.click('nav [data-screen="dashboard"]'); await page.click('.mp-handle'); await page.waitForTimeout(2800); await run('map panel');   // after the live show has played
   await page.keyboard.press('Escape'); await page.waitForTimeout(600);
-  const modal = async (label, fn) => { await page.evaluate(fn); await page.waitForTimeout(400); await run(label); await page.evaluate(() => IT.App.closeModal()); };
+  const modal = async (label, fn) => { await page.evaluate(fn); await page.waitForTimeout(400);
+    // wait until every one-time fade has finished, or half-faded text looks like weak contrast
+    await page.evaluate(() => Promise.race([Promise.all(document.getElementById('modal-root').getAnimations({ subtree: true }).filter(a => a.effect.getTiming().iterations !== Infinity).map(a => a.finished.catch(() => 0))), new Promise(r => setTimeout(r, 6000))])); await run(label); await page.evaluate(() => IT.App.closeModal()); };
   await modal('modal:career', () => { IT.App.queue.push({ type: 'career', c: IT.reports.career(IT.App.state) }); IT.App.flush(); });
   await modal('modal:flood', () => { const s = IT.App.state; IT.events.start(s, 'flood'); IT.App.queue.push({ type: 'event', ev: s.events.active.slice(-1)[0], def: IT.events.def('flood') }); IT.App.flush(); });
   await modal('modal:confirm', () => { IT.ui.spendCheck(IT.App, { cost: 2000000, title: 'Buy a test licence?', yes: 'Yes, buy the licence' }, () => {}); });
@@ -50,6 +52,7 @@ const AXE = fs.readFileSync(axePath, 'utf8');
   await modal('modal:claim story', () => { const s = IT.App.state; IT.App.replaceModal({ type: 'claim', id: s.claims.closed.at(-1).id }); });
   await modal('modal:person', () => { const s = IT.App.state; s.dilemma = null; IT.dilemmas.makePending(s, IT.dilemmas.def('tan_sign'), null); IT.App.replaceModal({ type: 'dilemma' }); });
   await modal('modal:pick', () => { const st = IT.App.state; IT.ladder.ensure(st).picks = [{ l: 7, o: ['news', 'voucher', 'training'] }]; IT.App.replaceModal({ type: 'pick' }); });
+  await modal('modal:welcome', () => IT.App.replaceModal({ type: 'welcome', since: new Date(Date.now() - 2 * 864e5).toISOString() }));
   await modal('modal:goals', () => { const st = IT.App.state; const t = st.t; st.t = Math.floor(t / 12) * 12; IT.board.setGoals(st, true); IT.App.replaceModal({ type: 'goals' }); st.t = t; });
   await modal('modal:duel', () => { const st = IT.App.state; st.people.seen.helena_hello = [1, 0, 1]; IT.App.render(); IT.App.replaceModal({ type: 'year', y: Object.assign({}, st.history.years[st.history.years.length - 1], { duel: { you: .9, her: .93, won: true, wins: 2, losses: 1, newBiz: 1.03, months: 6 } }) }); });
   await modal('modal:month', () => { IT.App.replaceModal({ type: 'month', n: 1 }); });

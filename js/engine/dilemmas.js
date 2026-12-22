@@ -35,6 +35,7 @@
   // Combined multiplier of all active modifiers of kind k for a product key ('*' = company-wide)
   function modifier(state, k, key) {
     let v = IT.partners && state.partners ? IT.partners.modifier(state, k, key) : 1;
+    for (const e of IT.people.effects(state)) if (e.k === k && (e.p === '*' || e.p === key || (e.p === 'motor' && MOTOR.includes(key)))) v *= e.v;   // what people who trust you do
     if (!state.mods || !state.mods.length) return v;
     for (const m of state.mods) {
       if (m.k !== k) continue;

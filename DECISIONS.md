@@ -2,6 +2,13 @@
 
 Choices made where the handover left room. Each one is easy to change.
 
+## Later chapters, trust and "welcome back" (iteration 39)
+- **Kindness should pay a little, not win the game.** The target was a gain you notice over years. Prices still decide.
+- **A loyal friend brings better customers, not only more.** Good drivers are worth more to an insurer than many drivers.
+- **When Uncle Tan retires, his help ends** and Mei Ling starts from zero hearts. You earn hers yourself.
+- **"Welcome back" needs a break of four hours.** Shorter breaks would make it a nuisance. It reads the time of the save on the device, and changes nothing in the game.
+- **The computer that decides claims** is there because the real question is not speed but whether it can explain a "no". It names no product or authority.
+
 ## A rival with a face, and goals you pick (iteration 38)
 - **Madam Helena is invented**, like her company. She is proud and funny, never cruel, and can become a friend of sorts.
 - **The race uses her company's own result from the league table.** I made that company better run (90.5% instead of 93%) instead of bending her number for the race.

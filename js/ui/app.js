@@ -64,7 +64,7 @@
     },
 
     // ---------------- state ----------------
-    loadState(st, quiet) {
+    loadState(st, quiet, awaySince) {
       this.state = st; this.queue = []; IT.game.clearReplay();
       this.view = {}; this.undo = null;
       IT.save.keepPrevious(st);   // another game takes over: keep the one that was here
@@ -73,6 +73,7 @@
       if (!st.flags.gameOver) {
         if (st.dilemma) this.queue.push({ type: 'dilemma' });
         if (IT.signoff.view(st)) this.queue.push({ type: 'signoff' });
+        if (IT.ui.welcome.wanted(st, awaySince)) this.queue.unshift({ type: 'welcome', since: awaySince });
         this.flush();
       }
       if (!quiet) this.toast('Loaded: ' + st.meta.companyName + ', ' + F.month(st.t));
@@ -510,7 +511,7 @@
     },
     'start-continue'(app, el) {
       document.getElementById('modal-root').innerHTML = ''; app.modalOpen = false;
-      try { app.loadState(IT.save.loadSlot(el.dataset.slot)); } catch (err) { app.toast('Could not load: ' + err.message, 'bad'); app.showStart(); }
+      try { const since = (IT.save.listSlots().find(x => x.slot === el.dataset.slot) || {}).savedAt; app.loadState(IT.save.loadSlot(el.dataset.slot), !!IT.ui.welcome.wanted(null, since), since); } catch (err) { app.toast('Could not load: ' + err.message, 'bad'); app.showStart(); }
     },
     upload(app) {
       const inp = document.createElement('input'); inp.type = 'file';   // no file-type filter: phones often grey out .json files

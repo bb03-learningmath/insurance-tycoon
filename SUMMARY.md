@@ -15,6 +15,7 @@ A browser game about running a small general insurer in Johor, built from the ha
 - Takaful (iteration 25): a participants' fund kept apart from the company's money, with the wakalah fee, surplus sharing, qard, retakaful and Shariah-compliant investments, and takaful car cover from 2037 at level 50.
 - Takaful home and the Shariah committee (iteration 26): takaful home cover (after takaful car, level 62), three Shariah committee decision cards (non-compliant shares, late-payment charges, a hibah gift after floods), a Dashboard takaful card, and new Glossary entries.
 - More luck (iteration 27): the market's mood (soft or hard markets), permanent jumps in one kind of claim cost (car parts, hospital bills, building materials), and good and bad years for each product, shown on the Pricing desk, in the news and in the annual report.
+- Later chapters, trust that matters and "welcome back" (iteration 39): fourteen story cards for later levels, people who help you from three hearts or work against you, and a page that shows where you were after a break.
 - A rival with a face and goals you pick (iteration 38): Madam Helena, a yearly race on the combined ratio, seven story cards and her comments; and a January list where you swap the board's goals or make them harder for double points.
 - Rewards you pick and "Because you..." notes (iteration 37): a choice of three small rewards at about half of the levels, and short notes that link customers, claims and money to your own decisions.
 - People who come back (iteration 36): five characters with faces, trust and stories told over 18 new decision cards that remember what you chose, a People screen, and more decisions in the first years.
@@ -43,7 +44,7 @@ A browser game about running a small general insurer in Johor, built from the ha
 
 ## What is assumed
 
-Every number that shapes the game is in `js/config.js`. The made-up ones are marked `ASSUMED` (95 lines in `js/config.js` contain "ASSUMED"; one note can cover a block of numbers, such as the district table): claim frequencies and sizes, market prices, how often claims need your signature and how reliable the clues are, how often story cards come and what they cost, licence fees, capital rules, shock odds, the climate trend, reinsurance prices, decision costs, points, investment returns, audit and inspection odds and fines, partnership sizes and commissions, salaries and team sizes, rivals' sizes, growth and price moves, board goal targets and points, the takaful fee, cushion, refund effect and retakaful prices, the market moods, claim cost jumps and good and bad years, the level ladder (pace, office upgrades, badges, boosts), and every district number (market size, claim risk, flood chance and depth, office fees, rent, capital and permit levels). None is real market data. The regulator, the companies and the people in claim stories are fictional. The design choices behind the numbers are in `DECISIONS.md`.
+Every number that shapes the game is in `js/config.js`. The made-up ones are marked `ASSUMED` (101 lines in `js/config.js` contain "ASSUMED"; one note can cover a block of numbers, such as the district table): claim frequencies and sizes, market prices, how often claims need your signature and how reliable the clues are, how often story cards come and what they cost, licence fees, capital rules, shock odds, the climate trend, reinsurance prices, decision costs, points, investment returns, audit and inspection odds and fines, partnership sizes and commissions, salaries and team sizes, rivals' sizes, growth and price moves, board goal targets and points, the takaful fee, cushion, refund effect and retakaful prices, the market moods, claim cost jumps and good and bad years, the level ladder (pace, office upgrades, badges, boosts), and every district number (market size, claim risk, flood chance and depth, office fees, rent, capital and permit levels). None is real market data. The regulator, the companies and the people in claim stories are fictional. The design choices behind the numbers are in `DECISIONS.md`.
 
 ## Where to find things
 
@@ -121,8 +122,8 @@ Built in iterations 25 and 26 (see the feature list above). The original plan, k
 
 ### Reassurance ideas not built yet (owner to decide)
 - A "Learner" safety net: if the company goes bust in the first 5 years, offer a restart from the last safe quarter, clearly marked like DEV RUN.
+- The street outside your office changes with the district (beach, factories, city), instead of always the same row of shops.
 - A clear countdown before game over ("If the next quarter looks like this one, your licence is revoked") with a "Show me how to fix it" button.
-- A "Since you last played" summary when a saved game is opened.
 - "This is normal" notes on bad news caused by bad luck (the luck system knows which swings were luck).
 - A visible "Year 9 of 40 · Chapter 3 of 12" progress line.
 

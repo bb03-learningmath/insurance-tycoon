@@ -1,5 +1,24 @@
 # Changelog
 
+## Iteration 39: later chapters, trust that matters, and "welcome back" (tag `iter-39`)
+
+**Problem:** the people's stories ended around level 40, trust was mostly a row of hearts, and opening a saved game after some days meant remembering everything yourself.
+
+**What changed:**
+- **Fourteen new story cards** for the later years. Mei Ling takes over Uncle Tan's table (an app, a video star, a bored father, forty agents). Ravi has thirty vans, then a hundred. Makcik Rokiah has five shops and a cookbook. Teacher Siti becomes head teacher. Aishah trains a second in command and tests a computer that says yes or no.
+- **Trust that matters.** From three hearts a person quietly helps you for as long as it lasts; if they are really cross, they do the opposite. A loyal Uncle Tan sends his careful drivers (car claims cost 1.5% less). The People page says in one line what each person does, or how many hearts are missing.
+- **"Welcome back."** Continue a game after four hours or more, and one page shows how long ago you played, where you were, your last story choice, and buttons for what is waiting.
+- Save format 16.
+
+**Bugs caught:**
+- Being kind cost money. In early test careers the kindest answers left the company with less capital than cold ones, because the first version of the helpers was too weak. After making them stronger, kind careers end year 18 with about 15% more capital than cold ones (36 careers each).
+- A waiting-list button with two lines of text overflowed its box on a phone.
+- The accessibility check sometimes measured text in the middle of a fade. It now waits until the fade is finished.
+
+**Robot playthroughs:** eight robots (careful, cheap and random players, phone and PC, about 5,700 random clicks), every character card with every answer (166), and 15 awkward situations such as full or damaged storage. No new faults.
+
+**Balance:** 200 x 20 years: 1.0% bust, median combined ratio 90.9%, level 50 at year 9.0, level 100 at 18.5. 100 x 40 years: 2 bust, about 90%, level 200 at year 38 in 89 careers. Hold and reckless still go bust every time.
+
 ## Iteration 38: a rival with a face, and goals you pick (tag `iter-38`)
 
 **Problem:** the rivals were names in a table, and the board's goals simply arrived.

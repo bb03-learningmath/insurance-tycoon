@@ -14,7 +14,7 @@ const ROOT = path.join(__dirname, '..');
 function arg(name, d) { const i = process.argv.indexOf('--' + name); return i > 0 ? process.argv[i + 1] : d; }
 const outName = process.argv[2] && !process.argv[2].startsWith('--') ? process.argv[2] : 'phone-latest';
 const PRESETS = arg('presets', 'start,level50,year35').split(',');
-const SCREENS = arg('screens', 'dashboard,pricing,claims,ops,map,people,policies,reports,licences,reinsurance,invest,oversight,partners,takaful,inbox,learn,saves,dev,menu,mappanel,breaking,signoff,claimstory,month,levelup,quarter,goals,duel,helena').split(',');
+const SCREENS = arg('screens', 'dashboard,pricing,claims,ops,map,people,policies,reports,licences,reinsurance,invest,oversight,partners,takaful,inbox,learn,saves,dev,menu,mappanel,breaking,signoff,claimstory,month,levelup,quarter,goals,duel,helena,welcome,later').split(',');
 const SHOTS = arg('shots', '1') !== '0';
 const PHONES = ['Pixel 7', 'iPhone 13'];
 
@@ -31,7 +31,7 @@ const PHONES = ['Pixel 7', 'iPhone 13'];
     page.on('pageerror', e => errors.push(`${e.message}`));
     for (const p of PRESETS) {
       for (const s of SCREENS) {
-        const special = ['menu', 'mappanel', 'breaking', 'signoff', 'claimstory', 'month', 'levelup', 'quarter', 'goals', 'duel', 'helena'].includes(s);
+        const special = ['menu', 'mappanel', 'breaking', 'signoff', 'claimstory', 'month', 'levelup', 'quarter', 'goals', 'duel', 'helena', 'welcome', 'later'].includes(s);
         await page.goto('about:blank');
         await page.goto('file://' + path.join(ROOT, 'index.html') + `#preset=${p}&screen=${special ? 'dashboard' : s}`);
         await page.waitForTimeout(200);
@@ -47,9 +47,11 @@ const PHONES = ['Pixel 7', 'iPhone 13'];
         if (s === 'duel') await page.evaluate(() => { IT.App.queue = []; const st = IT.App.state; st.people.seen.helena_hello = [0, 0, 1]; let r; do { st.dilemma = null; if (st.signoff) st.signoff.pending = null; r = IT.game.playMonth(st); } while (!r.year); IT.App.queue = []; IT.App.replaceModal({ type: 'year', y: r.year, q: r.quarter }); });
         if (s === 'duel') await page.evaluate(() => { const d = document.querySelector('.modal .duel'); if (d) d.scrollIntoView({ block: 'center' }); });
         if (s === 'helena') await page.evaluate(() => { IT.App.queue = []; const st = IT.App.state; st.dilemma = null; IT.dilemmas.makePending(st, IT.dilemmas.def('helena_hello'), null); IT.App.replaceModal({ type: 'dilemma' }); });
+        if (s === 'welcome') await page.evaluate(() => { IT.App.queue = []; IT.App.replaceModal({ type: 'welcome', since: new Date(Date.now() - 3 * 864e5).toISOString() }); });
+        if (s === 'later') await page.evaluate(() => { IT.App.queue = []; const st = IT.App.state; st.dilemma = null; st.people.seen.tan_retire = [st.t, 0, 1]; IT.dilemmas.makePending(st, IT.dilemmas.def('mei_app'), null); IT.App.replaceModal({ type: 'dilemma' }); });
         if (s === 'month') { await page.evaluate(() => { IT.App.queue = []; const st = IT.App.state; if (!st.history.months.length) IT.game.playMonth(st); IT.App.replaceModal({ type: 'month', n: 1 }); }); await page.waitForTimeout(1900); }
         if (s === 'claimstory') await page.evaluate(() => { IT.App.queue = []; const st = IT.App.state; if (!st.claims.closed.length) for (let i = 0; i < 3; i++) IT.game.playMonth(st); IT.App.replaceModal({ type: 'claim', id: st.claims.closed[0].id }); });
-        if (['levelup', 'quarter', 'signoff', 'claimstory', 'goals', 'duel', 'helena'].includes(s)) await page.waitForTimeout(450);   // let the pop-up finish opening
+        if (['levelup', 'quarter', 'signoff', 'claimstory', 'goals', 'duel', 'helena', 'welcome', 'later'].includes(s)) await page.waitForTimeout(450);   // let the pop-up finish opening
         const r = await page.evaluate(() => {
           const vw = document.documentElement.clientWidth, out = [];
           const scroller = el => { for (let a = el.parentElement; a; a = a.parentElement) { const cs = getComputedStyle(a); if (/(auto|scroll|hidden)/.test(cs.overflowX) && a !== document.body && a !== document.documentElement && a.id !== 'screen') return true; } return false; };

@@ -12,6 +12,7 @@
     const n = Math.max(0, t), max = IT.CONFIG.peopleSettings.maxTrust;
     return `<span class="hearts" aria-hidden="true">${t < 0 ? '<i class="broken">&#9829;</i>'.repeat(-t) : ''}${t >= 0 ? '&#9829;'.repeat(n) + `<i>${'&#9829;'.repeat(max - n)}</i>` : ''}</span>`;
   }
+  const S = IT.CONFIG.peopleSettings;
   const portrait = (id, size) => { const p = IT.people.find(id); return `<img class="face" src="${IT.ui.face(p.id, p.role, p.look)}" alt="" width="${size || 64}" height="${size || 64}">`; };
 
   IT.ui.screens.people = {
@@ -23,6 +24,7 @@
         <div class="dilemma-head">${portrait(x.person.id, 84)}<div><h2>${F.esc(x.person.name)}</h2><div class="muted">${F.esc(x.person.role)}</div>
           <div class="mood">${hearts(x.trust)} <b>${mood(x.trust, x.person.id)}</b></div></div></div>${x.person.rival ? IT.ui.goals.raceLine(app.state) : ''}
         <p>${F.esc(x.person.about)}</p>
+        ${x.left ? '<p class="gives muted">Retired. The tea is still on him.</p>' : x.gives ? `<p class="gives ${x.trust > 0 ? 'good' : 'bad'}"><span aria-hidden="true">${x.trust > 0 ? '&#9650;' : '&#9660;'}</span> ${F.esc(x.gives[1])}.</p>` : x.trust >= 0 && x.trust < S.loyalFrom ? `<p class="gives muted">${F.n(S.loyalFrom - x.trust, 'more heart')}, and ${F.esc(x.person.name)} will do something for you.</p>` : ''}
         <ol class="claim-steps">${x.steps.map(s => `<li class="k-sign"><span class="cs-when">${F.month(s.t)}</span><span><b>${F.esc(s.title)}</b><br>${F.esc(s.label)}. <span class="muted">${F.esc(s.text)}</span></span></li>`).join('')}${x.more ? '<li class="k-now"><span class="muted">To be continued&hellip;</span></li>' : ''}</ol></section>`;
       return `${met.length ? `<div class="grid-2 people-grid">${met.map(card).join('')}</div>` : IT.ui.empty('You have not met anyone yet. Play a few months: someone will knock on your door.', 'quiet')}
         ${rest.length ? `<section class="card"><h2>Still to meet</h2><ul class="unmet">${rest.map(x => `<li><span class="face unknown" aria-hidden="true">?</span><span class="muted">${F.esc(x.person.role)}</span></li>`).join('')}</ul></section>` : ''}`;

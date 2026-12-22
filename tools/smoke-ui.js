@@ -467,6 +467,17 @@ const URL = 'file://' + path.join(__dirname, '..', 'index.html');
     if (await ph.evaluate(() => IT.App.state.t) !== t + 1) throw new Error('Next month did not play from the phone');
     await ctx.close();
   });
+  await step('since you last played: shown after a long break, not after a short one; friends help', async () => {
+    await page.evaluate(() => { const A = IT.App, st = A.state = IT.game.newGame({ seed: 77 }); for (let i = 0; i < 14; i++) IT.game.playMonth(st); A.queue = []; A.closeModal(); st.people.trust.tan = 4; delete st.people.seen.tan_retire; st.people.seen.tan_sign = [st.t, 0, 1]; const rec = st.people; st.people = JSON.parse(JSON.stringify(rec)); A.saveNow(); A.saveNow = () => {}; });
+    const age = () => page.evaluate(() => Object.keys(localStorage).filter(k => /:(latest|manual|previous|auto\d+)$/.test(k)).forEach(k => { const o = JSON.parse(localStorage.getItem(k)); o.savedAt = new Date(Date.now() - (k.endsWith('latest') ? 3 : 9) * 864e5).toISOString(); localStorage.setItem(k, JSON.stringify(o)); }));
+    const back = async () => { await page.goto(URL.replace(/#.*/, '')); await page.waitForSelector('[data-action="start-continue"]'); };
+    await back(); await age(); await back();
+    await page.click('[data-action="start-continue"]'); await expectText('.modal .welcome', /3 days ago[\s\S]*Welcome back/i); await closeAll();
+    await page.click('nav [data-screen="people"]'); await expectText('#screen', /careful drivers: car claims cost 1.5% less/);
+    await page.evaluate(() => IT.App.saveNow()); await back(); await page.click('[data-action="start-continue"]');
+    if (await page.locator('.welcome').count()) throw new Error('welcome back shown after a few seconds');
+    await closeAll();
+  });
   await browser.close();
   if (errors.length) fails.push('JS errors: ' + [...new Set(errors)].join(' | '));
   console.log(fails.length ? '\nFAILED:\n' + fails.join('\n') : '\nAll UI smoke steps passed');

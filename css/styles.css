@@ -989,3 +989,9 @@ button.panel { cursor: pointer; } button.panel:hover { background: #fff3c4; }
 .race-score { font-size: 17px; }
 .flash.helena { border-color: #5a2a86; }
 @media (max-width: 480px) { .duel { grid-template-columns: 1fr; } }
+
+/* iteration 39: what a person does for you, and "welcome back" */
+.gives { font-weight: 600; margin: 6px 0; }
+.gives.good { color: #17603b; } .gives.bad { color: #a3231c; } .gives.muted { font-weight: 400; }
+.wb-list { margin: 10px 0 14px; padding-left: 20px; } .wb-list li { margin: 6px 0; }
+.wb-jobs { list-style: none; padding: 0; margin: 0 0 12px; } .wb-jobs li { margin: 8px 0; } .wb-jobs .btn { width: 100%; height: auto; min-height: 44px; padding-top: 8px; padding-bottom: 8px; text-align: left; white-space: normal; }
