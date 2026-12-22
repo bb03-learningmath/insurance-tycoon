@@ -16,6 +16,7 @@ const quiet = process.argv.includes('--quiet');
 IT.bot.investStyle = arg('invest', 'balanced');   // safe | balanced | bold
 IT.bot.reserveStrength = arg('reserves', 'normal');   // cautious | normal | optimistic
 IT.bot.salesPartner = arg('partner', 'dealers');
+{ const pk = arg('pick', '0'); IT.bot.pick = pk === 'mixed' ? pk : Number(pk); }   // level rewards: 0, 1, 2 or mixed
 IT.bot.buyIT = arg('it', 'yes') !== 'no';             // --it no: never buy IT systems
 IT.bot.tkFee = arg('tk-fee') ? Number(arg('tk-fee')) : null;          // takaful wakalah fee, e.g. 0.35
 IT.bot.tkShare = arg('tk-share') ? Number(arg('tk-share')) : null;    // participants' share of a surplus, e.g. 0.9

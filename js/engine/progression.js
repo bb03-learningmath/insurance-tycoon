@@ -75,19 +75,22 @@
     if (prod.minYear && state.t < prod.minYear * 12) reasons.push('Opens in year ' + (prod.minYear + 1) + ' of play (' + IT.reports.yearLabel(prod.minYear * 12) + ')');
     if (!IT.districts.canSell(state, key)) reasons.push('Needs a branch in ' + IT.districts.needsText(prod));
     if (prod.needsProduct && !prod.needsProduct.some(k => P().isUnlocked(state, k))) reasons.push('Sold alongside ' + prod.needsProduct.map(k => P().get(k).short).join(' or ') + ': buy one of those first');
-    if (state.cash < prod.licenceFee) reasons.push('Not enough cash for the licence fee');
-    const capAfter = IT.reserves.capital(state) - prod.licenceFee;
+    if (state.cash < licenceFee(state, prod)) reasons.push('Not enough cash for the licence fee');
+    const capAfter = IT.reserves.capital(state) - licenceFee(state, prod);
     if (capAfter < prod.minCapital) reasons.push('Capital after paying the fee must be at least ' + IT.reports.rm(prod.minCapital));
     const lvl = IT.reserves.solvencyLevel(IT.reserves.solvencyRatio(state));
     if (lvl === 'breach') reasons.push('Regulator blocks new licences while you are below 100% solvency');
     return { ok: reasons.length === 0, reasons };
   }
 
+  // the licence fee, less a voucher if you hold one (a level reward)
+  const licenceFee = (state, prod) => Math.round(prod.licenceFee * (1 - (state.voucher || 0)));
+
   function unlock(state, key, force) {
     const chk = canUnlock(state, key);
     if (!force && !chk.ok) return chk;
     const prod = P().get(key), pr = state.products[key];
-    if (!force) { state.cash -= prod.licenceFee; state.finance.oneOffThisMonth += prod.licenceFee; }
+    if (!force) { const fee = licenceFee(state, prod); state.cash -= fee; state.finance.oneOffThisMonth += fee; delete state.voucher; }
     pr.active = true; pr.unlockedAt = state.t;
     pr.segments.forEach((seg, si) => { seg.price = P().marketPrice(state, key, si); });
     state.inbox.push({ t: state.t, kind: 'unlock', product: key, title: prod.name + ' licence granted', tip: key });
@@ -95,5 +98,5 @@
     return { ok: true, reasons: [] };
   }
 
-  IT.progression = { levelFor, nextThreshold, quarterAwards, yearAwards, applyPoints, canUnlock, unlock };
+  IT.progression = { levelFor, nextThreshold, quarterAwards, yearAwards, applyPoints, canUnlock, unlock, licenceFee };
 })(globalThis.IT = globalThis.IT || {});

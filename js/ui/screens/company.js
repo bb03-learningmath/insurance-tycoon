@@ -23,10 +23,10 @@
             <li class="${st.level >= p.level ? 'done' : ''}">Company level ${p.level}</li>
             ${p.needs ? `<li class="${IT.districts.canSell(st, p.key) ? 'done' : ''}">A branch in ${F.esc(IT.districts.needsText(p))}</li>` : ''}
             ${p.needsProduct ? `<li class="${p.needsProduct.some(k => P.isUnlocked(st, k)) ? 'done' : ''}">Sold alongside ${F.esc(p.needsProduct.map(k => IT.products.get(k).name).join(' or '))}</li>` : ''}
-            <li class="${st.cash >= p.licenceFee ? 'done' : ''}">Licence fee ${F.rm(p.licenceFee)}</li>
-            <li class="${cap - p.licenceFee >= p.minCapital ? 'done' : ''}">Capital after fee at least ${F.rm(p.minCapital)} <span class="muted">(you: ${F.rm(cap - p.licenceFee)})</span></li>
+            <li class="${st.cash >= IT.progression.licenceFee(st, p) ? 'done' : ''}">Licence fee ${F.rm(IT.progression.licenceFee(st, p))}${st.voucher ? ' <span class="muted">(with your ' + Math.round(st.voucher * 100) + '% voucher)</span>' : ''}</li>
+            <li class="${cap - IT.progression.licenceFee(st, p) >= p.minCapital ? 'done' : ''}">Capital after fee at least ${F.rm(p.minCapital)} <span class="muted">(you: ${F.rm(cap - IT.progression.licenceFee(st, p))})</span></li>
           </ul>
-          ${chk.ok ? `<button class="btn primary" data-action="buy" data-key="${p.key}">Buy licence for ${F.rm(p.licenceFee)}</button>` : st.level >= p.level ? `<p class="muted small">${chk.reasons.map(F.esc).join('. ')}</p>` : ''}`}
+          ${chk.ok ? `<button class="btn primary" data-action="buy" data-key="${p.key}">Buy licence for ${F.rm(IT.progression.licenceFee(st, p))}</button>` : st.level >= p.level ? `<p class="muted small">${chk.reasons.map(F.esc).join('. ')}</p>` : ''}`}
         </article>`;
       });
       // reinsurance sits in the ladder between the products
@@ -59,7 +59,7 @@
     actions: {
       buy(app, el) {
         const key = el.dataset.key, p = P.get(key);
-        IT.ui.spendCheck(app, { cost: p.licenceFee, title: 'Buy the ' + p.name + ' licence?', yes: 'Yes, buy the licence', permanent: 'A licence cannot be sold back.' }, () => {
+        IT.ui.spendCheck(app, { cost: IT.progression.licenceFee(app.state, p), title: 'Buy the ' + p.name + ' licence?', yes: 'Yes, buy the licence', permanent: 'A licence cannot be sold back.' }, () => {
           const res = IT.game.buyLicence(app.state, key);
           if (res.ok) { app.queue.push({ type: 'unlock', key }); app.render(); app.flush(); }
           else app.toast(res.reasons.join('. '), 'bad');

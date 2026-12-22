@@ -60,6 +60,7 @@
 
     /* ---------- Claims handling capacity ---------- */
     claimsDesk: {
+      windscreenMax: 6000,               // ASSUMED: a bigger car claim (in today's money) is never just a windscreen
       baseCapacityPerMonth: 40,        // ASSUMED claims a minimum team can process monthly
       capacityHeadroom: 1.4,           // ASSUMED team is staffed for 140% of a normal month's claims
       fraudInvestigateChance: 0.75,    // ASSUMED share of fraud claims flagged
@@ -331,12 +332,22 @@
         'Spread-risk pioneer', 'Flood survivor', 'Five-star service', 'Prudent planner', 'Port partner', 'Estate guardian', 'Factory friend',
         'Long-tail master', 'Cyber pioneer', 'Industry leader', 'Hall of fame', 'Gold shield', 'Platinum shield', 'Diamond shield',
         'Silver jubilee', 'Lifetime of service', 'Southern star', 'Pillar of Johor', 'Legend of the Straits'],
-      // one-off boosts, in turn (all ASSUMED and small)
+      // small rewards (iteration 37): at a level without a bigger reward the player picks 1 of 3: the next one from
+      // `boosts` in turn, plus two from `extras`. The test player always takes the first. All ASSUMED, each worth
+      // roughly 3-5% of one month's premium; two of the same kind don't add up, the new one replaces the old.
+      picksKept: 4,                                   // choices that can wait for you; after that the oldest takes its first option
       boosts: [
-        { name: 'A newspaper feature', text: '8% more new customers for 6 months', mods: [{ k: 'newBiz', p: '*', v: 1.08, months: 6 }] },
-        { name: 'A customer service award', text: 'customer satisfaction +2', sat: 2 },
-        { name: 'An agents\' sales conference', text: '5% more new customers for 12 months', mods: [{ k: 'newBiz', p: '*', v: 1.05, months: 12 }] },
-        { name: 'A thank-you letter to customers', text: 'renewals 1% better for 12 months', mods: [{ k: 'retention', p: '*', v: 1.01, months: 12 }] }
+        { id: 'news', name: 'A newspaper feature', text: '8% more new customers for 6 months', mods: [{ k: 'newBiz', p: '*', v: 1.08, months: 6 }] },
+        { id: 'award', name: 'A customer service award', text: 'Customer satisfaction +2', sat: 2 },
+        { id: 'conference', name: 'An agents\' sales conference', text: '5% more new customers for 12 months', mods: [{ k: 'newBiz', p: '*', v: 1.05, months: 12 }] },
+        { id: 'letter', name: 'A thank-you letter to customers', text: 'Renewals 1% better for 12 months', mods: [{ k: 'retention', p: '*', v: 1.01, months: 12 }] }
+      ],
+      extras: [
+        { id: 'voucher', name: 'A licence voucher', text: '10% off your next product licence', voucher: 0.10 },
+        { id: 'training', name: 'A course for the claims team', text: 'The claims team handles 10% more for 6 months', mods: [{ k: 'capacity', p: '*', v: 1.10, months: 6 }] },
+        { id: 'safety', name: 'A road safety week', text: 'New motor claims cost 2% less for 6 months', mods: [{ k: 'sev', p: 'motor', v: 0.98, months: 6 }] },
+        { id: 'grant', name: 'A training grant', text: 'Cash: 5% of last month\'s premium, at least RM 5,000', grant: { prem: 0.05, min: 5000 } },
+        { id: 'agents', name: 'A new deal with your agents', text: 'Agents\' commission 5% lower for 6 months', mods: [{ k: 'commission', p: '*', v: 0.95, months: 6 }] }
       ]
     },
     // CP needed to REACH each level (index 0 = level 1): worked out from ladder.pace below the config

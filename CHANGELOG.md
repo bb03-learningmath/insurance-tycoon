@@ -1,5 +1,20 @@
 # Changelog
 
+## Iteration 37: pick your reward, and "Because you..." (tag `iter-37`)
+
+**Problem:** about half of the levels gave a small reward the player never chose, and numbers moved without saying which decision had moved them.
+
+**What changed:**
+- **Pick your reward.** At each level without a bigger reward you choose one of three pictures: a newspaper feature, a service award, an agents' conference, a thank-you letter, a licence voucher (10% off), a claims course, a road safety week, a training grant or a cheaper deal with your agents. "Decide later" is fine: up to four choices wait on the Dashboard.
+- **"Because you..." notes** in the quarterly report (up to three) and under the month in pictures (one). They cover prices you changed, decision cards and rewards at work, reinsurance, claims you had investigated, new products and your investment style. Example: "Because you raised Motorcycle prices for "Delivery riders" by 5%, about 60 customers went elsewhere. Those who stayed or joined pay RM 20k more a year."
+- The notes only read the game. For a price, they compare what happened with what your old price would have brought under the game's own rules, so customer numbers are estimates and say so.
+- Save format 14 (rewards waiting to be picked).
+
+**Bugs caught:**
+- A cracked windscreen could cost RM 20,800, because cause and size were drawn separately. A car claim above RM 6,000 (in today's money) is now a collision.
+
+**Balance:** 200 x 20 years: 1.0% bust, median combined ratio 91.4%, level 50 at year 9.0, level 100 at 18.8. 175 x 40 years: level 200 at year 38 (median), reached by 83% within 40 years. Four ways of choosing rewards (always the first, second or third, or mixed; 60 careers each) gave combined ratios of 91.1-91.6% and 0-2 failures, so no choice is a trap. Hold and reckless still go bust every time.
+
 ## Iteration 36: people who come back (tag `iter-36`)
 
 **Problem:** the early levels had few decisions, and the ones that came were brought by "Claims manager" or "Head of sales". The owner wanted the story to feel "more in person".

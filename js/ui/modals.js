@@ -269,6 +269,7 @@
         </div>
         ${!prev ? `<div class="callout learn"><b>Reading your first report.</b> The combined ratio is the one number to watch: below 100% the insurance itself made money.
           ${q.cr >= 1 ? 'Yours is above 100% this time. ' : ''}January to March is monsoon and Chinese New Year season, when car claims run about 20% above average. With only a few thousand customers, one big claim can move the ratio by 10 points, so judge prices over several quarters, not one.</div>` : ''}
+        ${q === Q[Q.length - 1] && q.to === app.state.t - 1 ? IT.ui.rewards.because(app.state, 3) : ''}
         ${ratioRows(q, prev)}
         ${pnl(q, prev, ['This quarter', 'Last quarter'])}
         ${awardsList(q.awards, 'Company Points this quarter')}
@@ -329,19 +330,23 @@
       const prods = r.newlyAvailable.map(k => IT.products.get(k));
       if (prods.length) app.tip('licence');
       // short: big unlocks get a card each, the small rewards one line each
-      const small = (r.rewards || []).filter(x => !['product', 'reinsurance', 'permit'].includes(x.kind));
+      const small = (r.rewards || []).filter(x => !['product', 'reinsurance', 'permit', 'boost'].includes(x.kind));
       const ch = IT.ladder.chapterOf(r.to), newChapter = IT.ladder.chapterOf(r.from).n !== ch.n;
       return `<div class="celebrate" aria-hidden="true">${'<i></i>'.repeat(28)}</div>
         <div class="level-up"><div class="kicker">Level up${r.to - r.from > 1 ? ' &middot; ' + (r.to - r.from) + ' levels' : ''}</div><div class="level-badge"><b>${r.to}</b><span>level</span></div>
         ${newChapter ? `<p class="chapter-line"><b>Chapter ${ch.n}: ${F.esc(ch.name)}</b></p>` : ''}
         ${prods.map(p => `<div class="unlock-card"><b>New licence: ${F.esc(p.name)}</b><p>${F.esc(IT.learn.PRODUCT_TIPS[p.key])}</p>
-          <p class="muted small">Licence fee ${F.rm(p.licenceFee)}, minimum capital ${F.rm(p.minCapital)}</p></div>`).join('')}
+          <p class="muted small">Licence fee ${F.rm(IT.progression.licenceFee(st, p))}, minimum capital ${F.rm(p.minCapital)}</p></div>`).join('')}
         ${r.reinsuranceAvailable ? '<div class="unlock-card"><b>Reinsurance</b><p>' + F.esc(IT.learn.GLOSSARY.reinsurance.analogy) + '</p></div>' : ''}
         ${r.newPermits ? `<div class="unlock-card"><b>District permit${r.newPermits > 1 ? 's' : ''} (${r.newPermits})</b><p>You may open a branch office in ${r.newPermits > 1 ? r.newPermits + ' new districts' : 'one new district'} of Johor. More customers, but each district has its own flood risk. Choose on the Johor map.</p></div>` : ''}
         ${small.length ? `<ul class="reward-list">${small.map(x => `<li><span class="reward-kind ${x.kind}">${F.esc(x.title)}</span> ${F.esc(x.text)}${r.to - r.from > 1 ? ` <span class="muted small">(level ${x.level})</span>` : ''}</li>`).join('')}</ul>` : ''}
         </div>
-        <div class="btn-row end">${prods.length ? '<button class="btn" data-action="goto-licences">Open Licences</button>' : ''}${r.newPermits ? '<button class="btn" data-action="goto-map">Open the map</button>' : ''}<button class="btn primary" data-action="close">Continue</button></div>`;
+        ${IT.ui.rewards.choices(st)}
+        <div class="btn-row end">${prods.length ? '<button class="btn" data-action="goto-licences">Open Licences</button>' : ''}${r.newPermits ? '<button class="btn" data-action="goto-map">Open the map</button>' : ''}${IT.ladder.waiting(st).length ? '<button class="btn ghost" data-action="close">Decide later</button>' : '<button class="btn primary" data-action="close">Continue</button>'}</div>`;
     },
+    // a level reward: choose one, then see it (iteration 37)
+    pick: app => IT.ui.rewards.modal(app),
+    picked: (app, item) => IT.ui.rewards.done(app, item.res),
 
     district(app, item) {
       const d = IT.districts.get(item.key);

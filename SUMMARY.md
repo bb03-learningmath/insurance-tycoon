@@ -15,6 +15,7 @@ A browser game about running a small general insurer in Johor, built from the ha
 - Takaful (iteration 25): a participants' fund kept apart from the company's money, with the wakalah fee, surplus sharing, qard, retakaful and Shariah-compliant investments, and takaful car cover from 2037 at level 50.
 - Takaful home and the Shariah committee (iteration 26): takaful home cover (after takaful car, level 62), three Shariah committee decision cards (non-compliant shares, late-payment charges, a hibah gift after floods), a Dashboard takaful card, and new Glossary entries.
 - More luck (iteration 27): the market's mood (soft or hard markets), permanent jumps in one kind of claim cost (car parts, hospital bills, building materials), and good and bad years for each product, shown on the Pricing desk, in the news and in the annual report.
+- Rewards you pick and "Because you..." notes (iteration 37): a choice of three small rewards at about half of the levels, and short notes that link customers, claims and money to your own decisions.
 - People who come back (iteration 36): five characters with faces, trust and stories told over 18 new decision cards that remember what you chose, a People screen, and more decisions in the first years.
 - A living street and the month in pictures (iteration 35): your office on its street, with staff, customers, weather and festivals read from the game; four comic panels after each turn; and a moving picture for each kind of claim.
 - Backup and the Claims desk (iteration 34): a backup file or backup text that moves a game to another device; about three big claims a year that need your signature (pay, investigate or offer less, with two clues each); and a story with every step for each claim.
@@ -41,7 +42,7 @@ A browser game about running a small general insurer in Johor, built from the ha
 
 ## What is assumed
 
-Every number that shapes the game is in `js/config.js`. The made-up ones are marked `ASSUMED` (94 lines in `js/config.js` contain "ASSUMED"; one note can cover a block of numbers, such as the district table): claim frequencies and sizes, market prices, how often claims need your signature and how reliable the clues are, how often story cards come and what they cost, licence fees, capital rules, shock odds, the climate trend, reinsurance prices, decision costs, points, investment returns, audit and inspection odds and fines, partnership sizes and commissions, salaries and team sizes, rivals' sizes, growth and price moves, board goal targets and points, the takaful fee, cushion, refund effect and retakaful prices, the market moods, claim cost jumps and good and bad years, the level ladder (pace, office upgrades, badges, boosts), and every district number (market size, claim risk, flood chance and depth, office fees, rent, capital and permit levels). None is real market data. The regulator, the companies and the people in claim stories are fictional. The design choices behind the numbers are in `DECISIONS.md`.
+Every number that shapes the game is in `js/config.js`. The made-up ones are marked `ASSUMED` (95 lines in `js/config.js` contain "ASSUMED"; one note can cover a block of numbers, such as the district table): claim frequencies and sizes, market prices, how often claims need your signature and how reliable the clues are, how often story cards come and what they cost, licence fees, capital rules, shock odds, the climate trend, reinsurance prices, decision costs, points, investment returns, audit and inspection odds and fines, partnership sizes and commissions, salaries and team sizes, rivals' sizes, growth and price moves, board goal targets and points, the takaful fee, cushion, refund effect and retakaful prices, the market moods, claim cost jumps and good and bad years, the level ladder (pace, office upgrades, badges, boosts), and every district number (market size, claim risk, flood chance and depth, office fees, rent, capital and permit levels). None is real market data. The regulator, the companies and the people in claim stories are fictional. The design choices behind the numbers are in `DECISIONS.md`.
 
 ## Where to find things
 
@@ -103,8 +104,6 @@ Suggested during iteration planning. Decision cards, the map, claim stories, the
 - board goals you can choose from a short list, with a bigger reward for a harder goal.
 
 ### Suggested in December 2026, liked by the owner, not built yet
-- **Choose your level-up reward:** pick one of two or three rewards instead of getting a fixed one.
-- **"Because you…" notes:** short lines that link a result to your own decision ("Because you raised young drivers by 5%, 40 of them left").
 - **A rival with a face:** one rival boss who comments on what you do and pokes you when they win.
 - **Goals you pick:** choose the year's goals from a short list, with a bigger reward for a harder one.
 

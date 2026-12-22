@@ -99,6 +99,13 @@
     state.reinsurance = id; return true;
   }
 
+  // choose a level reward
+  function pickReward(state, level, id) {
+    const res = IT.ladder.pick(state, level, id);
+    if (res) record(state, 'pick', [level, id]);
+    return res;
+  }
+
   function setInvestStyle(state, id) {
     if (!IT.investments.setStyle(state, id)) return false;
     record(state, 'invest', [id]);
@@ -224,6 +231,7 @@
       if (j.op === 'strength') { IT.oversight.setStrength(replay, j.args[0]); IT.reserves.recompute(replay); }
       if (j.op === 'licence') IT.progression.unlock(replay, j.args[0]);
       if (j.op === 'dilemma') IT.dilemmas.choose(replay, j.args[0]);
+      if (j.op === 'pick') IT.ladder.pick(replay, j.args[0], j.args[1]);
       if (j.op === 'sign') IT.signoff.choose(replay, j.args[0]);
       if (j.op === 'district') IT.districts.open(replay, j.args[0]);
       if (j.op === 'takaful') TK_SET[j.args[0]](replay, j.args[1]);
@@ -257,6 +265,6 @@
     }
   };
 
-  IT.game = { repairProducts, newGame, playMonth, playQuarter, setPrice, chooseDilemma, signClaim, setReinsurance, setInvestStyle, setReserveStrength, setSalesPartner, setTakaful, setTeam, setAutoStaff, buyIT, buyLicence, openDistrict, fastForward, replayQuarter, markDev, dev,
+  IT.game = { repairProducts, newGame, playMonth, playQuarter, setPrice, pickReward, chooseDilemma, signClaim, setReinsurance, setInvestStyle, setReserveStrength, setSalesPartner, setTakaful, setTeam, setAutoStaff, buyIT, buyLicence, openDistrict, fastForward, replayQuarter, markDev, dev,
     hasReplay: () => !!quarterSnapshot, clearReplay: () => { quarterSnapshot = null; journal = []; } };
 })(globalThis.IT = globalThis.IT || {});

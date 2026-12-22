@@ -50,6 +50,8 @@
   function planActions(state, style) {
     style = style || 'sensible';
     const did = [];
+    // level rewards: the first of the three, unless the simulator asks for another way of choosing
+    IT.ladder.waiting(state).forEach(w => { const n = w.options.length, i = IT.bot.pick === 'mixed' ? w.level % n : Math.min(n - 1, IT.bot.pick || 0); IT.ladder.pick(state, w.level, w.options[i].id); });
     if (style === 'reckless') return did;
     if (IT.reinsurance.isAvailable(state)) {
       // sensible: basic cover, upgraded to strong once home insurance (very flood-exposed) is sold.
@@ -88,7 +90,7 @@
       if (!IT.districts.canSell(state, prod.key)) continue;   // its districts aren't open yet
       if (prod.needsProduct && !prod.needsProduct.some(k => P().isUnlocked(state, k))) continue;
       const chk = IT.progression.canUnlock(state, prod.key);
-      const capAfter = IT.reserves.capital(state) - prod.licenceFee;
+      const capAfter = IT.reserves.capital(state) - IT.progression.licenceFee(state, prod);
       if (chk.ok && capAfter >= prod.minCapital * 1.1) { IT.progression.unlock(state, prod.key); did.push('unlock:' + prod.key); }
       break; // buy in ladder order, one at a time
     }

@@ -33,12 +33,14 @@
     const place = opts.district ? IT.districts.placeIn(state, opts.district, !!opts.flood)
       : IT.districts.pickPlace(state, key, !!opts.flood, opts.eventUid ? state.events.active.find(e => e.uid === opts.eventUid) : null);
     const amt = Math.max(50, Math.round(gross)), ev = opts.eventUid || 0;
-    const loc = place.loc, item = R().int(state, prod.items.length), cause = opts.cause || R().pick(state, prod.itemCauses ? prod.itemCauses[item] : prod.causes);
+    const loc = place.loc, item = R().int(state, prod.items.length); let cause = opts.cause || R().pick(state, prod.itemCauses ? prod.itemCauses[item] : prod.causes);
     const rec = IT.takaful && IT.takaful.isTakaful(key) ? IT.takaful.recover(state, { amt, ev }) : IT.reinsurance.recover(state, { amt, ev });
     const est = Math.max(0, Math.round((amt - rec) * R().lognormal(state, 1, cfg.estimateNoise)));
     const inv = fraud ? R().next(state) < cfg.fraudInvestigateChance : R().next(state) < cfg.randomInvestigateChance;
     // Built in one go, with "empty" fields left out to keep saves small (missing = false / none).
     // (Deleting fields afterwards made every later pass over the claims slower.)
+    // a windscreen does not cost as much as a car: a bigger claim was a collision (iteration 37)
+    if (cause === 'Windscreen' && amt > cfg.windscreenMax * state.market[key].claimIndex) cause = prod.causes[0];
     const claim = { id: state.claims.nextId++, p: key, s: si, occ: state.t, rep: state.t + lag, due: -1, amt, rec, est, st: 'U', loc, item, cause };
     if (loc < 0) claim.d = place.d;   // outside greater JB: the district instead of a map area
     if (ev) claim.ev = ev;

@@ -31,7 +31,7 @@ const PHONES = ['Pixel 7', 'iPhone 13'];
     page.on('pageerror', e => errors.push(`${e.message}`));
     for (const p of PRESETS) {
       for (const s of SCREENS) {
-        const special = ['menu', 'mappanel', 'breaking', 'signoff', 'claimstory', 'month'].includes(s);
+        const special = ['menu', 'mappanel', 'breaking', 'signoff', 'claimstory', 'month', 'levelup', 'quarter'].includes(s);
         await page.goto('about:blank');
         await page.goto('file://' + path.join(ROOT, 'index.html') + `#preset=${p}&screen=${special ? 'dashboard' : s}`);
         await page.waitForTimeout(200);
@@ -40,8 +40,12 @@ const PHONES = ['Pixel 7', 'iPhone 13'];
         if (s === 'mappanel') { await page.evaluate(() => IT.ui.mapPanel.toggle(IT.App, true)); await page.waitForTimeout(2600); }
         if (s === 'breaking') { await page.evaluate(() => { IT.App.queue = []; const st = IT.App.state, before = IT.ui.news.snapshot(st); IT.events.start(st, 'flood'); IT.App.handleReports([{ events: [st.events.active.slice(-1)[0]], letters: [] }], before); }); await page.waitForTimeout(700); }
         if (s === 'signoff') await page.evaluate(() => { IT.App.queue = []; const st = IT.App.state; if (!st.claims.open.some(x => x.st === 'O')) for (let i = 0; i < 2; i++) IT.game.playMonth(st); const c = st.claims.open.find(x => x.st === 'O'); st.signoff.pending = { id: c.id, t: st.t - 1, clues: [['bad', 0], ['good', 1]] }; IT.App.replaceModal({ type: 'signoff' }); });
+        if (s === 'levelup') await page.evaluate(() => { IT.App.queue = []; const st = IT.App.state, n = st.level + 1; IT.ladder.ensure(st).picks = [{ l: n, o: ['news', 'voucher', 'training'] }];
+          IT.App.replaceModal({ type: 'level', res: { from: n - 1, to: n, levelUp: true, newlyAvailable: [], rewards: [] } }); });
+        if (s === 'quarter') await page.evaluate(() => { IT.App.queue = []; const st = IT.App.state; if (!st.history.quarters.length) { IT.game.setPrice(st, 'car', 0, st.products.car.segments[0].price * 1.08); IT.game.playQuarter(st); st.dilemma = null; } IT.App.replaceModal({ type: 'quarter', q: st.history.quarters[st.history.quarters.length - 1] }); });
         if (s === 'month') { await page.evaluate(() => { IT.App.queue = []; const st = IT.App.state; if (!st.history.months.length) IT.game.playMonth(st); IT.App.replaceModal({ type: 'month', n: 1 }); }); await page.waitForTimeout(1900); }
         if (s === 'claimstory') await page.evaluate(() => { IT.App.queue = []; const st = IT.App.state; if (!st.claims.closed.length) for (let i = 0; i < 3; i++) IT.game.playMonth(st); IT.App.replaceModal({ type: 'claim', id: st.claims.closed[0].id }); });
+        if (['levelup', 'quarter', 'signoff', 'claimstory'].includes(s)) await page.waitForTimeout(450);   // let the pop-up finish opening
         const r = await page.evaluate(() => {
           const vw = document.documentElement.clientWidth, out = [];
           const scroller = el => { for (let a = el.parentElement; a; a = a.parentElement) { const cs = getComputedStyle(a); if (/(auto|scroll|hidden)/.test(cs.overflowX) && a !== document.body && a !== document.documentElement && a.id !== 'screen') return true; } return false; };

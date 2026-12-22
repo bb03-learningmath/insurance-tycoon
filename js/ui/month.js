@@ -65,7 +65,7 @@
     const st = app.state; if (!st || !st.history.months.length) return '';
     const p = panels(st, item.n || 1), s = p.s, when = s.n > 1 ? F.month(s.from).split(' ')[0] + ' to ' + F.month(s.to) : F.month(s.to);
     return `<div class="month-strip"><h2>${when} in pictures</h2>
-      <div class="strip">${p.list.map((x, i) => `<${x.id ? `button data-action="claim-story" data-id="${x.id}" title="Open the story of this claim"` : 'div'} class="panel p${i}" style="animation-delay:${(i * 0.4).toFixed(1)}s">${x.art}<span class="cap">${x.text}</span></${x.id ? 'button' : 'div'}>`).join('')}</div>
+      <div class="strip">${p.list.map((x, i) => `<${x.id ? `button data-action="claim-story" data-id="${x.id}" title="Open the story of this claim"` : 'div'} class="panel p${i}" style="animation-delay:${(i * 0.4).toFixed(1)}s">${x.art}<span class="cap">${x.text}</span></${x.id ? 'button' : 'div'}>`).join('')}</div>${IT.ui.rewards.because(st, s.n, 1)}
       <div class="modal-actions"><label class="small strip-mode">Show this <select data-monthpics="1">${MODES.map(([v, l]) => `<option value="${v}" ${mode() === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
         <button class="btn primary" data-action="close" data-first="1">Continue</button></div></div>`;
   }

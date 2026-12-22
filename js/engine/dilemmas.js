@@ -124,7 +124,7 @@
     if (happens) {
       if (ch.sat) state.satisfaction = Math.max(0, Math.min(100, state.satisfaction + ch.sat));
       if (ch.cp) (state.pendingAwards = state.pendingAwards || []).push({ reason: 'Decision: ' + d.title.toLowerCase(), cp: ch.cp });
-      (ch.mods || []).forEach(m => state.mods.push({ k: m.k, p: m.p, v: m.v, until: m.months ? state.t + m.months : -1, src: d.id }));
+      (ch.mods || []).forEach(m => state.mods.push({ k: m.k, p: m.p, v: m.v, until: m.months ? state.t + m.months : -1, at: state.t, src: d.id }));
       if (ch.act) { if (ch.act.startsWith('partners:')) IT.partners.act(state, ch.act.slice(9)); else if (ch.act.startsWith('takaful:')) IT.takaful.act(state, ch.act.slice(8)); else IT.oversight.act(state, ch.act); }
       if (ch.add) {
         const a = ch.add, seg = state.products[a.p].segments[a.si], m = state.t % 12;

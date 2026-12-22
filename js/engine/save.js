@@ -10,7 +10,7 @@
   'use strict';
   const FORMAT = 'insurance-tycoon-save';
   const C = () => IT.CONFIG;
-  const VERSION = 13;
+  const VERSION = 14;
   const AUTO_KEYS = 8;
   const PREFIX = 'insurance-tycoon:';
 
@@ -51,7 +51,9 @@
     // kept in the file; older saves had already lost it, so their shared claims count as ordinary ones.
     11: function (state) { IT.signoff.ensure(state); return state; },
     // 12 -> 13 (iteration 36): people with stories. An old game meets them from their first card.
-    12: function (state) { IT.people.ensure(state); return state; }
+    12: function (state) { IT.people.ensure(state); return state; },
+    // 13 -> 14 (iteration 37): level rewards you pick (none waiting)
+    13: function (state) { IT.ladder.ensure(state); return state; }
   };
 
   // ---- compact claims (iteration 16) ----

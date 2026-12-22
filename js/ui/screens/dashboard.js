@@ -55,11 +55,11 @@
     // stuck: allowed a new product by level, but capital has shrunk over 3 years so the licence stays out of reach
     const H = st.history.months, past = H.length >= 36 ? H[H.length - 36] : null;
     const nextP = P.list().find(p => !P.isUnlocked(st, p.key));
-    if (past && nextP && st.level >= nextP.level && cap - nextP.licenceFee < nextP.minCapital && cap <= past.capital * 0.9)
+    if (past && nextP && st.level >= nextP.level && cap - IT.progression.licenceFee(st, nextP) < nextP.minCapital && cap <= past.capital * 0.9)
       return { level: 'watch', title: 'Capital has shrunk over 3 years', text: 'Capital was ' + F.rm(past.capital) + ' three years ago and is ' + F.rm(cap) + ' now, so the ' + F.esc(nextP.short) +
         ' licence (needs ' + F.rm(nextP.minCapital) + ' after the fee) stays out of reach. Pricing at the market rate only breaks even for a small company, because it carries the same basic rent and staff on less premium. Aim for a combined ratio of about 90% for a few years: profit is what builds capital.' + fix, btn: ['reports', 'See the trend'] };
     const avail = P.list().find(p => !P.isUnlocked(st, p.key) && IT.progression.canUnlock(st, p.key).ok);
-    if (avail) return { level: 'info', title: 'Licence available: ' + F.esc(avail.name), text: 'You meet the level and capital rules. Fee ' + F.rm(avail.licenceFee) + '.', btn: ['licences', 'Open Licences'] };
+    if (avail) return { level: 'info', title: 'Licence available: ' + F.esc(avail.name), text: 'You meet the level and capital rules. Fee ' + F.rm(IT.progression.licenceFee(st, avail)) + '.', btn: ['licences', 'Open Licences'] };
     if (!st.history.months.length) return { level: 'info', title: 'Your first month', text: 'You start with 3,000 private car customers and ' + F.rm(st.cash) + '. Check your prices, then press <b>Next month</b>.', btn: ['pricing', 'Open Pricing desk'] };
     if (m.length < 3) return { level: 'info', title: 'Too early to judge', text: 'After ' + m.length + ' month' + (m.length > 1 ? 's' : '') + ' the numbers swing a lot: one big claim can move them by 10 points. Judge your prices on the first quarterly report at the end of March.', btn: ['claims', 'See your claims'] };
     if (cr > 0.97) return { level: 'info', title: 'Roughly breaking even', text: 'Combined ratio ' + F.pct(cr) + ' over the last 3 months: claims and costs use up almost all the premium. A small price rise on the worst groups would put you in profit.' + fix, btn: ['pricing', 'Review prices'] };
@@ -246,7 +246,7 @@
       const goal = nextProd ? `<p>Next product: <b>${F.esc(nextProd.name)}</b></p>
           <ul class="checklist">
             <li class="${st.level >= nextProd.level ? 'done' : ''}">Reach level ${nextProd.level} <span class="muted small">(${F.num(st.cp)} / ${F.num(IT.CONFIG.levelThresholds[nextProd.level - 1])} CP)</span></li>
-            <li class="${cap - nextProd.licenceFee >= nextProd.minCapital ? 'done' : ''}">Capital ${F.rm(nextProd.minCapital)} after the ${F.rm(nextProd.licenceFee)} fee</li>
+            <li class="${cap - IT.progression.licenceFee(st, nextProd) >= nextProd.minCapital ? 'done' : ''}">Capital ${F.rm(nextProd.minCapital)} after the ${F.rm(IT.progression.licenceFee(st, nextProd))} fee</li>
           </ul>` : '<p>All products licensed. Keep the company healthy.</p>';
       const pm = IT.districts.permits(st), nxp = IT.districts.nextPermitLevel(st), openN = IT.districts.openKeys(st).length;
       const distGoal = pm.free > 0 ? `<p class="dist-goal"><b>${pm.free} district permit${pm.free > 1 ? 's' : ''} to use.</b> You trade in ${openN} of 10 districts. <button class="btn small" data-action="go" data-screen="map">Choose on the map</button></p>`
@@ -254,7 +254,7 @@
 
       const banner = `<section class="status-banner ${a.level}" role="status"><div><b>${a.title}</b><p>${a.text}</p></div>${a.btn ? `<button class="btn ${a.level === 'danger' ? 'primary' : ''}" data-action="go" data-screen="${a.btn[0]}">${a.btn[1]}</button>` : ''}</section>`;
       // the street comes first, unless the company is in danger
-      return `${a.level === 'danger' ? banner + IT.ui.street.card(app) : IT.ui.street.card(app) + banner}
+      return `${a.level === 'danger' ? banner + IT.ui.street.card(app) : IT.ui.street.card(app) + banner}${IT.ui.rewards.card(st)}
         ${firstSteps(app)}
         <section class="hero-grid" aria-label="The five numbers that matter most">${heroes}</section>
         <section class="card light-strip-card" aria-label="Warning lights"><ul class="light-strip">${strip}</ul></section>

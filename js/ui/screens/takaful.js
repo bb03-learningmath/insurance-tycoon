@@ -40,7 +40,7 @@
           <ul class="checklist">
             <li class="${st.t >= first.minYear * 12 ? 'done' : ''}">The year ${F.esc(IT.reports.yearLabel(first.minYear * 12))} <span class="muted small">(now ${F.esc(F.month(st.t))})</span></li>
             <li class="${st.level >= first.level ? 'done' : ''}">Level ${first.level} <span class="muted small">(you are level ${st.level})</span></li>
-            <li class="${IT.reserves.capital(st) - first.licenceFee >= first.minCapital ? 'done' : ''}">Capital ${F.rm(first.minCapital)} after the ${F.rm(first.licenceFee)} fee</li>
+            <li class="${IT.reserves.capital(st) - IT.progression.licenceFee(st, first) >= first.minCapital ? 'done' : ''}">Capital ${F.rm(first.minCapital)} after the ${F.rm(IT.progression.licenceFee(st, first))} fee</li>
           </ul>
           ${chk.ok ? '<button class="btn primary" data-action="go" data-screen="licences">Apply on Licences</button>' : ''}
           <p class="muted small">A simplified teaching version: the rules vary between takaful operators and Shariah scholars.</p></section>`;

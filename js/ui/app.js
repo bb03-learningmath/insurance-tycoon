@@ -473,6 +473,14 @@
       if (res) { app.queue.unshift({ type: 'decision', res }); app.saveNow(); }
       app.render(); app.flush();
     },
+    // level rewards (iteration 37)
+    'pick-reward'(app, el) {
+      const res = IT.game.pickReward(app.state, Number(el.dataset.level), el.dataset.id);
+      if (!res) { app.closeModal(); return; }
+      IT.ui.feel.play('good'); app.saveNow(); app.render();
+      app.replaceModal({ type: 'picked', res });
+    },
+    'next-pick'(app) { app.replaceModal({ type: 'pick' }); },
     // big claims: sign, open the story, open the sign-off card again
     'sign-claim'(app, el) {
       const row = IT.game.signClaim(app.state, el.dataset.ch);

@@ -270,6 +270,20 @@ const URL = 'file://' + path.join(__dirname, '..', 'index.html');
     await page.click('[data-action="go"][data-screen="oversight"]'); await closeAll();
     await expectText('.screen', /fix by/);
   });
+  await step('level reward: pick one of three, see it work, and read a "Because you" note', async () => {
+    await page.click('[data-action="go"][data-screen="dev"]');
+    await page.click('[data-action="preset"][data-id="level20"]'); await closeAll();
+    await page.evaluate(() => { const A = IT.App, st = A.state; st.picks = [{ l: 21, o: ['news', 'voucher', 'grant'] }, { l: 22, o: ['award', 'agents', 'safety'] }]; A.queue = []; A.screen = 'dashboard'; A.render(); });
+    await page.click('.pick-wait [data-action="next-pick"]');
+    if (await page.locator('.modal .pick-card').count() !== 3) throw new Error('there should be three rewards to pick from');
+    await page.click('.modal .pick-card[data-id="voucher"]'); await expectText('.modal h2', /licence voucher/i);
+    await page.click('.modal [data-action="next-pick"]'); await page.click('.modal .pick-card[data-id="agents"]'); await page.click('.modal [data-action="close"]');
+    if (await page.locator('.pick-wait').count()) throw new Error('the reminder is still there');
+    await page.click('[data-action="go"][data-screen="licences"]'); await expectText('#screen', /with your 10% voucher/);
+    await page.evaluate(() => { const A = IT.App, st = A.state; IT.game.setPrice(st, 'car', 0, st.products.car.segments[0].price * 1.1); do { IT.game.playMonth(st); } while (st.t % 3 !== 0); st.dilemma = null; st.signoff.pending = null; A.queue = []; A.replaceModal({ type: 'quarter', q: st.history.quarters[st.history.quarters.length - 1] }); });
+    await expectText('.modal .because', /Because you raised Car prices/);
+    await closeAll();
+  });
   await step('partners: a sales partner, a shared risk led from a decision card', async () => {
     await page.click('[data-action="go"][data-screen="dev"]');
     await page.click('[data-action="preset"][data-id="level100"]'); await closeAll();

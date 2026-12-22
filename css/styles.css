@@ -938,3 +938,32 @@ button.panel { cursor: pointer; } button.panel:hover { background: #fff3c4; }
 .unmet { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 14px 24px; } .unmet li { display: flex; align-items: center; gap: 10px; }
 .face.unknown { width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; background: #d5dbe1; border: 3px dashed #5d6670; font-weight: 900; font-size: 22px; color: #3d4852; }
 .after-face { display: flex; gap: 12px; align-items: center; margin-bottom: var(--s3); } .after-face .face { width: 56px; height: 56px; }
+
+/* ---------- Level rewards you pick, and "Because you..." (iteration 37) ---------- */
+.pick { margin-top: var(--s3); text-align: left; }
+.pick h3 { margin: 0 0 var(--s2); }
+.picks { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s2); }
+.pick-card { display: flex; flex-direction: column; gap: 4px; padding: 0 0 .6rem; border: 2.5px solid #161616; border-radius: 10px; background: var(--surface); color: inherit; font: inherit; text-align: center; cursor: pointer; overflow: hidden; transition: transform .15s, box-shadow .15s; }
+.pick-card:hover, .pick-card:focus-visible { transform: translateY(-3px); box-shadow: 0 6px 16px rgba(15, 76, 129, .25); }
+.pick-card b { padding: 0 .5rem; font-size: 14px; line-height: 1.2; }
+.pick-card span { padding: 0 .5rem; font-size: 13px; color: var(--muted); }
+.reward-pic { display: block; width: 100%; border-bottom: 2.5px solid #161616; }
+.picked { max-width: 260px; margin: var(--s2) auto; border: 2.5px solid #161616; border-radius: 10px; overflow: hidden; }
+.picked .reward-pic { border-bottom: 0; }
+.pick-wait { display: flex; align-items: center; gap: var(--s3); border: 2px solid #d99a00; background: #fff8dc; }
+.pick-wait > div:nth-child(2) { flex: 1; }
+.pick-wait .gift { font-size: 30px; line-height: 1; }
+.because { margin: var(--s3) 0; padding: var(--s3); border-radius: 10px; background: #fff8dc; border: 1px solid #ecd9a0; color: #2a2410; }
+.because h3 { margin: 0 0 var(--s2); }
+.because ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; }
+.because li { display: flex; gap: .55rem; line-height: 1.35; color: inherit; }
+.because .muted { margin: .5rem 0 0; color: #5f5536; }
+.bmark { flex: none; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 800; color: #fff; background: #5b6674; }
+.because .good .bmark { background: #1d7a43; } .because .bad .bmark { background: #b3261e; }
+.month-strip .because { margin: var(--s2) 0 0; padding: .5rem .7rem; }
+@media (max-width: 480px) {
+  .picks { grid-template-columns: 1fr; }
+  .pick-card { display: grid; grid-template-columns: 112px 1fr; column-gap: .7rem; padding: 0; text-align: left; align-items: center; }
+  .pick-card .reward-pic { grid-row: 1 / span 2; border-bottom: 0; border-right: 2.5px solid #161616; }
+  .pick-card b { padding: .4rem .5rem 0 0; align-self: end; } .pick-card span { padding: 0 .5rem .4rem 0; align-self: start; }
+}

@@ -149,3 +149,17 @@ for (const ch of ['pay', 'inv', 'offer']) {
   console.log('claim signed:', ch, 'after', n, 'months, replay identical:', !!ok);
   if (!ok) process.exitCode = 1;
 }
+
+// Picking a level reward mid-quarter must replay exactly too (iteration 37)
+{
+  const g = IT.game.newGame({ seed: 91 });
+  let n = 0;
+  while (n++ < 60 && !(IT.ladder.waiting(g).length && g.t % 3 === 1)) IT.game.playMonth(g);
+  const w = IT.ladder.waiting(g)[0], id = w.options[w.options.length - 1].id;
+  const bad = IT.game.pickReward(g, w.level, 'nothing'), res = IT.game.pickReward(g, w.level, id), again = IT.game.pickReward(g, w.level, id);
+  IT.game.playMonth(g);
+  const rr = IT.game.replayQuarter(g);
+  const ok = res && !bad && !again && rr && Math.round(rr.state.cash) === Math.round(g.cash) && rr.state.rng === g.rng && JSON.stringify([rr.state.picks, rr.state.mods, rr.state.voucher]) === JSON.stringify([g.picks, g.mods, g.voucher]);
+  console.log('level reward picked:', id, 'at level', w.level, 'second pick refused:', !again, 'replay identical:', !!ok);
+  if (!ok) process.exitCode = 1;
+}

@@ -2,6 +2,13 @@
 
 Choices made where the handover left room. Each one is easy to change.
 
+## Rewards you pick and "Because you..." (iteration 37)
+- **Only the small rewards became a choice.** Licences, permits, offices and badges still come at their level, so the pace of the game does not change.
+- **The first option is always the reward the game used to give**, and the test player takes it, so results can be compared with earlier versions. `simulate.js --pick 0|1|2|mixed` tries the others.
+- **Rewards wait instead of expiring** (at most four; then the oldest takes its first option). A choice under time pressure would punish people who play fast.
+- **The three options depend on the level, not on dice**, so replays and test careers stay comparable.
+- **A price change is marked as a trade-off, never as good or bad.** Losing 60 customers and earning more from the rest is a judgement for the player.
+
 ## People and early decisions (iteration 36)
 - **All five people are invented.** Their names are common first names or titles; no real person is meant.
 - **Kind choices usually cost a little money and are not always the best business.** In 8-year test careers, three ways of answering (the usual choice, always the last one, always the other one) ended within a few percent of each other, so you can play the person you want to be.

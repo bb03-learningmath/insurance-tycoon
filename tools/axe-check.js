@@ -49,6 +49,7 @@ const AXE = fs.readFileSync(axePath, 'utf8');
   await modal('modal:dilemma', () => { const s = IT.App.state; s.dilemma = null; IT.dilemmas.roll(s, { events: [{ id: 'flood' }] }, null); IT.App.queue.push({ type: 'dilemma' }); IT.App.flush(); });
   await modal('modal:claim story', () => { const s = IT.App.state; IT.App.replaceModal({ type: 'claim', id: s.claims.closed.at(-1).id }); });
   await modal('modal:person', () => { const s = IT.App.state; s.dilemma = null; IT.dilemmas.makePending(s, IT.dilemmas.def('tan_sign'), null); IT.App.replaceModal({ type: 'dilemma' }); });
+  await modal('modal:pick', () => { const st = IT.App.state; IT.ladder.ensure(st).picks = [{ l: 7, o: ['news', 'voucher', 'training'] }]; IT.App.replaceModal({ type: 'pick' }); });
   await modal('modal:month', () => { IT.App.replaceModal({ type: 'month', n: 1 }); });
   await modal('modal:signoff', () => { const s = IT.App.state, c = s.claims.open.find(x => x.st === 'O'); s.signoff.pending = { id: c.id, t: s.t - 1, clues: [['bad', 0], ['good', 1]] }; IT.App.replaceModal({ type: 'signoff' }); });
   await page.click('nav [data-screen="claims"]'); await page.waitForTimeout(150); await run('claims desk with a claim to sign');

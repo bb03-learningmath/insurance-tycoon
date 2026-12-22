@@ -40,7 +40,7 @@
         const useBadge = lvl > 175 ? !useOffice : lvl % 5 === 0;
         if (useOffice && office < L.offices.length) r.push({ kind: 'office', i: office++ });
         else if ((useBadge || useOffice) && badge < L.badges.length) r.push({ kind: 'badge', i: badge++ });
-        else r.push({ kind: 'boost', i: boost++ % L.boosts.length });
+        else { const n = boost++, X = L.extras; r.push({ kind: 'boost', i: n % L.boosts.length, ids: [L.boosts[n % L.boosts.length].id, X[2 * n % X.length].id, X[(2 * n + 1) % X.length].id] }); }
       }
       t[lvl] = r;
     }
@@ -63,26 +63,47 @@
       case 'card': return { title: 'New decision card', text: '"' + C().dilemmas.find(d => d.id === r.id).title + '" can now come up', kind: r.kind };
       case 'office': return { title: 'Office upgrade', text: L.offices[r.i] + ' (claims team +' + Math.round(L.officeCapacityStep * 100) + '%)', kind: r.kind };
       case 'badge': return { title: 'Badge', text: L.badges[r.i], kind: r.kind };
-      case 'boost': { const b = L.boosts[r.i]; return { title: b.name, text: b.text, kind: r.kind }; }
+      case 'boost': return { title: 'Pick your reward', text: r.ids.map(id => reward(id).name.toLowerCase()).join(', or '), kind: r.kind };
     }
     return { title: '', text: '', kind: r.kind };
   }
 
+  const reward = id => C().ladder.boosts.concat(C().ladder.extras).find(b => b.id === id);
+  // Rewards you can pick (iteration 37). They wait in state.picks until you choose.
+  function offer(state, level, ids) {
+    const X = C().ladder.extras.map(x => x.id);
+    // a voucher is no use once every licence is bought: offer something else
+    const useful = id => id !== 'voucher' || IT.products.list().some(p => !IT.products.isUnlocked(state, p.key));
+    const o = ids.filter(useful); X.filter(id => useful(id) && !o.includes(id)).forEach(id => { if (o.length < ids.length) o.push(id); });
+    state.picks.push({ l: level, o });
+    while (state.picks.length > C().ladder.picksKept) pick(state, state.picks[0].l, state.picks[0].o[0]);
+  }
+  function pick(state, level, id) {
+    ensure(state);
+    const k = state.picks.findIndex(x => x.l === level); if (k < 0 || !state.picks[k].o.includes(id)) return null;
+    state.picks.splice(k, 1);
+    const b = reward(id), res = { id, level, name: b.name, text: b.text };
+    if (b.sat) state.satisfaction = Math.min(100, state.satisfaction + b.sat);
+    if (b.voucher) state.voucher = b.voucher;
+    if (b.grant) { const last = state.history.months[state.history.months.length - 1]; res.cash = Math.round(Math.max(b.grant.min, (last ? last.premium : 0) * b.grant.prem)); state.cash += res.cash; state.finance.oneOffThisMonth = (state.finance.oneOffThisMonth || 0) - res.cash; }
+    // rewards of the same kind don't stack: the new one replaces the old one (and restarts the clock)
+    (b.mods || []).forEach(m => {
+      state.mods = state.mods.filter(x => !(x.src === 'ladder' && x.k === m.k && x.p === m.p));
+      state.mods.push({ k: m.k, p: m.p, v: m.v, until: state.t + m.months, at: state.t, src: 'ladder', label: b.name });
+    });
+    IT.reserves.recompute(state);
+    return res;
+  }
+  const waiting = state => ensure(state).picks.map(x => ({ level: x.l, options: x.o.map(reward) }));
+
   // Give the rewards of one level (products, permits and reinsurance are checked elsewhere by level)
   function grant(state, level, onlyLasting) {
-    const L = C().ladder;
     ensure(state);
     rewardsAt(level).forEach(r => {
       if (r.kind === 'office') state.office = Math.max(state.office, r.i + 1);
       if (r.kind === 'badge' && !state.badges.includes(r.i)) state.badges.push(r.i);
       if (r.kind === 'boost' && !onlyLasting) {
-        const b = L.boosts[r.i];
-        if (b.sat) state.satisfaction = Math.min(100, state.satisfaction + b.sat);
-        // boosts of the same kind don't stack: the new one replaces the old one (and restarts the clock)
-        (b.mods || []).forEach(m => {
-          state.mods = state.mods.filter(x => !(x.src === 'ladder' && x.k === m.k && x.p === m.p));
-          state.mods.push({ k: m.k, p: m.p, v: m.v, until: state.t + m.months, src: 'ladder', label: b.name });
-        });
+        offer(state, level, r.ids);
       }
     });
   }
@@ -91,6 +112,8 @@
     if (state.office == null) state.office = 0;
     if (!state.badges) state.badges = [];
     if (!state.mods) state.mods = [];
+    if (!state.picks) state.picks = [];
+    return state;
   }
 
   // claims team capacity from office upgrades
@@ -112,5 +135,5 @@
     return out;
   }
 
-  IT.ladder = { max, chapterStart, chapterOf, rewardsAt, describe, grant, ensure, capacityFactor, officeName, officeStage, officeBoost, upcoming };
+  IT.ladder = { max, chapterStart, chapterOf, rewardsAt, describe, grant, ensure, capacityFactor, officeName, officeStage, officeBoost, upcoming, pick, waiting, reward };
 })(globalThis.IT = globalThis.IT || {});
