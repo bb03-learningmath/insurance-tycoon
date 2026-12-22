@@ -213,7 +213,7 @@
       const r = item.res;
       return `<div class="kicker">Decision made</div><h2>${F.esc(r.label)}</h2>
         <p class="lead">${F.esc(r.result)}</p>
-        ${r.who ? `<div class="after-face">${IT.ui.people.portrait(r.who, 56)}<div><b>${F.esc(IT.people.find(r.who).name)}</b><br>${IT.ui.people.hearts(r.trust)} <span class="muted">${IT.ui.people.mood(r.trust)}</span></div></div>` : ''}
+        ${r.who ? `<div class="after-face">${IT.ui.people.portrait(r.who, 56)}<div><b>${F.esc(IT.people.find(r.who).name)}</b><br>${IT.ui.people.hearts(r.trust)} <span class="muted">${IT.ui.people.mood(r.trust, r.who)}</span></div></div>` : ''}
         ${r.cost ? `<p class="muted">Paid ${F.rm(r.cost)}, shown as a one-off cost in this quarter's report.</p>` : ''}
         ${closeBtn()}`;
     },
@@ -297,6 +297,7 @@
           <figcaption><span class="masthead">The Tebrau Tribune &middot; ${F.esc(y.label)}</span>
           <b>${y.cr < 1 ? F.esc(st.meta.companyName) + ' makes money on its insurance: grade ' + g.letter : 'A tough year for ' + F.esc(st.meta.companyName) + ': claims beat premiums'}</b>
           <span class="small">Combined ratio ${F.pct(y.cr, 1)}${y.cr < 1 ? ', under the 100% line.' : ', over the 100% line.'}</span></figcaption></figure>
+        ${y.duel ? IT.ui.goals.duel(st, y.duel) : ''}
         <div class="kpi-row">
           ${tile('Premium', F.rm(y.premium), '', prev ? 'was ' + F.rm(prev.premium) : '')}
           ${tile('Combined ratio', F.pct(y.cr, 1), y.cr < 1 ? 'good' : 'bad', prev ? 'was ' + F.pct(prev.cr, 1) : '')}
@@ -344,6 +345,8 @@
         ${IT.ui.rewards.choices(st)}
         <div class="btn-row end">${prods.length ? '<button class="btn" data-action="goto-licences">Open Licences</button>' : ''}${r.newPermits ? '<button class="btn" data-action="goto-map">Open the map</button>' : ''}${IT.ladder.waiting(st).length ? '<button class="btn ghost" data-action="close">Decide later</button>' : '<button class="btn primary" data-action="close">Continue</button>'}</div>`;
     },
+    // January: swap goals or make them harder (iteration 38)
+    goals: (app, item) => IT.ui.goals.modal(app, item),
     // a level reward: choose one, then see it (iteration 37)
     pick: app => IT.ui.rewards.modal(app),
     picked: (app, item) => IT.ui.rewards.done(app, item.res),

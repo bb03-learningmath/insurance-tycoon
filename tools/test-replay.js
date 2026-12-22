@@ -163,3 +163,22 @@ for (const ch of ['pay', 'inv', 'offer']) {
   console.log('level reward picked:', id, 'at level', w.level, 'second pick refused:', !again, 'replay identical:', !!ok);
   if (!ok) process.exitCode = 1;
 }
+
+// Your own mix of board goals, and a December race with Madam Helena, must replay exactly too (iteration 38)
+{
+  const g = IT.game.newGame({ seed: 101 });
+  while (g.t < 11) IT.game.playMonth(g);
+  g.people.seen.helena_hello = [5, 0, 1];
+  IT.game.playMonth(g);                                          // December: the race, and January's offers
+  const O = IT.board.offers(g), off = O.filter(o => !o.on), on = O.filter(o => o.on);
+  const picks = [{ k: 'cr', hard: true }, { k: on[1].k }, { k: (off[0] || on[2]).k, hard: !!(off[0] || on[2]).hard }];
+  const wrong = IT.game.setGoals(g, picks.slice(0, 2)) || IT.game.setGoals(g, [picks[1], picks[1], picks[2]]) || IT.game.setGoals(g, [{ k: 'cr' }, { k: 'x' }, picks[1]]);
+  const good = IT.game.setGoals(g, picks), raced = g.nemesis.wins + g.nemesis.losses === 1;
+  IT.game.playMonth(g);
+  const late = IT.game.setGoals(g, picks);                       // February: too late
+  IT.game.playMonth(g);
+  const rr = IT.game.replayQuarter(g);
+  const ok = good && !wrong && !late && raced && rr && Math.round(rr.state.cash) === Math.round(g.cash) && rr.state.rng === g.rng && JSON.stringify([rr.state.board, rr.state.nemesis]) === JSON.stringify([g.board, g.nemesis]) && g.board.goals[0].cp === IT.CONFIG.board.cp.cr * 2;
+  console.log('goals chosen:', g.board.goals.map(x => x.k + (x.hard ? '+' : '')).join('/'), 'wrong lists refused:', !wrong, 'too late refused:', !late, 'race run:', raced, 'replay identical:', !!ok);
+  if (!ok) process.exitCode = 1;
+}

@@ -154,6 +154,7 @@
     IT.partners.afterMonth(state, out, rec);
     // 10c. rivals grow; news if you overtake one
     IT.rivals.afterMonth(state, out);
+    IT.nemesis.afterMonth(state, out, rec);   // ...and one of them may have something to say
     // 11. maybe a decision card for the player
     out.dilemma = IT.dilemmas.roll(state, out, rec) || out.dilemma || null;
     // 12. or a big claim that needs the player's signature
@@ -240,6 +241,7 @@
       y.board = { goals: bv.goals, met: bv.met, of: bv.of, allMet: bv.allMet, lifted: y.grade.lifted || null };
     }
     IT.rivals.yearEnd(state, y);
+    IT.nemesis.yearEnd(state, y);   // your race with Madam Helena
     // next year: rivals pick their prices, the board writes with its goals (so they show from 1 January)
     IT.rivals.newYear(state, state.t + 1);
     IT.board.setGoals(state, false, state.t + 1);

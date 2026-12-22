@@ -2,6 +2,15 @@
 
 Choices made where the handover left room. Each one is easy to change.
 
+## A rival with a face, and goals you pick (iteration 38)
+- **Madam Helena is invented**, like her company. She is proud and funny, never cruel, and can become a friend of sorts.
+- **The race uses her company's own result from the league table.** I made that company better run (90.5% instead of 93%) instead of bending her number for the race.
+- **Winning and losing change little** (+3% or -2% new customers for six months), so one bad year does not lead to the next.
+- **Her comments use the month, not dice**, so replays stay exact.
+- **The combined ratio goal cannot be swapped.** It is the number the game teaches.
+- **Goals close when January is played.** Otherwise a player could wait and pick what already happened.
+- **The dinner card teaches that agreeing on prices is unlawful.** It does not name a real law or authority.
+
 ## Rewards you pick and "Because you..." (iteration 37)
 - **Only the small rewards became a choice.** Licences, permits, offices and badges still come at their level, so the pace of the game does not change.
 - **The first option is always the reward the game used to give**, and the test player takes it, so results can be compared with earlier versions. `simulate.js --pick 0|1|2|mixed` tries the others.

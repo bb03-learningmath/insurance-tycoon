@@ -134,6 +134,8 @@
         seg.counts[m] = total; seg.joinedTotal = (seg.joinedTotal || 0) + n;
       }
     }
+    // some choices have a price when they go wrong
+    if (!happens) (ch.failMods || []).forEach(m => state.mods.push({ k: m.k, p: m.p, v: m.v, until: state.t + m.months, at: state.t, src: d.id }));
     const result = happens ? ch.result : (ch.failResult || ch.result);
     state.dilemmaLog.push({ id: d.id, t: state.t, c: idx, ok: happens, cost });
     if (state.dilemmaLog.length > 60) state.dilemmaLog.shift();

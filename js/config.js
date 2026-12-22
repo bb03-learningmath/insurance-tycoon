@@ -194,7 +194,7 @@
        Tanjung around 19 and Seri Mahkota around year 25. crBase = their usual combined ratio. */
     rivals: {
       list: [
-        { id: 'seri', name: 'Seri Mahkota General', short: 'Seri Mahkota', start: 60e6, gEarly: 0.21, gLate: 0.09, crBase: 0.93 },     // ASSUMED
+        { id: 'seri', name: 'Seri Mahkota General', short: 'Seri Mahkota', start: 60e6, gEarly: 0.21, gLate: 0.09, crBase: 0.905 },    // ASSUMED (0.93 until iteration 38: Madam Helena should be hard to beat)
         { id: 'tanjung', name: 'Tanjung Assurance', short: 'Tanjung', start: 45e6, gEarly: 0.20, gLate: 0.08, crBase: 0.96 },          // ASSUMED
         { id: 'permata', name: 'Permata Selatan Insurance', short: 'Permata Selatan', start: 30e6, gEarly: 0.17, gLate: 0.07, crBase: 0.97 }, // ASSUMED
         { id: 'delima', name: 'Delima Insurance Berhad', short: 'Delima', start: 12e6, gEarly: 0.12, gLate: 0.05, crBase: 1.00 }      // ASSUMED: often struggling
@@ -215,6 +215,28 @@
       stanceNewBiz: { cheap: 0.95, normal: 1, dear: 1.05 }   // ASSUMED: subtle on purpose
     },
 
+    /* ---------- A rival with a face (iteration 38) ----------
+       Madam Helena of Seri Mahkota (invented). Each December: who kept more of each RM 100? */
+    nemesis: {
+      person: 'helena', company: 'seri', firstCard: 'helena_hello',
+      win: { newBiz: 1.03, months: 6 }, lose: { newBiz: 0.98, months: 6 },   // ASSUMED: small, so the race adds spice and not a snowball
+      gapMonths: 5,                                   // ASSUMED: she comments at most this often
+      cut: 0.05, raise: 0.08, badQuarter: 1.03, goodQuarter: 0.80, backlog: 0.25, warmFrom: 3,   // ASSUMED: what she notices
+      lines: {
+        flood: ['My car park is a swimming pool. Yours too? Then let us see who pays faster.', 'Rain does not read league tables. Good luck with the phones.'],
+        cut: ['Cutting prices? I tried that in my second year. It was a very expensive year.', 'Cheaper than me now? Lovely. Send me a postcard when the claims come.', 'I saw your new prices. My actuary laughed so hard he had to sit down.'],
+        cutWarm: ['Careful with those prices. I would hate to win because you ran out of money.', 'I know that trick. It works, if you stop in time.'],
+        raise: ['Raising prices? My agents are already calling your customers. Thank you.', 'So brave. Your customers came to my counter to tell me about it.'],
+        raiseWarm: ['Higher prices? Good. Somebody in this town should charge what a risk really costs.'],
+        cheap: ['I have cut my prices this year. Nothing personal. Well, a little.', 'My new prices are out. I hope you like them. Your customers do.'],
+        bad: ['I read your quarterly report twice. The second time for fun.', 'More going out than coming in? We have all been there. I was there in 1998.'],
+        badWarm: ['A bad quarter is only a bad quarter. Two are a habit. Look at your prices.'],
+        good: ['Not bad this quarter. Beginner\'s luck lasts until the monsoon.', 'A good quarter! I have had sixty of those. But well done.'],
+        goodWarm: ['A very good quarter. I told my own team to look at how you did it.'],
+        backlog: ['Your customers phone me to ask about their claims. Shall I send you some staff, or flowers?', 'I drove past your office. Is that queue for claims, or is there free food?']
+      }
+    },
+
     /* ---------- Board goals (iteration 24) ----------
        Each January the board sets goalsPerYear goals; each met earns its points in December, and
        all met lifts the year grade one step. Targets scale with the company. */
@@ -225,6 +247,8 @@
       growth: [{ belowLevel: 30, rate: 0.10 }, { belowLevel: 60, rate: 0.07 }, { belowLevel: 100, rate: 0.05 }, { belowLevel: 999, rate: 0.04 }],   // ASSUMED
       sat: { add: 0, min: 65, max: 85 },               // target: today's satisfaction, between 65 and 85
       solv: { min: 1.6, max: 2.5, recover: 1.5 },     // below 160% today: the goal is to get back to 150%
+      // iteration 38: in January you may swap goals and make them harder, for double points
+      hard: { points: 2, cr: -0.03, growth: 1.6, sat: 5, solv: 0.3 },   // ASSUMED: 3 points lower combined ratio, 1.6x the growth, 5 more satisfaction, 30 points more solvency
       licenceLevelsAhead: 3,                          // a product within 3 levels can be a goal
       rankGap: 1.6                                    // climbing a place is a goal only if the next insurer is at most 1.6x your size
     },
@@ -1104,6 +1128,7 @@
       { id: 'tan', name: 'Uncle Tan', role: 'Agent', about: 'Thirty years of selling insurance from a table in a coffee shop.', look: { skin: 0, hair: '#c9ced4', shirt: '#e2231a', bg: '#ffe14d', glasses: true } },
       { id: 'rokiah', name: 'Makcik Rokiah', role: 'Customer, nasi lemak seller', about: 'Up at four every morning. Her sambal is famous in Larkin.', look: { skin: 2, tudung: '#d6417b', shirt: '#2e9b6a', bg: '#a7f0c7' } },
       { id: 'ravi', name: 'Ravi', role: 'Customer, young driver', about: 'Nineteen, a new licence, an old car and very big plans.', look: { skin: 3, hair: '#111111', shirt: '#d9822b', bg: '#ffb3a7' } },
+      { id: 'helena', rival: true, name: 'Madam Helena', role: 'Boss of Seri Mahkota General', about: 'Runs the biggest insurer in Johor. Always early, always elegant, always ahead of you. For now.', look: { skin: 0, hair: '#5a2036', long: true, shirt: '#2b1b4d', bg: '#e9d5ff', glasses: true } },
       { id: 'siti', name: 'Teacher Siti', role: 'Customer, careful driver', about: 'Teaches ten-year-olds. Has never made a claim, and asks good questions.', look: { skin: 1, tudung: '#00796b', shirt: '#f2c200', bg: '#d9c8ff', glasses: true } }
     ],
     dilemmas: [
@@ -1148,6 +1173,46 @@
         def: 0, choices: [
           { label: 'Give him a farewell dinner', hint: 'His customers notice who came: more of them renew for a year.', cost: { fixed: 12000 }, trust: 2, sat: 2, mods: [{ k: 'retention', p: 'car', v: 1.005, months: 12 }], result: 'Two hundred customers come. Uncle Tan sings, badly, and nobody wants to go home.' },
           { label: 'Send a card', hint: 'No cost.', result: 'He pins it next to the signboard. Mei Ling takes over on Monday.' } ] },
+
+      // ---- iteration 38: a rival with a face. "knows" needs you to have met that person, "trustOf" makes a chance lean on another
+      //      person's trust, "fromMonth" is the earliest month, "beat" waits until you have passed that insurer in the league table.
+      { id: 'helena_hello', who: 'helena', fromMonth: 6, pic: 'office', title: 'A visitor from the big tower',
+        text: 'A black car stops outside. Madam Helena runs Seri Mahkota, the biggest insurer in Johor. She puts a box of oranges on your desk. "Small insurers are so sweet," she says. "They last about three years. Shall we see who keeps more of each RM 100 this year?"',
+        def: 0, choices: [
+          { label: 'Shake hands on the race', hint: 'The newspapers love it: 4% more new customers for 4 months.', mods: [{ k: 'newBiz', p: '*', v: 1.04, months: 4 }], result: 'Every December, the lower combined ratio wins. She is already smiling for the photo.' },
+          { label: 'Offer her tea and ask how she started', hint: 'She will race you anyway, but she likes a good question.', trust: 1, result: 'She started with one desk and a borrowed typewriter. "Do not tell anyone," she says. The race is on.' } ] },
+      { id: 'helena_billboard', who: 'helena', after: 'helena_hello', wait: 8, pic: 'office', title: 'A billboard across the street',
+        text: 'A huge billboard goes up opposite your office: "SERI MAHKOTA. Cheaper than the little shop across the road." There is an arrow. It points at you.',
+        def: 2, choices: [
+          { label: 'Match her prices for a while', hint: 'Vouchers for new car customers: 10% more of them for 4 months.', cost: { fixed: 8000, prem: 0.02 }, mods: [{ k: 'newBiz', p: 'car', v: 1.10, months: 4 }], result: 'The queue is long. The money box is a little lighter.' },
+          { label: 'Put up your own: "We pay claims in days"', hint: 'About 6 chances in 10 that people talk about it.', cost: { fixed: 12000 }, chance: 0.6, trust: 1, mods: [{ k: 'newBiz', p: '*', v: 1.06, months: 6 }], result: 'People photograph the two billboards together. Yours gets the likes.', failResult: 'It rains, the glue gives up, and your billboard folds in half.' },
+          { label: 'Do nothing', hint: '5% fewer new car customers for 3 months.', mods: [{ k: 'newBiz', p: 'car', v: 0.95, months: 3 }], result: 'After three months, the arrow points at a bubble tea shop.' } ] },
+      { id: 'helena_tan', who: 'helena', knows: 'tan', until: 'tan_retire', after: 'helena_hello', wait: 4, pic: 'calm', title: 'Madam Helena has coffee with Uncle Tan',
+        text: 'Madam Helena sits at Uncle Tan\'s table and offers him a car, a title and a bigger commission. He says he will think about it, and phones you.',
+        def: 0, choices: [
+          { label: 'Offer him a little more', hint: 'He stays. Commission is 2% higher for a year.', mods: [{ k: 'commission', p: '*', v: 1.02, months: 12 }], result: '"Good, good," says Uncle Tan. "Her coffee order was wrong anyway."' },
+          { label: 'Tell him you trust him to choose', hint: 'The more he trusts you, the better the chance. If he goes, 8% fewer new car customers for 6 months.', chance: 0.55, chanceTrust: 0.1, trustOf: 'tan', trust: 1, mods: [{ k: 'newBiz', p: 'car', v: 1.03, months: 6 }], failMods: [{ k: 'newBiz', p: 'car', v: 0.92, months: 6 }], result: 'He sends her home with a packet of kopi. "Thirty years," he says. "I do not sell my table."', failResult: 'For half a year his table carries her name card. Then he comes back, a little ashamed.' } ] },
+      { id: 'helena_flood', who: 'helena', after: 'helena_billboard', wait: 10, pic: 'office', title: 'Madam Helena needs help',
+        text: 'Madam Helena\'s computers are down after a storm, and three hundred of her customers wait for an answer. She stands in your office with wet shoes. "I do not like asking," she says.',
+        def: 0, choices: [
+          { label: 'Lend her part of your claims team', hint: 'Your own team works 10% slower for 2 months. Johor notices.', trust: 2, sat: 1, mods: [{ k: 'capacity', p: '*', v: 0.90, months: 2 }], result: 'For two weeks, two company badges sit at one table. Nobody mentions the billboard.' },
+          { label: 'Help, and tell the newspapers', hint: 'About an even chance that it sounds kind and not like bragging.', chance: 0.5, trust: -1, failTrust: -2, mods: [{ k: 'newBiz', p: '*', v: 1.06, months: 5 }, { k: 'capacity', p: '*', v: 0.92, months: 2 }], result: '"Little insurer saves big insurer." She frames the page. She will not say why.', failResult: 'The headline asks why you phoned a newspaper before you phoned the customers.' },
+          { label: 'Wish her good luck', hint: 'Nothing changes.', trust: -2, result: 'She nods, and remembers it.' } ] },
+      { id: 'helena_deal', who: 'helena', after: 'helena_flood', wait: 14, pic: 'calm', title: 'A quiet dinner with Madam Helena',
+        text: 'Between the soup and the fish, Madam Helena says: "If we both stopped cutting prices, we would both earn more. No paper. Only a handshake."',
+        def: 1, choices: [
+          { label: 'Shake hands', hint: 'Agreeing on prices is against the law. About 6 chances in 10 that someone finds out.', chance: 0.6, sat: -4, trust: -1, mods: [{ k: 'newBiz', p: '*', v: 0.94, months: 6 }], result: 'The waiter\'s sister works for the competition office. Your photo is in the paper, and not for the race.', failResult: 'Nobody finds out. She cuts her prices on Monday anyway.' },
+          { label: 'Say no: customers must be able to compare', hint: 'Competing on price and service is what keeps insurers honest.', trust: 2, cp: 3, result: '"Good," she says, and it is hard to tell whether that was a test.' } ] },
+      { id: 'helena_offer', who: 'helena', after: 'helena_deal', wait: 16, minLevel: 60, pic: 'office', title: 'Madam Helena wants to buy you',
+        text: 'A cream envelope. Seri Mahkota offers to buy your whole company: the desks, the customers and the plant by the door. "You would run a floor of my tower," she says.',
+        def: 0, choices: [
+          { label: 'Return the envelope unopened', hint: 'Your team hears about it, and works 6% faster for 6 months.', trust: 1, mods: [{ k: 'capacity', p: '*', v: 1.06, months: 6 }], result: 'She laughs until her glasses fog up. "I would have said the same."' },
+          { label: 'Ask for ten times the price', hint: 'She enjoys the joke, and so do the newspapers: 4% more new customers for 6 months.', cost: { fixed: 5000 }, mods: [{ k: 'newBiz', p: '*', v: 1.04, months: 6 }], result: 'Her lawyers need four days to work out that it was a joke.' } ] },
+      { id: 'helena_oranges', who: 'helena', after: 'helena_hello', wait: 1, beat: 'seri', pic: 'office', title: 'A box of oranges',
+        text: 'You are bigger than Seri Mahkota now. A black car stops outside. Madam Helena puts a box of oranges on your desk, the same kind as the first time. "Big insurers are so sweet," she says. "They get slow after about three years."',
+        def: 0, choices: [
+          { label: 'Keep the race going', hint: 'The whole town likes this story: 5% more new customers for a year.', trust: 1, mods: [{ k: 'newBiz', p: '*', v: 1.05, months: 12 }], result: 'You shake hands again. This time you smile for the photo first.' },
+          { label: 'Ask her for one piece of advice', hint: 'Forty years of experience: claims cost 1% less for a year.', trust: 2, mods: [{ k: 'sev', p: '*', v: 0.99, months: 12 }], result: '"Read every big claim yourself," she says. "The numbers are people." Then she takes one orange back.' } ] },
 
       { id: 'rokiah_car', who: 'rokiah', pic: 'crash', title: 'Makcik Rokiah cannot sell nasi lemak',
         text: 'Makcik Rokiah sells nasi lemak from the back of her old car. Yesterday someone drove into it. You will pay for the repair, but it takes three weeks, and without a car she earns nothing.',

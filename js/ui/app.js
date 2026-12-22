@@ -153,6 +153,7 @@
         else if (r.quarter) this.queue.push({ type: 'quarter', q: r.quarter });
         if (r.dilemma) this.queue.push({ type: 'dilemma' });
         if (r.signoff) { this.queue.push({ type: 'signoff' }); this.tip('signoff'); }
+        if (r.year && !r.gameOver && IT.board.canChoose(st)) this.queue.push({ type: 'goals' });
         if (r.level) this.queue.push({ type: 'level', res: r.level });
         if (r.gameOver) this.queue.push({ type: 'gameover' });
       });
@@ -170,6 +171,8 @@
       this.checkFirstSteps();
       this.flush();
       plan.flashes.forEach(s => N.flash(this, s));
+      // Madam Helena has something to say
+      if (N.mode() !== 'none') reports.filter(r => r.remark).slice(-1).forEach(r => N.flash(this, { tone: 'plain helena', kicker: 'Madam Helena, Seri Mahkota', face: r.remark.who, title: '"' + r.remark.text + '"' }));
       // how the big claims you signed ended
       reports.forEach(r => (r.signoffDone || []).forEach(x => {
         const caught = x.out === 'R', name = F.claimNo(x.id);
@@ -473,6 +476,10 @@
       if (res) { app.queue.unshift({ type: 'decision', res }); app.saveNow(); }
       app.render(); app.flush();
     },
+    // January: your own mix of goals (iteration 38)
+    'open-goals'(app) { app.replaceModal({ type: 'goals' }); },
+    'goal-pick'(app, el) { IT.ui.goals.pick(app, el); },
+    'goals-save'(app) { IT.ui.goals.save(app); },
     // level rewards (iteration 37)
     'pick-reward'(app, el) {
       const res = IT.game.pickReward(app.state, Number(el.dataset.level), el.dataset.id);

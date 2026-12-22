@@ -1,5 +1,19 @@
 # Changelog
 
+## Iteration 38: a rival with a face, and goals you pick (tag `iter-38`)
+
+**Problem:** the rivals were names in a table, and the board's goals simply arrived.
+
+**What changed:**
+- **Madam Helena** runs Seri Mahkota General, the biggest insurer in the league table. She turns up from your seventh month with a box of oranges and a bet. Seven story cards follow over the years: a billboard, an offer to Uncle Tan, wet shoes after a storm, a dinner with an unlawful suggestion (agreeing on prices), a letter to buy your company, and what happens when you overtake her.
+- **The yearly race.** Each December, who kept more of every RM 100? That is the combined ratio in one sentence. The annual report shows the podium. Winning brings 3% more new customers for six months, losing 2% fewer. The score is on the league table card and her page.
+- **She comments** on what you just did: a price cut, a price rise, a bad or very good quarter, a flood, a queue of claims. At most once in five months, as a corner flash (none if news pop-ups are off). Her tone warms as she comes to respect you.
+- **Goals you pick.** Each January a list of up to seven goals opens with the board's three ticked. The combined ratio stays; swap the other two if you like. "Make it harder" gives double points. Closing the list keeps the board's choice. After January it is fixed.
+- Seri Mahkota's usual combined ratio is 90.5% (was 93%), so she is hard to beat.
+- Save format 15.
+
+**Balance:** 200 x 20 years: 1.5% bust, median combined ratio 91.4%, level 50 at year 9.0, level 100 at 18.8. 100 x 40 years: none bust, about 90%, level 200 at year 38 in 88 careers. The test player wins the race in about 67% of years. Goals: picking the ones easiest to meet gets 69% met and level 100 half a year earlier (18.3); making all of them harder gets 39% met and 18.5. The board's own list gets 56%. Hold and reckless still go bust every time.
+
 ## Iteration 37: pick your reward, and "Because you..." (tag `iter-37`)
 
 **Problem:** about half of the levels gave a small reward the player never chose, and numbers moved without saying which decision had moved them.

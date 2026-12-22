@@ -53,19 +53,47 @@
   function setGoals(state, quiet, at) {
     const B = C().board, b = ensure(state), t = at == null ? state.t : at;
     b.year = Math.floor(t / 12);
-    const c = candidates(state), first = c.shift();   // the combined ratio goal is always there
+    const all = candidates(state), c = all.slice(), first = c.shift();   // the combined ratio goal is always there
     const picks = [first];
     while (picks.length < B.goalsPerYear && c.length) picks.push(c.splice(R().int(state, c.length), 1)[0]);
     b.goals = picks.map(g => Object.assign(g, {
-      cp: B.cp[g.k],
-      start: g.k === 'growth' ? P().totalPolicies(state) : g.k === 'district' ? districtsOpen(state) : g.k === 'licence' ? licensed(state) : null
+      cp: B.cp[g.k], start: startOf(state, g.k)
     }));
+    b.offers = all.map(g => Object.assign({}, g));   // everything you may swap in, until January is over
     if (!quiet) {
       const lines = b.goals.map(g => text(state, g));
       state.inbox.push({ t, kind: 'board', title: 'Letter from the board: goals for ' + IT.reports.yearLabel(t),
-        body: 'The board asks you for these this year. Each goal met earns Company Points in December; meet all of them and the year grade goes up one step.', goals: lines });
+        body: 'The board asks you for these this year. Each goal met earns Company Points in December; meet all of them and the year grade goes up one step. In January you may swap goals, or make them harder for double points.', goals: lines });
     }
     return b.goals;
+  }
+
+  const startOf = (state, k) => k === 'growth' ? P().totalPolicies(state) : k === 'district' ? districtsOpen(state) : k === 'licence' ? licensed(state) : null;
+
+  // ---- goals you pick (iteration 38): in January, before you play the month ----
+  const canChoose = state => { const b = ensure(state); return !!(b.offers && b.goals.length && !state.flags.gameOver && state.t === b.year * 12); };
+  // the harder version of a goal (null: this kind has none)
+  function harder(g) {
+    const H = C().board.hard, to = { cr: v => v + H.cr, growth: v => v * H.growth, sat: v => Math.min(95, v + H.sat), solv: v => v + H.solv }[g.k];
+    return to ? Object.assign({}, g, { target: Math.round(to(g.target) * 1000) / 1000, cp: C().board.cp[g.k] * H.points, hard: true }) : null;
+  }
+  // every goal on offer, with its harder version and whether it is on the list now
+  function offers(state) {
+    const b = ensure(state);
+    return (b.offers || []).map(o => { const on = b.goals.find(x => x.k === o.k), n = Object.assign({}, o, { cp: C().board.cp[o.k] }), h = harder(o);
+      return { k: o.k, fixed: o.k === 'cr', on: !!on, isHard: !!(on && on.hard), normal: { text: text(state, n), cp: n.cp }, hard: h ? { text: text(state, h), cp: h.cp } : null }; });
+  }
+  // picks = [{k, hard}]: the combined ratio goal plus others, as many as the board set
+  function choose(state, picks) {
+    const b = ensure(state);
+    if (!canChoose(state) || !Array.isArray(picks) || picks.length !== b.goals.length || !picks.some(p => p.k === 'cr') || new Set(picks.map(p => p.k)).size !== picks.length) return false;
+    const goals = picks.map(p => { const o = b.offers.find(x => x.k === p.k); if (!o) return null;
+      const g = p.hard ? harder(o) : Object.assign({}, o, { cp: C().board.cp[o.k] }); return g && Object.assign(g, { start: startOf(state, g.k) }); });
+    if (goals.some(g => !g)) return false;
+    b.goals = goals;
+    const letter = state.inbox.filter(m => m.kind === 'board').pop();
+    if (letter && letter.goals) letter.goals = goals.map(g => text(state, g));
+    return true;
   }
 
   function text(state, g) {
@@ -125,7 +153,7 @@
 
   function view(state) {
     const b = ensure(state);
-    return b.goals.map(g => Object.assign({ text: text(state, g), cp: g.cp, k: g.k }, progress(state, g)));
+    return b.goals.map(g => Object.assign({ text: text(state, g), cp: g.cp, k: g.k, hard: !!g.hard }, progress(state, g)));
   }
 
   // December: the verdict, before the year's points are added
@@ -158,5 +186,5 @@
     IT.events.addNews(state, 'Board meeting: ' + (words[on] || on) + ' of ' + (words[g.length] || g.length) + ' goals on track', 'board');
   }
 
-  IT.board = { ensure, setGoals, view, text, progress, verdict, liftGrade, meetingNews, candidates };
+  IT.board = { ensure, setGoals, view, text, progress, verdict, liftGrade, meetingNews, candidates, canChoose, offers, choose };
 })(globalThis.IT = globalThis.IT || {});

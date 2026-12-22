@@ -967,3 +967,25 @@ button.panel { cursor: pointer; } button.panel:hover { background: #fff3c4; }
   .pick-card .reward-pic { grid-row: 1 / span 2; border-bottom: 0; border-right: 2.5px solid #161616; }
   .pick-card b { padding: .4rem .5rem 0 0; align-self: end; } .pick-card span { padding: 0 .5rem .4rem 0; align-self: start; }
 }
+
+/* ---------- Goals you pick, Madam Helena (iteration 38) ---------- */
+.goal-list { display: grid; gap: var(--s2); margin: var(--s2) 0; padding: 0; list-style: none; }
+.goal { border: 2px solid var(--line); border-radius: 10px; background: var(--surface); overflow: hidden; }
+.goal.on { border-color: #161616; background: #eef7ff; }
+.goal-main { display: grid; grid-template-columns: 34px 1fr auto; gap: .6rem; align-items: center; width: 100%; padding: .6rem .7rem; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.goal-main[aria-disabled="true"] { cursor: default; }
+.goal-ico { font-size: 22px; text-align: center; }
+.goal .muted { color: #4d5866; }
+.goal-cp { font-weight: 800; font-size: 17px; color: #14532d; }
+.goal-hard { display: block; width: 100%; padding: .45rem .7rem .5rem 50px; border: 0; border-top: 1px dashed #9fb3c8; background: #fff8dc; color: #4a3a00; font: inherit; font-size: 13px; text-align: left; cursor: pointer; }
+.goal-hard.on { background: #ffd84d; font-weight: 700; color: #2a2100; }
+.goal-count { font-weight: 700; margin: 0; }
+.duel { display: grid; grid-template-columns: 240px 1fr; gap: var(--s3); align-items: center; margin: var(--s3) 0; padding: var(--s3); border-radius: 10px; border: 1px solid var(--line); background: #faf7ff; color: #1c1530; }
+.duel h3 { margin: 0 0 .3rem; } .duel p { margin: 0 0 .3rem; } .duel .muted { color: #4d4663; }
+.duel .scene { border: 2.5px solid #161616; border-radius: 10px; width: 100%; height: auto; }
+.race-line { display: flex; gap: .7rem; align-items: center; margin: var(--s2) 0; padding: .5rem .7rem; border-radius: 10px; background: #f3ecff; color: #1c1530; }
+.race-line .muted { color: #4d4663; }
+.flash img.flash-face { flex: none; width: 56px; height: 56px; border: 0; object-fit: contain; background: none; }
+.race-score { font-size: 17px; }
+.flash.helena { border-color: #5a2a86; }
+@media (max-width: 480px) { .duel { grid-template-columns: 1fr; } }

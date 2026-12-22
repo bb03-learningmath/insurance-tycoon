@@ -53,7 +53,7 @@
     if (!look) { const p = (IT.CONFIG.people || []).find(x => x.id === name || x.role === role); if (p) { look = p.look; role = p.role; } }
     const k = look || {};
     const h = hash(name || 'x'), pick = (a, n) => a[(h >>> n) % a.length];
-    const hair = k.hair || pick(HAIR, 3), long = !look && (h >>> 9) % 3 === 0, glasses = look ? !!k.glasses : (h >>> 12) % 4 === 0, skin = look ? SKIN[k.skin] : pick(SKIN, 1);
+    const hair = k.hair || pick(HAIR, 3), long = look ? !!k.long : (h >>> 9) % 3 === 0, glasses = look ? !!k.glasses : (h >>> 12) % 4 === 0, skin = look ? SKIN[k.skin] : pick(SKIN, 1);
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
       <circle cx="48" cy="48" r="46" fill="${k.bg || pick(BG, 5)}" stroke="#161616" stroke-width="3"/>
       <circle cx="48" cy="48" r="44" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="2" stroke-dasharray="2 4"/>

@@ -10,7 +10,7 @@ const FILES = [
   'js/config.js',
   'js/engine/rng.js', 'js/engine/products.js', 'js/engine/market.js', 'js/engine/claims.js',
   'js/engine/reinsurance.js', 'js/engine/investments.js', 'js/engine/districts.js', 'js/engine/reserves.js', 'js/engine/oversight.js', 'js/engine/partners.js', 'js/engine/takaful.js', 'js/engine/ops.js', 'js/engine/events.js', 'js/engine/luck.js', 'js/engine/ladder.js', 'js/engine/progression.js', 'js/engine/rivals.js', 'js/engine/board.js',
-  'js/engine/reports.js', 'js/engine/checks.js', 'js/engine/save.js', 'js/engine/people.js', 'js/engine/dilemmas.js', 'js/engine/signoff.js', 'js/engine/because.js', 'js/engine/bot.js',
+  'js/engine/reports.js', 'js/engine/checks.js', 'js/engine/save.js', 'js/engine/people.js', 'js/engine/dilemmas.js', 'js/engine/signoff.js', 'js/engine/nemesis.js', 'js/engine/because.js', 'js/engine/bot.js',
   'js/engine/turn.js', 'js/engine/game.js'
 ];
 

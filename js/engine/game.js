@@ -32,6 +32,7 @@
     IT.takaful.ensure(state);
     IT.luck.ensure(state);
     IT.signoff.ensure(state);
+    IT.nemesis.ensure(state);
     // Starting book: private car customers spread across the 12 renewal months
     const car = state.products.car; car.active = true; car.unlockedAt = 0;
     P().get('car').segments.forEach((sd, si) => {
@@ -99,6 +100,12 @@
     state.reinsurance = id; return true;
   }
 
+  // January: your own mix of board goals
+  function setGoals(state, picks) {
+    if (!IT.board.choose(state, picks)) return false;
+    record(state, 'goals', [picks.map(p => ({ k: p.k, hard: !!p.hard }))]);
+    return true;
+  }
   // choose a level reward
   function pickReward(state, level, id) {
     const res = IT.ladder.pick(state, level, id);
@@ -231,6 +238,7 @@
       if (j.op === 'strength') { IT.oversight.setStrength(replay, j.args[0]); IT.reserves.recompute(replay); }
       if (j.op === 'licence') IT.progression.unlock(replay, j.args[0]);
       if (j.op === 'dilemma') IT.dilemmas.choose(replay, j.args[0]);
+      if (j.op === 'goals') IT.board.choose(replay, j.args[0]);
       if (j.op === 'pick') IT.ladder.pick(replay, j.args[0], j.args[1]);
       if (j.op === 'sign') IT.signoff.choose(replay, j.args[0]);
       if (j.op === 'district') IT.districts.open(replay, j.args[0]);
@@ -265,6 +273,6 @@
     }
   };
 
-  IT.game = { repairProducts, newGame, playMonth, playQuarter, setPrice, pickReward, chooseDilemma, signClaim, setReinsurance, setInvestStyle, setReserveStrength, setSalesPartner, setTakaful, setTeam, setAutoStaff, buyIT, buyLicence, openDistrict, fastForward, replayQuarter, markDev, dev,
+  IT.game = { repairProducts, newGame, playMonth, playQuarter, setPrice, setGoals, pickReward, chooseDilemma, signClaim, setReinsurance, setInvestStyle, setReserveStrength, setSalesPartner, setTakaful, setTeam, setAutoStaff, buyIT, buyLicence, openDistrict, fastForward, replayQuarter, markDev, dev,
     hasReplay: () => !!quarterSnapshot, clearReplay: () => { quarterSnapshot = null; journal = []; } };
 })(globalThis.IT = globalThis.IT || {});

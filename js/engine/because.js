@@ -43,6 +43,7 @@
     });
   }
 
+  const up2 = m => m.v > 1;
   // Decision cards and level rewards that are still working
   function effects(state, T, n, out) {
     (state.mods || []).forEach(m => {
@@ -51,7 +52,7 @@
       const k = m.at == null ? n : Math.min(n, T - m.at + 1), months = state.history.months.slice(-k);
       const keys = P().activeKeys(state).filter(x => covers(m.p, x)), sum = f => keys.reduce((a, x) => a + state.products[x].segments.reduce((b, seg) => b + f(seg), 0), 0);
       const d = IT.dilemmas.def(m.src), log = d && state.dilemmaLog.filter(l => l.id === d.id).pop(), ch = log && d.choices[log.c];
-      const lead = m.label ? 'Because you chose "' + m.label + '"' : ch ? 'Because you chose "' + ch.label + '" (' + d.title + ')' : null;
+      const lead = m.src === 'duel' ? 'Because you ' + (up2(m) ? 'won' : 'lost') + ' the yearly race with Madam Helena' : m.label ? 'Because you chose "' + m.label + '"' : ch ? 'Because you chose "' + ch.label + '" (' + d.title + ')' : null;
       if (!lead) return;
       const price = keys.length ? sum(s => s.monthPremium || 0) * 12 / Math.max(1, sum(s => P().policiesIn(s))) : 0, up = m.v > 1;
       let count = 0, text = '', good = up, score = 0;

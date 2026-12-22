@@ -6,7 +6,8 @@
   'use strict';
   const F = IT.fmt;
   const MOOD = [[-9, 'Is angry with you'], [-2, 'Is hurt'], [-1, 'Is a little hurt'], [0, 'Is getting to know you'], [1, 'Likes you'], [3, 'Trusts you'], [5, 'Would do anything for you']];
-  const mood = t => MOOD.filter(m => t >= m[0]).pop()[1];
+  const RIVAL = [[-9, 'Wants you gone'], [-2, 'Looks down on you'], [0, 'Is watching you'], [1, 'Finds you interesting'], [2, 'Respects you'], [4, 'Admires you, but would never say so']];
+  const mood = (t, id) => (id && IT.people.find(id).rival ? RIVAL : MOOD).filter(m => t >= m[0]).pop()[1];
   function hearts(t) {
     const n = Math.max(0, t), max = IT.CONFIG.peopleSettings.maxTrust;
     return `<span class="hearts" aria-hidden="true">${t < 0 ? '<i class="broken">&#9829;</i>'.repeat(-t) : ''}${t >= 0 ? '&#9829;'.repeat(n) + `<i>${'&#9829;'.repeat(max - n)}</i>` : ''}</span>`;
@@ -20,7 +21,7 @@
       const all = IT.people.view(app.state), met = all.filter(x => x.met), rest = all.filter(x => !x.met);
       const card = x => `<section class="card person" aria-label="${F.esc(x.person.name)}">
         <div class="dilemma-head">${portrait(x.person.id, 84)}<div><h2>${F.esc(x.person.name)}</h2><div class="muted">${F.esc(x.person.role)}</div>
-          <div class="mood">${hearts(x.trust)} <b>${mood(x.trust)}</b></div></div></div>
+          <div class="mood">${hearts(x.trust)} <b>${mood(x.trust, x.person.id)}</b></div></div></div>${x.person.rival ? IT.ui.goals.raceLine(app.state) : ''}
         <p>${F.esc(x.person.about)}</p>
         <ol class="claim-steps">${x.steps.map(s => `<li class="k-sign"><span class="cs-when">${F.month(s.t)}</span><span><b>${F.esc(s.title)}</b><br>${F.esc(s.label)}. <span class="muted">${F.esc(s.text)}</span></span></li>`).join('')}${x.more ? '<li class="k-now"><span class="muted">To be continued&hellip;</span></li>' : ''}</ol></section>`;
       return `${met.length ? `<div class="grid-2 people-grid">${met.map(card).join('')}</div>` : IT.ui.empty('You have not met anyone yet. Play a few months: someone will knock on your door.', 'quiet')}

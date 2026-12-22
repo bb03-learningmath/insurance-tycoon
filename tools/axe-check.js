@@ -50,6 +50,8 @@ const AXE = fs.readFileSync(axePath, 'utf8');
   await modal('modal:claim story', () => { const s = IT.App.state; IT.App.replaceModal({ type: 'claim', id: s.claims.closed.at(-1).id }); });
   await modal('modal:person', () => { const s = IT.App.state; s.dilemma = null; IT.dilemmas.makePending(s, IT.dilemmas.def('tan_sign'), null); IT.App.replaceModal({ type: 'dilemma' }); });
   await modal('modal:pick', () => { const st = IT.App.state; IT.ladder.ensure(st).picks = [{ l: 7, o: ['news', 'voucher', 'training'] }]; IT.App.replaceModal({ type: 'pick' }); });
+  await modal('modal:goals', () => { const st = IT.App.state; const t = st.t; st.t = Math.floor(t / 12) * 12; IT.board.setGoals(st, true); IT.App.replaceModal({ type: 'goals' }); st.t = t; });
+  await modal('modal:duel', () => { const st = IT.App.state; st.people.seen.helena_hello = [1, 0, 1]; IT.App.render(); IT.App.replaceModal({ type: 'year', y: Object.assign({}, st.history.years[st.history.years.length - 1], { duel: { you: .9, her: .93, won: true, wins: 2, losses: 1, newBiz: 1.03, months: 6 } }) }); });
   await modal('modal:month', () => { IT.App.replaceModal({ type: 'month', n: 1 }); });
   await modal('modal:signoff', () => { const s = IT.App.state, c = s.claims.open.find(x => x.st === 'O'); s.signoff.pending = { id: c.id, t: s.t - 1, clues: [['bad', 0], ['good', 1]] }; IT.App.replaceModal({ type: 'signoff' }); });
   await page.click('nav [data-screen="claims"]'); await page.waitForTimeout(150); await run('claims desk with a claim to sign');

@@ -26,6 +26,9 @@
     const seen = ensure(state).seen;
     if (isStory(d) && seen[d.id]) return false;
     if (d.until && seen[d.until]) return false;   // the person has left
+    if (d.fromMonth && state.t < d.fromMonth) return false;
+    if (d.knows && !cards(d.knows).some(x => seen[x.id])) return false;   // you have not met yet
+    if (d.beat && IT.rivals.ensure(state).overtaken[d.beat] == null) return false;
     if (!d.after) return true;
     const prev = seen[d.after];
     return !!prev && state.t - prev[0] >= (d.wait || 0);
@@ -38,7 +41,7 @@
   // a chance that leans on how much the person trusts you
   function chance(state, d, ch) {
     if (ch.chance == null) return null;
-    const v = ch.chance + (ch.chanceTrust || 0) * (d.who ? trust(state, d.who) : 0);
+    const v = ch.chance + (ch.chanceTrust || 0) * (d.who ? trust(state, d.trustOf || d.who) : 0);
     return ch.chanceTrust ? Math.max(0.05, Math.min(0.95, v)) : v;
   }
   function note(state, d, idx, happened) {

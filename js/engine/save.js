@@ -10,7 +10,7 @@
   'use strict';
   const FORMAT = 'insurance-tycoon-save';
   const C = () => IT.CONFIG;
-  const VERSION = 14;
+  const VERSION = 15;
   const AUTO_KEYS = 8;
   const PREFIX = 'insurance-tycoon:';
 
@@ -53,7 +53,9 @@
     // 12 -> 13 (iteration 36): people with stories. An old game meets them from their first card.
     12: function (state) { IT.people.ensure(state); return state; },
     // 13 -> 14 (iteration 37): level rewards you pick (none waiting)
-    13: function (state) { IT.ladder.ensure(state); return state; }
+    13: function (state) { IT.ladder.ensure(state); return state; },
+    // 14 -> 15 (iteration 38): a rival with a face, and goals you pick (from next January)
+    14: function (state) { IT.nemesis.ensure(state); return state; }
   };
 
   // ---- compact claims (iteration 16) ----

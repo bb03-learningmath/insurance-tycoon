@@ -15,6 +15,7 @@ A browser game about running a small general insurer in Johor, built from the ha
 - Takaful (iteration 25): a participants' fund kept apart from the company's money, with the wakalah fee, surplus sharing, qard, retakaful and Shariah-compliant investments, and takaful car cover from 2037 at level 50.
 - Takaful home and the Shariah committee (iteration 26): takaful home cover (after takaful car, level 62), three Shariah committee decision cards (non-compliant shares, late-payment charges, a hibah gift after floods), a Dashboard takaful card, and new Glossary entries.
 - More luck (iteration 27): the market's mood (soft or hard markets), permanent jumps in one kind of claim cost (car parts, hospital bills, building materials), and good and bad years for each product, shown on the Pricing desk, in the news and in the annual report.
+- A rival with a face and goals you pick (iteration 38): Madam Helena, a yearly race on the combined ratio, seven story cards and her comments; and a January list where you swap the board's goals or make them harder for double points.
 - Rewards you pick and "Because you..." notes (iteration 37): a choice of three small rewards at about half of the levels, and short notes that link customers, claims and money to your own decisions.
 - People who come back (iteration 36): five characters with faces, trust and stories told over 18 new decision cards that remember what you chose, a People screen, and more decisions in the first years.
 - A living street and the month in pictures (iteration 35): your office on its street, with staff, customers, weather and festivals read from the game; four comic panels after each turn; and a moving picture for each kind of claim.
@@ -104,8 +105,6 @@ Suggested during iteration planning. Decision cards, the map, claim stories, the
 - board goals you can choose from a short list, with a bigger reward for a harder goal.
 
 ### Suggested in December 2026, liked by the owner, not built yet
-- **A rival with a face:** one rival boss who comments on what you do and pokes you when they win.
-- **Goals you pick:** choose the year's goals from a short list, with a bigger reward for a harder one.
 
 ### Takaful (Islamic insurance)
 Built in iterations 25 and 26 (see the feature list above). The original plan, kept for reference:

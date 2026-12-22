@@ -26,7 +26,7 @@
   // o: { seed, walk, sad, happy, umbrella, mask, prop, still }
   function person(o) {
     o = o || {};
-    const h = hash((o.seed || 1) + 11), k = o.look, skin = k ? SKIN[k.skin] : at(SKIN, h), hair = (k && k.hair) || at(HAIR, h >>> 4), shirt = o.shirt || (k && k.shirt) || at(SHIRT, h >>> 8), tudung = k ? k.tudung : !o.noTudung && (h >>> 12) % 4 === 0, long = !k && !tudung && (h >>> 15) % 3 === 0;
+    const h = hash((o.seed || 1) + 11), k = o.look, skin = k ? SKIN[k.skin] : at(SKIN, h), hair = (k && k.hair) || at(HAIR, h >>> 4), shirt = o.shirt || (k && k.shirt) || at(SHIRT, h >>> 8), tudung = k ? k.tudung : !o.noTudung && (h >>> 12) % 4 === 0, long = k ? !!k.long : !tudung && (h >>> 15) % 3 === 0;
     const legs = `<g class="${o.walk ? 'leg-a' : ''}">${R(-6, -16, 5, 16, '#3a4a5a')}</g><g class="${o.walk ? 'leg-b' : ''}">${R(1, -16, 5, 16, '#3a4a5a')}</g>`;
     const mouth = o.mask ? R(-5, -43, 10, 6, '#e8f4ff', 'rx="2"', 1.4) : o.sad ? L('M-3 -39 Q0 -42 3 -39', 1.6) : L('M-3 -41 Q0 -38 3 -41', 1.6);
     return (long ? E('path', 'd="M-9 -46 Q-11 -30 -7 -27 L7 -27 Q11 -30 9 -46 Z"', hair) : '')

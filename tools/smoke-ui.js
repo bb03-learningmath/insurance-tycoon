@@ -284,6 +284,22 @@ const URL = 'file://' + path.join(__dirname, '..', 'index.html');
     await expectText('.modal .because', /Because you raised Car prices/);
     await closeAll();
   });
+  await step('January goals: swap one, make one harder, save; the race with Madam Helena in the annual report', async () => {
+    await page.click('[data-action="go"][data-screen="dev"]');
+    await page.click('[data-action="preset"][data-id="level20"]'); await closeAll();
+    await page.evaluate(() => { const A = IT.App, st = A.state; A.screen = 'dashboard'; st.people.seen.helena_hello = [st.t, 0, 1]; let r; do { st.dilemma = null; st.signoff.pending = null; r = IT.game.playMonth(st); } while (!r.year); st.dilemma = null; st.signoff.pending = null; A.queue = []; A.render(); A.queue.push({ type: 'year', y: r.year, q: r.quarter }, { type: 'goals' }); A.flush(); });
+    await expectText('.modal .duel', /Of every RM 100/);
+    await page.click('.modal [data-action="close"]');
+    await expectText('.modal h2', /Your goals for/);
+    const off = page.locator('.modal .goal:not(.on) .goal-main'), on = page.locator('.modal .goal.on .goal-main');
+    await on.nth(1).click(); await expectText('.goal-count', /Choose 1 more/);
+    await off.last().click(); await page.locator('.modal .goal-hard').first().click();
+    if (!(await page.evaluate(() => document.activeElement.classList.contains('goal-hard')))) throw new Error('focus is lost after a tap');
+    await expectText('.goal-count', /Worth \d+ points/);
+    await page.click('.modal [data-action="goals-save"]');
+    await expectText('.board-card', /Harder:/); await expectText('.race-line', /Your race with Madam Helena/);
+    await closeAll();
+  });
   await step('partners: a sales partner, a shared risk led from a decision card', async () => {
     await page.click('[data-action="go"][data-screen="dev"]');
     await page.click('[data-action="preset"][data-id="level100"]'); await closeAll();

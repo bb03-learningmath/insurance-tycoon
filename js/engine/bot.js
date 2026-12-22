@@ -52,6 +52,11 @@
     const did = [];
     // level rewards: the first of the three, unless the simulator asks for another way of choosing
     IT.ladder.waiting(state).forEach(w => { const n = w.options.length, i = IT.bot.pick === 'mixed' ? w.level % n : Math.min(n - 1, IT.bot.pick || 0); IT.ladder.pick(state, w.level, w.options[i].id); });
+    // board goals: as the board set them, unless the simulator asks for 'hard' (all harder) or 'easy' (the ones easiest to keep)
+    if (IT.bot.goals && IT.board.canChoose(state)) {
+      const O = IT.board.offers(state), order = ['cr', 'licence', 'growth', 'solv', 'sat', 'rank', 'district'], n = O.filter(o => o.on).length;
+      IT.board.choose(state, IT.bot.goals === 'hard' ? O.filter(o => o.on).map(o => ({ k: o.k, hard: !!o.hard })) : O.slice().sort((a, b) => order.indexOf(a.k) - order.indexOf(b.k)).slice(0, n).map(o => ({ k: o.k })));
+    }
     if (style === 'reckless') return did;
     if (IT.reinsurance.isAvailable(state)) {
       // sensible: basic cover, upgraded to strong once home insurance (very flood-exposed) is sold.

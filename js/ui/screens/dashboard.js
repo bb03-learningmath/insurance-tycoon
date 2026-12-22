@@ -138,8 +138,8 @@
     return `<section class="card board-card" aria-label="Board goals for ${year}"><div class="card-head"><h2>Board goals for ${year}</h2><span class="muted small">${left} month${left > 1 ? 's' : ''} left</span></div>
       <ul class="plain bg-list">${goals.map(g => `<li><div class="bg-row"><span class="chip ${STATUS[g.status][0]}">${STATUS[g.status][1]}</span> <b>${F.esc(g.text)}</b></div>
         <div class="bg-bar" aria-hidden="true"><span class="${STATUS[g.status][0]}" style="width:${Math.round(g.frac * 100)}%"></span></div>
-        <div class="muted small">${F.esc(g.now)} &middot; +${g.cp} points if met</div></li>`).join('')}</ul>
-      <p class="muted small">Meet all ${goals.length} and the year grade goes up one step. The board gives its verdict in December.</p></section>`;
+        <div class="muted small">${F.esc(g.now)} &middot; ${g.hard ? '<b>Harder:</b> ' : ''}+${g.cp} points if met</div></li>`).join('')}</ul>
+      <p class="muted small">Meet all ${goals.length} and the year grade goes up one step. The board gives its verdict in December.</p>${IT.board.canChoose(st) ? '<button class="btn small" data-action="open-goals">Change this year\'s goals</button>' : ''}</section>`;
   }
 
   function leagueCard(st) {
@@ -156,7 +156,7 @@
         <td class="num ${r.cr != null && r.cr >= 1 ? 'bad' : ''}">${r.cr == null ? '-' : F.pct(r.cr)}</td></tr>`;
     }).join('');
     return `<section class="card league-card" aria-label="Johor league table"><div class="card-head"><h2>Johor league table</h2><span class="muted small">by premium, last 12 months</span></div>
-      <div class="table-scroll"><table class="table compact"><thead><tr><th class="num">#</th><th>Insurer</th><th class="num">Share</th><th class="num"><abbr title="Combined ratio, last full year">CR</abbr></th></tr></thead><tbody>${body}</tbody></table></div>
+      <div class="table-scroll"><table class="table compact"><thead><tr><th class="num">#</th><th>Insurer</th><th class="num">Share</th><th class="num"><abbr title="Combined ratio, last full year">CR</abbr></th></tr></thead><tbody>${body}</tbody></table></div>${IT.ui.goals.raceLine(st)}
       <p class="muted small">Rivals change their prices too: when they cut prices you win a few fewer new customers.${struggling ? ` ${F.esc(struggling)} is losing money and may sell its customers.` : ''}</p></section>`;
   }
 

@@ -16,6 +16,7 @@ const quiet = process.argv.includes('--quiet');
 IT.bot.investStyle = arg('invest', 'balanced');   // safe | balanced | bold
 IT.bot.reserveStrength = arg('reserves', 'normal');   // cautious | normal | optimistic
 IT.bot.salesPartner = arg('partner', 'dealers');
+IT.bot.goals = arg('goals', null);                       // board goals: hard | easy | (as set)
 { const pk = arg('pick', '0'); IT.bot.pick = pk === 'mixed' ? pk : Number(pk); }   // level rewards: 0, 1, 2 or mixed
 IT.bot.buyIT = arg('it', 'yes') !== 'no';             // --it no: never buy IT systems
 IT.bot.tkFee = arg('tk-fee') ? Number(arg('tk-fee')) : null;          // takaful wakalah fee, e.g. 0.35
@@ -37,6 +38,7 @@ const t0 = Date.now();
 let bust = 0; const invYears = [], invShare = []; const pa = { lead: 0, follow: 0, pass: 0, prem: 0, claims: 0, asks: 0, left: 0, books: 0, bookCost: 0, levy: 0, poolLoss: 0, signedEnd: 0 };
 const opx = { months: 0, sat: 0, backlog: 0, salesCap: 0, staff: 0, prem: 0, re: 0, claimsN: 0, salesN: 0, it: 0 };
 const ov = { audits: 0, objections: 0, inspections: 0, clean: 0, warnings: 0, fines: 0, fineGames: 0 }; const bustYears = [], levelMonths = {}, unlockMonths = {}, flags = {}, finalLevels = [], finalCapital = [], crs = [], grades = {};
+const nm = { w: 0, l: 0 };
 const flagExamples = [], districtMonths = {};
 const tk = { games: 0, at: [], contrib: 0, fees: 0, refund: 0, opShare: 0, lent: 0, repaid: 0, qardEnd: 0, years: 0, surplusYears: 0, lentYears: 0, customers: 0 };
 const lk = { moods: { soft: [], normal: [], hard: [] }, jumps: 0, years: 0, luckyNotes: 0, unluckyNotes: 0 };
@@ -66,6 +68,7 @@ for (let g = 0; g < GAMES; g++) {
     t.log.forEach(e => { tk.years++; tk.contrib += e.contrib; tk.fees += e.fee; tk.refund += e.refund; tk.opShare += e.opShare; tk.lent += e.lent; tk.repaid += e.repaid; if (e.refund > 0) tk.surplusYears++; if (e.lent > 0) tk.lentYears++; }); }
   if (s.rivals) { Object.keys(s.rivals.overtaken).forEach(id => (rv.overtook[id] = rv.overtook[id] || []).push(s.rivals.overtaken[id])); const rk = IT.rivals.yourRank(s); rv.finalRank[rk] = (rv.finalRank[rk] || 0) + 1; }
   if (s.flags.gameOver) { bust++; bustYears.push(s.flags.gameOverAt / 12); }
+  if (s.nemesis) { nm.w += s.nemesis.wins; nm.l += s.nemesis.losses; }
   finalLevels.push(s.level); finalCapital.push(s.cash - s.finance.reserves);
 }
 const ms = Date.now() - t0;
@@ -73,6 +76,7 @@ const med = a => { if (!a.length) return NaN; const b = a.slice().sort((x, y) =>
 const pct = (a, q) => { if (!a.length) return NaN; const b = a.slice().sort((x, y) => x - y); return b[Math.floor((b.length - 1) * q)]; };
 const yrs = m => isNaN(m) ? '  -  ' : (m / 12).toFixed(1).padStart(5);
 const out = [];
+setTimeout(() => console.log(`Yearly race with Madam Helena: won ${nm.w} of ${nm.w + nm.l}`), 0);
 out.push(`Games: ${GAMES} x ${YEARS} years, bot style "${STYLE}", investing ${IT.bot.investStyle}, reserves ${IT.bot.reserveStrength}, ${ms} ms (${(ms / GAMES).toFixed(0)} ms/game)`);
 out.push(`Went bust: ${bust} (${(100 * bust / GAMES).toFixed(1)}%)` + (bust ? `, median year ${med(bustYears).toFixed(1)}` : ''));
 out.push(`Final level: median ${med(finalLevels)}, min ${Math.min(...finalLevels)}, max ${Math.max(...finalLevels)}`);
