@@ -1,5 +1,27 @@
 # Changelog
 
+## Iteration 36: people who come back (tag `iter-36`)
+
+**Problem:** the early levels had few decisions, and the ones that came were brought by "Claims manager" or "Head of sales". The owner wanted the story to feel "more in person".
+
+**What changed:**
+- **Five people with faces and stories:** Aishah (your claims manager), Uncle Tan (an agent with a table in a coffee shop), Makcik Rokiah (sells nasi lemak from her car), Ravi (nineteen, first car, big plans) and Teacher Siti (careful, asks good questions).
+- **18 new decision cards**, each with a picture. Sixteen are chapters in someone's story; two can come back. A later chapter remembers what you chose: if you lent Makcik Rokiah a car, she says so on video.
+- **Each story teaches one thing about insurance:** why an ended policy can't pay, why young drivers pay more, why checking a kitchen is cheaper than paying for a fire, what a no-claim reward is for, why nobody reads page 14.
+- **Trust.** Hearts show what each person thinks of you. Trust is mostly for the story; it also makes Aishah more likely to stay when a rival calls.
+- **A People screen** with everyone you have met, their hearts and your story so far.
+- **On the street**, someone you know now walks past with a name tag. Aishah also brings the claims you sign.
+- **More decisions early:** cards start in the second month instead of the fifth, and come more often in the first two and a half years. The test player now sees about 10.5 cards in the first three years, up from 6.8.
+- Save format 13. Older games meet everyone from their first card.
+
+**Bugs caught:**
+- Uncle Tan could warn you about tow trucks before you had met him, and again after he retired. Returning cards now wait until you know the person and stop when they leave.
+- Some first pictures did not fit: a hacked computer for a training course, a thief for Ravi's price. They now show the person in your office or at the coffee shop.
+- "Scraped another car" showed a wall. It shows a car now.
+- Small costs showed as "0.0% of cash". They now say "under 0.1%".
+
+**Balance:** 400 × 20 years: 2.0% bust, median combined ratio 91.4%, level 50 at year 9.0, level 100 at 18.8. 100 × 40 years: 2% bust, median combined ratio about 90%, level 200 at year 38. Hold and reckless styles: 100% bust. A 20-year game took 470 to 560 ms while other tests ran beside it. Robot players took 3 careers through the early levels and tapped about 2,900 times at random: no errors.
+
 ## Iteration 35: a living street, and the month in pictures (tag `iter-35`)
 
 **Problem:** the owner played to level 13 and said it felt like "looking at a few numbers move and not much beyond that". They wanted more to look at than the map and the comics, and called the living office and street "very much needed".

@@ -122,6 +122,9 @@
     // passers-by
     const walkers = f.pandemic || f.flood ? 1 : Math.min(6, 2 + Math.floor(Math.log10(Math.max(10, f.pol / 100))) + (f.fest ? 1 : 0));
     for (let k = 0; k < walkers; k++) s += go('go-x', 24 + (hash(k + 9) % 14), k * 31 + 5, -40, W + 40, person({ seed: k * 9 + 2 + (st.t % 4), walk: true, umbrella: f.rain && k % 3 !== 1, mask: f.pandemic || f.haze }), GY + 20, 0.82, k % 2 === 1);
+    // people you know walk by, with their names
+    const known = IT.people.view(st).filter(x => x.met && x.person.id !== 'aishah'), pal = known.length ? known[st.t % known.length].person : null;
+    if (pal && !f.flood) s += go('go-x', 30, 71, -40, W + 40, G(0, 0, 1, person({ seed: 5, look: pal.look, walk: true, happy: 1 })) + `<g>${R(-pal.name.length * 3.4 - 5, -80, pal.name.length * 6.8 + 10, 16, '#fff', 'rx="8"', 1.8)}${T(0, -68.5, F.esc(pal.name), 10.5)}</g>`, GY + 21, 0.95);
     // traffic, or a rescue boat when the road is under water
     if (f.flood) {
       s += `<g class="bob"><path d="M-20 ${GY + 14} ${Array.from({ length: 15 }, () => 'q15 -8 30 0 t30 0').join(' ')} V350 H-20 Z" fill="#2f8fe0" fill-opacity=".88" stroke="${A.INK}" stroke-width="2"/></g>` + go('go-x', 26, 4, -80, W + 80, A.boat('#ff7a1f') + G(-14, -8, 0.8, person({ seed: 9, shirt: '#ff7a1f' })) + G(10, -8, 0.8, person({ seed: 14, sad: 1 })), GY + 52, 1.05);

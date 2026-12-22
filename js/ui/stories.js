@@ -184,9 +184,9 @@
     if (c.rec && c.st !== 'R') steps.push({ t: c.rep, kind: 'note', text: 'Your reinsurer pays ' + F.rm(c.rec) + ' of it. Your share is about ' + F.rm(c.est) + '.' });
     if (c.sh) steps.push({ t: c.rep, kind: 'note', text: 'A shared risk: other insurers pay the rest.' });
     if (row) {
-      const by = row.auto ? 'Your claims manager' : 'You';
+      const by = row.auto ? 'Aishah' : 'You';
       const T = { pay: 'You signed it: pay at once.', offer: row.ok ? 'You offered less, and the customer accepted. Saved about ' + F.rm(row.off || 0) + '.' : 'You offered less. The customer refused and complained.',
-        inv: by + ' sent an investigator' + (row.cost ? ' for ' + F.rm(row.cost) : '') + '.', desk: 'Your claims manager handled it the usual way.' };
+        inv: by + ' sent an investigator' + (row.cost ? ' for ' + F.rm(row.cost) : '') + '.', desk: 'Aishah handled it the usual way.' };
       steps.push({ t: row.auto ? row.t + 1 : row.t + 1, kind: 'sign', text: T[row.ch] });
     } else if (c.inv) steps.push({ t: c.rep, kind: 'sign', text: 'Something looked odd, so the team sent an investigator.' });
     if (pend) steps.push({ t: st.t, kind: 'now', text: 'Waiting for your signature.' });

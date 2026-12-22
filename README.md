@@ -42,6 +42,7 @@ The game saves itself in your browser after every month, so you can close the ta
 | Pricing desk | Set premiums per customer group and see what each price would do in a calm year, plus the likely range for a real one. Products are grouped by family. A note says when the market is soft or hard, or a kind of claim has just become dearer |
 | Claims desk | Your desk (big claims to sign), then every claim: where, what happened, how much, and its status. Tap one for its story |
 | Johor map | The whole state with its 10 districts (open, ready to open, not yet), where your customers live and where claims happen, a story for each claim, a flood-risk layer, buttons to show or hide each product family's pins, and a zoom into greater JB with its 14 areas |
+| People | Everyone you have met: how much they trust you, and your story with them |
 | Look | Each product family has a colour and an icon (the same as its map pins); decision cards show who is asking; long explanations open with "more" |
 | Breaking news | Big shocks and big wins open as a comic front page (red BREAKING NEWS or green GOOD NEWS) with "What it means for you"; smaller stories appear as a News flash in the corner. Set how much pops up under the menu: Big events, All news or No pop-ups. Past cartoons are in Inbox > News clippings |
 | Map panel (any screen) | The "Johor map" tab on the right edge, or M: Johor from above, with floods filling the districts they reach, this month's claims popping up as pins and a feed of the six biggest. Click a district to open it on the Johor map screen |
@@ -195,7 +196,7 @@ A time-machine save can also be opened from the address bar, which is handy for 
 index.html#preset=year35&screen=claims
 ```
 
-The preset IDs are in the table above. Screens are `dashboard`, `pricing`, `claims`, `map`, `policies`, `reports`, `licences`, `reinsurance`, `invest`, `oversight` (Audit & regulator), `partners`, `ops` (Operations), `inbox`, `learn` (Glossary), `saves` and `dev`.
+The preset IDs are in the table above. Screens are `dashboard`, `pricing`, `claims`, `map`, `people`, `policies`, `reports`, `licences`, `reinsurance`, `invest`, `oversight` (Audit & regulator), `partners`, `ops` (Operations), `inbox`, `learn` (Glossary), `saves` and `dev`.
 
 ## Testing and changing the balance
 

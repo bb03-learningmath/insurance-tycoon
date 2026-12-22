@@ -26,13 +26,13 @@
   // o: { seed, walk, sad, happy, umbrella, mask, prop, still }
   function person(o) {
     o = o || {};
-    const h = hash((o.seed || 1) + 11), skin = at(SKIN, h), hair = at(HAIR, h >>> 4), shirt = o.shirt || at(SHIRT, h >>> 8), tudung = !o.noTudung && (h >>> 12) % 4 === 0, long = !tudung && (h >>> 15) % 3 === 0;
+    const h = hash((o.seed || 1) + 11), k = o.look, skin = k ? SKIN[k.skin] : at(SKIN, h), hair = (k && k.hair) || at(HAIR, h >>> 4), shirt = o.shirt || (k && k.shirt) || at(SHIRT, h >>> 8), tudung = k ? k.tudung : !o.noTudung && (h >>> 12) % 4 === 0, long = !k && !tudung && (h >>> 15) % 3 === 0;
     const legs = `<g class="${o.walk ? 'leg-a' : ''}">${R(-6, -16, 5, 16, '#3a4a5a')}</g><g class="${o.walk ? 'leg-b' : ''}">${R(1, -16, 5, 16, '#3a4a5a')}</g>`;
     const mouth = o.mask ? R(-5, -43, 10, 6, '#e8f4ff', 'rx="2"', 1.4) : o.sad ? L('M-3 -39 Q0 -42 3 -39', 1.6) : L('M-3 -41 Q0 -38 3 -41', 1.6);
     return (long ? E('path', 'd="M-9 -46 Q-11 -30 -7 -27 L7 -27 Q11 -30 9 -46 Z"', hair) : '')
       + legs + E('path', 'd="M-8 -14 L-9 -30 Q-8 -35 0 -35 Q8 -35 9 -30 L8 -14 Z"', shirt)
       + (o.arms === 'up' ? L('M-8 -31 L-14 -42 M8 -31 L14 -42', 4, INK) + L('M-8 -31 L-14 -42 M8 -31 L14 -42', 2, skin) : L('M-8 -31 L-11 -20 M8 -31 L11 -20', 4) + L('M-8 -31 L-11 -20 M8 -31 L11 -20', 2, skin))
-      + (tudung ? E('path', 'd="M-11 -42 Q-11 -55 0 -55 Q11 -55 11 -42 Q12 -32 6 -29 L-6 -29 Q-12 -32 -11 -42 Z"', at(SHIRT, h >>> 18)) + C(0, -43, 6.5, skin, 1.4) : C(0, -44, 8.5, skin) + E('path', 'd="M-8.5 -45 Q-9 -55 0 -55 Q9 -55 8.5 -45 Q4 -50 -8.5 -45 Z"', hair))
+      + (tudung ? E('path', 'd="M-11 -42 Q-11 -55 0 -55 Q11 -55 11 -42 Q12 -32 6 -29 L-6 -29 Q-12 -32 -11 -42 Z"', (k && k.tudung) || at(SHIRT, h >>> 18)) + C(0, -43, 6.5, skin, 1.4) : C(0, -44, 8.5, skin) + E('path', 'd="M-8.5 -45 Q-9 -55 0 -55 Q9 -55 8.5 -45 Q4 -50 -8.5 -45 Z"', hair))
       + `<circle cx="-3" cy="-44" r="1.2" fill="${INK}"/><circle cx="3" cy="-44" r="1.2" fill="${INK}"/>` + mouth
       + (o.umbrella ? L('M11 -22 L11 -62', 2) + E('path', 'd="M-9 -60 Q11 -84 31 -60 Q26 -64 21 -60 Q16 -64 11 -60 Q6 -64 1 -60 Q-4 -64 -9 -60 Z"', at(SHIRT, h >>> 20)) : '')
       + (o.prop || '');
@@ -76,7 +76,7 @@
     windscreen: c => bg('#9be1ff') + G(120, 124, 1.9, car(own(c))) + L('M126 72 l8 8 l-4 6 l10 6 M134 80 l12 -4 M130 86 l-9 4', 2.4) + G(152, 66, 1, C(0, 0, 5, '#8a8f96'), 'hop') + T(190, 44, 'CRACK!', 16, '#e2231a'),
     theft: c => bg('#4a4a78', '#3a3a52') + C(204, 28, 13, '#fff3b0') + G(96, 122, 1.15, veh(c), 'creep') + G(176, 122, 1, thief(), 'creep') + say(60, 46, 'My car!'.replace('car', isMoto(c) ? 'bike' : isBig(c) ? 'lorry' : 'car'), 58),
     carfire: c => bg('#ffb36b') + G(120, 122, 1.4, veh(c)) + flame(138, 82, 1) + flame(116, 80, 0.8) + smoke(130, 40) + me(c, 34, 124, 1, { sad: 1, arms: 'up' }),
-    bump: c => bg('#cfe6d5') + G(80, 122, 1.1, car(own(c)), 'ram-r') + R(160, 50, 56, 62, '#f7c65a') + R(152, 40, 72, 14, '#e0452b') + boom(140, 94, 0.9) + say(188, 26, 'Hey!'),
+    bump: c => bg('#cfe6d5') + G(80, 122, 1.1, car(own(c)), 'ram-r') + (/another car|parked/.test(words(c)) ? G(164, 122, 1.1, car('#c9ced4', { dent: 1 })) + boom(121, 98, 0.8) : R(160, 50, 56, 62, '#f7c65a') + R(152, 40, 72, 14, '#e0452b') + boom(140, 94, 0.9)) + say(188, 26, 'Hey!'),
     skid: c => bg('#a8c6dd') + drops(240, 112, 16) + L('M20 128 Q70 112 110 128', 3, '#444') + G(150, 124, 1.2, `<g transform="rotate(-14)">${isMoto(c) ? moto(own(c), c.id) : car(own(c))}</g>`, 'shake') + T(62, 40, 'SCREECH!', 15, '#e2231a'),
     hurt: c => bg('#ffe9c7') + R(40, 78, 126, 34, '#fff') + R(30, 60, 12, 52, '#8a5a2b') + G(92, 82, 0.95, `<g transform="rotate(-90)">${person({ seed: c.id, sad: 1 })}</g>`) + R(112, 60, 46, 15, '#fff', 'rx="7"') + L('M120 60 v15 M132 60 v15 M144 60 v15', 1.4, '#9aa5b1') + G(200, 112, 1, person({ seed: c.id + 9, shirt: '#ffffff', prop: T(0, -20, '+', 13, '#e2231a') })) + say(122, 34, 'Ouch!'),
     hospital: c => bg('#cdeffc', '#9fb6cd') + R(70, 30, 100, 82, '#fff') + R(106, 38, 28, 24, '#e2231a') + T(120, 57, '+', 24, '#fff') + [78, 148].map(x => R(x, 70, 16, 14, '#bfe6ff', '', 1.5)).join('') + R(108, 82, 24, 30, '#9be1ff', '', 1.6) + me(c, 40, 124, 1, { sad: 1 }) + G(200, 124, 0.9, lorry('#e2231a', '+'), 'creep'),
@@ -122,11 +122,19 @@
     return m ? m[1] : 'paper';
   }
   // A claim as a small moving picture. The story in words always stands next to it, so it is hidden from screen readers.
-  function scene(c, cls) {
-    const k = kindOf(c);
+  // someone you know: at the coffee shop, in your office, or with a school class
+  function meet(id, where) {
+    const out = !where || where === 'calm';
+    const p = IT.people.find(id); if (!p) return '';
+    const table = R(92, 84, 70, 7, '#e8d3b0') + L('M127 91 V114', 4) + G(112, 84, 0.8, R(-7, -14, 14, 14, '#fff', 'rx="2"', 1.6) + `<g class="puff">${L('M-2 -18 q3 -5 0 -9', 1.8, '#9aa5b1')}</g>`) + G(144, 84, 0.8, R(-7, -14, 14, 14, '#c98a4b', 'rx="2"', 1.6));
+    return `<svg class="scene wide" viewBox="0 0 240 140" aria-hidden="true" focusable="false">${N('rect', 'width="240" height="140"', out ? '#ffe9b8' : '#e3ecf5') + R(-4, 112, 248, 40, out ? '#c9a27a' : '#b8c4d0') + R(14, 14, 212, 20, out ? '#a33a1f' : '#1f5fa8') + T(120, 29, out ? 'KOPITIAM' : 'YOUR OFFICE', 13, '#fff') + [34, 186].map(x => R(x, 48, 24, 26, '#bfe6ff', 'rx="9"', 1.6)).join('') + G(66, 124, 1.35, person({ seed: 5, look: p.look, happy: 1, arms: 'up' }), 'bobble') + (where === 'class' ? [98, 122, 146].map((x, i) => G(x, 126, 0.85, person({ seed: 40 + i * 3, happy: 1, arms: i === 1 ? 'up' : '' }), i === 1 ? 'hop' : 'bobble')).join('') : table) + G(190, 124, 1.35, person({ seed: 21, shirt: '#1f5fa8', noTudung: true, happy: 1 }))}</svg>`;
+  }
+
+  function scene(c, cls, kind) {
+    const k = kind || kindOf(c);
     return `<svg class="scene ${cls || ''}" viewBox="0 0 240 140" aria-hidden="true" focusable="false">${SCENES[k](c)}</svg>`;
   }
 
   IT.ui = IT.ui || {};
-  IT.ui.art = { INK, SHIRT, hash, thief, wheel, house, at, E, N, L, R, C, T, G, person, car, moto, lorry, bus, boat, tree, cloud, flame, smoke, drops, boom, scene, kindOf, SCENES };
+  IT.ui.art = { INK, SHIRT, hash, thief, wheel, house, at, E, N, L, R, C, T, G, person, car, moto, lorry, bus, boat, tree, cloud, flame, smoke, drops, boom, scene, meet, kindOf, SCENES };
 })(globalThis.IT = globalThis.IT || {});

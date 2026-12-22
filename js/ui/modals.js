@@ -109,13 +109,15 @@
     dilemma(app) {
       const v = IT.dilemmas.view(app.state);
       if (!v) return '';
-      const who = ASKER[v.id] || 'Your team';
-      return `<div class="dilemma-head"><img class="face" src="${IT.ui.face(who + v.id, who)}" alt="" width="64" height="64">
+      const p = v.who ? IT.people.find(v.who) : (IT.CONFIG.people || []).find(x => x.role === ASKER[v.id]);   // a person you know
+      const who = p ? p.name + ', ' + p.role.toLowerCase() : ASKER[v.id] || 'Your team';
+      return `<div class="dilemma-head"><img class="face" src="${p ? IT.ui.face(p.id, p.role, p.look) : IT.ui.face(who + v.id, who)}" alt="" width="64" height="64">
           <div><div class="kicker">Decision needed &middot; ${F.esc(who)}</div><h2>${F.esc(v.title)}</h2></div></div>
+        ${/^(calm|office|class)$/.test(v.pic) ? IT.ui.art.meet(v.who, v.pic) : v.pic ? IT.ui.art.scene({ id: 7, p: 'car', cause: '', item: 0 }, 'wide', v.pic) : ''}
         <p class="lead">${F.esc(v.text)}</p>
         <div class="choices" role="group" aria-label="Your options">${v.choices.map(c => `<button class="choice" data-action="decide" data-i="${c.i}">
             <b>${F.esc(c.label)}</b><span>${F.esc(c.hint)}</span>
-            <em class="${c.cost ? 'cost' : 'free'}">${c.cost ? 'Costs ' + F.rm(c.cost) : 'No cost'}${c.cost && app.state.cash > 0 ? ' &middot; ' + F.pct(c.cost / app.state.cash, 1) + ' of cash' : ''}</em></button>`).join('')}</div>
+            <em class="${c.cost ? 'cost' : 'free'}">${c.cost ? 'Costs ' + F.rm(c.cost) : 'No cost'}${c.cost && app.state.cash > 0 ? ' &middot; ' + (c.cost / app.state.cash < 0.001 ? 'under 0.1%' : F.pct(c.cost / app.state.cash, 1)) + ' of cash' : ''}</em></button>`).join('')}</div>
         <p class="muted small">Every cost and effect here is invented for the game. Effects show on the Dashboard under "Decisions in effect".</p>`;
     },
 
@@ -133,7 +135,7 @@
           <div><div class="kicker">Needs your signature &middot; ${F.claimNo(c.id)} &middot; ${F.esc(prod.short)}</div><h2>${F.rm(v.ask)} claim on your desk</h2></div></div>
         ${IT.ui.art.scene(c, 'wide')}
         <p class="lead">${F.esc(IT.ui.stories.sentence(c))}.</p>
-        <p>The claim is for about <b>${F.rm(v.ask)}</b>${c.rec ? `. Your reinsurer pays ${F.rm(c.rec)}, so about <b>${F.rm(v.yours)}</b> is yours` : ''}${tk ? '. It is paid by the takaful fund' : ''}. Your claims manager noticed:</p>
+        <p>The claim is for about <b>${F.rm(v.ask)}</b>${c.rec ? `. Your reinsurer pays ${F.rm(c.rec)}, so about <b>${F.rm(v.yours)}</b> is yours` : ''}${tk ? '. It is paid by the takaful fund' : ''}. Aishah, your claims manager, noticed:</p>
         <ul class="clues">${v.clues.map(k => `<li class="${k.good ? 'good' : 'bad'}"><span class="clue-mark" aria-hidden="true">${k.good ? '&#10003;' : '?'}</span><span><b>${k.good ? 'Looks fine' : 'Looks odd'}:</b> ${F.esc(k.text)}</span></li>`).join('')}</ul>
         <div class="choices" role="group" aria-label="Your options">
           ${ch('pay', 'Sign and pay now', 'The customer is paid this month and tells friends. If the claim is false, the money is gone.', 'Pays about ' + F.rm(v.yours))}
@@ -141,7 +143,7 @@
           ${ch('offer', `Offer ${v.offerPct}% less`, `Saves money if the customer accepts. About half refuse: then you pay in full, ${v.refusedMonths} months later, and they complain.`, 'Offer about ' + F.rm(v.offer))}
         </div>
         <div class="btn-row end"><button class="btn ghost" data-action="close">Decide later</button></div>
-        <p class="muted small">A clue is a hint, not proof: honest people lose receipts too. If you play on without deciding, your claims manager decides.</p>`;
+        <p class="muted small">A clue is a hint, not proof: honest people lose receipts too. If you play on without deciding, Aishah decides.</p>`;
     },
     signed(app, item) {
       const r = item.row, c = IT.signoff.find(app.state, r.id);
@@ -211,6 +213,7 @@
       const r = item.res;
       return `<div class="kicker">Decision made</div><h2>${F.esc(r.label)}</h2>
         <p class="lead">${F.esc(r.result)}</p>
+        ${r.who ? `<div class="after-face">${IT.ui.people.portrait(r.who, 56)}<div><b>${F.esc(IT.people.find(r.who).name)}</b><br>${IT.ui.people.hearts(r.trust)} <span class="muted">${IT.ui.people.mood(r.trust)}</span></div></div>` : ''}
         ${r.cost ? `<p class="muted">Paid ${F.rm(r.cost)}, shown as a one-off cost in this quarter's report.</p>` : ''}
         ${closeBtn()}`;
     },

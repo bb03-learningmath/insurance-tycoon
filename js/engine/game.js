@@ -20,7 +20,7 @@
       claims: { nextId: 1, open: [], closed: [] },
       events: { nextUid: 1, active: [], log: [] },
       history: { months: [], quarters: [], years: [] },
-      inbox: [], news: [], checks: [], tipsSeen: {}, mods: [], dilemma: null, dilemmaLog: [],
+      inbox: [], news: [], checks: [], tipsSeen: {}, mods: [], dilemma: null, dilemmaLog: [], people: { seen: {}, trust: {} },
       flags: { gameOver: false, gameOverReason: '', negCapitalQuarters: 0 }
     };
     P().list().forEach(p => addProduct(state, p));

@@ -1083,8 +1083,124 @@
        cost: fixed RM + share of last month's premium (so it scales with company size).
        mods: temporary multipliers. k = newBiz | retention | capacity | sev (claim size) | commission.
        p = product key, '*' = all products, 'motor' = car, motorcycle, third-party car. months 0 = permanent. */
-    dilemmaSettings: { monthlyChance: 0.42, reliefChance: 0.6, hibahChance: 0.5, minGapMonths: 2, firstMonth: 4, cooldownMonths: 18 },
+    dilemmaSettings: { monthlyChance: 0.42, reliefChance: 0.6, hibahChance: 0.5, minGapMonths: 2, firstMonth: 1, cooldownMonths: 18,
+      earlyMonths: 30, earlyChance: 0.6,   // ASSUMED the first years bring more cards, while there is less else to do
+      storyShare: 0.6 },                   // ASSUMED when a person's story card and another card could both come, the person wins this often
+    // The people you keep meeting (iteration 36). All invented. "look" is how the face is drawn.
+    peopleSettings: { maxTrust: 5 },
+    people: [
+      { id: 'aishah', name: 'Aishah', role: 'Claims manager', about: 'Runs your claims desk. Fair, quick, and never without a cup of teh tarik.', look: { skin: 1, tudung: '#7a4fb0', shirt: '#1f6fb5', bg: '#9be1ff' } },
+      { id: 'tan', name: 'Uncle Tan', role: 'Agent', about: 'Thirty years of selling insurance from a table in a coffee shop.', look: { skin: 0, hair: '#c9ced4', shirt: '#e2231a', bg: '#ffe14d', glasses: true } },
+      { id: 'rokiah', name: 'Makcik Rokiah', role: 'Customer, nasi lemak seller', about: 'Up at four every morning. Her sambal is famous in Larkin.', look: { skin: 2, tudung: '#d6417b', shirt: '#2e9b6a', bg: '#a7f0c7' } },
+      { id: 'ravi', name: 'Ravi', role: 'Customer, young driver', about: 'Nineteen, a new licence, an old car and very big plans.', look: { skin: 3, hair: '#111111', shirt: '#d9822b', bg: '#ffb3a7' } },
+      { id: 'siti', name: 'Teacher Siti', role: 'Customer, careful driver', about: 'Teaches ten-year-olds. Has never made a claim, and asks good questions.', look: { skin: 1, tudung: '#00796b', shirt: '#f2c200', bg: '#d9c8ff', glasses: true } }
+    ],
     dilemmas: [
+      // ---- iteration 36: people who come back. "who" brings the card, "after" is the card before it, "wait" the months in between,
+      //      "textBy" the words after each earlier choice, "trust" what the person thinks of it, "pic" the picture. All numbers ASSUMED.
+      { id: 'aishah_lane', who: 'aishah', pic: 'office', title: 'Aishah wants a fast lane',
+        text: 'Aishah runs your claims desk. "A cracked windscreen waits in the same queue as a burnt house," she says. "Let me pay small claims quickly, with only a short check."',
+        def: 0, choices: [
+          { label: 'Open the fast lane', hint: 'The team handles 15% more for 6 months, but claims cost 1% more: a short check misses things.', trust: 1, sat: 1, mods: [{ k: 'capacity', p: '*', v: 1.15, months: 6 }, { k: 'sev', p: '*', v: 1.01, months: 6 }], result: 'Small claims are paid within days. Aishah hums at her desk.' },
+          { label: 'Check every claim the same way', hint: 'Nothing changes.', result: 'Aishah nods. "Then the windscreens will wait."' } ] },
+      { id: 'aishah_course', who: 'aishah', after: 'aishah_lane', wait: 6, pic: 'office', title: 'A course for Aishah\'s team',
+        text: 'Aishah has found a course on spotting false claims. It would keep two of her people away for a week.',
+        textBy: ['"The fast lane works," says Aishah, "but we miss a few false claims. There is a course on spotting them. Can I send two people?"', '"We check everything, but do we check well?" asks Aishah. "There is a course on spotting false claims. Can I send two people?"'],
+        def: 0, choices: [
+          { label: 'Pay for the course', hint: 'Claims cost 1% less for a year.', cost: { fixed: 8000, prem: 0.004 }, trust: 1, mods: [{ k: 'sev', p: '*', v: 0.99, months: 12 }], result: 'They come back with a thick folder and sharp eyes.' },
+          { label: 'Not this year', hint: 'No cost.', trust: -1, result: 'Aishah puts the leaflet in a drawer.' } ] },
+      { id: 'aishah_offer', who: 'aishah', after: 'aishah_course', wait: 9, pic: 'office', title: 'A rival wants Aishah',
+        text: 'A rival insurer has offered Aishah more pay.',
+        textBy: ['A rival insurer has offered Aishah more pay. "I like it here," she says. "You let my people learn. But my son starts school next year."', 'A rival insurer has offered Aishah more pay. "They also pay for courses," she adds, looking at her drawer.'],
+        def: 0, choices: [
+          { label: 'Match the offer', hint: 'She stays, and so does her team.', cost: { fixed: 15000, prem: 0.01 }, trust: 2, result: 'She tears up the letter in front of you.' },
+          { label: 'Ask her to stay without a raise', hint: 'The more she trusts you, the better the chance she stays happy. If not, the team works 12% slower for 4 months.', chance: 0.5, chanceTrust: -0.15, trust: -1, failTrust: 1, mods: [{ k: 'capacity', p: '*', v: 0.88, months: 4 }], result: 'She stays, but the spark is gone for a while.', failResult: 'She laughs. "Fine. But I get the desk by the window."' } ] },
+
+      { id: 'tan_sign', who: 'tan', pic: 'calm', title: 'Uncle Tan offers to sell for you',
+        text: 'Uncle Tan has sold insurance from a coffee shop table for thirty years. Everyone in the street knows him. He would like to sell your policies, and asks for a proper signboard.',
+        def: 0, choices: [
+          { label: 'Buy him the signboard', hint: '12% more new car customers for 6 months.', cost: { fixed: 6000 }, trust: 1, mods: [{ k: 'newBiz', p: 'car', v: 1.12, months: 6 }], result: 'The sign hangs above the kopi machine. Business comes in with every breakfast.' },
+          { label: 'He can sell without one', hint: '4% more new car customers for 6 months.', mods: [{ k: 'newBiz', p: 'car', v: 1.04, months: 6 }], result: 'He writes your name on a piece of cardboard.' } ] },
+      { id: 'tan_late', who: 'tan', after: 'tan_sign', wait: 5, pic: 'crash', title: 'Uncle Tan asks a favour',
+        text: 'One of Uncle Tan\'s customers forgot to renew. The policy ended on Friday, and the car crashed on Sunday. "Two days only," Tan pleads. "Please pay."',
+        def: 0, choices: [
+          { label: 'Say no, kindly', hint: 'A policy that has ended cannot pay, or nobody would renew on time.', trust: -1, cp: 2, result: 'Tan is quiet for a week. Then he starts phoning every customer before their renewal date.' },
+          { label: 'Pay it as a gift', hint: 'Kind, but others will ask for the same: car claims cost 1% more for 6 months.', cost: { fixed: 9000 }, trust: 2, sat: 1, mods: [{ k: 'sev', p: 'car', v: 1.01, months: 6 }], result: 'The customer cries on the phone. By Tuesday, two more people "forgot" to renew.' } ] },
+      { id: 'tan_rush', who: 'tan', after: 'tan_late', wait: 7, pic: 'calm', title: 'Uncle Tan\'s best month ever',
+        text: 'Uncle Tan brings in a pile of new customers.',
+        textBy: ['Uncle Tan is back to his best and brings a pile of new customers. Aishah looks through the forms. "Many of them left the accident question empty," she says.', '"See, a good heart brings business," says Uncle Tan, and drops a pile of new forms on your desk. Aishah frowns: many left the accident question empty.'],
+        def: 0, choices: [
+          { label: 'Ask the missing question first', hint: 'Some walk away, but car claims cost 2% less for 6 months.', trust: -1, mods: [{ k: 'newBiz', p: 'car', v: 0.96, months: 3 }, { k: 'sev', p: 'car', v: 0.98, months: 6 }], result: 'A few customers suddenly remember three accidents.' },
+          { label: 'Take them all', hint: '20% more new car customers for 4 months, but car claims cost 3% more for 6.', trust: 1, mods: [{ k: 'newBiz', p: 'car', v: 1.2, months: 4 }, { k: 'sev', p: 'car', v: 1.03, months: 6 }], result: 'Tan buys the whole office kopi. The claims come later.' } ] },
+      { id: 'tan_retire', who: 'tan', after: 'tan_rush', wait: 14, pic: 'calm', title: 'Uncle Tan is retiring',
+        text: 'After all these years, Uncle Tan is giving his coffee shop table to his daughter Mei Ling. She already has ideas about video calls.',
+        def: 0, choices: [
+          { label: 'Give him a farewell dinner', hint: 'His customers notice who came: more of them renew for a year.', cost: { fixed: 12000 }, trust: 2, sat: 2, mods: [{ k: 'retention', p: 'car', v: 1.005, months: 12 }], result: 'Two hundred customers come. Uncle Tan sings, badly, and nobody wants to go home.' },
+          { label: 'Send a card', hint: 'No cost.', result: 'He pins it next to the signboard. Mei Ling takes over on Monday.' } ] },
+
+      { id: 'rokiah_car', who: 'rokiah', pic: 'crash', title: 'Makcik Rokiah cannot sell nasi lemak',
+        text: 'Makcik Rokiah sells nasi lemak from the back of her old car. Yesterday someone drove into it. You will pay for the repair, but it takes three weeks, and without a car she earns nothing.',
+        def: 0, choices: [
+          { label: 'Lend her a car meanwhile', hint: 'Not in her policy, but it costs little.', cost: { fixed: 3000 }, trust: 2, sat: 1, result: 'The next morning, twenty packets of nasi lemak stand on the office counter.' },
+          { label: 'Pay for the repair, nothing more', hint: 'Exactly what her policy promises.', result: 'You pay on time. She borrows her nephew\'s motorcycle and sells half as much.' } ] },
+      { id: 'rokiah_video', who: 'rokiah', after: 'rokiah_car', wait: 5, pic: 'calm', title: 'Makcik Rokiah is on video',
+        text: 'A food channel is filming at her stall.',
+        textBy: ['A food channel is filming at Makcik Rokiah\'s stall. "These people lent me a car!" she tells everyone. She asks whether you want your name on her new umbrella.', 'A food channel is filming at Makcik Rokiah\'s stall. Her old umbrella is full of holes. She asks whether you would pay for a new one, with your name on it.'],
+        def: 0, choices: [
+          { label: 'Buy the umbrella', hint: '7% more new customers for 6 months.', cost: { fixed: 5000 }, trust: 1, mods: [{ k: 'newBiz', p: '*', v: 1.07, months: 6 }], result: 'Half of Johor has now seen your name next to a fried egg.' },
+          { label: 'No, thank you', hint: 'Nothing changes.', result: 'The video is a success. The umbrella leaks.' } ] },
+      { id: 'rokiah_shop', who: 'rokiah', after: 'rokiah_video', wait: 9, pic: 'fire', title: 'Makcik Rokiah opens a real shop',
+        text: 'Makcik Rokiah has rented a shophouse and will cook for eighty people a day. Aishah looks at the photos and points at the gas pipes.',
+        def: 0, choices: [
+          { label: 'Send someone to check the kitchen', hint: 'Stopping a fire is cheaper than paying for one.', cost: { fixed: 4000 }, trust: 2, sat: 1, cp: 3, result: 'One gas hose was cracked. It is replaced before the first pot of rice.' },
+          { label: 'Wish her luck', hint: 'No cost, but about one chance in three of a fire that makes the news.', chance: 0.33, trust: -1, sat: -2, result: 'A small fire in the second week. Nobody is hurt, but everyone asks why nobody checked.', failResult: 'The shop opens, and the queue goes around the corner.' } ] },
+
+      { id: 'ravi_price', who: 'ravi', pic: 'office', title: 'Ravi is nineteen and wants a better price',
+        text: 'Ravi just got his licence and bought an old car. Young drivers crash more often, so his price is high. "But I am careful!" he says. Can he have a discount?',
+        def: 1, choices: [
+          { label: 'Offer a box that watches his driving', hint: 'Careful drivers pay less. Car claims cost 1% less for a year.', cost: { fixed: 7000 }, trust: 1, mods: [{ k: 'sev', p: 'car', v: 0.99, months: 12 }], result: 'The box goes under the seat. His mother likes it more than he does.' },
+          { label: 'Explain the price and keep it', hint: 'Nothing changes.', result: '"So I pay for the other nineteen-year-olds?" Yes, a little. That is how sharing risk works.' },
+          { label: 'Give him the discount', hint: 'His friends hear about it: 5% more new car customers, but car claims cost 2% more for 6 months.', trust: 2, mods: [{ k: 'newBiz', p: 'car', v: 1.05, months: 6 }, { k: 'sev', p: 'car', v: 1.02, months: 6 }], result: 'By Friday, eleven of his friends have asked for the same price.' } ] },
+      { id: 'ravi_crash', who: 'ravi', after: 'ravi_price', wait: 6, pic: 'crash', title: 'Ravi had a crash',
+        text: 'Ravi and another driver both say they had a green light.',
+        textBy: ['Ravi and another driver both say they had a green light. The box says Ravi was not driving fast, but it cannot see colours.', 'Ravi and another driver both say they had a green light. There are no witnesses.', 'Ravi, with his discount, and another driver both say they had a green light. There are no witnesses.'],
+        def: 0, choices: [
+          { label: 'Look for a camera film', hint: 'Costs a little. It could prove either of them right.', cost: { fixed: 2000 }, chance: 0.6, trust: 2, failTrust: -1, sat: 1, result: 'A petrol station camera shows it: Ravi had green. The other driver\'s insurer pays.', failResult: 'The film shows Ravi looking at his phone. You pay the other driver. He is very quiet.' },
+          { label: 'Split the blame half and half', hint: 'Quick and cheap, but nobody is happy.', trust: -1, sat: -1, result: 'Both drivers lose their no-claim discount. Both are sure they were right.' } ] },
+      { id: 'ravi_vans', who: 'ravi', after: 'ravi_crash', wait: 9, pic: 'office', title: 'Ravi starts a delivery business',
+        text: 'Ravi now runs {n} delivery cars and wants to insure all of them with you, at {disc}% below your price. "One day it will be a hundred," he says.',
+        def: 0, choices: [
+          { label: 'Sign him up', hint: '{n} more cars at a slightly lower price.', trust: 1, add: { p: 'car', si: 1, share: 0.004, min: 12, price: 0.95 }, result: 'He signs with your company pen, and keeps it.' },
+          { label: 'Ask him to come back later', hint: 'Delivery cars are on the road all day. Nothing changes.', trust: -1, result: 'He signs with a rival the same afternoon.' } ] },
+
+      { id: 'siti_why', who: 'siti', pic: 'calm', title: 'A letter from Teacher Siti',
+        text: '"I pay every month and nothing ever happens," writes Teacher Siti. "What exactly am I buying?" Many careful customers think the same.',
+        def: 0, choices: [
+          { label: 'Reward customers who never claim', hint: 'A small thank-you discount: more car customers stay for a year.', cost: { fixed: 8000, prem: 0.01 }, trust: 1, mods: [{ k: 'retention', p: 'car', v: 1.01, months: 12 }], result: 'She shows the letter in the teachers\' room.' },
+          { label: 'Write back and explain', hint: 'No cost.', trust: 1, cp: 1, result: '"An umbrella is not wasted on a dry day." She uses your sentence in class.' } ] },
+      { id: 'siti_class', who: 'siti', after: 'siti_why', wait: 6, pic: 'class', title: 'Thirty children at the door',
+        text: 'Teacher Siti asks whether her class may visit. They want to know what an insurer does all day.',
+        def: 0, choices: [
+          { label: 'Open the doors', hint: 'Juice, stickers and a lost morning.', cost: { fixed: 2000 }, trust: 1, sat: 1, cp: 3, result: '"So everyone puts in a little, and the unlucky one gets a lot?" asks a girl in the front row. You could not say it better.' },
+          { label: 'Too busy this month', hint: 'No cost.', trust: -1, result: 'They visit the fire station instead.' } ] },
+      { id: 'siti_flood', who: 'siti', after: 'siti_class', wait: 8, pic: 'flood', title: 'Teacher Siti\'s wet living room',
+        text: 'A drain overflowed and ruined Teacher Siti\'s furniture. She has car insurance with you and thought it covered "everything". It does not cover her house.',
+        def: 0, choices: [
+          { label: 'Send every customer a one-page guide', hint: 'What is covered and what is not, in plain words.', cost: { fixed: 6000, prem: 0.005 }, trust: 1, sat: 2, result: 'She checks the spelling and finds nothing. High praise.' },
+          { label: 'Point to page 14 of her policy', hint: 'You are right, and it costs nothing.', trust: -2, sat: -1, result: '"Nobody reads page 14," she says. She has a point.' } ] },
+
+      // these two can come back
+      { id: 'late_payers', who: 'aishah', after: 'aishah_lane', wait: 3, repeat: true, cooldownMonths: 40, pic: 'paper', title: 'Some customers pay late',
+        text: '"About one customer in fifty has not paid this month," says Aishah. "Without a payment there is no cover. Do we end their policies or give them time?"',
+        def: 0, choices: [
+          { label: 'Give them 30 days and a phone call', hint: 'Costs a little staff time. Most of them pay.', cost: { fixed: 3000, prem: 0.004 }, trust: 1, sat: 1, result: 'Most had simply changed their bank card.' },
+          { label: 'End the policies', hint: 'Clear and free, but fewer car customers stay for 3 months.', mods: [{ k: 'retention', p: 'car', v: 0.985, months: 3 }], result: 'The list is clean. So are some empty chairs in the waiting room.' } ] },
+      { id: 'tow_trucks', who: 'tan', after: 'tan_sign', wait: 3, repeat: true, until: 'tan_retire', cooldownMonths: 44, pic: 'crash', title: 'Tow trucks are waiting at the crossroads',
+        text: '"Before the police arrive, the tow truck is already there," says Uncle Tan. "They bring the car to a friend\'s workshop, and you get a big bill."',
+        def: 0, choices: [
+          { label: 'Give customers a number to call', hint: 'Your own tow line: motor claims cost 2% less for 9 months.', cost: { fixed: 9000, prem: 0.012 }, trust: 1, mods: [{ k: 'sev', p: 'motor', v: 0.98, months: 9 }], result: 'The number is on a sticker in every car.' },
+          { label: 'Leave it', hint: 'No cost, but motor claims cost 1% more for 6 months.', mods: [{ k: 'sev', p: 'motor', v: 1.01, months: 6 }], result: 'The trucks keep waiting, and the bills keep coming.' } ] },
+
       { id: 'flood_backlog', trigger: 'flood', title: 'Flood claims are piling up',
         text: 'This month {claims} claims arrived across all your products, far more than your claims team can handle in a normal month. Customers are phoning to ask when they will be paid.',
         def: 0, choices: [

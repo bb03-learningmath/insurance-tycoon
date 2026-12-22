@@ -10,7 +10,7 @@
   'use strict';
   const FORMAT = 'insurance-tycoon-save';
   const C = () => IT.CONFIG;
-  const VERSION = 12;
+  const VERSION = 13;
   const AUTO_KEYS = 8;
   const PREFIX = 'insurance-tycoon:';
 
@@ -49,7 +49,9 @@
     10: function (state) { IT.luck.ensure(state).drawn = Math.floor(state.t / 12); return state; },
     // 11 -> 12 (iteration 34): claims that need your signature (none yet). The "shared risk" mark on a claim is now
     // kept in the file; older saves had already lost it, so their shared claims count as ordinary ones.
-    11: function (state) { IT.signoff.ensure(state); return state; }
+    11: function (state) { IT.signoff.ensure(state); return state; },
+    // 12 -> 13 (iteration 36): people with stories. An old game meets them from their first card.
+    12: function (state) { IT.people.ensure(state); return state; }
   };
 
   // ---- compact claims (iteration 16) ----

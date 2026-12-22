@@ -33,7 +33,7 @@ const AXE = fs.readFileSync(axePath, 'utf8');
   };
   await page.goto(URL + '#preset=year35&screen=dashboard');
   await page.evaluate(() => { IT.App.prefs.tips = false; document.querySelectorAll('.tipcard').forEach(e => e.remove()); });
-  for (const s of ['dashboard', 'pricing', 'claims', 'ops', 'map', 'policies', 'reports', 'licences', 'reinsurance', 'invest', 'oversight', 'partners', 'takaful', 'inbox', 'learn', 'saves', 'dev']) {
+  for (const s of ['dashboard', 'pricing', 'claims', 'ops', 'map', 'people', 'policies', 'reports', 'licences', 'reinsurance', 'invest', 'oversight', 'partners', 'takaful', 'inbox', 'learn', 'saves', 'dev']) {
     await page.click(`nav [data-screen="${s}"]`); await page.waitForTimeout(150); await run(s);
   }
   await page.click('nav [data-screen="dashboard"]'); await page.click('.mp-handle'); await page.waitForTimeout(2800); await run('map panel');   // after the live show has played
@@ -48,6 +48,7 @@ const AXE = fs.readFileSync(axePath, 'utf8');
   await page.evaluate(() => document.querySelectorAll('.flash').forEach(e => e.remove()));
   await modal('modal:dilemma', () => { const s = IT.App.state; s.dilemma = null; IT.dilemmas.roll(s, { events: [{ id: 'flood' }] }, null); IT.App.queue.push({ type: 'dilemma' }); IT.App.flush(); });
   await modal('modal:claim story', () => { const s = IT.App.state; IT.App.replaceModal({ type: 'claim', id: s.claims.closed.at(-1).id }); });
+  await modal('modal:person', () => { const s = IT.App.state; s.dilemma = null; IT.dilemmas.makePending(s, IT.dilemmas.def('tan_sign'), null); IT.App.replaceModal({ type: 'dilemma' }); });
   await modal('modal:month', () => { IT.App.replaceModal({ type: 'month', n: 1 }); });
   await modal('modal:signoff', () => { const s = IT.App.state, c = s.claims.open.find(x => x.st === 'O'); s.signoff.pending = { id: c.id, t: s.t - 1, clues: [['bad', 0], ['good', 1]] }; IT.App.replaceModal({ type: 'signoff' }); });
   await page.click('nav [data-screen="claims"]'); await page.waitForTimeout(150); await run('claims desk with a claim to sign');

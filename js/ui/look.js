@@ -48,16 +48,20 @@
     'Marketing': '<path d="M58 72 L76 64 V92 L58 84 Z" fill="#ff7a00" stroke="#161616" stroke-width="3"/>',
     'Shariah committee': '<path d="M28 22 Q48 4 68 22 Z" fill="#fff" stroke="#161616" stroke-width="3"/>'
   };
-  function face(name, role) {
+  // look: { skin, hair, shirt, bg, tudung, glasses } fixes the drawing for people who come back
+  function face(name, role, look) {
+    if (!look) { const p = (IT.CONFIG.people || []).find(x => x.id === name || x.role === role); if (p) { look = p.look; role = p.role; } }
+    const k = look || {};
     const h = hash(name || 'x'), pick = (a, n) => a[(h >>> n) % a.length];
-    const hair = pick(HAIR, 3), long = (h >>> 9) % 3 === 0, glasses = (h >>> 12) % 4 === 0;
+    const hair = k.hair || pick(HAIR, 3), long = !look && (h >>> 9) % 3 === 0, glasses = look ? !!k.glasses : (h >>> 12) % 4 === 0, skin = look ? SKIN[k.skin] : pick(SKIN, 1);
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
-      <circle cx="48" cy="48" r="46" fill="${pick(BG, 5)}" stroke="#161616" stroke-width="3"/>
+      <circle cx="48" cy="48" r="46" fill="${k.bg || pick(BG, 5)}" stroke="#161616" stroke-width="3"/>
       <circle cx="48" cy="48" r="44" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="2" stroke-dasharray="2 4"/>
       ${long ? `<path d="M26 44 Q24 74 32 82 L64 82 Q72 74 70 44 Z" fill="${hair}" stroke="#161616" stroke-width="3"/>` : ''}
-      <path d="M22 96 Q22 66 48 64 Q74 66 74 96 Z" fill="${pick(SHIRT, 7)}" stroke="#161616" stroke-width="3"/>
-      <circle cx="48" cy="42" r="20" fill="${pick(SKIN, 1)}" stroke="#161616" stroke-width="3"/>
-      <path d="M28 40 Q28 18 48 19 Q68 18 68 40 Q60 28 48 29 Q36 28 28 40 Z" fill="${hair}" stroke="#161616" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M22 96 Q22 66 48 64 Q74 66 74 96 Z" fill="${k.shirt || pick(SHIRT, 7)}" stroke="#161616" stroke-width="3"/>
+      ${k.tudung ? `<path d="M22 44 Q20 14 48 14 Q76 14 74 44 Q78 72 62 80 L34 80 Q18 72 22 44 Z" fill="${k.tudung}" stroke="#161616" stroke-width="3"/>` : ''}
+      <circle cx="48" cy="${k.tudung ? 45 : 42}" r="${k.tudung ? 17 : 20}" fill="${skin}" stroke="#161616" stroke-width="3"/>
+      ${k.tudung ? '' : `<path d="M28 40 Q28 18 48 19 Q68 18 68 40 Q60 28 48 29 Q36 28 28 40 Z" fill="${hair}" stroke="#161616" stroke-width="3" stroke-linejoin="round"/>`}
       <circle cx="41" cy="43" r="2.4" fill="#161616"/><circle cx="55" cy="43" r="2.4" fill="#161616"/>
       ${glasses ? '<circle cx="41" cy="43" r="6" fill="none" stroke="#161616" stroke-width="2"/><circle cx="55" cy="43" r="6" fill="none" stroke="#161616" stroke-width="2"/><path d="M47 43 H49" stroke="#161616" stroke-width="2"/>' : ''}
       <path d="M41 52 Q48 57 55 52" fill="none" stroke="#161616" stroke-width="2.5" stroke-linecap="round"/>

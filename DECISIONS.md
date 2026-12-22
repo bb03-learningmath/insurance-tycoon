@@ -2,6 +2,13 @@
 
 Choices made where the handover left room. Each one is easy to change.
 
+## People and early decisions (iteration 36)
+- **All five people are invented.** Their names are common first names or titles; no real person is meant.
+- **Kind choices usually cost a little money and are not always the best business.** In 8-year test careers, three ways of answering (the usual choice, always the last one, always the other one) ended within a few percent of each other, so you can play the person you want to be.
+- **No level limit on the stories**, so games already under way (level 13 or level 150) meet everyone too.
+- **When a story card and another card could both come, the story comes 60% of the time** (ASSUMED), so the older cards still appear.
+- **Trust has one small effect in the rules** (Aishah's answer to the rival). More effects are easy to add if the owner wants trust to matter more.
+
 ## The street and the month in pictures (iteration 35)
 - **The street replaces the "Your office" card** and comes first on the Dashboard. When the company is in danger, the warning goes above it.
 - **Nothing in the pictures is new information.** Each part is read from numbers the game already has, and the caption says the same in words.

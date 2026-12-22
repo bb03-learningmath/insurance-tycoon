@@ -14,7 +14,7 @@ const ROOT = path.join(__dirname, '..');
 function arg(name, d) { const i = process.argv.indexOf('--' + name); return i > 0 ? process.argv[i + 1] : d; }
 const outName = process.argv[2] && !process.argv[2].startsWith('--') ? process.argv[2] : 'phone-latest';
 const PRESETS = arg('presets', 'start,level50,year35').split(',');
-const SCREENS = arg('screens', 'dashboard,pricing,claims,ops,map,policies,reports,licences,reinsurance,invest,oversight,partners,takaful,inbox,learn,saves,dev,menu,mappanel,breaking,signoff,claimstory,month').split(',');
+const SCREENS = arg('screens', 'dashboard,pricing,claims,ops,map,people,policies,reports,licences,reinsurance,invest,oversight,partners,takaful,inbox,learn,saves,dev,menu,mappanel,breaking,signoff,claimstory,month').split(',');
 const SHOTS = arg('shots', '1') !== '0';
 const PHONES = ['Pixel 7', 'iPhone 13'];
 

@@ -61,6 +61,20 @@ const URL = 'file://' + path.join(__dirname, '..', 'index.html');
     const miss = await page.evaluate(() => { const out = []; let id = 1; const odd = Object.keys(IT.ui.art.SCENES).length; IT.CONFIG.products.forEach(p => p.causes.forEach(cause => { const c = { id: id++, p: p.key, cause, item: 0, loc: 0 }; if (!/<svg/.test(IT.ui.art.scene(c)) || /undefined|NaN/.test(IT.ui.art.scene(c))) out.push(p.key + ':' + cause); })); return odd < 25 ? ['few'] : out; });
     if (miss.length) throw new Error('no picture for ' + miss.join(', '));
   });
+  await step('people: a story card, the next chapter remembers it, the People screen', async () => {
+    await page.evaluate(() => { const A = IT.App, s = A.state; A.queue = []; s.dilemma = null; s.people = { seen: {}, trust: {} }; IT.dilemmas.makePending(s, IT.dilemmas.def('rokiah_car'), null); A.replaceModal({ type: 'dilemma' }); });
+    await expectText('.modal .kicker', /Makcik Rokiah/i);
+    if (await page.locator('.modal svg.scene').count() !== 1) throw new Error('no picture on the card');
+    await page.locator('.modal .choice').first().click(); await expectText('.after-face', /Makcik Rokiah/);
+    await page.click('.modal [data-action="close"]'); await closeAll();
+    const x = await page.evaluate(() => { const s = IT.App.state, P = IT.people, D = IT.dilemmas.def, now = P.ready(s, D('rokiah_video')), t = s.t; s.t += 5; const later = P.ready(s, D('rokiah_video')), text = P.textOf(s, D('rokiah_video')), again = P.ready(s, D('rokiah_car')); s.t = t; return { now, later, again, text }; });
+    if (x.now || !x.later || x.again || !/lent me a car/.test(x.text)) throw new Error('the story does not follow on: ' + JSON.stringify(x));
+    await page.click('nav [data-screen="people"]'); await expectText('.person', /Lend her a car meanwhile/); await expectText('.unmet', /Agent/);
+    // every story card points to a real person, a real picture and a real earlier card
+    const wrong = await page.evaluate(() => IT.CONFIG.dilemmas.filter(d => d.who).filter(d => !IT.people.find(d.who) || (d.after && !IT.dilemmas.def(d.after)) || (d.textBy && d.textBy.length !== IT.dilemmas.def(d.after).choices.length) || !(/^(calm|office|class)$/.test(d.pic) || IT.ui.art.SCENES[d.pic])).map(d => d.id));
+    if (wrong.length) throw new Error('broken story cards: ' + wrong.join(', '));
+    await page.click('nav [data-screen="dashboard"]');
+  });
   await step('next quarter shows report', async () => {
     for (let i = 0; i < 4; i++) { await page.click('[data-action="play"][data-kind="quarter"]'); if (await page.locator('.modal .month-strip').count()) await page.click('.modal [data-first]'); const m = await page.locator('.modal .kicker').allInnerTexts(); if (m.some(t => /Quarterly report/i.test(t))) return; await closeAll(); }
     throw new Error('no quarterly report');

@@ -7,6 +7,7 @@
    claims-team capacity, claim sizes or commission.
    If nobody chooses (simulator, autopilot), the card's default choice is
    applied automatically at the start of the next month.
+   Cards with "who" belong to a person's story: see people.js.
    ===================================================================== */
 (function (IT) {
   'use strict';
@@ -49,6 +50,7 @@
 
   function eligible(state, d) {
     if (d.trigger) return false;
+    if (!IT.people.ready(state, d)) return false;   // a person's story: once each, in order
     if (d.minLevel && state.level < d.minLevel) return false;
     if (d.needs && !d.needs.every(k => state.products[k] && state.products[k].active)) return false;
     if (d.maxSatisfaction != null && state.satisfaction > d.maxSatisfaction) return false;
@@ -72,7 +74,7 @@
       data.disc = Math.round((1 - a.price) * 100);
       data.price = seg.price;
     }
-    state.dilemma = { id: d.id, t: state.t, data, text: fill(d.text, data) };
+    state.dilemma = { id: d.id, t: state.t, data, text: fill(IT.people.textOf(state, d), data) };
     return state.dilemma;
   }
 
@@ -94,10 +96,12 @@
     if (floodAgo && hb && P().isUnlocked(state, 'thome') && R().next(state) < S.hibahChance) return makePending(state, hb, rec);
     const lastT = state.dilemmaLog.length ? state.dilemmaLog[state.dilemmaLog.length - 1].t : -99;
     if (state.t - lastT < S.minGapMonths) return null;
-    if (R().next(state) >= S.monthlyChance) return null;
+    if (R().next(state) >= (state.t < S.earlyMonths ? S.earlyChance : S.monthlyChance)) return null;
     const list = C().dilemmas.filter(d => eligible(state, d));
     if (!list.length) return null;
-    return makePending(state, R().pick(state, list), rec);
+    const story = list.filter(IT.people.isStory), other = list.filter(d => !IT.people.isStory(d));
+    const from = !story.length ? other : !other.length ? story : R().next(state) < S.storyShare ? story : other;
+    return makePending(state, R().pick(state, from), rec);
   }
 
   function costOf(state, ch) {
@@ -115,7 +119,8 @@
     if (!ch) return null;
     const cost = costOf(state, ch);
     if (cost) { state.cash -= cost; state.finance.oneOffThisMonth += cost; }
-    const happens = ch.chance == null || R().next(state) < ch.chance;
+    const odds = IT.people.chance(state, d, ch), happens = odds == null || R().next(state) < odds;
+    IT.people.note(state, d, idx, happens);
     if (happens) {
       if (ch.sat) state.satisfaction = Math.max(0, Math.min(100, state.satisfaction + ch.sat));
       if (ch.cp) (state.pendingAwards = state.pendingAwards || []).push({ reason: 'Decision: ' + d.title.toLowerCase(), cp: ch.cp });
@@ -135,7 +140,7 @@
     state.inbox.push({ t: state.t, kind: 'decision', title: d.title.replace(/\?$/, '') + ': ' + ch.label, body: (auto ? '(Decided automatically.) ' : '') + result + (cost ? ' Cost: ' + IT.reports.rm(cost) + '.' : '') });
     state.dilemma = null;
     IT.reserves.recompute(state);
-    return { title: d.title, label: ch.label, result, cost, happened: happens };
+    return { title: d.title, label: ch.label, result, cost, happened: happens, who: d.who || null, trust: d.who ? IT.people.trust(state, d.who) : null };
   }
 
   // Simulator / autopilot / skipped: take the default choice, but when capital is thin
@@ -157,8 +162,8 @@
     ensure(state);
     const pend = state.dilemma; if (!pend) return null;
     const d = def(pend.id);
-    return { id: d.id, title: d.title, text: pend.text, def: d.def || 0,
-      choices: d.choices.map((ch, i) => ({ i, label: ch.label, hint: ch.hint ? fill(ch.hint, pend.data || {}) : ch.hint, cost: costOf(state, ch), chance: ch.chance })) };
+    return { id: d.id, title: d.title, who: d.who || null, pic: d.pic || null, text: pend.text, def: d.def || 0,
+      choices: d.choices.map((ch, i) => ({ i, label: ch.label, hint: ch.hint ? fill(ch.hint, pend.data || {}) : ch.hint, cost: costOf(state, ch), chance: IT.people.chance(state, d, ch) })) };
   }
 
   // For the UI: modifiers in force, in plain words

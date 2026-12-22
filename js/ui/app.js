@@ -15,6 +15,7 @@
     { id: 'claims', label: 'Claims desk' },
     { id: 'ops', label: 'Operations' },
     { id: 'map', label: 'Johor map' },
+    { id: 'people', label: 'People' },
     { id: 'policies', label: 'Policy register' },
     { id: 'reports', label: 'Management report' },
     { id: 'licences', label: 'Licences' },

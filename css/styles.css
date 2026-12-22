@@ -863,7 +863,7 @@ details.more > summary:focus-visible { outline: 3px solid var(--focus); outline-
 /* ---------- iteration 35: the street, claim scenes, the month in pictures ---------- */
 .street-card { padding: 0; overflow: hidden; border: 3px solid #161616; border-radius: 14px; }
 .street-card .street { display: block; width: 100%; height: clamp(210px, 25vw, 330px); max-height: none; font-family: inherit; }
-@media (min-width: 721px) { .street-card .street.tall { height: auto; aspect-ratio: 800 / 346; max-height: 460px; } }   /* room for the roof */
+@media (min-width: 721px) { .street-card .street.tall { height: auto; aspect-ratio: 800 / 346; max-height: 540px; } }   /* room for the roof */
 .street-cap { display: flex; gap: var(--s3); align-items: center; padding: 10px 14px; background: #fff8df; border-top: 3px solid #161616; color: #161616; }
 .street-cap > div:first-child { flex: 1; min-width: 0; } .street-cap .muted { color: #4f5a64; } .street-next { text-align: right; }
 .spot { cursor: pointer; } .spot:hover rect { fill: rgba(255, 255, 255, .18); } .spot:focus-visible { outline: none; } .spot:focus-visible rect { stroke: #1f5fa8; stroke-width: 4; fill: rgba(255, 255, 255, .25); }
@@ -930,3 +930,11 @@ button.panel { cursor: pointer; } button.panel:hover { background: #fff3c4; }
 .still .street *, .still .scene *, .still .panel { animation: none !important; }
 .still .fly-out, .still .fly-in { opacity: 1; }
 @media (prefers-reduced-motion: reduce) { .street *, .scene *, .panel { animation: none !important; } }
+
+/* ---------- iteration 36: people ---------- */
+.people-grid { align-items: start; }
+.person .dilemma-head .face { width: 84px; height: 84px; } .person .mood { margin-top: 4px; }
+.hearts { color: #c81d3a; letter-spacing: 1px; font-size: 17px; } .hearts i { color: #d5dbe1; font-style: normal; } .hearts i.broken { color: #5d6670; }
+.unmet { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 14px 24px; } .unmet li { display: flex; align-items: center; gap: 10px; }
+.face.unknown { width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; background: #d5dbe1; border: 3px dashed #5d6670; font-weight: 900; font-size: 22px; color: #3d4852; }
+.after-face { display: flex; gap: 12px; align-items: center; margin-bottom: var(--s3); } .after-face .face { width: 56px; height: 56px; }
