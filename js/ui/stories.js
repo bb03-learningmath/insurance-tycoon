@@ -10,8 +10,8 @@
   'use strict';
   const F = IT.fmt;
 
-  const PEOPLE = ['Aiman', 'Siti', 'Farid', 'Nurul', 'Hafiz', 'Aisyah', 'Zul', 'Mei Ling', 'Wei Jie', 'Kok Leong', 'Jia Hui', 'Ah Seng',
-    'Priya', 'Ravi', 'Kavitha', 'Arjun', 'Shalini', 'Daniel', 'Jason', 'Michelle', 'Amirah', 'Hakim', 'Yee Wen', 'Suresh'];
+  const PEOPLE = ['Aiman', 'Zarina', 'Farid', 'Nurul', 'Hafiz', 'Aisyah', 'Zul', 'Mei Ling', 'Wei Jie', 'Kok Leong', 'Jia Hui', 'Ah Seng',
+    'Priya', 'Kumar', 'Kavitha', 'Arjun', 'Shalini', 'Daniel', 'Jason', 'Michelle', 'Amirah', 'Hakim', 'Yee Wen', 'Suresh'];
   const FIRMS = { fleet: ['a logistics firm', 'a furniture maker', 'a courier company', 'a building supplier'],
     marine: ['an electronics exporter', 'a palm oil trader', 'a frozen food importer', 'a rubber goods maker'],
     eng: ['a property developer', 'a road contractor', 'a factory builder', 'a port contractor'],

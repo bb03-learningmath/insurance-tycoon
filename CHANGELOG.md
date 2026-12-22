@@ -18,6 +18,7 @@
 - Uncle Tan could warn you about tow trucks before you had met him, and again after he retired. Returning cards now wait until you know the person and stop when they leave.
 - Some first pictures did not fit: a hacked computer for a training course, a thief for Ravi's price. They now show the person in your office or at the coffee shop.
 - "Scraped another car" showed a wall. It shows a car now.
+- Ordinary claimants could also be called Ravi or Siti. They have other names now.
 - Small costs showed as "0.0% of cash". They now say "under 0.1%".
 
 **Balance:** 400 × 20 years: 2.0% bust, median combined ratio 91.4%, level 50 at year 9.0, level 100 at 18.8. 100 × 40 years: 2% bust, median combined ratio about 90%, level 200 at year 38. Hold and reckless styles: 100% bust. A 20-year game took 470 to 560 ms while other tests ran beside it. Robot players took 3 careers through the early levels and tapped about 2,900 times at random: no errors.
