@@ -53,7 +53,7 @@
       const chain = `<section class="card"><h2>Why the claims team matters</h2>
         <ol class="chain">
           <li><b>Claims arrive.</b> Last month: ${F.num(last ? last.work || 0 : 0)} standard claims for a team that handles ${F.num(cap)}.</li>
-          <li><b>${backlog ? 'A queue builds' : 'No queue'}.</b> ${backlog ? F.num(backlog) + ' claims\' worth of work had to wait, so those customers are paid later.' : 'Every claim was picked up on time.'}</li>
+          <li><b>${backlog ? 'A queue builds' : 'No queue'}.</b> ${backlog ? F.num(backlog) + (backlog === 1 ? ' claim' : ' claims') + '\' worth of work had to wait, so those customers are paid later.' : 'Every claim was picked up on time.'}</li>
           <li><b>Customers notice.</b> Satisfaction is <b>${Math.round(st.satisfaction)}/100</b>. A queue as big as the team's whole month costs up to ${S.backlogPenalty} points.</li>
           <li><b>They decide whether to stay.</b> Between satisfaction 0 and 100, renewals swing by ±${F.pct(S.retentionEffect, 0)} and new customers by ±${F.pct(S.newBusinessEffect, 0)}.</li>
         </ol>

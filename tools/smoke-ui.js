@@ -86,6 +86,27 @@ const URL = 'file://' + path.join(__dirname, '..', 'index.html');
     const fs = require('fs'); const p = await dl.path(); const j = JSON.parse(fs.readFileSync(p, 'utf8'));
     if (j.format !== 'insurance-tycoon-save') throw new Error('bad file');
   });
+  await step('backup as text: copy it, start another company, paste it back', async () => {
+    const was = await page.evaluate(() => IT.App.state.meta.companyName + IT.App.state.cash);
+    await page.click('[data-action="backup-copy"]'); await page.waitForSelector('.modal .backup-text');
+    const text = await page.inputValue('.backup-text'); await page.click('.modal [data-action="close"]');
+    if (!text.startsWith('ITSAVE1:')) throw new Error('no backup text');
+    await page.evaluate(() => IT.App.loadState(IT.game.newGame({ seed: 9, companyName: 'Other Co' }), true));
+    await page.click('[data-action="backup-paste"]'); await page.fill('#backup-in', text); await page.click('[data-action="backup-load"]');
+    await page.waitForFunction(w => IT.App.state.meta.companyName + IT.App.state.cash === w, was);
+    await closeAll(); await expectText('.screen', /Before the last switch|Last backup/);
+  });
+  await step('a big claim: sign-off card, decide later, sign it from the desk, read its story', async () => {
+    await page.evaluate(() => { const A = IT.App; A.prefs.tips = false; const s = IT.game.newGame({ seed: 71 }); for (let i = 0; i < 60 && !IT.signoff.view(s); i++) IT.game.playMonth(s); s.dilemma = null; A.loadState(s, true); });
+    if (await page.locator('.modal .clues li').count() !== 2) throw new Error('no clues on the card');
+    await page.click('.modal [data-action="close"]');
+    await page.click('[data-action="go"][data-screen="claims"]'); await page.click('.desk-now [data-action="open-signoff"]');
+    await page.click('.modal [data-ch="inv"]'); await expectText('.modal h2', /Investigator sent/);
+    await page.click('.modal [data-action="claim-story"]'); await expectText('.claim-steps', /You sent an investigator/);
+    await page.click('.modal [data-action="close"]'); await expectText('.desk-log', /You sent an investigator/);
+    await page.locator('.claims-table .linklike').first().press('Enter'); await expectText('.claim-steps', /It happened/);
+    await page.click('.modal [data-action="close"]');
+  });
   await step('dev menu toggle + fast-forward', async () => {
     await page.check('[data-pref="dev"]');
     await page.click('[data-action="go"][data-screen="dev"]');

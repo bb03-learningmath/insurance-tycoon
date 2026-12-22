@@ -1,5 +1,35 @@
 # Changelog
 
+## Iteration 34: your backup, a bug hunt, and a Claims desk that needs you (tag `iter-34`)
+
+**Problem:** the owner asked how to carry a game over to a new version, asked for several full playthroughs to find hidden bugs, and found that the Claims desk was only a list to look at.
+
+**What changed:**
+- **Backup, on Save & load.** "Save a backup file", or "Copy as text" and paste it into a note or an email. "Load a backup file" and "Paste backup text" bring the game back, here or on another device, also from the start screen. The screen says when you last made a backup, and a tip reminds you after the first year. Inside a Claude link, where a page may not download by itself, the button uses Claude's own file helper; if that is missing, it points to the text.
+- **Your desk.** About three times a year a big claim needs your signature. You see who, what, how much and two clues from the claims manager. Then you choose:
+  - **pay now**: the customer is happy, but a false claim is money gone;
+  - **send an investigator**: a fee and about two months longer; a false claim is probably caught, an honest customer is annoyed;
+  - **offer 20% less**: about half accept; the rest complain and are paid in full later.
+  You can press "Decide later": the claim waits on the Claims desk with a mark in the menu. If you play on, the claims manager decides. When the claim closes, a small card tells you whether you were right, and the desk keeps the score.
+- **Tap any claim for its story:** the customer's face, what happened, and every step from the accident to the payment.
+- **A new company no longer pushes out the old one.** The game you were in is kept as "Before the last switch".
+- **Billions read as billions:** "RM 6.77bn" instead of "RM 6774.1m".
+- **The map says what one permit can do:** "The districts with a + are the ones you could open. One permit opens one of them."
+
+**The bug hunt.** A robot player played through the real buttons: 7 careers from the first month (careful, too cheap, careless; computer and phone), 8 sessions of random tapping on early, middle and late saves (about 9,000 taps), and 15 awkward moments (double taps, closing with a card open, a full or blocked browser store, damaged saves, old save files). Found and fixed:
+- **The yearly report showed "RM -" on the takaful line.** The year's takaful record had replaced the amount. It now shows the amount, also for years already in old saves.
+- **Saving lost the "shared risk" mark on claims.** After a reload, claims on shared risks counted as ordinary ones in the Pricing desk's figures. The mark is now saved, and a test compares every detail of every open claim before and after saving.
+- **"Load a save" on the game-over card did nothing you could see:** the screen changed behind the card. Buttons inside pop-ups now close the pop-up first.
+- **Starting a new company slowly erased the old one:** its latest save went at once and its quarterly copies over the next two years.
+- **"New company" could not be cancelled.** There is now a "Back to my game" button.
+- **A manual save on a full browser store stopped with an error** and said nothing. The automatic copies now make room, and if that fails it says so.
+- **Phones may grey out .json files** when loading a save. The file picker no longer filters.
+- **On a phone, a map panel left open covered every screen** the next time the game was opened. The panel now starts closed on phones, and goes away when you open another screen.
+- **Wording:** "1 claims", "4 years and 1 months", and "RM -83k" in one place but "-RM 83k" in another.
+- **Known, not fixed:** nothing that breaks the game. The claim pins on the map still can't be reached by keyboard (the areas can).
+
+**Balance:** 200 × 20 years: 1.0% bust, median combined ratio 91.4%, level 50 at year 9.0, level 100 at 18.8, 469 ms a game. 100 × 40 years: 1% bust, median combined ratio 90.2%, level 200 at year 38.0. Hold and reckless styles: 100% bust. The sign-offs cost about as much as they save.
+
 ## Iteration 33: the far districts wait for level 60 (tag `iter-33`)
 
 **Problem:** the owner felt the Johor map opened too fast. At level 20 the map marked six districts "Permit ready" at once, so more than half of Johor looked unlocked. Only one permit is given at level 20, but any of the six could take it.

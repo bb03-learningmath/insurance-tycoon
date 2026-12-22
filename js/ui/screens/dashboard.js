@@ -22,7 +22,7 @@
     const last = st.history.months[st.history.months.length - 1];
     const backlog = last ? last.backlog : 0;
     out.push({ name: 'Claims desk', level: backlog === 0 ? 'ok' : backlog < (last.capacity || 1) * 0.5 ? 'amber' : 'red',
-      text: backlog ? F.num(backlog) + ' claims\' worth of work over what the team can handle: payments will be slower.' + (st.ops && !st.ops.auto ? ' See Operations.' : '') : 'Keeping up with new claims.' });
+      text: backlog ? F.num(backlog) + (backlog === 1 ? ' claim' : ' claims') + '\' worth of work over what the team can handle: payments will be slower.' + (st.ops && !st.ops.auto ? ' See Operations.' : '') : 'Keeping up with new claims.' });
     out.push({ name: 'Customer satisfaction', level: st.satisfaction >= 70 ? 'ok' : st.satisfaction >= 55 ? 'amber' : 'red',
       text: Math.round(st.satisfaction) + '/100. ' + (st.satisfaction >= 70 ? 'Customers are happy with claims service.' : 'Slow claim payments push customers away.') });
     return out;

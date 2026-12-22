@@ -136,3 +136,16 @@ process.exitCode = (Math.round(r.state.cash) === Math.round(s.cash) && s.rng ===
   console.log('takaful: fee set', a, 'retakaful set', b, 'second fee change refused', !c, 'fund', g.takaful.fund, 'replay identical:', ok);
   if (!ok || !a || !b || c) process.exitCode = 1;
 }
+
+// Signing a big claim mid-quarter (each of the three choices) must replay exactly too (iteration 34)
+for (const ch of ['pay', 'inv', 'offer']) {
+  const g = IT.game.newGame({ seed: 71 });
+  let n = 0;
+  while (n++ < 60 && !(IT.signoff.view(g) && g.t % 3 !== 0)) { if (g.dilemma) IT.game.chooseDilemma(g, IT.dilemmas.def(g.dilemma.id).def || 0); IT.game.playMonth(g); }
+  const row = IT.game.signClaim(g, ch), again = IT.game.signClaim(g, ch);   // the second press finds nothing to sign
+  IT.game.playMonth(g);
+  const rr = IT.game.replayQuarter(g);
+  const ok = row && !again && rr && Math.round(rr.state.cash) === Math.round(g.cash) && rr.state.rng === g.rng && JSON.stringify(rr.state.signoff) === JSON.stringify(g.signoff);
+  console.log('claim signed:', ch, 'after', n, 'months, replay identical:', !!ok);
+  if (!ok) process.exitCode = 1;
+}

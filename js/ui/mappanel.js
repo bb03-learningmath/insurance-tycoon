@@ -16,7 +16,7 @@
     el: null, open: false, drawnKey: null, animatedT: null,
 
     mount(app) {
-      this.open = !!IT.save.getPref('mapPanel', false);
+      this.open = !!IT.save.getPref('mapPanel', false) && !phone();   // on a phone the panel covers the whole page, so it never starts open
       const el = document.createElement('aside');
       el.id = 'mappanel'; el.className = 'mp'; el.setAttribute('aria-label', 'Johor map panel');
       el.innerHTML = `<button class="mp-handle" data-action="mp-toggle" aria-controls="mp-body" title="Shortcut: M"><span aria-hidden="true">&#128506;</span> Johor map</button>
@@ -81,6 +81,8 @@
         <div class="mp-foot"><button class="btn small" data-action="mp-full">Open the full map</button><span class="muted small">Click a district to look closer.</span></div>`;
     },
 
+    // going to another screen on a phone puts the map away
+    away() { if (this.open && phone()) this.toggle(IT.App, false); },
     toggle(app, open) {
       this.open = open == null ? !this.open : open;
       IT.save.setPref('mapPanel', this.open);
@@ -91,6 +93,7 @@
     }
   };
 
+  const phone = () => typeof matchMedia === 'function' && matchMedia('(max-width: 720px)').matches;
   IT.ui.mapPanel = Panel;
   Object.assign(IT.ui.actions, {
     'mp-toggle'(app) { Panel.toggle(app); },

@@ -27,4 +27,14 @@ for (const f of files) {
     if (flags.length) bad++;
   } catch (e) { bad++; console.log('FAIL  ', f, e.message); }
 }
+// nothing about a claim may get lost in a save: compare every open claim before and after
+{
+  const st = IT.save.deserialize(fs.readFileSync(path.join(ROOT, 'presets/level100.json'), 'utf8'));
+  st.claims.open.slice(0, 5).forEach(c => { c.sh = true; });
+  const norm = c => JSON.stringify(Object.keys(c).filter(k => c[k]).sort().map(k => [k, c[k]]));
+  const back = IT.save.deserialize(IT.save.serialize(st));
+  const lost = st.claims.open.filter((c, i) => norm(c) !== norm(back.claims.open[i])).length;
+  console.log(lost ? 'FAIL   ' + lost + ' claims changed by saving' : 'ok     every claim detail survives saving (' + st.claims.open.length + ' open claims)');
+  if (lost) bad++;
+}
 process.exitCode = bad ? 1 : 0;

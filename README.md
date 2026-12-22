@@ -38,7 +38,7 @@ The game saves itself in your browser after every month, so you can close the ta
 |---|---|
 | Dashboard | Five key numbers (cash, reserves, premiums, claims paid, loss ratio), warning lights, your office building, the board's goals for the year, the Johor league table, next goal, decisions in effect and news |
 | Pricing desk | Set premiums per customer group and see what each price would do in a calm year, plus the likely range for a real one. Products are grouped by family. A note says when the market is soft or hard, or a kind of claim has just become dearer |
-| Claims desk | Every claim: where, what happened, how much, and its status |
+| Claims desk | Your desk (big claims to sign), then every claim: where, what happened, how much, and its status. Tap one for its story |
 | Johor map | The whole state with its 10 districts (open, ready to open, not yet), where your customers live and where claims happen, a story for each claim, a flood-risk layer, buttons to show or hide each product family's pins, and a zoom into greater JB with its 14 areas |
 | Look | Each product family has a colour and an icon (the same as its map pins); decision cards show who is asking; long explanations open with "more" |
 | Breaking news | Big shocks and big wins open as a comic front page (red BREAKING NEWS or green GOOD NEWS) with "What it means for you"; smaller stories appear as a News flash in the corner. Set how much pops up under the menu: Big events, All news or No pop-ups. Past cartoons are in Inbox > News clippings |
@@ -54,7 +54,7 @@ The game saves itself in your browser after every month, so you can close the ta
 | Reinsurance | From level 35: pay a bigger company to take most of any huge claim or disaster. The price follows your products: factories and liability cost far more to reinsure than motorcycles |
 | Inbox | Letters from the regulator and the board, your decisions and licence notes |
 | Glossary | Every term explained, starting with a simple picture |
-| Save & load | Manual save, download a save file, load one, start a new company |
+| Save & load | Manual save, a backup file or backup text, load either one, start a new company |
 
 ### Levels and products
 
@@ -163,7 +163,8 @@ Sounds are off at the start; tick **Sounds** at the bottom of the menu. Short ti
 The game saves itself in your browser after every month and when you close it; the "✓ Saved" note in the top bar shows when. If it turns amber, download a backup from Save & load. **Undo** (or U) takes back the last Next month or Next quarter, once.
 
 - At the end of every game quarter it also keeps a copy, and holds the last 8 of these autosaves in your browser. They are listed on **Save & load**, each with a **Load** button.
-- **Save & load** has one manual slot, plus **Download save file** and **Load save file** to keep a save safe or move it to another computer.
+- **Save & load** has one manual slot, plus a **Backup** box: **Save a backup file** or **Copy as text** (paste it into a note or an email), and **Load a backup file** or **Paste backup text** to carry on, also on another device.
+- Starting a new company or loading a backup keeps the game you were in as **Before the last switch**.
 - Save files record which version of the save format they use, and older ones are upgraded when loaded.
 
 ## Developer tools

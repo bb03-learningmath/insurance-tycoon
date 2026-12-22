@@ -31,6 +31,7 @@
     IT.partners.ensure(state);
     IT.takaful.ensure(state);
     IT.luck.ensure(state);
+    IT.signoff.ensure(state);
     // Starting book: private car customers spread across the 12 renewal months
     const car = state.products.car; car.active = true; car.unlockedAt = 0;
     P().get('car').segments.forEach((sd, si) => {
@@ -147,6 +148,13 @@
     return IT.dilemmas.choose(state, idx);
   }
 
+  // a big claim on your desk: ch = 'pay' | 'inv' | 'offer'
+  function signClaim(state, ch) {
+    if (!IT.signoff.view(state) || !['pay', 'inv', 'offer'].includes(ch)) return null;
+    record(state, 'sign', [ch]);
+    return IT.signoff.choose(state, ch);
+  }
+
   function buyLicence(state, key) {
     const r = IT.progression.unlock(state, key);
     if (r.ok) record(state, 'licence', [key]);
@@ -216,6 +224,7 @@
       if (j.op === 'strength') { IT.oversight.setStrength(replay, j.args[0]); IT.reserves.recompute(replay); }
       if (j.op === 'licence') IT.progression.unlock(replay, j.args[0]);
       if (j.op === 'dilemma') IT.dilemmas.choose(replay, j.args[0]);
+      if (j.op === 'sign') IT.signoff.choose(replay, j.args[0]);
       if (j.op === 'district') IT.districts.open(replay, j.args[0]);
       if (j.op === 'takaful') TK_SET[j.args[0]](replay, j.args[1]);
     });
@@ -248,6 +257,6 @@
     }
   };
 
-  IT.game = { repairProducts, newGame, playMonth, playQuarter, setPrice, chooseDilemma, setReinsurance, setInvestStyle, setReserveStrength, setSalesPartner, setTakaful, setTeam, setAutoStaff, buyIT, buyLicence, openDistrict, fastForward, replayQuarter, markDev, dev,
+  IT.game = { repairProducts, newGame, playMonth, playQuarter, setPrice, chooseDilemma, signClaim, setReinsurance, setInvestStyle, setReserveStrength, setSalesPartner, setTakaful, setTeam, setAutoStaff, buyIT, buyLicence, openDistrict, fastForward, replayQuarter, markDev, dev,
     hasReplay: () => !!quarterSnapshot, clearReplay: () => { quarterSnapshot = null; journal = []; } };
 })(globalThis.IT = globalThis.IT || {});

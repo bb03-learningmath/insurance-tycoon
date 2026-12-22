@@ -49,6 +49,7 @@
       // save when the tab closes or the phone switches to another app
       window.addEventListener('pagehide', () => this.saveNow());
       document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') this.saveNow(); });
+      IT.ui.backup.init();
       const hash = (location.hash || '').replace('#', '');
       // screenshot / test hook: index.html#preset=level50&screen=claims
       const params = new URLSearchParams(hash);
@@ -63,9 +64,14 @@
     loadState(st, quiet) {
       this.state = st; this.queue = []; IT.game.clearReplay();
       this.view = {}; this.undo = null;
+      IT.save.keepPrevious(st);   // another game takes over: keep the one that was here
       this.saveNow();
       this.render();
-      if (st.dilemma && !st.flags.gameOver) { this.queue.push({ type: 'dilemma' }); this.flush(); }
+      if (!st.flags.gameOver) {
+        if (st.dilemma) this.queue.push({ type: 'dilemma' });
+        if (IT.signoff.view(st)) this.queue.push({ type: 'signoff' });
+        this.flush();
+      }
       if (!quiet) this.toast('Loaded: ' + st.meta.companyName + ', ' + F.month(st.t));
     },
 
@@ -87,7 +93,7 @@
         const r = IT.game.playMonth(st);
         reports.push(r);
         if (r.quarter || r.year) IT.save.autosave(st);
-        if (r.gameOver || r.events.length || r.dilemma || r.career) break;  // stop to show the news or a decision
+        if (r.gameOver || r.events.length || r.dilemma || r.signoff || r.career) break;  // stop to show the news or a decision
       } while (kind === 'quarter' && st.t % 3 !== 0);
       IT.ui.feel.play('month');
       // one step back is allowed, but not out of a game over (that would be a different, easier game)
@@ -142,6 +148,7 @@
         if (r.career) this.queue.push({ type: 'career', c: r.career });
         else if (r.quarter) this.queue.push({ type: 'quarter', q: r.quarter });
         if (r.dilemma) this.queue.push({ type: 'dilemma' });
+        if (r.signoff) { this.queue.push({ type: 'signoff' }); this.tip('signoff'); }
         if (r.level) this.queue.push({ type: 'level', res: r.level });
         if (r.gameOver) this.queue.push({ type: 'gameover' });
       });
@@ -149,6 +156,7 @@
       const last = st.history.months[st.history.months.length - 1];
       if (last && last.reported > 0) this.tip('claims');
       if (st.finance.reserves > 0 && st.t >= 2) this.tip('reserves');
+      if (st.t >= 12 && !IT.ui.backup.last(st)) this.tip('backup');
       if (IT.reinsurance.isAvailable(st)) this.tip('reinsurance');
       if (IT.investments.styleAvailable(st, 'balanced')) this.tip('invest');
       if (st.partners && (st.partners.deals.length || st.partners.past.length)) this.tip('coins');
@@ -158,6 +166,12 @@
       this.checkFirstSteps();
       this.flush();
       plan.flashes.forEach(s => N.flash(this, s));
+      // how the big claims you signed ended
+      reports.forEach(r => (r.signoffDone || []).forEach(x => {
+        const caught = x.out === 'R', name = F.claimNo(x.id);
+        N.flash(this, { tone: caught ? 'good' : 'plain', kicker: 'The claim you signed', art: caught ? 'fraud' : null,
+          title: caught ? 'The claim was false!' : name + ' is paid', sub: caught ? 'Your investigator proved it. You saved ' + F.rm(x.saved) + '.' : (x.ch === 'inv' ? 'The investigator found nothing wrong. ' : '') + 'It cost you ' + F.rm(x.net) + '.' });
+      }));
     },
 
     // First-steps checklist (shown on the Dashboard during the first two years)
@@ -255,7 +269,7 @@
       const st = this.state;
       const unread = st.inbox.filter(m => !m.read && m.kind === 'letter').length;  // only regulator letters need attention
       return '<ul>' + NAV.filter(n => !n.dev || this.prefs.dev).map(n => {
-        const badge = n.id === 'inbox' && unread ? `<span class="badge">${unread}</span>` : n.id === 'dev' && st.checks.length ? `<span class="badge warn">${st.checks.length}</span>` : '';
+        const badge = n.id === 'claims' && IT.signoff.view(st) ? '<span class="badge warn" title="A claim needs your signature">1</span>' : n.id === 'inbox' && unread ? `<span class="badge">${unread}</span>` : n.id === 'dev' && st.checks.length ? `<span class="badge warn">${st.checks.length}</span>` : '';
         return `<li><a href="#" class="${this.screen === n.id ? 'active' : ''}" data-action="go" data-screen="${n.id}" ${this.screen === n.id ? 'aria-current="page"' : ''}>${n.label}${badge}</a></li>`;
       }).join('') + `</ul><div class="nav-foot"><label class="switch small"><input type="checkbox" data-pref="dev" ${this.prefs.dev ? 'checked' : ''}> Developer menu</label>
         <label class="switch small"><input type="checkbox" data-pref="tips" ${this.prefs.tips ? 'checked' : ''}> Show tips</label>
@@ -285,6 +299,11 @@
       const h = root.querySelector('.modal h2, .modal h1'), dlg = root.querySelector('.modal');
       if (h && dlg) { h.id = h.id || 'modal-title'; dlg.setAttribute('aria-labelledby', h.id); } else if (dlg) dlg.setAttribute('aria-label', kind || 'Message');
       const btn = root.querySelector('.modal [data-action]'); if (btn) btn.focus({ preventScroll: true }); const m = root.querySelector('.modal'); if (m) m.scrollTop = 0;
+    },
+    // show this pop-up now, in place of any open one; the rest of the queue follows after it
+    replaceModal(item) {
+      document.getElementById('modal-root').innerHTML = ''; this.modalOpen = false;
+      this.queue.unshift(item); this.flush();
     },
     closeModal() {
       document.getElementById('modal-root').innerHTML = '';
@@ -398,7 +417,9 @@
         <div class="btn-row">
           <button class="btn primary" data-action="start-new">Start new company</button>
           ${slots.length ? `<button class="btn" data-action="start-continue" data-slot="${slots[0].slot}">Continue (${F.month(slots[0].month || 0)}, saved ${F.esc(savedWhen(slots[0].savedAt))})</button>` : ''}
-          <button class="btn" data-action="upload">Load save file</button>
+          <button class="btn" data-action="upload">Load a backup file</button>
+          <button class="btn" data-action="backup-paste">Paste backup text</button>
+          ${this.state ? '<button class="btn ghost" data-action="close">Back to my game</button>' : ''}
         </div>`, 'start');
     }
   };
@@ -422,10 +443,14 @@
     skip(app, el) { const s = document.getElementById('screen'); if (s) s.focus(); },
     'nav-toggle'(app) { app.setNav(!app.navOpen); },
     go(app, el) {
+      const wasModal = app.modalOpen;
+      if (wasModal) { document.getElementById('modal-root').innerHTML = ''; app.modalOpen = false; }   // a button inside a pop-up
       app.screen = el.dataset.screen; app.navOpen = false;
+      if (IT.ui.mapPanel) IT.ui.mapPanel.away();
       if (app.state) { app.state.tipsSeen['visit:' + app.screen] = true; app.checkFirstSteps(); }
       app.render(); const s = document.getElementById('screen'); if (s) s.focus();
       if (app.screen === 'pricing') app.tip('premium'); else app.tip('screen:' + app.screen);
+      if (wasModal) app.flush();
     },
     close(app) { app.closeModal(); },
     'dismiss-tip'(app, el) { el.closest('.tipcard').remove(); app.showTip(); },
@@ -433,9 +458,18 @@
     decide(app, el) {
       const res = IT.game.chooseDilemma(app.state, Number(el.dataset.i));
       document.getElementById('modal-root').innerHTML = ''; app.modalOpen = false;
-      if (res) app.queue.unshift({ type: 'decision', res });
+      if (res) { app.queue.unshift({ type: 'decision', res }); app.saveNow(); }
       app.render(); app.flush();
     },
+    // big claims: sign, open the story, open the sign-off card again
+    'sign-claim'(app, el) {
+      const row = IT.game.signClaim(app.state, el.dataset.ch);
+      document.getElementById('modal-root').innerHTML = ''; app.modalOpen = false;
+      if (row) { app.queue.unshift({ type: 'signed', row }); IT.ui.feel.play('stamp'); app.saveNow(); }
+      app.render(); app.flush();
+    },
+    'claim-story'(app, el) { app.replaceModal({ type: 'claim', id: Number(el.dataset.id) }); },
+    'open-signoff'(app) { app.replaceModal({ type: 'signoff' }); },
     'tips-off'(app, el) { el.closest('.tipcard').remove(); app.tipQueue = []; app.prefs.tips = false; IT.save.setPref('tips', false); app.render(); app.toast('Tips off. Turn them back on at the bottom of the menu.'); },
     'hide-first-steps'(app) { app.state.tipsSeen['firstSteps:hidden'] = true; app.render(); },
     'start-new'(app) {
@@ -450,18 +484,17 @@
       try { app.loadState(IT.save.loadSlot(el.dataset.slot)); } catch (err) { app.toast('Could not load: ' + err.message, 'bad'); app.showStart(); }
     },
     upload(app) {
-      const inp = document.createElement('input'); inp.type = 'file'; inp.accept = '.json,application/json';
+      const inp = document.createElement('input'); inp.type = 'file';   // no file-type filter: phones often grey out .json files
       inp.onchange = () => {
         const file = inp.files[0]; if (!file) return;
-        const r = new FileReader();
-        r.onload = () => {
-          try { const st = IT.save.deserialize(r.result); document.getElementById('modal-root').innerHTML = ''; app.modalOpen = false; app.loadState(st); }
-          catch (err) { app.toast('Could not load: ' + err.message, 'bad'); }
-        };
-        r.readAsText(file);
+        file.text().then(t => IT.ui.backup.load(app, t), () => app.toast('Could not read that file.', 'bad'));
       };
       inp.click();
     },
+    'backup-copy'(app) { IT.ui.backup.copyText(app); },
+    'backup-paste'(app) { app.replaceModal({ type: 'backupPaste' }); const t = document.getElementById('backup-in'); if (t) t.focus(); },
+    'backup-load'(app) { IT.ui.backup.load(app, (document.getElementById('backup-in') || {}).value); },
+    'backup-select'() { const t = document.querySelector('.modal .backup-text'); if (t) { t.focus(); t.select(); t.setSelectionRange(0, t.value.length); } },
     'goto-licences'(app) { app.closeModal(); app.screen = 'licences'; app.render(); },
     'goto-map'(app) { app.closeModal(); app.screen = 'map'; app.view.map = { zoom: 'state', district: null, area: null, months: 1, risk: true }; app.render(); }
   };

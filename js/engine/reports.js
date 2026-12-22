@@ -90,7 +90,10 @@
 
   // Climate stress test: what if a flood twice as bad as your worst month so far hit tomorrow?
   // Short money text for messages written by the engine: RM 3.7m, RM 550k
-  function rm(x) { x = Math.round(x); return 'RM ' + (Math.abs(x) >= 1e6 ? (x / 1e6).toFixed(Math.abs(x) >= 1e8 ? 0 : 1) + 'm' : Math.abs(x) >= 1e4 ? Math.round(x / 1e3) + 'k' : x.toLocaleString('en-MY')); }
+  function rm(x) {
+    const a = Math.abs(Math.round(x)), sg = Math.round(x) < 0 ? '-' : '';
+    return sg + 'RM ' + (a >= 1e9 ? (a / 1e9).toFixed(1) + 'bn' : a >= 1e6 ? (a / 1e6).toFixed(a >= 1e8 ? 0 : 1) + 'm' : a >= 1e4 ? Math.round(a / 1e3) + 'k' : a.toLocaleString('en-MY'));
+  }
 
   function climateLetter(state) {
     const R = C().regulator, months = state.history.months.slice(-36);

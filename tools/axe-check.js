@@ -47,6 +47,11 @@ const AXE = fs.readFileSync(axePath, 'utf8');
   await page.waitForTimeout(500); await run('news flash + clippings');
   await page.evaluate(() => document.querySelectorAll('.flash').forEach(e => e.remove()));
   await modal('modal:dilemma', () => { const s = IT.App.state; s.dilemma = null; IT.dilemmas.roll(s, { events: [{ id: 'flood' }] }, null); IT.App.queue.push({ type: 'dilemma' }); IT.App.flush(); });
+  await modal('modal:claim story', () => { const s = IT.App.state; IT.App.replaceModal({ type: 'claim', id: s.claims.closed.at(-1).id }); });
+  await modal('modal:signoff', () => { const s = IT.App.state, c = s.claims.open.find(x => x.st === 'O'); s.signoff.pending = { id: c.id, t: s.t - 1, clues: [['bad', 0], ['good', 1]] }; IT.App.replaceModal({ type: 'signoff' }); });
+  await page.click('nav [data-screen="claims"]'); await page.waitForTimeout(150); await run('claims desk with a claim to sign');
+  await modal('modal:backup text', () => { IT.App.replaceModal({ type: 'backupText', text: 'ITSAVE1:abc', ok: false }); });
+  await modal('modal:backup paste', () => { IT.App.replaceModal({ type: 'backupPaste' }); });
   await modal('modal:quarter', () => { const s = IT.App.state; IT.App.queue.push({ type: 'quarter', q: s.history.quarters.at(-1) }); IT.App.flush(); });
   await modal('modal:year', () => { const s = IT.App.state; IT.App.queue.push({ type: 'year', y: s.history.years.at(-1), q: s.history.quarters.at(-1) }); IT.App.flush(); });
   // phone layout: the bottom bar and the fold-away menu

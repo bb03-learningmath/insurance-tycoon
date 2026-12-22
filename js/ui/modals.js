@@ -63,6 +63,8 @@
       awards.map(a => `<li class="${a.cp < 0 ? 'bad' : 'good'}"><b>${a.cp > 0 ? '+' : ''}${a.cp}</b> ${F.esc(a.reason)}</li>`).join('') + '</ul></div>';
   }
 
+  // Money between you and the takaful fund. A year keeps the fund's whole December record under the same name.
+  const tkFlow = r => { const x = r && r.takaful; return !x ? 0 : typeof x === 'object' ? (x.opShare || 0) + (x.repaid || 0) - (x.lent || 0) : x; };
   // Profit and loss with an optional comparison column
   function pnl(r, prev, labels) {
     labels = labels || ['This period', 'Previous'];
@@ -80,7 +82,7 @@
       ${row('Claims cost <span class="muted small">(paid + change in reserves)</span>', 'incurred', -1)}
       ${row('Running costs <span class="muted small">(staff, rent, commission, handling, reinsurance)</span>', 'expenses', -1)}
       ${row('Underwriting result', 'uw', 1, 'total')}
-      ${r.takaful ? `<tr><th>Takaful fund <span class="muted small">(${r.takaful > 0 ? 'your share of a surplus, qard repaid' : 'qard lent to the fund'})</span></th><td class="num ${r.takaful >= 0 ? 'good' : 'bad'}">${F.rm(r.takaful)}</td>${prev ? '<td></td><td></td>' : ''}</tr>` : ''}
+      ${tkFlow(r) ? `<tr><th>Takaful fund <span class="muted small">(${tkFlow(r) > 0 ? 'your share of a surplus, qard repaid' : 'qard lent to the fund'})</span></th><td class="num ${tkFlow(r) >= 0 ? 'good' : 'bad'}">${F.rm(tkFlow(r))}</td>${prev ? '<td></td><td></td>' : ''}</tr>` : ''}
       ${r.oneOff ? `<tr><th>One-off costs <span class="muted small">(licences, decisions)</span></th><td class="num">-${F.rm(r.oneOff)}</td>${prev ? '<td></td><td></td>' : ''}</tr>` : ''}
     </tbody></table>`;
   }
@@ -115,6 +117,64 @@
             <b>${F.esc(c.label)}</b><span>${F.esc(c.hint)}</span>
             <em class="${c.cost ? 'cost' : 'free'}">${c.cost ? 'Costs ' + F.rm(c.cost) : 'No cost'}${c.cost && app.state.cash > 0 ? ' &middot; ' + F.pct(c.cost / app.state.cash, 1) + ' of cash' : ''}</em></button>`).join('')}</div>
         <p class="muted small">Every cost and effect here is invented for the game. Effects show on the Dashboard under "Decisions in effect".</p>`;
+    },
+
+    // A big claim that needs your signature (iteration 34)
+    signoff(app) {
+      const st = app.state, v = IT.signoff.view(st);
+      if (!v) return '';
+      const c = v.claim, tk = IT.takaful && IT.takaful.isTakaful(c.p), cash = st.cash;
+      const who = IT.ui.stories.who(c), prod = IT.products.get(c.p);
+      const ch = (id, label, hint, cost) => `<button class="choice" data-action="sign-claim" data-ch="${id}"><b>${label}</b><span>${hint}</span><em class="${cost ? 'cost' : 'free'}">${cost}</em></button>`;
+      return `<div class="dilemma-head"><img class="face" src="${IT.ui.face(who, '')}" alt="" width="64" height="64">
+          <div><div class="kicker">Needs your signature &middot; ${F.claimNo(c.id)} &middot; ${F.esc(prod.short)}</div><h2>${F.rm(v.ask)} claim on your desk</h2></div></div>
+        <p class="lead">${F.esc(IT.ui.stories.sentence(c))}.</p>
+        <p>The claim is for about <b>${F.rm(v.ask)}</b>${c.rec ? `. Your reinsurer pays ${F.rm(c.rec)}, so about <b>${F.rm(v.yours)}</b> is yours` : ''}${tk ? '. It is paid by the takaful fund' : ''}. Your claims manager noticed:</p>
+        <ul class="clues">${v.clues.map(k => `<li class="${k.good ? 'good' : 'bad'}"><span class="clue-mark" aria-hidden="true">${k.good ? '&#10003;' : '?'}</span><span><b>${k.good ? 'Looks fine' : 'Looks odd'}:</b> ${F.esc(k.text)}</span></li>`).join('')}</ul>
+        <div class="choices" role="group" aria-label="Your options">
+          ${ch('pay', 'Sign and pay now', 'The customer is paid this month and tells friends. If the claim is false, the money is gone.', 'Pays about ' + F.rm(v.yours))}
+          ${ch('inv', 'Send an investigator', `Takes about ${v.extra} months longer. If the claim is false, you will probably catch it. An honest customer will be annoyed.`, 'Fee ' + F.rm(v.fee) + (cash > 0 && v.fee / cash >= 0.001 ? ' &middot; ' + F.pct(v.fee / cash, 1) + ' of cash' : ''))}
+          ${ch('offer', `Offer ${v.offerPct}% less`, `Saves money if the customer accepts. About half refuse: then you pay in full, ${v.refusedMonths} months later, and they complain.`, 'Offer about ' + F.rm(v.offer))}
+        </div>
+        <div class="btn-row end"><button class="btn ghost" data-action="close">Decide later</button></div>
+        <p class="muted small">A clue is a hint, not proof: honest people lose receipts too. If you play on without deciding, your claims manager decides.</p>`;
+    },
+    signed(app, item) {
+      const r = item.row, c = IT.signoff.find(app.state, r.id);
+      const T = { pay: ['Signed: pay it', 'The money goes out this month. The customer is relieved.'],
+        inv: ['Investigator sent', 'You will hear what the investigator found when the claim closes.'],
+        offer: r.ok ? ['Offer accepted', 'The customer takes the lower amount. You save about ' + F.rm(r.off || 0) + '.'] : ['Offer refused', 'The customer is angry and wants the full amount. The claim will take longer, and people hear about it.'] };
+      return `<div class="kicker">${F.claimNo(r.id)}</div><h2>${T[r.ch][0]}</h2><p class="lead">${T[r.ch][1]}</p>
+        <div class="btn-row end">${c ? `<button class="btn" data-action="claim-story" data-id="${r.id}">See the claim</button>` : ''}<button class="btn primary" data-action="close">Continue</button></div>`;
+    },
+    // One claim's story: who, what, where, and every step so far
+    claim(app, item) {
+      const st = app.state, c = IT.signoff.find(st, item.id);
+      if (!c) return '';
+      const prod = IT.products.get(c.p), S = IT.ui.stories, fam = IT.ui.famOf(c.p), who = S.who(c);
+      const pend = st.signoff.pending && st.signoff.pending.id === c.id;
+      return `<div class="dilemma-head"><img class="face" src="${IT.ui.face(who, '')}" alt="" width="64" height="64">
+          <div><div class="kicker">${F.claimNo(c.id)} &middot; ${IT.ui.famIcon(fam, 18)} ${F.esc(prod.short)} &middot; ${F.esc(prod.items[c.item] || '')}</div><h2>${F.esc(who.charAt(0).toUpperCase() + who.slice(1))}</h2></div></div>
+        <p class="lead">${F.esc(S.sentence(c))}.</p>
+        <ol class="claim-steps">${S.timeline(st, c).map(x => `<li class="k-${x.kind}"><span class="cs-when">${F.month(x.t)}</span><span>${F.esc(x.text)}</span></li>`).join('')}</ol>
+        <div class="btn-row end">${pend ? '<button class="btn" data-action="open-signoff">Decide now</button>' : ''}<button class="btn primary" data-action="close">Close</button></div>`;
+    },
+
+    // Backup text: copied already, or shown to copy by hand
+    backupText(app, item) {
+      const kb = Math.max(1, Math.round(item.text.length / 1000));
+      return `<div class="kicker">Backup</div><h2>${item.ok ? 'Copied!' : 'Copy this text'}</h2>
+        <p>${item.ok ? 'Your whole game is on the clipboard. Paste it into a note or an email to yourself now, before you copy anything else.' : 'This page may not copy for you. Press "Select all", then copy it the usual way and paste it into a note or an email to yourself.'}</p>
+        <label class="field">Backup text (${kb} thousand letters)<textarea class="backup-text" readonly rows="5" spellcheck="false">${F.esc(item.text)}</textarea></label>
+        ${kb > 60 ? '<p class="muted small">This is long. Chat apps may cut it off, so use a note, an email or the backup file.</p>' : ''}
+        <div class="btn-row end"><button class="btn" data-action="backup-select">Select all</button><button class="btn primary" data-action="close">Done</button></div>`;
+    },
+    backupPaste(app) {
+      return `<div class="kicker">Backup</div><h2>Paste your backup text</h2>
+        <p>Paste all of it. It starts with <b>${IT.ui.backup.TAG}</b></p>
+        <label class="field">Backup text<textarea class="backup-text" id="backup-in" rows="5" spellcheck="false" autocomplete="off"></textarea></label>
+        ${app.state ? '<p class="muted small">The game you are playing now is kept under Save &amp; load as "Before the last switch".</p>' : ''}
+        <div class="btn-row end"><button class="btn" data-action="${app.state ? 'close' : 'new-game'}">Cancel</button><button class="btn primary" data-action="backup-load">Load this game</button></div>`;
     },
 
     career(app, item) {
@@ -297,7 +357,7 @@
       const st = app.state, y = st.history.years.length;
       return `<div class="gameover"><div class="kicker">Game over &middot; ${F.month(st.flags.gameOverAt)}</div><h2>${F.esc(st.meta.companyName)} has closed</h2>
         <p class="lead">${F.esc(st.flags.gameOverReason)}</p>
-        <p>You lasted ${Math.floor(st.t / 12)} years and ${st.t % 12} months and reached level ${st.level} (${y} annual reports).</p>
+        <p>You lasted ${F.n(Math.floor(st.t / 12), 'year')} and ${F.n(st.t % 12, 'month')} and reached level ${st.level} (${F.n(y, 'annual report')}).</p>
         <p class="muted">What usually goes wrong: prices below the cost of claims, growing fast at a loss, or no buffer for a flood season.</p></div>
         <div class="btn-row end"><button class="btn" data-action="go" data-screen="saves">Load a save</button><button class="btn primary" data-action="close">Look around</button></div>`;
     },

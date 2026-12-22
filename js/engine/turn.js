@@ -20,6 +20,7 @@
     if (state.flags.gameOver) { out.gameOver = true; return out; }
     // a decision card nobody answered gets its default choice
     out.autoDecision = IT.dilemmas.autoResolve(state);
+    out.autoSignoff = IT.signoff.autoResolve(state);   // ...and a big claim nobody signed goes to the claims manager
 
     const f = state.finance;
     const reservesStart = f.reserves;
@@ -63,7 +64,7 @@
     IT.claims.generate(state, ctx);
     IT.partners.claims(state, ctx);
     IT.claims.report(state, ctx);
-    IT.claims.settle(state, ctx);
+    IT.claims.settle(state, ctx, out);
 
     // 5. costs
     const E = C().expenses, policies = P().totalPolicies(state), lines = P().activeKeys(state).length;
@@ -155,6 +156,8 @@
     IT.rivals.afterMonth(state, out);
     // 11. maybe a decision card for the player
     out.dilemma = IT.dilemmas.roll(state, out, rec) || out.dilemma || null;
+    // 12. or a big claim that needs the player's signature
+    IT.signoff.roll(state, out);
 
     state.t++;
     IT.dilemmas.expire(state);

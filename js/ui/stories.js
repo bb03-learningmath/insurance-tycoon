@@ -175,6 +175,27 @@
     return picks.map(story);
   }
 
+  // the claim's life so far, step by step: [{ t, text, kind }]
+  function timeline(st, c) {
+    const prod = IT.products.get(c.p), steps = [], row = IT.signoff.record(st, c.id), ask = F.rm(c.est + c.rec);
+    const pend = st.signoff && st.signoff.pending && st.signoff.pending.id === c.id;
+    steps.push({ t: c.occ, kind: 'loss', text: 'It happened: ' + c.cause.charAt(0).toLowerCase() + c.cause.slice(1) + (c.ev ? ', part of a big event' : '') + '.' });
+    steps.push({ t: c.rep, kind: 'report', text: (c.rep > c.occ ? 'The claim reached us ' + (c.rep - c.occ) + ' month' + (c.rep - c.occ > 1 ? 's' : '') + ' later.' : 'The customer told us the same month.') + ' First estimate: ' + (row ? F.rm(row.ask) : ask) + '.' });
+    if (c.rec && c.st !== 'R') steps.push({ t: c.rep, kind: 'note', text: 'Your reinsurer pays ' + F.rm(c.rec) + ' of it. Your share is about ' + F.rm(c.est) + '.' });
+    if (c.sh) steps.push({ t: c.rep, kind: 'note', text: 'A shared risk: other insurers pay the rest.' });
+    if (row) {
+      const by = row.auto ? 'Your claims manager' : 'You';
+      const T = { pay: 'You signed it: pay at once.', offer: row.ok ? 'You offered less, and the customer accepted. Saved about ' + F.rm(row.off || 0) + '.' : 'You offered less. The customer refused and complained.',
+        inv: by + ' sent an investigator' + (row.cost ? ' for ' + F.rm(row.cost) : '') + '.', desk: 'Your claims manager handled it the usual way.' };
+      steps.push({ t: row.auto ? row.t + 1 : row.t + 1, kind: 'sign', text: T[row.ch] });
+    } else if (c.inv) steps.push({ t: c.rep, kind: 'sign', text: 'Something looked odd, so the team sent an investigator.' });
+    if (pend) steps.push({ t: st.t, kind: 'now', text: 'Waiting for your signature.' });
+    else if (c.st === 'O' || c.st === 'I') steps.push({ t: st.t, kind: 'now', text: (c.st === 'I' ? 'Still being checked. ' : 'The team is working on it. ') + 'Should close in ' + F.month(Math.max(c.due, st.t)) + '.' + (prod.settleMonths >= 12 ? ' Claims like this often take years.' : '') });
+    if (c.st === 'P') steps.push({ t: c.paidAt == null ? c.due : c.paidAt, kind: 'paid', text: (c.inv ? 'The check found nothing wrong. ' : '') + 'Paid. Your share was ' + F.rm(c.amt - c.rec) + '.' });
+    if (c.st === 'R') steps.push({ t: c.paidAt == null ? c.due : c.paidAt, kind: 'rejected', text: 'The investigator proved the claim was false. Nothing paid: ' + F.rm(c.amt - c.rec) + ' saved.' });
+    return steps;
+  }
+
   IT.ui = IT.ui || {}; IT.ui.screens = IT.ui.screens || {};
-  IT.ui.stories = { story, sentence, recentClaims, highlights };
+  IT.ui.stories = { timeline, who, story, sentence, recentClaims, highlights };
 })(globalThis.IT = globalThis.IT || {});

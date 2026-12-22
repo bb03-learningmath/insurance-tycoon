@@ -69,6 +69,24 @@
       estimateNoise: 0.25              // ASSUMED how wrong a claim estimate can be (cv)
     },
 
+    /* ---------- Big claims that need your signature (iteration 34) ---------- */
+    signoff: {
+      monthlyChance: 0.45, minGapMonths: 2, firstMonth: 1,   // about 3 to 4 a year
+      minClaim: 8000,                  // ASSUMED smallest claim that reaches your desk (RM)
+      premiumShare: 0.02,              // ASSUMED ...or this share of a month's premium, if that is more
+      flaggedWeight: 2.5,              // ASSUMED a claim the team already doubts reaches you at a smaller size
+      clueFraud: 0.75, clueHonest: 0.2, // ASSUMED how often one clue looks wrong on a false / an honest claim
+      pay: { sat: 0.5 },               // ASSUMED quick payment: word gets around
+      investigate: { feeMin: 800, feeShare: 0.03, honestSat: 1 },   // ASSUMED fee, and the goodwill lost if the customer was honest
+      offer: { pay: 0.8, accept: 0.55, fraudAccept: 0.95, refusedSat: 2, refusedMonths: 2 }, // ASSUMED offer 80% of the claim
+      clues: {
+        good: ['The customer has been with us for years and has never claimed before.', 'All the papers are here, and the dates match.', 'An independent witness tells the same story.',
+          'The customer rang us the same day and has answered every question.', 'The amount is about normal for this kind of loss.', 'An official report backs up the story.'],
+        bad: ['The policy was taken out only a few weeks before the loss.', 'What we were told on the phone does not match the claim form.', 'The receipts are missing, and nobody can say where they went.',
+          'The same name appears on three other odd claims this year.', 'The customer is pushing hard to be paid this week, in cash.', 'The photos look older than the date of the loss.']
+      }
+    },
+
     /* ---------- Customer satisfaction ---------- */
     satisfaction: {
       start: 75,

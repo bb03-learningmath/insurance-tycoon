@@ -21,6 +21,21 @@
   const LARGE = 50000;
   const statusPill = st => `<span class="status s${st}"><span aria-hidden="true">${GLYPH[st]}</span> ${IT.claims.STATUS[st]}</span>`;
 
+  // your own desk: the big claim that needs a signature, and how the last ones you signed ended
+  function desk(st) {
+    const v = IT.signoff.view(st), log = st.signoff.log.filter(r => r.ch !== 'desk').slice(-5).reverse();
+    const CH = { pay: 'You paid at once', inv: 'You sent an investigator', offer: 'You offered less' };
+    const res = r => r.ch === 'offer' && !r.ok ? ['bad', 'Offer refused' + (r.out === 'P' ? ', paid in full' : '')]
+      : r.ch === 'offer' ? ['good', 'Accepted, saved ' + F.rm(r.off || 0)]
+      : r.out === 'R' ? ['good', 'It was false! Saved ' + F.rm(r.saved)] : r.out === 'P' ? ['', r.ch === 'inv' ? 'Honest claim, paid ' + F.rm(r.net) : 'Paid ' + F.rm(r.net)] : r.out ? ['', 'Closed'] : ['', 'Not closed yet'];
+    const saved = st.signoff.log.reduce((a, r) => a + (r.auto ? 0 : (r.saved || 0) + (r.off || 0) - (r.cost || 0)), 0);
+    return `<section class="card desk-card" aria-label="Your desk"><div class="card-head"><h2>Your desk</h2>${v ? '<span class="chip warn">1 to sign</span>' : '<span class="chip">Nothing to sign</span>'}</div>
+      ${v ? `<div class="desk-now"><img class="face" src="${IT.ui.face(IT.ui.stories.who(v.claim), '')}" alt="" width="56" height="56"><div><b>${F.rm(v.ask)}</b> &middot; ${F.esc(IT.ui.stories.sentence(v.claim))}.</div><button class="btn primary" data-action="open-signoff">Decide</button></div>`
+        : '<p class="muted small">A few times a year a big claim needs your signature: pay it, check it, or offer less.</p>'}
+      ${log.length ? `<ul class="plain desk-log">${log.map(r => { const x = res(r); return `<li><span class="muted small">${F.monthShort(r.t)}</span> ${F.esc(P.get(r.p).short)}, ${F.rm(r.ask)}: ${r.auto ? 'Your manager sent an investigator' : CH[r.ch]}. <span class="chip small ${x[0]}">${x[1]}</span></li>`; }).join('')}</ul>
+        ${saved ? `<p class="small">Your decisions have ${saved > 0 ? 'saved' : 'cost'} <b class="${saved > 0 ? 'good' : 'bad'}">${F.rm(Math.abs(saved))}</b> so far, after investigators' fees.</p>` : ''}` : ''}</section>`;
+  }
+
   IT.ui.screens.claims = {
     title: 'Claims desk',
     subtitle: () => 'Reported claims and recently closed ones. Amounts are after reinsurance: estimates for open claims, actual payment for paid ones.',
@@ -50,7 +65,7 @@
 
       const body = shown.map(c => {
         const prod = P.get(c.p), amt = amountOf(c);
-        return `<tr class="${amt >= LARGE * 2 ? 'row-large' : ''}"><td class="mono">${F.claimNo(c.id)}</td>
+        return `<tr class="claim-row ${amt >= LARGE * 2 ? 'row-large' : ''}" data-action="claim-story" data-id="${c.id}"><td class="mono"><button class="linklike" data-action="claim-story" data-id="${c.id}" aria-label="Open claim ${F.claimNo(c.id)}: its story">${F.claimNo(c.id)}</button></td>
           <td class="nowrap">${F.monthShort(c.rep)}${c.rep > c.occ ? ` <span class="muted small" title="Happened ${F.month(c.occ)}, reported later">(late)</span>` : ''}</td>
           <td>${F.esc(placeName(c))}</td>
           <td title="${F.esc(prod.items[c.item] || '')}">${F.esc(prod.short)}<span class="muted small item-sub"> &middot; ${F.esc(prod.items[c.item] || '')}</span></td>
@@ -60,10 +75,10 @@
           <td class="muted small nowrap">${(c.st === 'O' || c.st === 'I') ? 'due ' + F.monthShort(c.due) : c.paidAt != null ? F.monthShort(c.paidAt) : ''}</td></tr>`;
       }).join('');
 
-      return `<div class="summary-row six">
+      return `${desk(st)}<div class="summary-row six">
           ${statCard('O', 'waiting to be paid')}${statCard('I', 'checked for fraud')}${statCard('P', 'recently paid')}${statCard('R', 'recently rejected')}
           <div class="stat"><span>Estimated still to pay</span><b>${F.rm(openTotal)}</b><small>case reserves</small></div>
-          <div class="stat" title="Claims that have happened but nobody has told us yet. Covered by the IBNR reserve."><span>Not yet reported</span><b>~${F.rm(st.finance.ibnr)}</b><small>${unreported} claims (IBNR)</small></div>
+          <div class="stat" title="Claims that have happened but nobody has told us yet. Covered by the IBNR reserve."><span>Not yet reported</span><b>~${F.rm(st.finance.ibnr)}</b><small>${F.n(unreported, 'claim')} (IBNR)</small></div>
         </div>
         <section class="card">
           <div class="filters">
@@ -73,7 +88,7 @@
             <label>Location <select data-filter="area">${opt('', 'All of Johor', v.area)}${IT.districts.list().filter(d => IT.districts.isOpen(st, d.key)).map(d => opt('d:' + d.key, d.name + ' (whole district)', v.area)).join('')}${A.map((a, i) => opt(i, a.name, v.area)).join('')}</select></label>
             <label class="switch check"><input type="checkbox" data-filter="large" ${v.large ? 'checked' : ''}> Large claims (RM 50k+)</label>
             ${v.product || v.status || v.area !== '' || v.large || v.q ? '<button class="btn small" data-action="clear-filters">Clear filters</button>' : ''}
-            <span class="filter-count muted small">${F.num(list.length)} claims &middot; ${F.rm(filteredTotal)}</span>
+            <span class="filter-count muted small">${F.n(list.length, 'claim')} &middot; ${F.rm(filteredTotal)}</span>
           </div>
           <div class="table-scroll"><table class="table claims-table dense">
             <thead><tr>${th('id', 'Claim no.')}${th('rep', 'Reported')}${th('loc', 'Location')}${th('p', 'Product')}<th>Cause</th>${th('amt', 'Amount', true)}${th('st', 'Status')}<th>Due / closed</th></tr></thead>
@@ -82,7 +97,7 @@
             <button class="btn small" data-action="page" data-d="-1" ${v.page === 0 ? 'disabled' : ''}>Previous</button>
             <span class="muted small">Page ${v.page + 1} of ${pages}</span>
             <button class="btn small" data-action="page" data-d="1" ${v.page >= pages - 1 ? 'disabled' : ''}>Next</button></div>
-          <p class="muted small">Rows in bold red are large claims (RM 100k+). "+RI" means a reinsurer pays part of it. "(late)" means it was reported months after it happened.</p>
+          <p class="muted small">Tap a claim to read its story. Rows in bold red are large claims (RM 100k+). "+RI" means a reinsurer pays part of it. "(late)" means it was reported months after it happened.</p>
         </section>`;
     },
     onChange(app, el) {

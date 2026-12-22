@@ -835,3 +835,27 @@ details.more > summary:focus-visible { outline: 3px solid var(--focus); outline-
   .grid-2.wide-left, .lively .league-card { grid-template-columns: minmax(0, 1fr); grid-column: auto; }
   .hbar-row { grid-template-columns: 96px minmax(0, 1fr) 44px; } .hbar-note { grid-column: 2 / -1; min-width: 0; margin-top: -6px; }
 }
+
+/* ---------- iteration 34: your desk, claim stories, backup ---------- */
+.linklike { border: 0; background: none; padding: 2px 0; font: inherit; color: var(--c1); text-decoration: underline; cursor: pointer; }
+.claims-table tr.claim-row { cursor: pointer; }
+.claims-table tr.claim-row:hover td { background: var(--info-soft); }
+.desk-card { border-left: 5px solid #ffb300; }
+.desk-now { display: flex; gap: 12px; align-items: center; background: #fff7dc; border: 2px solid #161616; border-radius: 10px; padding: 10px 12px; margin-bottom: 10px; color: #161616; }
+.desk-now > div { flex: 1; min-width: 0; } .desk-now .face { border-radius: 50%; flex: none; }
+.desk-log li { padding: 5px 0; border-top: 1px solid var(--line); } .desk-log li:first-child { border-top: 0; }
+.clues { list-style: none; margin: 0 0 var(--s3); padding: 0; display: grid; gap: 8px; }
+.clues li { display: flex; gap: 10px; align-items: flex-start; border: 2px solid var(--line); border-radius: 10px; padding: 8px 10px; }
+.clues li.bad { background: #fff1ec; border-color: #d9541e; } .clues li.good { background: #eefaf1; border-color: #1f8a4c; } .clues li { color: #1d242b; }
+.clue-mark { flex: none; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font-weight: 900; color: #fff; background: #1f7a43; }
+.clues li.bad .clue-mark { background: #b8400f; }
+.claim-steps { list-style: none; margin: 0 0 var(--s4); padding: 0 0 0 10px; }
+.claim-steps li { position: relative; padding: 0 0 14px 24px; border-left: 3px solid var(--line); }
+.claim-steps li:last-child { border-left-color: transparent; padding-bottom: 0; }
+.claim-steps li::before { content: ''; position: absolute; left: -9px; top: 2px; width: 15px; height: 15px; border-radius: 50%; background: #1f6fb5; border: 2px solid #161616; box-sizing: border-box; }
+.claim-steps li.k-loss::before { background: #e2231a; } .claim-steps li.k-sign::before { background: #ffb300; } .claim-steps li.k-paid::before { background: #2e9b6a; }
+.claim-steps li.k-rejected::before { background: #161616; } .claim-steps li.k-now::before { background: #fff; } .claim-steps li.k-note::before { background: #9aa5b1; }
+.cs-when { display: block; font-size: 12px; font-weight: 700; color: var(--muted); }
+.backup-text { width: 100%; box-sizing: border-box; font: 12px/1.4 monospace; word-break: break-all; border: 1px solid var(--line); border-radius: 6px; padding: 8px; background: var(--surface); color: inherit; }
+.flash.plain .flash-k { background: #1f4e8c; }
+@media (max-width: 720px) { .desk-now { flex-wrap: wrap; } .desk-now .btn { width: 100%; } }

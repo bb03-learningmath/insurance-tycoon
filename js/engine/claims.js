@@ -128,8 +128,9 @@
   }
 
   // Step 3: claims whose settle date has come are paid or rejected.
-  function settle(state, ctx) {
+  function settle(state, ctx, out) {
     const cfg = C().claimsDesk, keep = [], open = state.claims.open;
+    const watch = IT.signoff.watching(state);   // the claims you signed: how do they end?
     for (let i = 0; i < open.length; i++) {
       const c = open[i];
       if ((c.st === 'O' || c.st === 'I') && c.due <= state.t) {
@@ -149,6 +150,7 @@
         }
         c.paidAt = state.t;
         state.claims.closed.push(c);
+        if (watch && watch.has(c.id)) IT.signoff.closed(state, c, out);
       } else keep.push(c);
     }
     state.claims.open = keep;

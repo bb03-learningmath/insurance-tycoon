@@ -2,6 +2,14 @@
 
 Choices made where the handover left room. Each one is easy to change.
 
+## Backup and the Claims desk (iteration 34)
+- **Two kinds of backup.** A file is safest; text works where files are blocked and is easy on a phone. The text is the same save, zipped. An early game is about 25,000 letters, a year-35 game several hundred thousand, so the pop-up warns when it is too long for a chat app.
+- **Two clues, never the truth.** Each clue looks odd on 75% of false claims and on 20% of honest ones (ASSUMED). Two odd clues are wrong more than half the time; one odd clue usually means nothing. That is the lesson: one missing receipt is not fraud.
+- **The three choices are worth about the same over a career**, so no button is always right. In 8-year test careers, always paying, always offering less and following the clues all ended within a few percent of each other.
+- **"Decide later" is allowed**, unlike on decision cards, so that the desk is a place you return to. Playing on hands the claim to the claims manager, who investigates only when both clues are odd.
+- **The claims manager also decides for the simulator's test players.**
+- **The Claude link was not updated.** The owner was promised that it stays as it is until they have a backup.
+
 ## Design
 - **Plain script files, no modules.** Browsers block ES modules and `fetch` when a page is opened from a local file, so every file adds itself to one global `IT` object. For the same reason, the config and presets are `.js` files, not `.json`.
 - **Preset levels.** The brief says "Level 3 (motorcycle unlocked)", but motorcycle is level 2 in the ladder. Each preset means "reached level N, with the products up to N bought". The bot needs capital to buy licences, so a preset can be one or two levels above its name.

@@ -159,26 +159,25 @@
   /* ---------------- Save & load ---------------- */
   IT.ui.screens.saves = {
     title: 'Save & load',
-    subtitle: () => 'The game saves itself in this browser after every month and when you close it, and keeps a copy of each of the last 8 quarters. Download a file to keep a save safe or move it to another computer or phone.',
+    subtitle: () => 'The game saves itself in this browser after every month and when you close it, and keeps a copy of each of the last 8 quarters. A backup is a copy you keep yourself, to be safe or to move to another device.',
     render(app) {
       const st = app.state, slots = IT.save.listSlots();
-      const rows = slots.map(s => `<tr><td>${F.esc(s.slot === 'manual' ? 'Manual save' : s.label || s.slot)}</td><td>${F.month(s.month || 0)}</td><td class="muted small">${F.esc(new Date(s.savedAt).toLocaleString())}</td>
+      const rows = slots.map(s => `<tr><td>${F.esc(s.slot === 'manual' ? 'Manual save' : s.slot === 'previous' ? 'Before the last switch: ' + s.company : s.label || s.slot)}</td><td>${F.month(s.month || 0)}</td><td class="muted small">${F.esc(new Date(s.savedAt).toLocaleString())}</td>
         <td>${s.dev ? '<span class="chip dev">DEV</span>' : ''}</td><td><button class="btn small" data-action="load-slot" data-slot="${s.slot}">Load</button></td></tr>`).join('');
       return `<div class="grid-2">
+        <div>
         <section class="card"><h2>This game</h2>
           <p>${F.esc(st.meta.companyName)} &middot; ${F.month(st.t)} &middot; level ${st.level}${st.meta.dev ? ' &middot; <span class="chip dev">DEV RUN</span>' : ''}</p>
-          <div class="btn-row"><button class="btn primary" data-action="save-manual">Save to manual slot</button><button class="btn" data-action="download">Download save file</button></div>
-          <div class="btn-row"><button class="btn" data-action="upload">Load save file</button><button class="btn" data-action="new-game">New company</button></div>
+          <div class="btn-row"><button class="btn" data-action="save-manual">Save to manual slot</button><button class="btn" data-action="new-game">New company</button></div>
         </section>
-        <section class="card"><h2>Saved in this browser</h2><table class="table compact"><tbody>${rows || '<tr><td class="muted">No saves yet.</td></tr>'}</tbody></table></section>
+        ${IT.ui.backup.card(app)}
+        </div>
+        <section class="card"><h2>Saved in this browser</h2><div class="table-scroll"><table class="table compact"><tbody>${rows || '<tr><td class="muted">No saves yet.</td></tr>'}</tbody></table></div></section>
       </div>`;
     },
     actions: {
-      'save-manual'(app) { IT.save.saveSlot(app.state, 'manual') ? app.toast('Saved') : app.toast('Browser storage not available', 'bad'); app.render(); },
-      download(app) {
-        const st = app.state;
-        app.download('insurance-tycoon-' + IT.reports.monthLabel(st.t).replace(' ', '-') + (st.meta.dev ? '-DEV' : '') + '.json', IT.save.serialize(st, 'Download'));
-      },
+      'save-manual'(app) { IT.save.saveSlot(app.state, 'manual') ? app.toast('Saved') : app.toast('This browser has no room to save. Make a backup instead.', 'bad'); app.render(); },
+      download(app) { IT.ui.backup.saveFile(app); },
       'load-slot'(app, el) { try { app.loadState(IT.save.loadSlot(el.dataset.slot)); } catch (e) { app.toast('Could not load: ' + e.message, 'bad'); } },
       'new-game'(app) { app.showStart(); }
     }

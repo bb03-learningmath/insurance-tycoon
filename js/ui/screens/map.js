@@ -155,7 +155,7 @@
   function status(st, d) {
     if (IT.districts.isOpen(st, d.key)) return { cls: 'open', text: 'Open' };
     const pm = IT.districts.permits(st), early = IT.districts.earliest(d.key);
-    if (pm.free > 0 && st.level >= early) return { cls: 'ready', text: 'Permit ready' };
+    if (pm.free > 0 && st.level >= early) return { cls: 'ready', text: pm.free === 1 ? 'You could open this' : 'Permit ready' };
     const nx = Math.max(early, IT.districts.nextPermitLevel(st) || 99);
     return { cls: 'locked', text: nx < 99 ? 'From level ' + nx : 'No permits left' };
   }
@@ -257,7 +257,7 @@
     const stories = IT.ui.stories.highlights(st, 5, months);
     const nx = IT.districts.nextPermitLevel(st);
     return `<h2>${months === 1 ? 'Last month' : 'Last ' + months + ' months'} in Johor</h2>
-      <p>You trade in <b>${open.length} of 10</b> districts. ${pm.free > 0 ? `<b>You have ${pm.free} district permit${pm.free > 1 ? 's' : ''} to use.</b> Click a district marked "Permit ready".` : nx ? `Your next district permit comes at level ${nx}.` : ''}</p>
+      <p>You trade in <b>${open.length} of 10</b> districts. ${pm.free > 0 ? `<b>You have ${pm.free} district permit${pm.free > 1 ? 's' : ''} to use.</b> ${pm.free === 1 && stats.filter(s => s.status.cls === 'ready').length > 1 ? 'The districts with a + are the ones you could open. One permit opens <b>one</b> of them: choose well.' : 'Click a district marked with a +.'}` : nx ? `Your next district permit comes at level ${nx}.` : ''}</p>
       <p class="muted small">Click a district for its numbers, its flood risk and its stories.</p>
       ${busiest.length ? `<p>Most claims: ${busiest.map(s => `<b>${F.esc(s.d.name)}</b> (${s.claims.length})`).join(', ')}.</p>
       <h3 class="small-h">Claim stories</h3>${storyList(stories)}` : IT.ui.empty('No claims yet. Play a month and pins will appear where your customers claim.')}`;
@@ -329,7 +329,7 @@
                 return `<button class="lg-toggle ${on ? '' : 'off'}" data-action="map-fam" data-f="${f}" aria-pressed="${on}">${legendShape(f)} ${FAMILY_NAME[f]} claim</button>`; }).join('')
               : fams.map(f => `<span>${legendShape(f)} ${FAMILY_NAME[f]} claim</span>`).join('')}
             <span>${legendShape('motor', true)} Large claim (bigger, outlined)</span>
-            ${jb ? '' : '<span><i class="lg dist open"></i> Open</span><span><i class="lg dist ready"></i> Permit ready (+)</span><span><i class="lg dist locked"></i> Not yet</span>'}
+            ${jb ? '' : '<span><i class="lg dist open"></i> Open</span><span><i class="lg dist ready"></i> You could open this (+)</span><span><i class="lg dist locked"></i> Not yet</span>'}
             ${v.risk ? '<span><i class="lg risk"></i> Flood risk (bigger ring = worse)</span>' : ''}
           </div>
           ${v.months === 12 ? '<p class="muted small">Older paid claims drop off the list after a while, so the 12-month view may show fewer pins than really happened.</p>' : ''}

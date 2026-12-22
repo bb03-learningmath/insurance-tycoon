@@ -15,6 +15,7 @@ A browser game about running a small general insurer in Johor, built from the ha
 - Takaful (iteration 25): a participants' fund kept apart from the company's money, with the wakalah fee, surplus sharing, qard, retakaful and Shariah-compliant investments, and takaful car cover from 2037 at level 50.
 - Takaful home and the Shariah committee (iteration 26): takaful home cover (after takaful car, level 62), three Shariah committee decision cards (non-compliant shares, late-payment charges, a hibah gift after floods), a Dashboard takaful card, and new Glossary entries.
 - More luck (iteration 27): the market's mood (soft or hard markets), permanent jumps in one kind of claim cost (car parts, hospital bills, building materials), and good and bad years for each product, shown on the Pricing desk, in the news and in the annual report.
+- Backup and the Claims desk (iteration 34): a backup file or backup text that moves a game to another device; about three big claims a year that need your signature (pay, investigate or offer less, with two clues each); and a story with every step for each claim.
 - District pace (iteration 33): Muar, Mersing and Tangkak open only from level 60 (Kota Tinggi 84, Segamat 96), so the first three permits go to Pontian, Kluang and Batu Pahat.
 - Phone layout (iteration 32): below 720 pixels the time buttons sit in a bottom bar, the menu folds behind ☰, cards stack in one column and wide tables scroll sideways. `tools/phone-check.js` checks every screen at Pixel 7 and iPhone 13 sizes.
 - Reassurance (iteration 31): the game saves after every month and when closed, a "✓ Saved" note in the top bar (amber if saving failed), undo of the last month, and a double-check before buying a licence, opening a branch or ordering IT.
@@ -38,7 +39,7 @@ A browser game about running a small general insurer in Johor, built from the ha
 
 ## What is assumed
 
-Every number that shapes the game is in `js/config.js`. The made-up ones are marked `ASSUMED` (84 lines in `js/config.js` contain "ASSUMED"; one note can cover a block of numbers, such as the district table): claim frequencies and sizes, market prices, licence fees, capital rules, shock odds, the climate trend, reinsurance prices, decision costs, points, investment returns, audit and inspection odds and fines, partnership sizes and commissions, salaries and team sizes, rivals' sizes, growth and price moves, board goal targets and points, the takaful fee, cushion, refund effect and retakaful prices, the market moods, claim cost jumps and good and bad years, the level ladder (pace, office upgrades, badges, boosts), and every district number (market size, claim risk, flood chance and depth, office fees, rent, capital and permit levels). None is real market data. The regulator, the companies and the people in claim stories are fictional. The design choices behind the numbers are in `DECISIONS.md`.
+Every number that shapes the game is in `js/config.js`. The made-up ones are marked `ASSUMED` (91 lines in `js/config.js` contain "ASSUMED"; one note can cover a block of numbers, such as the district table): claim frequencies and sizes, market prices, licence fees, capital rules, shock odds, the climate trend, reinsurance prices, decision costs, points, investment returns, audit and inspection odds and fines, partnership sizes and commissions, salaries and team sizes, rivals' sizes, growth and price moves, board goal targets and points, the takaful fee, cushion, refund effect and retakaful prices, the market moods, claim cost jumps and good and bad years, the level ladder (pace, office upgrades, badges, boosts), and every district number (market size, claim risk, flood chance and depth, office fees, rent, capital and permit levels). None is real market data. The regulator, the companies and the people in claim stories are fictional. The design choices behind the numbers are in `DECISIONS.md`.
 
 ## Where to find things
 
@@ -99,6 +100,12 @@ Suggested during iteration planning. Decision cards, the map, claim stories, the
 - a celebration pop-up when you overtake a rival (today it is a news line);
 - board goals you can choose from a short list, with a bigger reward for a harder goal.
 
+### Suggested in December 2026, liked by the owner, not built yet
+- **Choose your level-up reward:** pick one of two or three rewards instead of getting a fixed one.
+- **"Because you…" notes:** short lines that link a result to your own decision ("Because you raised young drivers by 5%, 40 of them left").
+- **A rival with a face:** one rival boss who comments on what you do and pokes you when they win.
+- **Goals you pick:** choose the year's goals from a short list, with a bigger reward for a harder one.
+
 ### Takaful (Islamic insurance)
 Built in iterations 25 and 26 (see the feature list above). The original plan, kept for reference:
 - **When it appears:** a takaful licence becomes available about 10 years into the game (around 2037), not at a fixed level.
@@ -117,7 +124,6 @@ Built in iterations 25 and 26 (see the feature list above). The original plan, k
 - A clear countdown before game over ("If the next quarter looks like this one, your licence is revoked") with a "Show me how to fix it" button.
 - A "Since you last played" summary when a saved game is opened.
 - "This is normal" notes on bad news caused by bad luck (the luck system knows which swings were luck).
-- A backup reminder about once a game year ("Your game lives only in this browser. Download a backup?").
 - A visible "Year 9 of 40 · Chapter 3 of 12" progress line.
 
 ### Small ideas from Batch F (iterations 28–30)

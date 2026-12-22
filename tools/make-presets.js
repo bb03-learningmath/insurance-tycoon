@@ -57,6 +57,7 @@ for (const st of STAGES) {
   }
   if (!s) throw new Error('Could not build preset ' + st.id);
   if (s.dilemma) IT.dilemmas.autoResolve(s);   // presets open on the Dashboard, not on a waiting decision
+  IT.signoff.autoResolve(s);
   // the products in a stage can arrive a level or two after the target level: name the real level
   const name = st.name.replace(/^Level \d+/, 'Level ' + s.level).replace(/^Year 35/, 'Year ' + Math.floor(s.t / 12) + ', level ' + s.level);
   out.push({ id: st.id, name, desc: st.desc, month: s.t, save: JSON.parse(IT.save.serialize(s, 'Preset: ' + name)) });
