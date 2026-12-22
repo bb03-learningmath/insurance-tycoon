@@ -14,7 +14,7 @@ const ROOT = path.join(__dirname, '..');
 function arg(name, d) { const i = process.argv.indexOf('--' + name); return i > 0 ? process.argv[i + 1] : d; }
 const outName = process.argv[2] && !process.argv[2].startsWith('--') ? process.argv[2] : 'phone-latest';
 const PRESETS = arg('presets', 'start,level50,year35').split(',');
-const SCREENS = arg('screens', 'dashboard,pricing,claims,ops,map,policies,reports,licences,reinsurance,invest,oversight,partners,takaful,inbox,learn,saves,dev,menu,mappanel,breaking,signoff,claimstory').split(',');
+const SCREENS = arg('screens', 'dashboard,pricing,claims,ops,map,policies,reports,licences,reinsurance,invest,oversight,partners,takaful,inbox,learn,saves,dev,menu,mappanel,breaking,signoff,claimstory,month').split(',');
 const SHOTS = arg('shots', '1') !== '0';
 const PHONES = ['Pixel 7', 'iPhone 13'];
 
@@ -31,7 +31,7 @@ const PHONES = ['Pixel 7', 'iPhone 13'];
     page.on('pageerror', e => errors.push(`${e.message}`));
     for (const p of PRESETS) {
       for (const s of SCREENS) {
-        const special = ['menu', 'mappanel', 'breaking', 'signoff', 'claimstory'].includes(s);
+        const special = ['menu', 'mappanel', 'breaking', 'signoff', 'claimstory', 'month'].includes(s);
         await page.goto('about:blank');
         await page.goto('file://' + path.join(ROOT, 'index.html') + `#preset=${p}&screen=${special ? 'dashboard' : s}`);
         await page.waitForTimeout(200);
@@ -40,6 +40,7 @@ const PHONES = ['Pixel 7', 'iPhone 13'];
         if (s === 'mappanel') { await page.evaluate(() => IT.ui.mapPanel.toggle(IT.App, true)); await page.waitForTimeout(2600); }
         if (s === 'breaking') { await page.evaluate(() => { IT.App.queue = []; const st = IT.App.state, before = IT.ui.news.snapshot(st); IT.events.start(st, 'flood'); IT.App.handleReports([{ events: [st.events.active.slice(-1)[0]], letters: [] }], before); }); await page.waitForTimeout(700); }
         if (s === 'signoff') await page.evaluate(() => { IT.App.queue = []; const st = IT.App.state; if (!st.claims.open.some(x => x.st === 'O')) for (let i = 0; i < 2; i++) IT.game.playMonth(st); const c = st.claims.open.find(x => x.st === 'O'); st.signoff.pending = { id: c.id, t: st.t - 1, clues: [['bad', 0], ['good', 1]] }; IT.App.replaceModal({ type: 'signoff' }); });
+        if (s === 'month') { await page.evaluate(() => { IT.App.queue = []; const st = IT.App.state; if (!st.history.months.length) IT.game.playMonth(st); IT.App.replaceModal({ type: 'month', n: 1 }); }); await page.waitForTimeout(1900); }
         if (s === 'claimstory') await page.evaluate(() => { IT.App.queue = []; const st = IT.App.state; if (!st.claims.closed.length) for (let i = 0; i < 3; i++) IT.game.playMonth(st); IT.App.replaceModal({ type: 'claim', id: st.claims.closed[0].id }); });
         const r = await page.evaluate(() => {
           const vw = document.documentElement.clientWidth, out = [];

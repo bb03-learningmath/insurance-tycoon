@@ -31,7 +31,7 @@
 
   const App = {
     state: null, screen: 'dashboard', queue: [], modalOpen: false,
-    prefs: { dev: false, tips: true, sound: false },
+    prefs: { dev: false, tips: true, sound: false, motion: true },
     view: {},            // per-screen UI memory (filters, sorting, selected tab)
     lastFastForward: null,
     navOpen: false,      // phone layout: is the fold-away menu open?
@@ -42,6 +42,8 @@
       this.prefs.dev = IT.save.getPref('dev', false);
       this.prefs.tips = IT.save.getPref('tips', true);
       this.prefs.sound = IT.save.getPref('sound', false);
+      this.prefs.motion = IT.save.getPref('motion', true);
+      document.body.classList.toggle('still', !this.prefs.motion);
       document.addEventListener('click', e => this.onClick(e));
       document.addEventListener('keydown', e => this.onKey(e));
       document.addEventListener('input', e => this.onInput(e));
@@ -99,7 +101,7 @@
       // one step back is allowed, but not out of a game over (that would be a different, easier game)
       this.undo = st.flags.gameOver ? null : { text: undoText, t: undoT };
       this.saveNow();
-      this.handleReports(reports, before);
+      this.handleReports(reports, before, kind);
       this.render();
     },
 
@@ -136,10 +138,11 @@
       this.flush();
     },
 
-    handleReports(reports, before) {
+    handleReports(reports, before, kind) {
       const st = this.state;
       // the month's stories: the biggest on the front page (a pop-up), smaller ones as corner flashes
       const N = IT.ui.news, stories = N.collect(st, before || N.snapshot(st), reports), plan = N.plan(stories);
+      if (kind && IT.ui.month.wanted(kind, reports, plan)) this.queue.push({ type: 'month', n: reports.length });
       plan.pops.forEach(s => this.queue.push(s.ev ? { type: 'event', ev: s.ev, def: s.def, story: s } : { type: 'goodnews', story: s }));
       if (stories.some(s => s.ev && s.ev.id === 'flood')) this.tip('flood');
       reports.forEach(r => {
@@ -274,6 +277,8 @@
       }).join('') + `</ul><div class="nav-foot"><label class="switch small"><input type="checkbox" data-pref="dev" ${this.prefs.dev ? 'checked' : ''}> Developer menu</label>
         <label class="switch small"><input type="checkbox" data-pref="tips" ${this.prefs.tips ? 'checked' : ''}> Show tips</label>
         <label class="switch small"><input type="checkbox" data-pref="sound" ${this.prefs.sound ? 'checked' : ''}> Sounds</label>
+        <label class="switch small"><input type="checkbox" data-pref="motion" ${this.prefs.motion ? 'checked' : ''}> Moving pictures</label>
+        <label class="field small news-mode">Month in pictures <select data-monthpics="1">${IT.ui.month.MODES.map(([v, l]) => `<option value="${v}" ${IT.ui.month.mode() === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
         <label class="field small news-mode">Breaking news pop-ups <select data-newsmode="1">${IT.ui.news.MODES.map(([v, l]) => `<option value="${v}" ${IT.ui.news.mode() === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label></div>`;
     },
 
@@ -285,7 +290,7 @@
 
     // ---------------- modals, toasts, tips ----------------
     modal(html, kind, item) {
-      this.modalOpen = true;
+      this.modalOpen = true; this.modalItem = item;
       const snd = { level: 'level', career: 'level', unlock: 'stamp', decision: 'decide', gameover: 'bad', goodnews: item && item.story && item.story.tone === 'good' ? 'good' : 'bad' }[kind]
         || (kind === 'event' && item && item.def.id === 'flood' ? 'flood' : null)
         || (kind === 'quarter' && item ? (item.q.cr < 1 ? 'good' : 'bad') : null);
@@ -298,7 +303,7 @@
       // name the dialog after its heading, for screen readers
       const h = root.querySelector('.modal h2, .modal h1'), dlg = root.querySelector('.modal');
       if (h && dlg) { h.id = h.id || 'modal-title'; dlg.setAttribute('aria-labelledby', h.id); } else if (dlg) dlg.setAttribute('aria-label', kind || 'Message');
-      const btn = root.querySelector('.modal [data-action]'); if (btn) btn.focus({ preventScroll: true }); const m = root.querySelector('.modal'); if (m) m.scrollTop = 0;
+      const btn = root.querySelector('.modal [data-first]') || root.querySelector('.modal [data-action]'); if (btn) btn.focus({ preventScroll: true }); const m = root.querySelector('.modal'); if (m) m.scrollTop = 0;
     },
     // show this pop-up now, in place of any open one; the rest of the queue follows after it
     replaceModal(item) {
@@ -356,9 +361,11 @@
     },
     onChange(e) {
       const t = e.target;
+      if (t.dataset.monthpics) { IT.save.setPref('monthPics', t.value); return; }
       if (t.dataset.newsmode) { IT.save.setPref('newsMode', t.value); this.toast(t.value === 'none' ? 'News stays in the ticker; no pop-ups.' : t.value === 'all' ? 'Every shock gets a front-page pop-up.' : 'Only big events get a front-page pop-up.'); return; }
       if (t.dataset.pref) {
         this.prefs[t.dataset.pref] = t.checked; IT.save.setPref(t.dataset.pref, t.checked);
+        document.body.classList.toggle('still', !this.prefs.motion);
         if (t.dataset.pref === 'dev' && !t.checked && this.screen === 'dev') this.screen = 'dashboard';
         this.render(); return;
       }
@@ -382,6 +389,10 @@
       }
       if (e.key === 'Escape' && this.navOpen && !this.modalOpen) { this.setNav(false); return; }
       if (e.key === 'Escape' && this.modalOpen) { const c = document.querySelector('.modal [data-action="close"]'); if (c) this.closeModal(); return; }
+      // N or Q on the month's pictures: skip them, and play on if nothing else is waiting
+      if (/^[nq]$/i.test(e.key) && this.modalOpen && this.modalItem && this.modalItem.type === 'month' && !e.repeat && !/^(input|select|textarea)$/i.test(e.target.tagName)) {
+        const more = this.queue.length; this.closeModal(); if (!more && !this.modalOpen) this.play(/n/i.test(e.key) ? 'month' : 'quarter'); return;
+      }
       const mp = IT.ui.mapPanel;
       if (e.key === 'Escape' && mp && mp.open && !this.modalOpen && this.screen !== 'map') { mp.toggle(this, false); return; }
       const tag = (e.target.tagName || '').toLowerCase();
@@ -468,7 +479,9 @@
       if (row) { app.queue.unshift({ type: 'signed', row }); IT.ui.feel.play('stamp'); app.saveNow(); }
       app.render(); app.flush();
     },
-    'claim-story'(app, el) { app.replaceModal({ type: 'claim', id: Number(el.dataset.id) }); },
+    'watch-month'(app) { if (!app.modalOpen) { app.queue.unshift({ type: 'month', n: 1 }); app.flush(); } },
+    'claim-story'(app, el) { if (app.modalOpen && app.modalItem && app.modalItem.type === 'month') app.queue.unshift(app.modalItem);   // come back to the comic strip after
+      app.replaceModal({ type: 'claim', id: Number(el.dataset.id) }); },
     'open-signoff'(app) { app.replaceModal({ type: 'signoff' }); },
     'tips-off'(app, el) { el.closest('.tipcard').remove(); app.tipQueue = []; app.prefs.tips = false; IT.save.setPref('tips', false); app.render(); app.toast('Tips off. Turn them back on at the bottom of the menu.'); },
     'hide-first-steps'(app) { app.state.tipsSeen['firstSteps:hidden'] = true; app.render(); },

@@ -1,5 +1,32 @@
 # Changelog
 
+## Iteration 35: a living street, and the month in pictures (tag `iter-35`)
+
+**Problem:** the owner played to level 13 and said it felt like "looking at a few numbers move and not much beyond that". They wanted more to look at than the map and the comics, and called the living office and street "very much needed".
+
+**What changed:**
+- **Your street, at the top of the Dashboard.** Your office stands between a kopitiam, a car workshop, a clinic and a grocery shop. Everything in the picture comes from your game:
+  - the building grows from shophouse to landmark tower, and office upgrades add plants, a flag, a sign and a helipad;
+  - staff sit at the windows, and more windows light up as you hire;
+  - more new customers make a longer queue at the door, and people whose claims wait too long stand outside asking "When do I get paid?";
+  - traffic and passers-by increase as you grow;
+  - rain, haze and drought show in the sky, a flood puts a rescue boat on the road, people wear masks in a pandemic and shops close in a recession;
+  - Chinese New Year, Hari Raya, Merdeka, Deepavali and the year-end each have their own decorations.
+  Tap the office, the workshop or the queue to open the matching screen.
+- **The month in pictures.** After each turn, four comic panels pop in: customers coming and going, two claims, and the money going in and out. Tap a claim for its story. Press Continue, N, Q or Esc to move on. "Show this" sets it to every month, once a quarter or never. It stays away when a big headline takes the front page. "Watch last month" on the Dashboard shows it again.
+- **A picture for each kind of claim:** 32 small moving scenes, also shown on claim stories and on claims that need your signature.
+- **"Moving pictures" switch** in the menu, for a phone that gets warm or eyes that want rest. The game also follows the device's "reduce motion" setting.
+
+**Bugs caught:**
+- The money panel first left out money going to or from the takaful fund, so late in the game it could be wrong by millions. It now uses the real change in cash, and a test compares the two.
+- One style rule moved every scaled figure: people floated above the pavement and cars missed each other in crashes. Seen in the first photos, fixed.
+- A sick chicken farm showed a picture of fish. It has its own picture now.
+- In the picture of a car hitting a lorry, the other vehicle was a car. Pictures now follow the words.
+- On a computer, the landmark tower's roof was cut off.
+- The company name could be wider than the sign on the office.
+
+**Balance (unchanged, no game numbers touched):** 200 × 20 years: 1.0% bust, median combined ratio 91.4%, level 50 at year 9.0, level 100 at 18.8. 100 × 40 years: 1% bust, median combined ratio 90.2%, level 200 at year 38.0. Hold and reckless styles: 100% bust. On a phone processor slowed to a quarter speed, the street runs at 57 pictures a second.
+
 ## Iteration 34: your backup, a bug hunt, and a Claims desk that needs you (tag `iter-34`)
 
 **Problem:** the owner asked how to carry a game over to a new version, asked for several full playthroughs to find hidden bugs, and found that the Claims desk was only a list to look at.

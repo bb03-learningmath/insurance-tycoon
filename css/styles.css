@@ -859,3 +859,74 @@ details.more > summary:focus-visible { outline: 3px solid var(--focus); outline-
 .backup-text { width: 100%; box-sizing: border-box; font: 12px/1.4 monospace; word-break: break-all; border: 1px solid var(--line); border-radius: 6px; padding: 8px; background: var(--surface); color: inherit; }
 .flash.plain .flash-k { background: #1f4e8c; }
 @media (max-width: 720px) { .desk-now { flex-wrap: wrap; } .desk-now .btn { width: 100%; } }
+
+/* ---------- iteration 35: the street, claim scenes, the month in pictures ---------- */
+.street-card { padding: 0; overflow: hidden; border: 3px solid #161616; border-radius: 14px; }
+.street-card .street { display: block; width: 100%; height: clamp(210px, 25vw, 330px); max-height: none; font-family: inherit; }
+@media (min-width: 721px) { .street-card .street.tall { height: auto; aspect-ratio: 800 / 346; max-height: 460px; } }   /* room for the roof */
+.street-cap { display: flex; gap: var(--s3); align-items: center; padding: 10px 14px; background: #fff8df; border-top: 3px solid #161616; color: #161616; }
+.street-cap > div:first-child { flex: 1; min-width: 0; } .street-cap .muted { color: #4f5a64; } .street-next { text-align: right; }
+.spot { cursor: pointer; } .spot:hover rect { fill: rgba(255, 255, 255, .18); } .spot:focus-visible { outline: none; } .spot:focus-visible rect { stroke: #1f5fa8; stroke-width: 4; fill: rgba(255, 255, 255, .25); }
+.scene { display: block; width: 100%; overflow: hidden; font-family: inherit; }
+.scene.wide { max-width: 420px; margin: 0 auto var(--s3); border: 3px solid #161616; border-radius: 10px; }
+.modal-back .modal.month { width: min(760px, 96vw); max-width: 760px; background: #fff8df; border: 3px solid #161616; color: #161616; }
+.month-strip h2 { margin: 0 0 10px; }
+.strip { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.panel { display: flex; flex-direction: column; padding: 0; text-align: left; font: inherit; font-size: 14px; line-height: 1.35; color: #161616; background: #fff; border: 3px solid #161616; border-radius: 8px; overflow: hidden; box-shadow: 3px 3px 0 #161616; animation: panel-in .35s cubic-bezier(.2, 1.4, .5, 1) backwards; min-width: 0; }
+button.panel { cursor: pointer; } button.panel:hover { background: #fff3c4; }
+.panel .scene { border-bottom: 3px solid #161616; } .panel .cap { padding: 7px 10px 9px; overflow-wrap: anywhere; }
+.panel .good { color: #1d6b3a; } .panel .bad { color: #a32017; }
+.month-strip .modal-actions { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 14px; }
+.strip-mode select { font: inherit; padding: 6px; }
+@media (max-width: 720px) {
+  .street-card .street { height: 220px; } .street-cap { flex-wrap: wrap; gap: 8px var(--s3); } .street-cap > div:first-child { flex: 1 1 100%; } .street-next { text-align: left; flex: 1; }
+  .strip { gap: 8px; } .panel { font-size: 12.5px; box-shadow: 2px 2px 0 #161616; } .panel .cap { padding: 6px 7px 7px; }
+}
+/* the moving parts; translate values are in drawing units */
+.leg-a, .leg-b, .sway, .swing, .flag, .flick, .pop, .shake { transform-box: fill-box; }   /* turn around their own middle or edge */
+.go-x { transform: translateX(var(--s)); animation: go-x 20s linear infinite; }
+.drift { transform: translateX(var(--s)); animation: go-x 80s linear infinite; }
+.leg-a, .leg-b { transform-origin: 50% 0; animation: leg .5s ease-in-out infinite alternate; } .leg-b { animation-delay: -.5s; }
+.bobble { animation: bob 1.3s ease-in-out infinite alternate; } .bobble.b2 { animation-delay: -.7s; }
+.nod { animation: bob 2.4s ease-in-out infinite alternate; }
+.bob { animation: wave 2.2s ease-in-out infinite alternate; }
+.hover { animation: hover 1.6s ease-in-out infinite alternate; }
+.sway { transform-origin: 50% 0; animation: sway 2.6s ease-in-out infinite alternate; }
+.swing { transform-origin: 50% 0; animation: sway 1.8s ease-in-out infinite alternate; }
+.flag { transform-origin: 0 50%; animation: flagw 1.2s ease-in-out infinite alternate; }
+.flick { transform-origin: 50% 100%; animation: flick .45s ease-in-out infinite alternate; }
+.puff { animation: puff 2.7s ease-out infinite; }
+.rainfall { animation: rainfall .9s linear infinite; }
+.flash-bolt { animation: glow 2.4s ease-in-out infinite; }
+.pop { transform-origin: center; animation: pop-in .5s .3s cubic-bezier(.2, 1.6, .4, 1) backwards; }
+.ram-r { animation: ram-r .6s ease-in backwards; } .ram-l { animation: ram-l .6s ease-in backwards; }
+.creep { animation: creep 3s ease-in-out infinite alternate; }
+.shake { transform-origin: center; animation: shake .5s ease-in-out infinite alternate; }
+.hop { animation: hop .9s ease-in-out infinite alternate; }
+.walk-in { animation: walk-in 1.1s ease-out backwards; } .walk-out { animation: walk-out 1.4s ease-in forwards; }
+.stack-up { animation: drop .3s ease-out backwards; }
+.fly-in { animation: fly-in 1.4s ease-in infinite; } .fly-out { animation: fly-out 1.4s ease-out infinite; }
+@keyframes go-x { from { transform: translateX(var(--a)); } to { transform: translateX(var(--b)); } }
+@keyframes leg { from { transform: rotate(-16deg); } to { transform: rotate(16deg); } }
+@keyframes bob { from { transform: none; } to { transform: translateY(-2px); } }
+@keyframes wave { from { transform: translate(-6px, 0); } to { transform: translate(6px, 3px); } }
+@keyframes hover { from { transform: translate(-3px, 3px); } to { transform: translate(4px, -5px); } }
+@keyframes sway { from { transform: rotate(-7deg); } to { transform: rotate(7deg); } }
+@keyframes flagw { from { transform: skewY(-5deg); } to { transform: skewY(6deg); } }
+@keyframes flick { from { transform: scale(1, .92); } to { transform: scale(.94, 1.08); } }
+@keyframes puff { from { transform: translateY(6px); opacity: .85; } to { transform: translate(14px, -26px); opacity: 0; } }
+@keyframes rainfall { from { transform: translateY(0); } to { transform: translateY(var(--h, 112px)); } }
+@keyframes glow { 0%, 100% { opacity: 1; } 50% { opacity: .55; } }
+@keyframes pop-in { from { transform: scale(0); } }
+@keyframes ram-r { from { transform: translateX(-70px); } } @keyframes ram-l { from { transform: translateX(70px); } }
+@keyframes creep { from { transform: translateX(-5px); } to { transform: translateX(7px); } }
+@keyframes shake { from { transform: rotate(-2deg); } to { transform: rotate(2.5deg); } }
+@keyframes hop { from { transform: translateY(3px); } to { transform: translateY(-5px); } }
+@keyframes walk-in { from { transform: translateX(110px); } } @keyframes walk-out { from { transform: none; } to { transform: translateX(-9px); } }
+@keyframes drop { from { transform: translateY(-40px); opacity: 0; } }
+@keyframes fly-in { from { transform: translate(-50px, -14px); opacity: 0; } 30% { opacity: 1; } to { transform: translate(22px, 34px); opacity: 0; } }
+@keyframes fly-out { from { transform: translate(-16px, 34px); opacity: 0; } 30% { opacity: 1; } to { transform: translate(56px, -10px); opacity: 0; } }
+@keyframes panel-in { from { transform: scale(.7) rotate(-3deg); opacity: 0; } }
+.still .street *, .still .scene *, .still .panel { animation: none !important; }
+.still .fly-out, .still .fly-in { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .street *, .scene *, .panel { animation: none !important; } }

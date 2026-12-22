@@ -2,6 +2,13 @@
 
 Choices made where the handover left room. Each one is easy to change.
 
+## The street and the month in pictures (iteration 35)
+- **The street replaces the "Your office" card** and comes first on the Dashboard. When the company is in danger, the warning goes above it.
+- **Nothing in the pictures is new information.** Each part is read from numbers the game already has, and the caption says the same in words.
+- **The pictures show after every turn by default**, because the owner asked for more to look at. Four panels at once, not a film: you can take them in within a few seconds, and N skips them.
+- **Two claims, two different pictures.** The two biggest claims of different kinds are chosen.
+- **The season decorations are approximate**, like the game's festival months: Merdeka in August and September, Deepavali in October.
+
 ## Backup and the Claims desk (iteration 34)
 - **Two kinds of backup.** A file is safest; text works where files are blocked and is easy on a phone. The text is the same save, zipped. An early game is about 25,000 letters, a year-35 game several hundred thousand, so the pop-up warns when it is too long for a chat app.
 - **Two clues, never the truth.** Each clue looks odd on 75% of false claims and on 20% of honest ones (ASSUMED). Two odd clues are wrong more than half the time; one odd clue usually means nothing. That is the lesson: one missing receipt is not fraud.

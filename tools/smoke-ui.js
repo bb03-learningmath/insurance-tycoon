@@ -44,8 +44,25 @@ const URL = 'file://' + path.join(__dirname, '..', 'index.html');
     await page.evaluate(() => { const A = IT.App; A.loadState(IT.game.newGame({ seed: A.state.meta.seed, companyName: A.state.meta.companyName }), true); });
   });
   await step('next month', async () => { await page.click('[data-action="play"][data-kind="month"]'); await closeAll(); await expectText('.date .big', /Feb 2027/); });
+  await step('the street and the month in pictures', async () => {
+    await page.evaluate(() => { document.querySelectorAll('.tipcard').forEach(e => e.remove()); });
+    if (await page.locator('.street-card svg.street').count() !== 1) throw new Error('no street on the Dashboard');
+    await page.click('[data-action="watch-month"]');
+    if (await page.locator('.month-strip .panel').count() !== 4) throw new Error('not four panels');
+    const c = page.locator('button.panel'); if (await c.count()) { await c.first().click(); await page.waitForSelector('.claim-steps'); await page.click('.modal [data-action="close"]'); await page.waitForSelector('.month-strip'); }
+    // the money panel must match the real change in cash
+    const wrong = await page.evaluate(() => { let bad = 0; IT.PRESETS.forEach(p => { const st = IT.save.deserialize(JSON.parse(JSON.stringify(p.save))); for (let i = 0; i < 6 && !st.flags.gameOver; i++) IT.game.playMonth(st); const h = st.history.months; if (h.length < 5) return; [1, 3].forEach(n => { if (Math.abs(IT.ui.month.sum(st, n).net - (h[h.length - 1].cash - h[h.length - 1 - n].cash)) > 1) bad++; }); IT.ui.month.panels(st, 3); IT.ui.street.scene(st); }); return bad; });
+    if (wrong) throw new Error('money panel is wrong in ' + wrong + ' cases');
+    // N skips the pictures and plays on; "Never" keeps them away
+    const t0 = await page.evaluate(() => IT.App.state.t); await page.evaluate(() => { IT.App.queue = []; }); await page.keyboard.press('n');
+    if (await page.evaluate(() => IT.App.state.t) !== t0 + 1) throw new Error('N did not play on from the pictures');
+    await closeAll();
+    // every cause has a picture that draws
+    const miss = await page.evaluate(() => { const out = []; let id = 1; const odd = Object.keys(IT.ui.art.SCENES).length; IT.CONFIG.products.forEach(p => p.causes.forEach(cause => { const c = { id: id++, p: p.key, cause, item: 0, loc: 0 }; if (!/<svg/.test(IT.ui.art.scene(c)) || /undefined|NaN/.test(IT.ui.art.scene(c))) out.push(p.key + ':' + cause); })); return odd < 25 ? ['few'] : out; });
+    if (miss.length) throw new Error('no picture for ' + miss.join(', '));
+  });
   await step('next quarter shows report', async () => {
-    for (let i = 0; i < 4; i++) { await page.click('[data-action="play"][data-kind="quarter"]'); const m = await page.locator('.modal .kicker').allInnerTexts(); if (m.some(t => /Quarterly report/i.test(t))) return; await closeAll(); }
+    for (let i = 0; i < 4; i++) { await page.click('[data-action="play"][data-kind="quarter"]'); if (await page.locator('.modal .month-strip').count()) await page.click('.modal [data-first]'); const m = await page.locator('.modal .kicker').allInnerTexts(); if (m.some(t => /Quarterly report/i.test(t))) return; await closeAll(); }
     throw new Error('no quarterly report');
   });
   await closeAll();
@@ -281,7 +298,7 @@ const URL = 'file://' + path.join(__dirname, '..', 'index.html');
     await page.click('[data-action="go"][data-screen="dashboard"]'); await closeAll();
     await expectText('.league-card', /\(you\)/);
     await expectText('.board-card', /Board goals/);
-    await expectText('.office-card', /Your office/);
+    await expectText('.office-card', /staff/);
     let seen = false;
     for (let i = 0; i < 14 && !seen; i++) {   // shocks and decision cards can stop a quarter early
       await page.click('[data-action="play"][data-kind="quarter"]');

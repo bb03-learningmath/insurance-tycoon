@@ -10,6 +10,8 @@ All companies, people, the regulator and every number in the game are made up fo
 2. Double-click `index.html`. It opens in your web browser. It needs no internet and no installation.
 3. Type a company name and press **Start new company**.
 
+After each turn, **the month in pictures** shows who joined, two claims and the money. Choose under it how often it appears. The menu has a **Moving pictures** switch.
+
 The game saves itself in your browser after every month, so you can close the tab and carry on later.
 
 **On a phone** the same page rearranges itself: Next month and Next quarter sit at the bottom of the screen, and the menu opens from the ☰ button at the top left.
@@ -226,7 +228,7 @@ The simulator uses the same autopilot as Fast-forward. With the current settings
 | `index.html` | Open this to play |
 | `js/config.js` | All the numbers that shape the game |
 | `js/engine/` | The game rules: customers, claims, reserves, districts, shocks, levels, decisions, saving. No screen code. |
-| `js/ui/` | Screens, pop-ups, charts, map (with its outlines in `geo.js`), the slide-in map panel (`mappanel.js`), news comics (`comics.js`, `news.js`), family icons, faces and "more" (`look.js`), glossary, tips, sounds |
+| `js/ui/` | Screens, pop-ups, charts, map (with its outlines in `geo.js`), the slide-in map panel (`mappanel.js`), news comics (`comics.js`, `news.js`), small figures and claim scenes (`art.js`), the street (`street.js`), the month in pictures (`month.js`), family icons, faces and "more" (`look.js`), glossary, tips, sounds |
 | `css/styles.css` | The look |
 | `presets/` | Generated time-machine saves |
 | `tools/` | Simulator, preset builder, tests, screenshots, accessibility check |

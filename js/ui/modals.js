@@ -119,6 +119,9 @@
         <p class="muted small">Every cost and effect here is invented for the game. Effects show on the Dashboard under "Decisions in effect".</p>`;
     },
 
+    // The month (or quarter) as a comic strip (iteration 35)
+    month: (app, item) => IT.ui.month.strip(app, item),
+
     // A big claim that needs your signature (iteration 34)
     signoff(app) {
       const st = app.state, v = IT.signoff.view(st);
@@ -128,6 +131,7 @@
       const ch = (id, label, hint, cost) => `<button class="choice" data-action="sign-claim" data-ch="${id}"><b>${label}</b><span>${hint}</span><em class="${cost ? 'cost' : 'free'}">${cost}</em></button>`;
       return `<div class="dilemma-head"><img class="face" src="${IT.ui.face(who, '')}" alt="" width="64" height="64">
           <div><div class="kicker">Needs your signature &middot; ${F.claimNo(c.id)} &middot; ${F.esc(prod.short)}</div><h2>${F.rm(v.ask)} claim on your desk</h2></div></div>
+        ${IT.ui.art.scene(c, 'wide')}
         <p class="lead">${F.esc(IT.ui.stories.sentence(c))}.</p>
         <p>The claim is for about <b>${F.rm(v.ask)}</b>${c.rec ? `. Your reinsurer pays ${F.rm(c.rec)}, so about <b>${F.rm(v.yours)}</b> is yours` : ''}${tk ? '. It is paid by the takaful fund' : ''}. Your claims manager noticed:</p>
         <ul class="clues">${v.clues.map(k => `<li class="${k.good ? 'good' : 'bad'}"><span class="clue-mark" aria-hidden="true">${k.good ? '&#10003;' : '?'}</span><span><b>${k.good ? 'Looks fine' : 'Looks odd'}:</b> ${F.esc(k.text)}</span></li>`).join('')}</ul>
@@ -155,6 +159,7 @@
       const pend = st.signoff.pending && st.signoff.pending.id === c.id;
       return `<div class="dilemma-head"><img class="face" src="${IT.ui.face(who, '')}" alt="" width="64" height="64">
           <div><div class="kicker">${F.claimNo(c.id)} &middot; ${IT.ui.famIcon(fam, 18)} ${F.esc(prod.short)} &middot; ${F.esc(prod.items[c.item] || '')}</div><h2>${F.esc(who.charAt(0).toUpperCase() + who.slice(1))}</h2></div></div>
+        ${IT.ui.art.scene(c, 'wide')}
         <p class="lead">${F.esc(S.sentence(c))}.</p>
         <ol class="claim-steps">${S.timeline(st, c).map(x => `<li class="k-${x.kind}"><span class="cs-when">${F.month(x.t)}</span><span>${F.esc(x.text)}</span></li>`).join('')}</ol>
         <div class="btn-row end">${pend ? '<button class="btn" data-action="open-signoff">Decide now</button>' : ''}<button class="btn primary" data-action="close">Close</button></div>`;
