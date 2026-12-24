@@ -41,7 +41,7 @@ The game saves itself in your browser after every month, so you can close the ta
 | Dashboard | Your street, "To do now", five key numbers (cash, reserves, premiums, claims paid, loss ratio), warning lights, and four tabs with the rest: goals, the Johor league as a car race, products, decisions in effect and news |
 | Bell (top of every screen) | Notes you missed. One note shows at a time; the others wait here |
 | Pricing desk | Set premiums per customer group and see where every RM 100 would go in a calm year. "Show all the numbers" adds the details and the likely range for a real year. Products are grouped by family. A note says when the market is soft or hard, or a kind of claim has just become dearer |
-| Claims desk | Your desk (big claims to sign), then every claim: where, what happened, how much, and its status. Tap one for its story |
+| Claims desk | The big claim that needs you, a few numbers, and the newest claims as pictures; tap one for its story. "See all claims as a list" opens the table with filters |
 | Johor map | The whole state with its 10 districts (open, ready to open, not yet), where your customers live and where claims happen, a story for each claim, a flood-risk layer, buttons to show or hide each product family's pins, and a zoom into greater JB with its 14 areas |
 | People | Everyone you have met: how much they trust you, and your story with them |
 | Look | Each product family has a colour and an icon (the same as its map pins); decision cards show who is asking; long explanations open with "more" |
@@ -49,7 +49,7 @@ The game saves itself in your browser after every month, so you can close the ta
 | Map panel (any screen) | The "Johor map" tab on the right edge, or M: Johor from above, with floods filling the districts they reach, this month's claims popping up as pins and a feed of the six biggest. Click a district to open it on the Johor map screen |
 | Policy register | Customers per group and when they renew, month by month |
 | Management report | Quarter-by-quarter and year-by-year results, and which products (or, with many products, which families) make money |
-| Licences | The product ladder (what you have, what is next and what it needs) and the districts you can open |
+| Licences | A shelf of pictures: what you can buy now, what comes next, the districts you can open, and what you sell |
 | Investments | Choose how the money waiting to pay claims is invested: Safe, or from level 25 Balanced or Bold (more return on average, bigger swings, more capital needed) |
 | Operations | Your claims handlers and underwriters: how busy they are, hiring (or leave it to auto-staff), and IT systems that make everyone more productive |
 | Partners | Sign sales partners (car dealers, a bank, a comparison website), see your shared risks (co-insurance), the motor pool levy and customers bought from other insurers |
@@ -236,7 +236,7 @@ The simulator uses the same autopilot as Fast-forward. With the current settings
 | `js/ui/` | Screens, pop-ups, charts, map (with its outlines in `geo.js`), the slide-in map panel (`mappanel.js`), news comics (`comics.js`, `news.js`), small figures and claim scenes (`art.js`), the street (`street.js`), the month in pictures (`month.js`), family icons, faces and "more" (`look.js`), glossary, tips, sounds |
 | `css/styles.css` | The look |
 | `presets/` | Generated time-machine saves |
-| `tools/` | Simulator, preset builder, tests, screenshots, accessibility check |
+| `tools/` | Simulator, preset builder, tests, screenshots, accessibility check, and the word check (`node tools/word-check.js`), which fails when a screen shows too much text |
 | `playtest/` | Robot players: scripted bots, whole careers, and a table for AI players |
 | `docs/` | Playtest reports |
 | `screenshots/` | Pictures of every screen after each iteration of development |

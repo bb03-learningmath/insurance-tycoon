@@ -2,6 +2,12 @@
 
 Choices made where the handover left room. Each one is easy to change.
 
+## Less text (iterations 44 to 46)
+- **Moved, not deleted.** Explanations stay in the game, behind "more", "How it works" or a fold, because the game is also for learning.
+- **A limit instead of a good intention.** `tools/word-check.js` allows 135 words in view on a screen and 75 in a pop-up. Pricing (215), the Inbox (150), and the month, quarter, year, decision and sign-off pop-ups have their own limits, because their labels, letter titles or story need more.
+- **Numbers and words inside pictures are not counted.**
+- **Flood risk has colours and drops,** so colour is never the only sign.
+
 ## The swarm and what the players asked for (iterations 40 to 43)
 - **Only confirmed faults were fixed.** Reports about balance are questions in `docs/playtest-1.md`; nothing was changed for them.
 - **The three iterations follow what most of the ten reviewers named,** not the list of ideas in SUMMARY.md.

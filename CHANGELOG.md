@@ -1,5 +1,32 @@
 # Changelog
 
+## Iteration 46: the map from above, and a limit on words
+
+**Problem:** the owner was "astounded by how much text was flooding me", and 20 reviewers said the same.
+
+**What changed:**
+- **The Johor map is now seen from above,** like the side map. Flood risk colours each district and adds one to four drops. The key and filters are folded.
+- **Tips are one line.** Pricing, reports, the policy register, the start screen and the pop-ups lost their long notes; "more", "What they mean" or "All the figures" brings them back.
+- **The Management report starts with a face and one bar;** the tables open with a button.
+- **A typed price outside the limits tells you the limit.**
+- **Folds stay open** while you work on a screen.
+- **New check:** `tools/word-check.js` counts the words in view and fails when a screen goes over its limit. At level 50, all screens together went from 3,622 to 1,409 words in view.
+- **Seven faults from the second playtest fixed** (see [the report](docs/playtest-2.md)).
+
+**Checks:** all UI steps pass, no accessibility problems, 186 phone views, no JavaScript errors. 200 x 20 years: 1.5% bust, median combined ratio 91.1%. The save format is unchanged.
+
+## Iteration 45: claims and letters as pictures
+
+- **Claims desk:** the claim that needs you, six numbers and the eight newest stories as picture cards. The full list opens with a button.
+- **Inbox:** eight letters at a time, one line each. Only a new, serious letter opens by itself.
+- **Glossary, People and Save & load:** short lines that open when you tap them.
+
+## Iteration 44: a shelf of licences
+
+- **Licences is a shelf of pictures:** what you can buy now, what comes next, the districts, and what you sell.
+- **Buying a licence is celebrated,** with "Set the price" as the next step.
+- **Reinsurance, Investments, Partners, Operations, Takaful and Audit show the choices first.** The explanation waits under "How it works".
+
 ## Iteration 43: a Dashboard that says what to do, and a quarter in one picture
 
 **Problem:** the reviewers found the Dashboard crowded, and no picture showed where the money goes.
