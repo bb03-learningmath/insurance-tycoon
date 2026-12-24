@@ -38,26 +38,37 @@
     return v;
   }
 
+  // ---- the picture of a price (iteration 42) ----
+  const moneyBar = (pv, a, tk) => { const pr = Math.max(1, pv.premium);
+    return IT.ui.hundred.bar({ claims: pv.claims / pr, costs: pv.expenses / pr, costName: 'agents and staff', leftName: tk ? 'stays in the fund' : 'yours', aim: true, last: a.lr != null && !a.few ? a.lr : null, lastName: 'Last year' }); };
+
+  // Ten little people stand for the group today: those who leave fade, those who join are new
+  function peopleRow(pv, si) {
+    const now = pv.policiesNow, end = pv.policiesEnd, ch = now > 0 ? (end - now) / now : 0, ten = Math.max(-10, Math.min(5, Math.round(ch * 10)));
+    const n = 10 + Math.max(0, ten), one = i => `<g transform="translate(${10 + i * 15} 34) scale(.58)" class="${i >= 10 ? 'pp-new' : ten < 0 && i >= 10 + ten ? 'pp-gone' : ''}">${IT.ui.art.person({ seed: si * 31 + i * 7 + 3, still: true })}</g>`;
+    return `<div class="people-row"><svg viewBox="0 0 ${n * 15 + 6} 38" height="38" width="${n * 15 + 6}" aria-hidden="true">${Array.from({ length: n }, (_, i) => one(i)).join('')}</svg>
+      <span><b>${F.num(now)} &rarr; ${F.num(end)}</b> <span class="${end >= now ? 'good' : 'bad'} small">(${F.signed(end - now)})</span> <span class="muted small">customers in a year</span></span></div>`;
+  }
+
   // The "what will happen" part of a row (re-drawn live while dragging)
   function previewHTML(st, key, si) {
-    const seg = st.products[key].segments[si];
-    const pv = M.preview(st, key, si, seg.price);
-    const pos = v => Math.max(0, Math.min(100, v / LR_MAX * 100));
-    const change = pv.policiesEnd - pv.policiesNow;
-    const vd = verdict(pv, actual(st, key, si)), lrCls = vd.cls, words = vd.text;
-    return `<div class="pv-line"><span class="pv-label">Customers (12 mo)</span>
-        <b>${F.num(pv.policiesNow)} &rarr; ${F.num(pv.policiesEnd)}</b> <span class="${change >= 0 ? 'good' : 'bad'} small">(${F.signed(change)})</span>
-        <span class="muted small">&middot; ${pv.newPerMonth.toFixed(pv.newPerMonth < 10 ? 1 : 0)} new/month &middot; ${F.pct(pv.retention)} renew</span></div>
-      <div class="pv-line"><span class="pv-label">Loss ratio</span>
-        <div class="lr-bar" role="img" aria-label="Expected loss ratio ${F.pct(pv.lossRatio)} in a calm year; a typical real year ${F.pct(pv.lrLow)} to ${F.pct(pv.lrHigh)}; target 60 to 70 percent">
-          <span class="lr-range" style="left:${pos(pv.lrLow)}%;width:${Math.max(1, pos(pv.lrHigh) - pos(pv.lrLow))}%"></span>
-          <span class="lr-band" style="left:${pos(0.6)}%;width:${pos(0.7) - pos(0.6)}%"></span>
-          <span class="lr-mark ${lrCls}" style="left:${pos(pv.lossRatio)}%"></span></div>
-        <b class="lr-val ${lrCls}">${F.pct(pv.lossRatio)}</b></div>
-      <div class="pv-line small"><span class="pv-label">A real year</span><span>likely <b>${F.pct(pv.lrLow)}–${F.pct(pv.lrHigh)}</b>
-        <span class="muted">(${pv.expectedClaims >= 100 ? 'two years in three' : 'more than half of all years'}; seasons, floods and bad luck included${pv.expectedClaims < 30 ? '. Few claims, so it swings a lot' : ''})</span></span></div>
-      <div class="pv-line"><span class="pv-label">Profit (12 mo)</span><b class="${pv.profit >= 0 ? 'good' : 'bad'}">${F.rm(pv.profit)}</b>
-        <span class="muted small">${words}</span></div>`;
+    const seg = st.products[key].segments[si], pv = M.preview(st, key, si, seg.price), a = actual(st, key, si), tk = P.get(key).takaful;
+    const pos = v => Math.max(0, Math.min(100, v / LR_MAX * 100)), vd = verdict(pv, a);
+    return `<div class="verdict ${vd.cls}">${IT.ui.hundred.mood(vd.mood, vd.cls)}<div><b>${vd.head}</b>${vd.text !== vd.head ? `<span>${vd.text.replace(vd.head + ': ', '').replace(vd.head + ', ', '').replace(/^./, c => c.toUpperCase())}.</span>` : '<span>Claims and costs leave a fair share for you.</span>'}</div>
+        <div class="v-profit"><b class="${pv.profit >= 0 ? 'good' : 'bad'}">${F.rm(pv.profit)}</b><span>a year, before rent</span></div></div>
+      ${moneyBar(pv, a, tk)}
+      ${peopleRow(pv, si)}
+      <div class="pv-more">
+        <div class="pv-line"><span class="pv-label">Loss ratio</span>
+          <div class="lr-bar" role="img" aria-label="Expected loss ratio ${F.pct(pv.lossRatio)} in a calm year; a typical real year ${F.pct(pv.lrLow)} to ${F.pct(pv.lrHigh)}; target 60 to 70 percent">
+            <span class="lr-range" style="left:${pos(pv.lrLow)}%;width:${Math.max(1, pos(pv.lrHigh) - pos(pv.lrLow))}%"></span>
+            <span class="lr-band" style="left:${pos(0.6)}%;width:${pos(0.7) - pos(0.6)}%"></span>
+            <span class="lr-mark ${vd.cls}" style="left:${pos(pv.lossRatio)}%"></span></div>
+          <b class="lr-val ${vd.cls}">${F.pct(pv.lossRatio)}</b></div>
+        <div class="pv-line"><span class="pv-label">A real year</span><b>${F.pct(pv.lrLow)}–${F.pct(pv.lrHigh)}</b>
+          <span class="muted small pv-wide">${pv.expectedClaims >= 100 ? 'Two years in three' : 'More than half of all years'} land here, with seasons, floods and bad luck${pv.expectedClaims < 30 ? '. Few claims, so it swings a lot' : ''}.</span></div>
+        <div class="pv-line"><span class="pv-label">Coming and going</span><span class="small">${pv.newPerMonth.toFixed(pv.newPerMonth < 10 ? 1 : 0)} new a month, ${F.pct(pv.retention)} renew</span></div>
+      </div>`;
   }
 
   function rowHTML(st, key, si) {
@@ -69,9 +80,9 @@
     const a = actual(st, key, si);
     const riskWord = sd.risk >= 1.3 ? 'claims a lot more than average' : sd.risk > 1.05 ? 'claims a bit more than average' : sd.risk < 0.95 ? 'claims less than average' : 'average claims';
     return `<div class="price-row" data-key="${key}" data-si="${si}">
-      <div class="pr-who"><b>${F.esc(sd.name)}</b>
+      <div class="pr-who"><img class="pr-face" src="${IT.ui.face(key + ':' + sd.name)}" alt="" width="52" height="52"><b>${F.esc(sd.name)}</b>
         <div class="muted small">${F.num(P.policiesIn(seg))} customers &middot; ${riskWord} (x${sd.risk})</div>
-        <div class="small">Actual loss ratio, last 12 months: ${a.lr == null ? '<span class="muted">no data yet</span>'
+        <div class="small pv-more">Actual loss ratio, last 12 months: ${a.lr == null ? '<span class="muted">no data yet</span>'
           : `<b class="${a.lr > 0.8 ? 'bad' : ''}">${F.pct(a.lr)}</b> <span class="muted">${a.few ? '(few claims: mostly luck)' : a.reliable ? '(reliable)' : '(some luck)'}</span>`}</div></div>
       <div class="pr-price">
         <div class="price-line"><span class="rm">RM</span><input type="number" class="price-input" value="${seg.price}" data-price="${key}:${si}" aria-label="Yearly premium for ${F.esc(sd.name)} in RM" min="${min}" max="${max}">
@@ -125,10 +136,10 @@
       const what = mv.mood === 'soft' ? 'Rivals are chasing customers with cheaper prices. At the same price you win fewer new customers; cutting your price wins them back but thins your margin.'
         : mv.mood === 'hard' ? 'Everyone is charging more after losses. A good time to rebuild your margin: customers find dearer prices everywhere.'
         : 'Prices are drifting back to normal.';
-      out.push(`<b>${F.esc(mv.label)}</b> since ${F.month(mv.since)}: market prices are ${dir}${mv.idx !== mv.target ? ' and still moving' : ''}. ${what} Moods usually last two or three years.`);
+      out.push(`<b>${F.esc(mv.label)}</b> since ${F.month(mv.since)}, with market prices ${dir}${mv.idx !== mv.target ? ' and still moving' : ''}. ${what} Moods usually last two or three years.`);
     }
-    IT.luck.recentJumps(st, key, 12).forEach(j => out.push(`<b>Claim costs jumped ${Math.round(j.pct * 100)}%</b> in ${F.month(j.t)}: ${F.esc(j.why)}. The costs below already include it; rivals' prices follow over the next year, so repricing now protects your margin.`));
-    return out.length ? `<div class="callout small luck-callout" role="note"><b>The market:</b> ${out.join(' ')}</div>` : '';
+    IT.luck.recentJumps(st, key, 12).forEach(j => out.push(`<b>Claim costs jumped ${Math.round(j.pct * 100)}%</b> in ${F.month(j.t)} (${F.esc(j.why)}). The costs below already include it; rivals' prices follow over the next year, so repricing now protects your margin.`));
+    return out.length ? `<div class="callout small luck-callout" role="note">${out.map(x => IT.ui.more(x)).join('')}</div>` : '';
   }
 
   IT.ui.screens.pricing = {
@@ -146,10 +157,13 @@
       keys.forEach(k => { const f = FAM[k] || 'motor'; let g = fams.find(x => x.f === f); if (!g) fams.push(g = { f, keys: [] }); g.keys.push(k); });
       const tabs = keys.length <= 6 ? keys.map(tab).join('')
         : fams.map(g => `<div class="ptab-row"><span class="ptab-fam">${IT.ui.famIcon(g.f, 20)} ${F.esc(FAMN[g.f] || g.f)}</span><div class="ptab-chips">${g.keys.map(tab).join('')}</div></div>`).join('');
-      return `<div class="callout small">${IT.ui.more('<b>Rule of thumb:</b> keep the expected loss ratio inside the shaded <b>60-70%</b> band. Running costs take another 25-35%, so the combined ratio stays under 100%. The big number is the average for a calm year. The striped band and "A real year" add busy seasons (monsoon, Hari Raya), shocks like floods and fraud rings, and plain chance: small groups with few claims swing the most.')}</div>
+      const more = !!IT.save.getPref('priceMore', false);
+      return `<div class="price-key"><b>Every RM 100 a customer pays:</b> ${IT.ui.hundred.key('agents and staff', prod.takaful ? 'stays in the fund' : 'yours')}
+          <span class="pk-aim">${IT.ui.more('Aim for <b>RM 60 to 70</b> of claims (a loss ratio of 60-70%). Rent, head office and reinsurance still come out of your part. The bar shows a calm year. Real years add busy seasons (monsoon, Hari Raya), floods, fraud rings and plain chance; small groups with few claims swing the most.')}</span>
+          <label class="switch small"><input type="checkbox" data-pricemore="1" ${more ? 'checked' : ''}> Show all the numbers</label></div>
         <div class="ptabs ${keys.length > 6 ? 'grouped' : ''}" role="toolbar" aria-label="Products (percent = expected loss ratio)">${tabs}</div>
-        <section class="card product-card">
-          <div class="card-head"><h2>${IT.ui.famIcon(IT.ui.famOf(key), 26)} ${F.esc(prod.name)}</h2>
+        <section class="card product-card ${more ? 'show-more' : ''}">
+          <div class="card-head"><span class="pc-pic" aria-hidden="true">${IT.ui.art.scene({ id: 5, p: key, cause: prod.causes[0], item: 0, loc: 0 })}</span><h2>${IT.ui.famIcon(IT.ui.famOf(key), 26)} ${F.esc(prod.name)}</h2>
             <span class="muted small">Agent commission ${F.pct(prod.commission)} &middot; about ${(prod.freq * 100).toFixed(prod.freq < 0.1 ? 1 : 0)} claims per 100 ${F.esc(P.units(prod))} a year &middot; average claim ${F.rm(P.expectedSeverity(prod) * st.market[key].claimIndex)}</span>
             <div class="card-actions"><button class="btn small" data-action="price-market" data-key="${key}">Set all to market</button></div></div>
           ${prod.takaful ? `<p class="callout small"><b>Takaful:</b> customers pay a <i>contribution</i> into their own fund. You keep the wakalah fee (${F.pct(IT.takaful.ensure(st).fee, 0)}); the loss ratio here is the fund's. A low loss ratio means a surplus to share in December. <button class="btn small" data-action="go" data-screen="takaful">Open Takaful</button></p>` : ''}
@@ -166,6 +180,7 @@
       refreshRow(app, key, Number(si));
     },
     onChange(app, el) {
+      if (el.dataset.pricemore) { IT.save.setPref('priceMore', el.checked); const c = document.querySelector('.product-card'); if (c) c.classList.toggle('show-more', el.checked); return; }
       if (!el.dataset.price) return;
       const [key, si] = el.dataset.price.split(':');
       IT.game.setPrice(app.state, key, Number(si), el.value);
