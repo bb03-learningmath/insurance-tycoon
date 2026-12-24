@@ -20,6 +20,8 @@ const URL = 'file://' + path.join(__dirname, '..', 'index.html');
     const b = page.locator('.modal [data-action="close"]'); if (await b.count() === 0) break; await b.first().click(); } };
   const expectText = async (sel, re) => { const t = await page.locator(sel).first().innerText(); if (!re.test(t)) throw new Error(`"${sel}" text did not match ${re}: ${t.slice(0, 80)}`); };
 
+  const unfold = () => page.evaluate(() => document.querySelectorAll('#screen details').forEach(d => { d.open = true; }));   // read folded text too
+
   await page.goto(URL);
   await step('start screen shows', () => expectText('.modal', /Start new company/));
   await step('start new company', async () => { await page.fill('#start-name', 'Test Insurance Bhd'); await page.click('[data-action="start-new"]'); await expectText('.company', /Test Insurance Bhd/); });
@@ -69,7 +71,7 @@ const URL = 'file://' + path.join(__dirname, '..', 'index.html');
     await page.click('.modal [data-action="close"]'); await closeAll();
     const x = await page.evaluate(() => { const s = IT.App.state, P = IT.people, D = IT.dilemmas.def, now = P.ready(s, D('rokiah_video')), t = s.t; s.t += 5; const later = P.ready(s, D('rokiah_video')), text = P.textOf(s, D('rokiah_video')), again = P.ready(s, D('rokiah_car')); s.t = t; return { now, later, again, text }; });
     if (x.now || !x.later || x.again || !/lent me a car/.test(x.text)) throw new Error('the story does not follow on: ' + JSON.stringify(x));
-    await page.click('nav [data-screen="people"]'); await expectText('.person', /Lend her a car meanwhile/); await expectText('.unmet', /Agent/);
+    await page.click('nav [data-screen="people"]'); await unfold(); await expectText('.person', /Lend her a car meanwhile/); await expectText('.unmet', /Agent/);
     // every story card points to a real person, a real picture and a real earlier card
     const wrong = await page.evaluate(() => IT.CONFIG.dilemmas.filter(d => d.who).filter(d => !IT.people.find(d.who) || (d.after && !IT.dilemmas.def(d.after)) || (d.textBy && d.textBy.length !== IT.dilemmas.def(d.after).choices.length) || !(/^(calm|office|class)$/.test(d.pic) || IT.ui.art.SCENES[d.pic])).map(d => d.id));
     if (wrong.length) throw new Error('broken story cards: ' + wrong.join(', '));
@@ -96,6 +98,8 @@ const URL = 'file://' + path.join(__dirname, '..', 'index.html');
   });
   await step('claims desk filter', async () => {
     await page.click('[data-action="go"][data-screen="claims"]');
+    if (await page.locator('.cl-card').count() !== 8 || await page.locator('.claims-table').count()) throw new Error('the desk should open with 8 picture cards and no table');
+    await page.click('[data-action="claims-table"]');
     await page.selectOption('[data-filter="status"]', 'P');
     const st = await page.locator('.claims-table .status').allInnerTexts();
     if (st.some(s => !/Paid/.test(s))) throw new Error('filter not applied');
@@ -108,7 +112,7 @@ const URL = 'file://' + path.join(__dirname, '..', 'index.html');
   });
   await step('policy register product switch', async () => {
     await page.click('[data-action="go"][data-screen="policies"]');
-    await expectText('.screen', /Price changes and customer reactions/);
+    await expectText('.screen', /Your price changes and what customers did/);
   });
   for (const s of ['ops', 'policies', 'reports', 'licences', 'reinsurance', 'invest', 'oversight', 'partners', 'inbox', 'learn', 'saves']) await step('open ' + s, async () => { await page.click(`[data-action="go"][data-screen="${s}"]`); await expectText('.screen-head h1', /\w/); });
   await step('manual save', async () => { await page.click('[data-action="go"][data-screen="saves"]'); await page.click('[data-action="save-manual"]'); await expectText('.screen', /Manual save/); });
@@ -123,9 +127,10 @@ const URL = 'file://' + path.join(__dirname, '..', 'index.html');
     const text = await page.inputValue('.backup-text'); await page.click('.modal [data-action="close"]');
     if (!text.startsWith('ITSAVE1:')) throw new Error('no backup text');
     await page.evaluate(() => IT.App.loadState(IT.game.newGame({ seed: 9, companyName: 'Other Co' }), true));
+    await unfold();
     await page.click('[data-action="backup-paste"]'); await page.fill('#backup-in', text); await page.click('[data-action="backup-load"]');
     await page.waitForFunction(w => IT.App.state.meta.companyName + IT.App.state.cash === w, was);
-    await closeAll(); await expectText('.screen', /Before the last switch|Last backup/);
+    await closeAll(); await unfold(); await expectText('.screen', /Before the last switch|Last backup/);
   });
   await step('a big claim: sign-off card, decide later, sign it from the desk, read its story', async () => {
     await page.evaluate(() => { const A = IT.App; A.prefs.tips = false; const s = IT.game.newGame({ seed: 71 }); for (let i = 0; i < 60 && !IT.signoff.view(s); i++) IT.game.playMonth(s); s.dilemma = null; A.loadState(s, true); });
@@ -134,7 +139,9 @@ const URL = 'file://' + path.join(__dirname, '..', 'index.html');
     await page.click('[data-action="go"][data-screen="claims"]'); await page.click('.desk-now [data-action="open-signoff"]');
     await page.click('.modal [data-ch="inv"]'); await expectText('.modal h2', /Investigator sent/);
     await page.click('.modal [data-action="claim-story"]'); await expectText('.claim-steps', /You sent an investigator/);
-    await page.click('.modal [data-action="close"]'); await expectText('.desk-log', /You sent an investigator/);
+    await page.click('.modal [data-action="close"]'); await unfold(); await expectText('.desk-log', /You sent an investigator/);
+    await page.click('.cl-card'); await expectText('.claim-steps', /It happened/); await page.click('.modal [data-action="close"]');
+    if (!(await page.locator('.claims-table').count())) await page.click('[data-action="claims-table"]');
     await page.locator('.claims-table .linklike').first().press('Enter'); await expectText('.claim-steps', /It happened/);
     await page.click('.modal [data-action="close"]');
   });
@@ -165,7 +172,7 @@ const URL = 'file://' + path.join(__dirname, '..', 'index.html');
   await step('late game: report shows all years, inbox filters, family groups on Dashboard, Pricing, report and map', async () => {
     await page.click('[data-action="go"][data-screen="reports"]');
     await page.click('[data-action="range"][data-r="all"]'); await expectText('.report-range .on', /All \d+ years/);
-    await page.click('[data-action="all-q"]');
+    await page.click('[data-action="rep-table"]'); await page.click('[data-action="all-q"]');
     await page.click('[data-action="go"][data-screen="inbox"]');
     await page.click('[data-action="inbox-filter"][data-f="letter"]');
     const kinds = await page.locator('.inbox-row').evaluateAll(rs => rs.map(r => r.className));
@@ -183,9 +190,9 @@ const URL = 'file://' + path.join(__dirname, '..', 'index.html');
     await expectText('[data-action="rep-products"]', /Show all \d+ products/);
     await page.click('[data-action="go"][data-screen="map"]');
     const pins0 = await page.locator('.statemap .pin').count();
-    await page.click('[data-action="map-fam"][data-f="motor"]');
+    await unfold(); await page.click('[data-action="map-fam"][data-f="motor"]');
     if (!(await page.locator('[data-action="map-fam"][data-f="motor"][aria-pressed="false"]').count())) throw new Error('map family filter did not switch off');
-    await page.click('[data-action="map-fam"][data-f="motor"]');
+    await page.click('[data-action="map-fam"][data-f="motor"]');   // the fold stayed open
     if (await page.locator('.statemap .pin').count() !== pins0) throw new Error('map family filter did not come back');
   });
   await step('decision card: answer it and see its effect on the Dashboard', async () => {
@@ -261,7 +268,7 @@ const URL = 'file://' + path.join(__dirname, '..', 'index.html');
     await page.click('[data-action="ov-strength"][data-id="optimistic"]');
     if (await page.evaluate(() => IT.App.state.oversight.strength) !== 'optimistic') throw new Error('strength did not change');
     await expectText('.ri-option.selected', /Optimistic/);
-    await expectText('.screen', /Chance the auditor objects/);
+    await unfold(); await expectText('.screen', /chance the auditor objects/i);
     // a regulator visit finds the optimistic reserves: a warning with a deadline
     await page.evaluate(() => { const st = IT.App.state, h = st.history.months; st.cash += 1e8;   // a healthy company, so the solvency banner does not take priority
       IT.oversight.inspect(st, { letters: [] }, h[h.length - 1]); st.dilemma = null; IT.App.render(); });
@@ -280,7 +287,7 @@ const URL = 'file://' + path.join(__dirname, '..', 'index.html');
     await page.click('.modal .pick-card[data-id="voucher"]'); await expectText('.modal h2', /licence voucher/i);
     await page.click('.modal [data-action="next-pick"]'); await page.click('.modal .pick-card[data-id="agents"]'); await page.click('.modal [data-action="close"]');
     if (await page.locator('.todo [data-action="next-pick"]').count()) throw new Error('the reminder is still there');
-    await page.click('[data-action="go"][data-screen="licences"]'); await expectText('#screen', /with your 10% voucher/);
+    await page.click('[data-action="go"][data-screen="licences"]'); await expectText('#screen', /Your voucher: 10% off/);
     await page.evaluate(() => { const A = IT.App, st = A.state; IT.game.setPrice(st, 'car', 0, st.products.car.segments[0].price * 1.1); do { IT.game.playMonth(st); } while (st.t % 3 !== 0); st.dilemma = null; st.signoff.pending = null; A.queue = []; A.replaceModal({ type: 'quarter', q: st.history.quarters[st.history.quarters.length - 1] }); });
     await expectText('.modal .because', /Because you raised Car prices/);
     await closeAll();
@@ -429,6 +436,19 @@ const URL = 'file://' + path.join(__dirname, '..', 'index.html');
       document.querySelectorAll('.money-bar').forEach(b => { const m = b.getAttribute('aria-label').match(/RM (\d+) claims, RM (\d+) [^,]+, RM (\d+) (.+?)\./); if (!m || +m[1] + +m[2] + (m[4] === 'short' ? -m[3] : +m[3]) !== 100) out.push(k + ': ' + b.getAttribute('aria-label')); }); }); return out; });
     if (wrong.length) throw new Error(wrong[0]);
     if (await page.locator('.pv-more').first().isVisible()) throw new Error('numbers should start folded'); await page.click('[data-pricemore]'); if (!(await page.locator('.pr-preview .pv-more').first().isVisible())) throw new Error('numbers did not open'); await page.click('[data-pricemore]');
+  });
+  await step('licences as a shelf, a celebration, a price limit you can read (iterations 44-46)', async () => {
+    await page.evaluate(() => { const A = IT.App, st = A.state; st.dilemma = null; st.level = Math.max(st.level, 12); st.cash += 3e7; IT.reserves.recompute && IT.reserves.recompute(st); A.queue = []; A.screen = 'licences'; A.render(); });
+    const n = await page.evaluate(() => IT.products.activeKeys(IT.App.state).length);
+    await page.locator('#screen [data-action="buy"]').first().click(); await page.waitForTimeout(200); await page.evaluate(() => { const b = [...document.querySelectorAll('.modal button')].find(x => /Yes, buy/.test(x.innerText)); if (b) b.click(); });
+    await page.waitForSelector('.modal .celebrate'); if (await page.evaluate(() => IT.products.activeKeys(IT.App.state).length) !== n + 1) throw new Error('the licence was not bought');
+    await page.click('.modal [data-action="won-price"]'); await expectText('h1', /Pricing desk/);
+    const box = page.locator('.price-input').first(); await box.fill('1'); await box.press('Enter'); await expectText('#toast-root', /Lowest price here: RM/);
+  });
+  await step('the map from above: districts, flood risk in colour and drops', async () => {
+    await page.evaluate(() => { const A = IT.App; A.screen = 'map'; A.view.map.risk = true; A.render(); });
+    const r = await page.evaluate(() => [document.querySelectorAll('.jbmap.full .dist-risk').length, document.querySelectorAll('.jbmap.full .drop').length]);
+    if (r[0] !== 10 || r[1] < 15) throw new Error('flood risk: ' + r); if (await page.evaluate(() => { const i = [...document.querySelectorAll('[id]')].map(e => e.id); return i.length !== new Set(i).size; })) throw new Error('two things on the page have the same id'); await page.evaluate(() => { IT.App.view.map.risk = false; IT.App.render(); });
   });
   await step('dashboard: what waits for you, four tabs (iteration 43)', async () => {
     await page.click('nav [data-screen="dashboard"]'); await closeAll();

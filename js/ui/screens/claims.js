@@ -29,16 +29,20 @@
       : r.ch === 'offer' ? ['good', 'Accepted, saved ' + F.rm(r.off || 0)]
       : r.out === 'R' ? ['good', 'It was false! Saved ' + F.rm(r.saved)] : r.out === 'P' ? ['', r.ch === 'inv' ? 'Honest claim, paid ' + F.rm(r.net) : 'Paid ' + F.rm(r.net)] : r.out ? ['', 'Closed'] : ['', 'Not closed yet'];
     const saved = st.signoff.log.reduce((a, r) => a + (r.auto ? 0 : (r.saved || 0) + (r.off || 0) - (r.cost || 0)), 0);
-    return `<section class="card desk-card" aria-label="Your desk"><div class="card-head"><h2>Your desk</h2>${v ? '<span class="chip warn">1 to sign</span>' : '<span class="chip">Nothing to sign</span>'}</div>
-      ${v ? `<div class="desk-now"><img class="face" src="${IT.ui.face(IT.ui.stories.who(v.claim), '')}" alt="" width="56" height="56"><div><b>${F.rm(v.ask)}</b> &middot; ${F.esc(IT.ui.stories.sentence(v.claim))}.</div><button class="btn primary" data-action="open-signoff">Decide</button></div>`
-        : '<p class="muted small">A few times a year a big claim needs your signature: pay it, check it, or offer less.</p>'}
-      ${log.length ? `<ul class="plain desk-log">${log.map(r => { const x = res(r); return `<li><span class="muted small">${F.monthShort(r.t)}</span> ${F.esc(P.get(r.p).short)}, ${F.rm(r.ask)}: ${r.auto ? (r.ch === 'desk' ? 'You left it; Aishah handled it the usual way' : 'You left it; Aishah sent an investigator') : CH[r.ch]}. <span class="chip small ${x[0]}">${x[1]}</span></li>`; }).join('')}</ul>
-        ${saved ? `<p class="small">Your decisions have ${saved > 0 ? 'saved' : 'cost'} <b class="${saved > 0 ? 'good' : 'bad'}">${F.rm(Math.abs(saved))}</b> so far, after investigators' fees.</p>` : ''}` : ''}</section>`;
+    if (!v && !log.length) return '';
+    const hist = log.length ? `<details class="lic-more"><summary>Your last decisions${saved > 0 ? `: <b class="good">${F.rm(saved)} saved</b>` : ''}</summary><ul class="plain desk-log">${log.map(r => { const x = res(r); return `<li><span class="muted small">${F.monthShort(r.t)}</span> ${F.esc(P.get(r.p).short)}, ${F.rm(r.ask)}: ${r.auto ? (r.ch === 'desk' ? 'You left it; Aishah handled it the usual way' : 'You left it; Aishah sent an investigator') : CH[r.ch]}. <span class="chip small ${x[0]}">${x[1]}</span></li>`; }).join('')}</ul></details>` : '';
+    return v ? `<section class="card desk-card" aria-label="Your desk"><h2>This one needs you</h2><div class="desk-now big">${IT.ui.art.scene(v.claim)}
+        <div><b class="desk-rm">${F.rm(v.ask)}</b><p>${F.esc(IT.ui.stories.sentence(v.claim))}.</p><button class="btn primary" data-action="open-signoff">Decide</button></div></div>${hist}</section>`
+      : `<section class="card desk-card" aria-label="Your desk">${hist}</section>`;
   }
+
+  // a claim as a small picture card; opens its story
+  const card = c => `<li><button class="cl-card s${c.st}" data-action="claim-story" data-id="${c.id}">${IT.ui.art.scene(c)}
+      <span class="cl-top"><b>${c.st === 'R' ? 'RM 0' : F.rm(amountOf(c))}</b>${statusPill(c.st)}</span><span class="cl-who">${F.esc(P.get(c.p).short)}, ${F.esc(placeName(c))}</span><span class="sr-only">Open the story of claim ${F.claimNo(c.id)}</span></button></li>`;
 
   IT.ui.screens.claims = {
     title: 'Claims desk',
-    subtitle: () => 'Reported claims and recently closed ones. Amounts are after reinsurance: estimates for open claims, actual payment for paid ones.',
+    subtitle: () => 'Tap a picture for its story.',
     render(app) {
       const st = app.state;
       const v = app.view.claims || (app.view.claims = { product: '', status: '', area: '', large: false, q: '', sort: 'rep', dir: -1, page: 0 });
@@ -53,6 +57,7 @@
       const key = { id: c => c.id, rep: c => c.rep, loc: placeName, p: c => c.p, amt: amountOf, st: c => c.st }[v.sort] || (c => c.rep);
       list.sort((a, b) => { const x = key(a), y = key(b); return (x < y ? -1 : x > y ? 1 : a.id - b.id) * v.dir; });
       const pages = Math.max(1, Math.ceil(list.length / PAGE)); v.page = Math.min(v.page, pages - 1);
+      const cards = list.slice().sort((a, b) => (b.st === 'P' || b.st === 'R' ? b.paidAt || b.rep : b.rep) - (a.st === 'P' || a.st === 'R' ? a.paidAt || a.rep : a.rep) || amountOf(b) - amountOf(a) || a.id - b.id).slice(0, 8);
       const shown = list.slice(v.page * PAGE, v.page * PAGE + PAGE);
       const unreported = st.claims.open.filter(c => c.st === 'U').length;
       const openTotal = st.claims.open.filter(c => c.st === 'O' || c.st === 'I').reduce((a, c) => a + c.est, 0);
@@ -75,12 +80,14 @@
           <td class="muted small nowrap">${(c.st === 'O' || c.st === 'I') ? 'due ' + F.monthShort(c.due) : c.paidAt != null ? F.monthShort(c.paidAt) : ''}</td></tr>`;
       }).join('');
 
-      return `${desk(st)}<div class="summary-row six">
-          ${statCard('O', 'waiting to be paid')}${statCard('I', 'checked for fraud')}${statCard('P', 'recently paid')}${statCard('R', 'recently rejected')}
-          <div class="stat"><span>Estimated still to pay</span><b>${F.rm(openTotal)}</b><small>case reserves</small></div>
+      return `${desk(st)}<div class="summary-row six cl-tiles">
+          ${statCard('O', 'to be paid')}${statCard('I', 'being checked')}${statCard('P', 'lately')}${statCard('R', 'lately')}
+          <div class="stat"><span>Still to pay</span><b>${F.rm(openTotal)}</b><small>estimate</small></div>
           <div class="stat" title="Claims that have happened but nobody has told us yet. Covered by the IBNR reserve."><span>Not yet reported</span><b>~${F.rm(st.finance.ibnr)}</b><small>${F.n(unreported, 'claim')} (IBNR)</small></div>
         </div>
-        <section class="card">
+        ${cards.length ? `<ul class="cl-cards">${cards.map(card).join('')}</ul>` : IT.ui.empty('No claims here.', 'quiet')}
+        <p><button class="btn" data-action="claims-table" aria-expanded="${!!v.table}" ${v.table ? 'aria-controls="claims-all"' : ''}>${v.table ? 'Hide the list' : 'See all ' + F.n(list.length, 'claim') + ' as a list'}</button></p>
+        ${!v.table ? '' : `<section class="card" id="claims-all">
           <div class="filters">
             <label>Claim no. <input type="search" data-filter="q" value="${F.esc(v.q)}" placeholder="e.g. 1234" size="10"></label>
             <label>Product <select data-filter="product">${opt('', 'All products', v.product)}${P.activeKeys(st).map(k => opt(k, P.get(k).short, v.product)).join('')}</select></label>
@@ -97,8 +104,8 @@
             <button class="btn small" data-action="page" data-d="-1" ${v.page === 0 ? 'disabled' : ''}>Previous</button>
             <span class="muted small">Page ${v.page + 1} of ${pages}</span>
             <button class="btn small" data-action="page" data-d="1" ${v.page >= pages - 1 ? 'disabled' : ''}>Next</button></div>
-          <p class="muted small">Tap a claim to read its story. Rows in bold red are large claims (RM 100k+). "+RI" means a reinsurer pays part of it. "(late)" means it was reported months after it happened.</p>
-        </section>`;
+          ${IT.ui.how('<p>Amounts are what you pay after reinsurance: estimates for open claims, the real payment for paid ones. Bold red rows are RM 100k or more. "+RI" means a reinsurer pays part. "(late)" means it was reported months after it happened.</p>', 'Reading the list')}
+        </section>`}`;
     },
     onChange(app, el) {
       if (!el.dataset.filter) return;
@@ -106,6 +113,7 @@
       if (el.dataset.filter === 'q') { const i = document.querySelector('[data-filter="q"]'); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }
     },
     actions: {
+      'claims-table'(app) { const v = app.view.claims; v.table = !v.table; app.render(); const b = document.querySelector('[data-action="claims-table"]'); if (b) b.focus(); },
       sort(app, el) { const v = app.view.claims; if (v.sort === el.dataset.k) v.dir *= -1; else { v.sort = el.dataset.k; v.dir = el.dataset.k === 'amt' || el.dataset.k === 'rep' ? -1 : 1; } app.render(); },
       page(app, el) { app.view.claims.page += Number(el.dataset.d); app.render(); },
       'status-filter'(app, el) { const v = app.view.claims; v.status = v.status === el.dataset.st ? '' : el.dataset.st; v.page = 0; app.render(); },
@@ -121,7 +129,7 @@
 
   IT.ui.screens.policies = {
     title: 'Policy register',
-    subtitle: () => 'Who your customers are, when they renew, and who joined or left after price changes.',
+    subtitle: () => 'Who joins, who leaves.',
     render(app) {
       const st = app.state, mNow = st.t % 12, months = IT.reports.MONTHS;
       const v = app.view.policies || (app.view.policies = { product: P.activeKeys(st)[0] });
@@ -147,9 +155,9 @@
       const detailRows = pr.segments.map((seg, si) => {
         const mkt = P.marketPrice(st, k, si), j = sum(seg.hist.joined), l = sum(seg.hist.left), d = sum(seg.hist.due);
         return `<tr><th scope="row">${F.esc(prod.segments[si].name)}</th><td class="num">${F.num(P.policiesIn(seg))}</td>
-          <td class="num">${F.rm(seg.price, true)} <span class="muted small">(${seg.price >= mkt ? '+' : ''}${F.pct(seg.price / mkt - 1)} vs market)</span></td>
+          <td class="num">${F.rm(seg.price, true)} <span class="muted small">(${seg.price >= mkt ? '+' : ''}${F.pct(seg.price / mkt - 1)})</span></td>
           ${seg.hist.joined && seg.hist.joined.length ? `<td class="num good">+${F.num(j)}</td><td class="num bad">${l ? '-' + F.num(l) : '0'}</td><td class="num">${d ? F.pct((d - l) / d) : '-'}</td>` : '<td colspan="3" class="num muted small">collecting data</td>'}
-          <td class="num">${F.num(seg.counts[(mNow) % 12])} <span class="muted small">this month</span></td></tr>`;
+          <td class="num">${F.num(seg.counts[(mNow) % 12])}</td></tr>`;
       }).join('');
       const calRows = pr.segments.map((seg, si) => `<tr><th scope="row" class="small">${F.esc(prod.segments[si].name)}</th>${seg.counts.map((n, m) => `<td class="cal ${m === mNow ? 'now' : ''}" style="--a:${(n / maxCohort).toFixed(2)}" title="${months[m]}: ${F.num(n)} customers paying ${F.rm(seg.prices[m], true)}">${n >= 1000 ? (n / 1000).toFixed(1) + 'k' : n}</td>`).join('')}</tr>`).join('');
 
@@ -171,26 +179,25 @@
         yFormat: v => F.num(v) });
 
       return `<div class="summary-row">
-          <div class="stat"><span>Customers</span><b>${F.num(P.totalPolicies(st))}</b><small>across ${P.activeKeys(st).length} products</small></div>
-          <div class="stat"><span>Joined (12 months)</span><b class="good">+${F.num(joined12)}</b></div>
-          <div class="stat"><span>Left (12 months)</span><b class="bad">-${F.num(left12)}</b></div>
-          <div class="stat" title="Of customers whose policy came up for renewal, the share who renewed"><span>Renewal rate (12 months)</span><b>${due12 ? F.pct(renewed12 / due12) : '-'}</b></div>
+          <div class="stat"><span>Customers</span><b>${F.num(P.totalPolicies(st))}</b></div>
+          <div class="stat"><span>Joined, 12 months</span><b class="good">+${F.num(joined12)}</b></div>
+          <div class="stat"><span>Left</span><b class="bad">-${F.num(left12)}</b></div>
+          <div class="stat" title="Of customers whose policy came up for renewal, the share who renewed"><span>Stayed</span><b>${due12 ? F.pct(renewed12 / due12) : '-'}</b></div>
         </div>
         <div class="grid-2">
-          <section class="card"><h2>Book by product</h2><table class="table compact"><thead><tr><th>Product</th><th class="num">Customers</th><th class="num">Joined 12m</th><th class="num">Left 12m</th><th class="num">Renewed</th></tr></thead><tbody>${bookRows}</tbody></table>
-            <p class="muted small">Click a product to see its customer groups.</p></section>
+          <section class="card"><h2>Book by product</h2><table class="table compact"><thead><tr><th>Product</th><th class="num">Customers</th><th class="num">Joined</th><th class="num">Left</th><th class="num">Stayed</th></tr></thead><tbody>${bookRows}</tbody></table></section>
           <section class="card"><h2>Joiners and leavers</h2>${chart}</section>
         </div>
-        <section class="card"><div class="card-head"><h2>${F.esc(prod.name)}</h2><span class="muted small">${F.num(P.productPolicies(st, k))} ${F.esc(P.units(prod))} insured</span></div>
-          <div class="table-scroll"><table class="table"><thead><tr><th>Customer group</th><th class="num">Customers</th><th class="num">Price now</th><th class="num">Joined 12m</th><th class="num">Left 12m</th><th class="num">Renewed</th><th class="num">Renewing</th></tr></thead><tbody>${detailRows}</tbody></table></div>
-          <h3>Renewal calendar</h3><p class="muted small">Customers renewing in each month (darker = more). The outlined month is now. Hover for the price each group pays.</p>
-          <div class="table-scroll"><table class="table register"><thead><tr><th><span class="sr-only">Customer group</span></th>${months.map((m, i) => `<th class="cal-h ${i === mNow ? 'now' : ''}">${m}</th>`).join('')}</tr></thead><tbody>${calRows}</tbody></table></div>
+        <section class="card"><div class="card-head"><h2>${F.esc(prod.name)}</h2></div>
+          <div class="table-scroll"><table class="table"><thead><tr><th>Customer group</th><th class="num">Customers</th><th class="num">Price</th><th class="num">Joined</th><th class="num">Left</th><th class="num">Stayed</th><th class="num">Renewing now</th></tr></thead><tbody>${detailRows}</tbody></table></div>
+          <details class="lic-more"><summary>Renewal calendar</summary><p class="muted small">Customers renewing in each month (darker = more). The outlined month is now. Hover for the price each group pays.</p>
+          <div class="table-scroll"><table class="table register"><thead><tr><th><span class="sr-only">Customer group</span></th>${months.map((m, i) => `<th class="cal-h ${i === mNow ? 'now' : ''}">${m}</th>`).join('')}</tr></thead><tbody>${calRows}</tbody></table></div></details>
         </section>
-        <section class="card"><h2>Price changes and customer reactions</h2>
+        <section class="card"><details class="lic-more"><summary>Your price changes and what customers did</summary>
           <p class="muted small">Compares the 3 months before each price change with the 3 months after. Renewal rate = share of customers due who renewed.</p>
           <div class="table-scroll"><table class="table compact"><thead><tr><th>When</th><th>Customer group</th><th class="num">Price</th><th class="num">New customers (3 mo)</th><th class="num">Renewal rate</th><th>Reaction</th></tr></thead>
           <tbody>${log || '<tr><td colspan="6" class="muted">No price changes yet. Change a price on the Pricing desk, then play a few months.</td></tr>'}</tbody></table></div>
-          ${log ? '<p class="muted small">* still collecting the 3 months after the change.</p>' : ''}
+          ${log ? '<p class="muted small">* still collecting the 3 months after the change.</p>' : ''}</details>
         </section>`;
     },
     actions: { 'pick-product'(app, el) { app.view.policies.product = el.dataset.key; app.render(); } }

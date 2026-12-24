@@ -41,7 +41,7 @@
   const MARK = { good: ['&#9650;', 'Good for you'], bad: ['&#9660;', 'Bad for you'], mixed: ['&#9878;', 'Something gained, something lost'] };
   function because(st, n, most) {
     const list = IT.because.notes(st, n, most || 3); if (!list.length) return '';
-    return `<section class="because" aria-label="Because you">${most === 1 ? '' : '<h3>Because you&hellip;</h3>'}<ul>${list.map(x => `<li class="${x.tone}"><span class="bmark" title="${MARK[x.tone][1]}" aria-hidden="true">${MARK[x.tone][0]}</span><span><b>${F.esc(x.lead)}</b>, ${F.esc(x.text)}</span></li>`).join('')}</ul>${most === 1 ? '' : '<p class="muted small">Customer numbers are estimates: what happened, compared with what your old choice would have brought.</p>'}</section>`;
+    return `<section class="because" aria-label="Because you">${most === 1 ? '' : '<h3>Because you&hellip;</h3>'}<ul>${list.map(x => `<li class="${x.tone}"><span class="bmark" title="${MARK[x.tone][1]}" aria-hidden="true">${MARK[x.tone][0]}</span><span><b>${F.esc(x.lead)}</b>, ${F.esc(x.text)}</span></li>`).join('')}</ul>${most === 1 ? '' : '<p class="muted small">Customer numbers are estimates.</p>'}</section>`;
   }
 
   IT.ui.rewards = { choices, modal, done, because, pic };

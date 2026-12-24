@@ -60,7 +60,7 @@
         'Your reserves have been set back to normal (best estimate) and the difference is charged to this year\'s results. We will follow your reserving closely.');
       out.letters.push(l); state.inbox.push(l);
     } else {
-      state.inbox.push({ t: state.t, kind: 'note', title: 'Clean audit', body: 'Your external auditor signed off this year\'s accounts without comment.' + (s.id === 'optimistic' ? ' This time. Optimistic reserves get more attention every year.' : '') });
+      state.inbox.push({ t: state.t, kind: 'note', title: IT.reserves.capital(state) < 0 ? 'Audit: accounts signed, with a warning' : 'Clean audit', body: IT.reserves.capital(state) < 0 ? 'Your external auditor signed off this year\'s accounts, but warns that the company owes more than it owns.' : 'Your external auditor signed off this year\'s accounts without comment.' + (s.id === 'optimistic' ? ' This time. Optimistic reserves get more attention every year.' : '') });
     }
     o.audits.push(res); if (o.audits.length > 40) o.audits.shift();
     out.audit = res;

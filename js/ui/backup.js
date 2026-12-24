@@ -78,12 +78,11 @@
   function card(app) {
     const st = app.state, b = last(st);
     const line = b ? `Last backup: <b>${F.month(b.t)}</b>, made ${F.esc(IT.ui.savedWhen(b.at))}.` : '<b>No backup of this company yet.</b>';
-    return `<section class="card backup-card"><h2>Backup: take your game with you</h2>
-      <p>A backup is a copy you keep yourself. With it you can carry on after an update, or move from your phone to a computer.</p>
-      <p class="${b ? 'muted' : ''}">${line}</p>
-      <div class="btn-row"><button class="btn primary" data-action="download">Save a backup file</button><button class="btn" data-action="backup-copy">Copy as text</button></div>
-      <div class="btn-row"><button class="btn" data-action="upload">Load a backup file</button><button class="btn" data-action="backup-paste">Paste backup text</button></div>
-      <p class="muted small">Text is handy on a phone: copy it, then paste it into a note or an email to yourself.</p></section>`;
+    return `<section class="card backup-card"><h2>Take your game with you</h2>
+      <p>${b ? '<span class="chip good">&#10003; Backed up</span> ' : '<span class="chip warn">!</span> '}${line}</p>
+      <button class="btn primary big-btn" data-action="download">Save a backup file</button> <button class="btn" data-action="backup-copy">Copy as text</button>
+      <details class="lic-more"><summary>Load a backup</summary><div class="btn-row"><button class="btn" data-action="upload">Load a backup file</button><button class="btn" data-action="backup-paste">Paste backup text</button></div></details>
+      ${IT.ui.how('<p>A backup is a copy you keep yourself. With it you can carry on after an update, or move from your phone to a computer. Text is handy on a phone: copy it, then paste it into a note or an email to yourself. The game also saves itself in this browser every month, and keeps the last 8 quarters.</p>', 'Why a backup?')}</section>`;
   }
 
   IT.ui = IT.ui || {};

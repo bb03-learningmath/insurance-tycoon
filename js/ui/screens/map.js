@@ -192,8 +192,9 @@
     const shapes = stats.map(s => `<path d="${distPath(vw, s.d.key)}" class="dist ${s.status.cls} ${v.district === s.d.key ? 'sel' : ''}"/>`).join('');
     // in the side panel (v.panel) the flood water fills in and new pins pop up, one after another, once per month (v.animate)
     const water = flood ? stats.filter(s => floodReaches(flood, s.d.key)).map((s, i) => `<path d="${distPath(vw, s.d.key)}" class="dist-flood${v.animate ? ' fl' : ''}"${v.animate ? ` style="animation-delay:${(i * 0.25).toFixed(2)}s"` : ''}/>`).join('') : '';
-    const risk = v.risk ? stats.map(s => { const c = centre(s.d.key), x = s.d.floodHit * s.d.floodDepth;
-      return `<circle class="risk" cx="${c[0].toFixed(1)}" cy="${(c[1] + 4).toFixed(1)}" r="${(3 + 5 * x).toFixed(1)}" style="opacity:${Math.min(1, 0.3 + x * 0.3).toFixed(2)}"/>`; }).join('') : '';
+    // flood risk: the district's colour, and one to four drops so that colour is not the only sign
+    const risk = v.risk ? stats.map(s => { const c = centre(s.d.key), w = floodRisk(s.d)[0], n = { Low: 1, Medium: 2, High: 3, 'Very high': 4 }[w];
+      return `<path d="${distPath(vw, s.d.key)}" class="dist-risk r${n}"/>${Array.from({ length: n }, (_, i) => { const x = c[0] - (n - 1) * 1.5 + i * 3, y = c[1] + 2.4; return `<path class="drop" d="M${x.toFixed(1)} ${y.toFixed(1)} q-2 2.6 0 3.6 q2 -1 0 -3.6 Z"/>`; }).join('')}`; }).join('') : '';
     const people = stats.filter(s => s.customers > 0).map(s => { const c = centre(s.d.key);
       return `<circle class="cust ${v.district === s.d.key ? 'sel' : ''}" cx="${c[0].toFixed(1)}" cy="${(c[1] + 4).toFixed(1)}" r="${(1.6 + 5 * Math.sqrt(s.customers / maxC)).toFixed(1)}"/>`; }).join('');
     // pins: up to 160 claims, each at a spot inside its own district
@@ -214,9 +215,9 @@
     // the district shapes are clickable too (labels carry the keyboard focus)
     const hits = stats.map(s => `<path d="${distPath(vw, s.d.key)}" class="dist-hit" data-action="${act}" data-k="${s.d.key}"/>`).join('');
     const t = (lon, lat, cls, txt, rot) => { const q = at(vw, lon, lat); return `<text x="${q[0].toFixed(1)}" y="${q[1].toFixed(1)}" class="${cls}"${rot ? ` transform="rotate(${rot} ${q[0].toFixed(1)} ${q[1].toFixed(1)})"` : ''}>${txt}</text>`; };
-    return `<svg class="jbmap statemap${v.panel ? ' satmap' : ''}" viewBox="0 0 ${vw.w} ${vw.h}" role="group" aria-label="${v.panel ? 'Satellite-style map' : 'Map'} of the state of Johor with its 10 districts, your customers and claims">
-      ${v.panel ? SAT_DEFS : ''}<rect width="${vw.w}" height="${vw.h}" class="sea"/>
-      ${land}${shapes}${roads}${water}${hits}${risk}${people}${pins}${labels}
+    return `<svg class="jbmap statemap satmap${v.panel ? '' : ' full'}" viewBox="0 0 ${vw.w} ${vw.h}" role="group" aria-label="${v.panel ? 'Satellite-style map' : 'Map'} of the state of Johor with its 10 districts, your customers and claims">
+      ${v.panel ? SAT_DEFS : SAT_DEFS.replace(/id="mp-/g, 'id="fm-')}<rect width="${vw.w}" height="${vw.h}" class="sea"/>
+      ${land}${shapes}${roads}${risk.replace(/<path class="drop"[^>]*>/g, '')}${water}${hits}${people}${pins}${(risk.match(/<path class="drop"[^>]*>/g) || []).join('')}${labels}
       ${t(102.56, 2.55, 'sea-lbl', 'Melaka')}${t(102.62, 2.84, 'sea-lbl', 'Negeri Sembilan')}${t(103.45, 2.86, 'sea-lbl', 'Pahang')}
       ${t(103.85, 1.33, 'sea-lbl', 'Singapore')}${t(104.30, 1.19, 'sea-lbl', 'Indonesia (Riau Islands)')}
       ${t(102.62, 1.55, 'sea-lbl water-lbl', 'Strait of Malacca', -32)}${t(104.42, 2.30, 'sea-lbl water-lbl', 'South China Sea', 0)}
@@ -239,14 +240,14 @@
       <p class="muted small">Known for: ${F.esc(d.favours)}.${(d.rivalsAvoid || 1) > 1 ? ' Rival insurers avoid it because of the floods, so more customers are looking for cover here.' : ''}</p>`;
     const zoom = d.key === 'jb' || d.key === 'kulai' ? '<button class="btn" data-action="map-zoom" data-z="jb">Zoom into greater JB</button>' : '';
     const buy = open ? '' : `<h3 class="small-h">Open a branch office</h3>
+      ${chk.ok ? `<button class="btn primary" data-action="open-district" data-k="${d.key}">Open in ${F.esc(d.name)} for ${F.rm(d.fee)}</button>` : ''}
       <ul class="checklist small">
         <li class="${pm.free > 0 ? 'done' : ''}">A district permit <span class="muted">(${pm.free} free; ${IT.districts.nextPermitLevel(st) ? 'next at level ' + IT.districts.nextPermitLevel(st) : 'no more to come'})</span></li>
         ${early > 1 ? `<li class="${st.level >= early ? 'done' : ''}">Company level ${early} <span class="muted">(${F.esc((IT.CONFIG.districtEarliestWhy[d.key] || 'Serious flood risk').toLowerCase().replace('johor bahru', 'Johor Bahru'))})</span></li>` : ''}
         <li class="${st.cash >= d.fee ? 'done' : ''}">Office fee ${F.rm(d.fee)}, then rent ${F.rm(d.rent)} a month</li>
         <li class="${cap - d.fee >= d.minCapital ? 'done' : ''}">Capital after the fee at least ${F.rm(d.minCapital)} <span class="muted">(you: ${F.rm(cap - d.fee)})</span></li>
       </ul>
-      <p class="muted small">The regulator will want ${F.rm(d.capitalAdd)} more capital from you once you trade here: more customers means more risk.</p>
-      ${chk.ok ? `<button class="btn primary" data-action="open-district" data-k="${d.key}">Open in ${F.esc(d.name)} for ${F.rm(d.fee)}</button>` : ''}`;
+      <p class="muted small">It also needs ${F.rm(d.capitalAdd)} more capital.</p>`;
     return head + facts + (zoom ? `<div class="btn-row">${zoom}</div>` : '') + buy + `<h3 class="small-h">Claim stories</h3>${storyList(stories)}`;
   }
 
@@ -254,11 +255,10 @@
     if (v.district) return districtPanel(st, stats.find(s => s.d.key === v.district), months);
     const pm = IT.districts.permits(st), open = stats.filter(s => s.status.cls === 'open');
     const busiest = stats.slice().sort((a, b) => b.claims.length - a.claims.length).filter(s => s.claims.length).slice(0, 3);
-    const stories = IT.ui.stories.highlights(st, 5, months);
+    const stories = IT.ui.stories.highlights(st, 3, months);
     const nx = IT.districts.nextPermitLevel(st);
     return `<h2>${months === 1 ? 'Last month' : 'Last ' + months + ' months'} in Johor</h2>
-      <p>You trade in <b>${open.length} of 10</b> districts. ${pm.free > 0 ? `<b>You have ${pm.free} district permit${pm.free > 1 ? 's' : ''} to use.</b> ${pm.free === 1 && stats.filter(s => s.status.cls === 'ready').length > 1 ? 'The districts with a + are the ones you could open. One permit opens <b>one</b> of them: choose well.' : 'Click a district marked with a +.'}` : nx ? `Your next district permit comes at level ${nx}.` : ''}</p>
-      <p class="muted small">Click a district for its numbers, its flood risk and its stories.</p>
+      <p>You trade in <b>${open.length} of 10</b> districts. ${pm.free > 0 ? `<b>You have ${pm.free} permit${pm.free > 1 ? 's' : ''} to use.</b> ${pm.free === 1 && stats.filter(s => s.status.cls === 'ready').length > 1 ? 'One permit opens <b>one</b> district with a +.' : 'Tap a district with a +.'}` : nx ? `Your next district permit comes at level ${nx}.` : ''}</p>
       ${busiest.length ? `<p>Most claims: ${busiest.map(s => `<b>${F.esc(s.d.name)}</b> (${s.claims.length})`).join(', ')}.</p>
       <h3 class="small-h">Claim stories</h3>${storyList(stories)}` : IT.ui.empty('No claims yet. Play a month and pins will appear where your customers claim.')}`;
   }
@@ -308,7 +308,7 @@
 
   IT.ui.screens.map = {
     title: 'Johor map',
-    subtitle: () => 'Where your customers live, where claims come from, and where you can open next. Boundaries: Department of Statistics Malaysia (DOSM) open data, simplified.',
+    subtitle: () => 'Tap a district.',
     render(app) {
       const st = app.state;
       const v = app.view.map || (app.view.map = { zoom: 'state', district: null, area: null, months: 1, risk: false });
@@ -323,15 +323,16 @@
             <label class="switch small"><input type="checkbox" data-map="risk" ${v.risk ? 'checked' : ''}> Show flood risk</label>
           </div>
           ${jb ? jbSvg(st, stats, v) : stateSvg(st, stats, v)}
-          <div class="map-legend small">
+          <div class="map-legend small">${jb ? '' : '<span><i class="lg dist open"></i> Open</span><span><i class="lg dist ready"></i> + You could open</span>'}${v.risk && !jb ? '<span>&#128167; More drops, more floods</span>' : ''}</div>
+          <details class="lic-more"><summary>Key and filters</summary><div class="map-legend small">
             <span><i class="lg cust"></i> Customers (bigger = more)</span>
-            ${fams.length > 1 ? `<span class="muted">Click a family to hide or show its pins:</span>` + fams.map(f => { const on = !(v.hide || {})[f];
+            ${fams.length > 1 ? `<span class="muted">Tap to hide or show:</span>` + fams.map(f => { const on = !(v.hide || {})[f];
                 return `<button class="lg-toggle ${on ? '' : 'off'}" data-action="map-fam" data-f="${f}" aria-pressed="${on}">${legendShape(f)} ${FAMILY_NAME[f]} claim</button>`; }).join('')
               : fams.map(f => `<span>${legendShape(f)} ${FAMILY_NAME[f]} claim</span>`).join('')}
             <span>${legendShape('motor', true)} Large claim (bigger, outlined)</span>
-            ${jb ? '' : '<span><i class="lg dist open"></i> Open</span><span><i class="lg dist ready"></i> You could open this (+)</span><span><i class="lg dist locked"></i> Not yet</span>'}
-            ${v.risk ? '<span><i class="lg risk"></i> Flood risk (bigger ring = worse)</span>' : ''}
-          </div>
+            ${jb ? '' : '<span><i class="lg dist locked"></i> Not yet</span>'}
+            ${v.risk && jb ? '<span><i class="lg risk"></i> Flood risk (bigger ring = worse)</span>' : ''}
+          </div><p class="muted small">Boundaries: Department of Statistics Malaysia (DOSM) open data, simplified.</p></details>
           ${v.months === 12 ? '<p class="muted small">Older paid claims drop off the list after a while, so the 12-month view may show fewer pins than really happened.</p>' : ''}
         </section>
         <section class="card map-panel">${jb ? panel(st, stats, v, v.months) : statePanel(st, stats, v, v.months)}</section>

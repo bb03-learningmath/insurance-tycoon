@@ -23,6 +23,13 @@ ok('a combined ratio of 99.7% does not read "100%: under 100%"', !/100%: under/.
   ok('the takaful refund rate matches the table beside it', !e || !e.refund || Math.abs(st.takaful.refundRate - e.refund / e.contrib) < 0.001, e && st.takaful.refundRate + ' vs ' + e.refund / e.contrib); }
 ok('no decision title has two colons', !IT.CONFIG.dilemmas.some(d => d.title.includes(':')), IT.CONFIG.dilemmas.filter(d => d.title.includes(':')).map(d => d.title));
 
+// round 2
+{ const st = preset('nearbust'); while (st.t % 12 !== 11) { st.dilemma = null; IT.game.playMonth(st); } st.cash = -5e6; st.dilemma = null; IT.game.playMonth(st); const l = st.inbox.filter(m => m.t >= st.t - 1 && /audit/i.test(m.title));
+  ok('no "Clean audit" for a company that owes more than it owns', !l.some(m => m.title === 'Clean audit'), l.map(m => m.title)); }
+ok('no stored letter calls 150% "below 150%"', !fs.readdirSync(path.join(ROOT, 'presets')).some(f => /at 150%, below our comfort level of 150%/.test(fs.readFileSync(path.join(ROOT, 'presets', f), 'utf8'))));
+{ const st = IT.game.newGame({ seed: 5 }), g = IT.board.progress ? IT.board.progress(st, { k: 'district', start: 9 }) : null, src = fs.readFileSync(path.join(ROOT, 'js/engine/board.js'), 'utf8');
+  ok('a goal nobody has started is not "Close"', g ? g.status === 'todo' : !/No results yet this year', frac: 0, status: 'close'/.test(src), g && g.status); }
+
 // ---- screens ----
 (async () => {
   const b = await chromium.launch(), p = await b.newPage({ viewport: { width: 1440, height: 900 } }); p.setDefaultTimeout(4000);
@@ -54,6 +61,16 @@ ok('no decision title has two colons', !IT.CONFIG.dilemmas.some(d => d.title.inc
     await go('level50', 'claims');
     await p.evaluate(() => { const A = IT.App, st = A.state, c = st.claims.open.find(x => x.st === 'O'); st.signoff.pending = { id: c.id, t: st.t, clues: [['good', 0], ['good', 1]] }; A.play('month'); });
     ok('a claim left on the desk: you hear what Aishah did', await p.evaluate(() => /Aishah handled/.test(document.body.innerHTML + (IT.ui.notes ? (IT.ui.notes.open(IT.App), document.getElementById('notes-tray').innerText) : ''))));
+    // round 2
+    await go('level50', 'ops'); await draw(() => { IT.App.state.ops.teams.sales.n = 1; });
+    ok('one person, not "1 people"', !/\b1\s+people/.test(await text()));
+    ok('the auto-staff button does not contradict itself', !(await p.locator('[data-action="ops-auto"][aria-pressed]').count()));
+    await go('level50', 'claims'); if (await p.locator('[data-action="claims-table"]').count()) await p.click('[data-action="claims-table"]');
+    ok('"large claims" has one meaning on the Claims desk', !/large claims \(RM 100k/i.test(await p.locator('#screen').textContent()));
+    await go('level50', 'pricing'); await p.locator('.price-input').first().fill('1'); await p.locator('.price-input').first().press('Enter'); await p.waitForTimeout(150);
+    ok('a price outside the limits tells you the limit', /(Lowest|Highest) price here/.test(await p.locator('#toast-root').innerText()));
+    const size = await p.evaluate(() => { const A = IT.App; A.screen = 'map'; A.render(); return 0; }).then(() => p.setViewportSize({ width: 412, height: 915 })).then(() => p.waitForTimeout(150)).then(() => p.evaluate(() => { const e = document.querySelector('.statemap .lbl.st'); return parseFloat(getComputedStyle(e).fontSize) * e.ownerSVGElement.getBoundingClientRect().width / e.ownerSVGElement.viewBox.baseVal.width; }));
+    ok('district captions on a phone are at least 7 px', size >= 7, size.toFixed(1)); await p.setViewportSize({ width: 1440, height: 900 });
   } catch (e) { ok('screens could be opened', false, e.message); }
   ok('no page errors', !errors.length, errors[0]);
   await b.close();

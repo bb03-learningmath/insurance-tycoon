@@ -27,7 +27,7 @@
         ${o.last != null ? `<span class="mb-last ${o.last > 0.8 ? 'bad' : ''} ${x > 80 ? 'edge' : ''}" style="left:${x.toFixed(2)}%"><i>${o.lastName.toLowerCase()} ${n(o.last)}</i></span>` : ''}
       </div>${rest < 0 ? `<div class="mb-short">RM ${-rest} short on every RM 100</div>` : ''}`;
   }
-  const key = (costName, leftName) => `<span class="k claims"></span>claims <span class="k costs"></span>${costName} <span class="k left"></span>${leftName}`;
+  const key = (costName, leftName) => `<span class="key-item"><span class="k claims"></span>claims</span> <span class="key-item"><span class="k costs"></span>${costName}</span> <span class="key-item"><span class="k left"></span>${leftName}</span>`;
 
   IT.ui.hundred = { bar, mood, key };
 })(globalThis.IT = globalThis.IT || {});

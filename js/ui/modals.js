@@ -123,8 +123,7 @@
         <p class="lead">${F.esc(v.text)}</p>
         <div class="choices" role="group" aria-label="Your options">${v.choices.map(c => `<button class="choice" data-action="decide" data-i="${c.i}">
             <b>${F.esc(c.label)}</b><span>${F.esc(c.hint)}</span>
-            <em class="${c.cost ? 'cost' : 'free'}">${c.cost ? 'Costs ' + F.rm(c.cost) : 'No cost'}${c.cost && app.state.cash > 0 ? ' &middot; ' + (c.cost / app.state.cash < 0.001 ? 'under 0.1%' : F.pct(c.cost / app.state.cash, 1)) + ' of cash' : ''}</em></button>`).join('')}</div>
-        <p class="muted small">Every cost and effect here is invented for the game. Effects show on the Dashboard under "Decisions in effect".</p>`;
+            <em class="${c.cost ? 'cost' : 'free'}">${c.cost ? 'Costs ' + F.rm(c.cost) : 'No cost'}${c.cost && app.state.cash > 0 ? ' &middot; ' + (c.cost / app.state.cash < 0.001 ? 'under 0.1%' : F.pct(c.cost / app.state.cash, 1)) + ' of cash' : ''}</em></button>`).join('')}</div>`;
     },
 
     // The month (or quarter) as a comic strip (iteration 35)
@@ -141,15 +140,15 @@
           <div><div class="kicker">Needs your signature &middot; ${F.claimNo(c.id)} &middot; ${F.esc(prod.short)}</div><h2>${F.rm(v.ask)} claim on your desk</h2></div></div>
         ${IT.ui.art.scene(c, 'wide')}
         <p class="lead">${F.esc(IT.ui.stories.sentence(c))}.</p>
-        <p>The claim is for about <b>${F.rm(v.ask)}</b>${c.rec ? `. Your reinsurer pays ${F.rm(c.rec)}, so about <b>${F.rm(v.yours)}</b> is yours` : ''}${tk ? '. It is paid by the takaful fund' : ''}. Aishah, your claims manager, noticed:</p>
+        ${c.rec ? `<p>Your reinsurer pays ${F.rm(c.rec)}; about <b>${F.rm(v.yours)}</b> is yours.</p>` : ''}${tk ? '<p>The takaful fund pays.</p>' : ''}<p><b>Aishah noticed:</b></p>
         <ul class="clues">${v.clues.map(k => `<li class="${k.good ? 'good' : 'bad'}"><span class="clue-mark" aria-hidden="true">${k.good ? '&#10003;' : '?'}</span><span><b>${k.good ? 'Looks fine' : 'Looks odd'}:</b> ${F.esc(k.text)}</span></li>`).join('')}</ul>
         <div class="choices" role="group" aria-label="Your options">
-          ${ch('pay', 'Sign and pay now', 'The customer is paid this month and tells friends. If the claim is false, the money is gone.', 'Pays about ' + F.rm(v.yours))}
-          ${ch('inv', 'Send an investigator', `Takes about ${v.extra} months longer. If the claim is false, you will probably catch it. An honest customer will be annoyed.`, 'Fee ' + F.rm(v.fee) + (cash > 0 && v.fee / cash >= 0.001 ? ' &middot; ' + F.pct(v.fee / cash, 1) + ' of cash' : ''))}
-          ${ch('offer', `Offer ${v.offerPct}% less`, `Saves money if the customer accepts. About half refuse: then you pay in full, ${v.refusedMonths} months later, and they complain.`, 'Offer about ' + F.rm(v.offer))}
+          ${ch('pay', 'Sign and pay now', 'Happy customer. If it is false, the money is gone.', 'Pays about ' + F.rm(v.yours))}
+          ${ch('inv', 'Send an investigator', `Catches most false claims. Takes ${v.extra} months; honest people get annoyed.`, 'Fee ' + F.rm(v.fee) + (cash > 0 && v.fee / cash >= 0.001 ? ' &middot; ' + F.pct(v.fee / cash, 1) + ' of cash' : ''))}
+          ${ch('offer', `Offer ${v.offerPct}% less`, `Half accept. The rest complain, and you pay in full.`, 'Offer about ' + F.rm(v.offer))}
         </div>
         <div class="btn-row end"><button class="btn ghost" data-action="close">Decide later</button></div>
-        <p class="muted small">A clue is a hint, not proof: honest people lose receipts too. If you play on without deciding, Aishah decides.</p>`;
+        <p class="muted small">A clue is a hint, not proof. If you play on, Aishah decides.</p>`;
     },
     signed(app, item) {
       const r = item.row, c = IT.signoff.find(app.state, r.id);
@@ -276,13 +275,11 @@
         <section class="q-pic"><div class="q-mood">${IT.ui.hundred.mood(q.cr < 0.97 ? 'happy' : q.cr < 1.03 ? 'flat' : 'sad', q.cr < 0.97 ? 'good' : q.cr < 1.03 ? 'warn' : 'bad', 56)}</div>
           <div><div class="q-key"><b>Of every RM 100 customers paid:</b> ${IT.ui.hundred.key('running costs', 'yours')}</div>
           ${IT.ui.hundred.bar({ claims: q.lr, costs: q.er, costName: 'running costs', leftName: 'yours', last: prev ? prev.lr : null, lastName: 'Last quarter' })}</div></section>
-        ${!prev ? `<div class="callout learn"><b>Reading your first report.</b> The combined ratio is the one number to watch: below 100% the insurance itself made money.
-          ${q.cr >= 1 ? 'Yours is above 100% this time. ' : ''}January to March is monsoon and Chinese New Year season, when car claims run about 20% above average. With only a few thousand customers, one big claim can move the ratio by 10 points, so judge prices over several quarters, not one.</div>` : ''}
-        ${q === Q[Q.length - 1] && q.to === app.state.t - 1 ? IT.ui.rewards.because(app.state, 3) : ''}
+        ${!prev ? IT.ui.how(`<p>The combined ratio is the one number to watch: below 100% the insurance itself made money. ${q.cr >= 1 ? 'Yours is above 100% this time. ' : ''}January to March is monsoon and Chinese New Year season, when car claims run about 20% above average. With only a few thousand customers, one big claim can move the ratio by 10 points, so judge prices over several quarters, not one.</p>`, 'Reading your first report') : ''}
+        ${q === Q[Q.length - 1] && q.to === app.state.t - 1 ? IT.ui.rewards.because(app.state, 3, 2) : ''}
         ${nextStep(app, q)}
         <details class="all-figures"><summary>All the figures</summary>${ratioRows(q, prev)}
-        ${pnl(q, prev, ['This quarter', 'Last quarter'])}</details>
-        ${awardsList(q.awards, 'Company Points this quarter')}
+        ${pnl(q, prev, ['This quarter', 'Last quarter'])}${awardsList(q.awards, 'Company Points this quarter')}</details>
         ${closeBtn('Continue', true)}`;
     },
 
@@ -318,14 +315,13 @@
           <div><h3>Combined ratio by quarter</h3>${IT.charts.columns(yq.map(x => ({ label: x.label.slice(0, 2), value: x.cr })), { ref: 1, refLabel: '100%', format: v => F.pct(v), classify: v => v < 1 ? 'good' : 'bad' })}</div>
           <div><h3>Loss ratio by product*</h3>${IT.charts.hbars(prods, { ref: 0.7, refLabel: '70% target ceiling', format: v => F.pct(v), classify: v => v > 0.8 ? 'bad' : v <= 0.7 ? 'good' : 'warn' })}</div>
         </div>
-        ${pnl(y, prev, ['This year', 'Last year'])}
+        <details class="all-figures"><summary>All the figures</summary>${pnl(y, prev, ['This year', 'Last year'])}
         ${ratioRows(y, prev)}
         <p class="muted small">*Loss ratio by product uses claims as first reported (estimates), before later changes.</p>
-        <div class="grid-2 report-grid">${q ? awardsList(q.awards, 'Fourth quarter points (' + q.label + ')') : '<div></div>'}${awardsList(y.awards, 'Year-end points')}</div>
+        <div class="grid-2 report-grid">${q ? awardsList(q.awards, 'Fourth quarter points (' + q.label + ')') : '<div></div>'}${awardsList(y.awards, 'Year-end points')}</div>${luckYearHTML(y)}</details>
         ${y.board ? `<div class="callout board-verdict"><b>The board's verdict: ${y.board.met} of ${y.board.of} goals met${y.board.allMet ? ', the grade goes up one step' : ''}.</b>
           <ul class="plain">${y.board.goals.map(x => `<li><span class="chip ${x.met ? 'good' : 'bad'}">${x.met ? 'Met' : 'Missed'}</span> ${F.esc(x.text)} <span class="muted small">(${F.esc(x.now)}${x.met ? ', +' + x.cp + ' points' : ''})</span></li>`).join('')}</ul></div>` : ''}
         ${y.league ? `<p class="small">Johor league table: you finish the year <b>number ${y.league.rank} of ${y.league.of}</b> with ${F.pct(y.league.share)} of the market${y.league.from && y.league.from !== y.league.rank ? ` (number ${y.league.from} in January)` : ''}.${y.league.top ? ` ${F.esc(y.league.top)} is still the biggest.` : ' You are the biggest insurer in Johor.'}</p>` : ''}
-        ${luckYearHTML(y)}
         ${y.takaful ? `<div class="callout takaful-year"><b>Takaful fund:</b> contributions ${F.rm(y.takaful.contrib)}, claims ${F.rm(y.takaful.paid)}, your wakalah fees ${F.rm(y.takaful.fee)}.
           ${y.takaful.refund > 0 ? `A surplus was shared: <b>${F.rm(y.takaful.refund)}</b> back to the customers and ${F.rm(y.takaful.opShare)} to you.` : y.takaful.lent > 0 ? `The fund ran short: you lent it a qard of <b>${F.rm(y.takaful.lent)}</b>.` : 'No surplus to share this year.'}
           ${y.takaful.repaid > 0 ? ` The fund repaid ${F.rm(y.takaful.repaid)} of its qard.` : ''}${y.takaful.qard > 0 ? ` It still owes you ${F.rm(y.takaful.qard)}.` : ''}
@@ -346,10 +342,10 @@
       return `<div class="celebrate" aria-hidden="true">${'<i></i>'.repeat(28)}</div>
         <div class="level-up"><div class="kicker">Level up${r.to - r.from > 1 ? ' &middot; ' + (r.to - r.from) + ' levels' : ''}</div><div class="level-badge"><b>${r.to}</b><span>level</span></div>
         ${newChapter ? `<p class="chapter-line"><b>Chapter ${ch.n}: ${F.esc(ch.name)}</b></p>` : ''}
-        ${prods.map(p => `<div class="unlock-card"><b>New licence: ${F.esc(p.name)}</b><p>${F.esc(IT.learn.PRODUCT_TIPS[p.key])}</p>
-          <p class="muted small">Licence fee ${F.rm(IT.progression.licenceFee(st, p))}, minimum capital ${F.rm(p.minCapital)}</p></div>`).join('')}
+        ${prods.map(p => `<div class="unlock-card pic">${IT.ui.pic(p.key)}<div><b>New licence: ${F.esc(p.name)}</b><p>${F.esc(IT.ui.hook(p.key))}</p>
+          <p class="muted small">Fee ${F.rm(IT.progression.licenceFee(st, p))}</p></div></div>`).join('')}
         ${r.reinsuranceAvailable ? '<div class="unlock-card"><b>Reinsurance</b><p>' + F.esc(IT.learn.GLOSSARY.reinsurance.analogy) + '</p></div>' : ''}
-        ${r.newPermits ? `<div class="unlock-card"><b>District permit${r.newPermits > 1 ? 's' : ''} (${r.newPermits})</b><p>You may open a branch office in ${r.newPermits > 1 ? r.newPermits + ' new districts' : 'one new district'} of Johor. More customers, but each district has its own flood risk. Choose on the Johor map.</p></div>` : ''}
+        ${r.newPermits ? `<div class="unlock-card"><b>District permit${r.newPermits > 1 ? 's' : ''} (${r.newPermits})</b><p>Open a branch in ${r.newPermits > 1 ? r.newPermits + ' new districts' : 'one new district'}. Choose on the map.</p></div>` : ''}
         ${small.length ? `<ul class="reward-list">${small.map(x => `<li><span class="reward-kind ${x.kind}">${F.esc(x.title)}</span> ${F.esc(x.text)}${r.to - r.from > 1 ? ` <span class="muted small">(level ${x.level})</span>` : ''}</li>`).join('')}</ul>` : ''}
         </div>
         ${IT.ui.rewards.choices(st)}
@@ -366,19 +362,19 @@
     district(app, item) {
       const d = IT.districts.get(item.key);
       app.tip('district');
-      return `<div class="stamp" aria-hidden="true">OPEN</div><h2>Branch office opens in ${F.esc(d.name)}</h2>
+      return `<div class="celebrate" aria-hidden="true">${'<i></i>'.repeat(28)}</div><div class="stamp" aria-hidden="true">OPEN</div><h2>Branch office opens in ${F.esc(d.name)}</h2>
         <p>${F.esc(d.character)}</p>
-        <p>From next month, new customers for your products also come from ${F.esc(d.name)}. Customers you already have stay where they are.</p>
-        <ul class="plain small"><li>Office rent: ${F.rm(d.rent)} a month</li><li>Extra capital the regulator wants: ${F.rm(d.capitalAdd)}</li>
-        <li>Flood risk: ${F.esc(IT.ui.floodRiskText(d))}</li></ul>
+        <p class="lead">New customers arrive next month. Flood risk: <b>${F.esc(IT.ui.floodRiskText(d))}</b>. Rent: ${F.rm(d.rent)} a month.</p>
         ${closeBtn('Continue')}`;
     },
 
     unlock(app, item) {
       const p = IT.products.get(item.key);
-      return `<div class="stamp" aria-hidden="true">Approved</div><div class="kicker">Licence granted</div><h2>${F.esc(p.name)}</h2>
-        <p>${F.esc(IT.learn.PRODUCT_TIPS[p.key])}</p>
-        <p class="muted">Prices start at the market rate. Review them on the Pricing desk.</p>${closeBtn('Start selling')}`;
+      const first = IT.products.activeKeys(app.state).length;
+      return `<div class="celebrate" aria-hidden="true">${'<i></i>'.repeat(28)}</div><div class="stamp" aria-hidden="true">Approved</div>
+        <div class="won">${IT.ui.pic(item.key, 'huge')}<div class="kicker">Licence granted &middot; product number ${first}</div><h2>${F.esc(p.name)}</h2><p class="lead">${F.esc(IT.ui.hook(p.key))}</p></div>
+        ${IT.ui.how(`<p>${F.esc(IT.learn.PRODUCT_TIPS[p.key])}</p>`, 'What to watch')}
+        <div class="btn-row end"><button class="btn" data-action="won-price" data-key="${item.key}">Set the price</button><button class="btn primary" data-action="close" data-first="1">Start selling</button></div>`;
     },
 
     gameover(app) {

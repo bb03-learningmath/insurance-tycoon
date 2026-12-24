@@ -169,7 +169,7 @@
   }
 
   // ---- iteration 24: the board's goals and the league table (the office is now js/ui/street.js) ----
-  const STATUS = { on: ['good', 'On track'], close: ['warn', 'Close'], behind: ['bad', 'Behind'] };
+  const STATUS = { on: ['good', 'On track'], close: ['warn', 'Close'], behind: ['bad', 'Behind'], todo: ['info', 'To do'] };
   function boardCard(st) {
     const goals = IT.board.view(st);
     const left = 12 - (st.t % 12);

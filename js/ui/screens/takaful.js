@@ -9,7 +9,7 @@
 
   IT.ui.screens.takaful = {
     title: 'Takaful',
-    subtitle: () => IT.learn.GLOSSARY.takaful.analogy,
+    subtitle: () => 'Customers share one pot. You run it for a fee.',
     render(app) {
       const st = app.state, T = IT.takaful, t = T.ensure(st), cfg = IT.CONFIG.takaful;
       const prods = T.keys().map(k => P.get(k));
@@ -31,19 +31,20 @@
         <li><b>What is left</b> (about RM ${left} in a normal year) stays in the fund. In December the fund keeps a cushion of ${F.pct(cfg.cushion, 0)} of a year's contributions, repays any qard, and shares the rest: <b>${F.pct(t.share, 0)}</b> back to the customers, ${F.pct(1 - t.share, 0)} to you.</li>
         <li><b>If the fund runs short</b>, the company must lend it the difference with no interest (a <i>qard</i>). The fund repays it from later surpluses.</li></ol>`;
 
+      const split = `<p class="price-key"><b>Every RM 100 a customer pays:</b> <span class="k claims"></span>claims <span class="k costs"></span>your fee and retakaful <span class="k left"></span>stays in the pot</p>
+        ${IT.ui.hundred.bar({ claims: lr, costs: t.fee + reShare, costName: 'your fee and retakaful', leftName: 'stays in the pot' })}`;
+      const about = IT.ui.how(`<p>${F.esc(IT.learn.GLOSSARY.takaful.detail)}</p>${chain}<p class="muted small">A simplified teaching version: the rules vary between takaful operators and Shariah scholars.</p>`);
+
       if (!licensed) {
         const chk = IT.progression.canUnlock(st, first.key);
-        return `<section class="card"><h2>Islamic insurance: the takaful fund</h2>
-          <p>${F.esc(IT.learn.GLOSSARY.takaful.detail)}</p>${chain}</section>
-          <section class="card"><h2>Your takaful licence</h2>
-          <p>${F.esc(first.name)} is the first takaful product. The licence opens in <b>${F.esc(IT.reports.yearLabel(first.minYear * 12))}</b> (year ${first.minYear + 1} of play) for a company at level <b>${first.level}</b> or above.</p>
+        return `<section class="card"><h2>Islamic insurance: the takaful fund</h2>${split}${about}</section>
+          <section class="card"><h2>${F.esc(first.name)}: your first takaful licence</h2>
           <ul class="checklist">
             <li class="${st.t >= first.minYear * 12 ? 'done' : ''}">The year ${F.esc(IT.reports.yearLabel(first.minYear * 12))} <span class="muted small">(now ${F.esc(F.month(st.t))})</span></li>
             <li class="${st.level >= first.level ? 'done' : ''}">Level ${first.level} <span class="muted small">(you are level ${st.level})</span></li>
             <li class="${IT.reserves.capital(st) - IT.progression.licenceFee(st, first) >= first.minCapital ? 'done' : ''}">Capital ${F.rm(first.minCapital)} after the ${F.rm(IT.progression.licenceFee(st, first))} fee</li>
           </ul>
-          ${chk.ok ? '<button class="btn primary" data-action="go" data-screen="licences">Apply on Licences</button>' : ''}
-          <p class="muted small">A simplified teaching version: the rules vary between takaful operators and Shariah scholars.</p></section>`;
+          ${chk.ok ? '<button class="btn primary" data-action="go" data-screen="licences">Apply on Licences</button>' : ''}</section>`;
       }
 
       const tile = (label, v, cls, sub) => `<div class="kpi"><span>${label}</span><b class="${cls || ''}">${v}</b>${sub ? `<small>${sub}</small>` : ''}</div>`;
@@ -60,7 +61,7 @@
         <td class="num">${F.rm(e.paid)}</td><td class="num">${e.refund ? F.rm(e.refund) : '-'}</td><td class="num">${e.opShare ? F.rm(e.opShare) : '-'}</td>
         <td class="num">${e.lent ? '<span class="bad">' + F.rm(e.lent) + ' lent</span>' : ''}${e.repaid ? ' <span class="good">' + F.rm(e.repaid) + ' repaid</span>' : ''}${!e.lent && !e.repaid ? '-' : ''}</td><td class="num">${F.rm(e.fund)}</td></tr>`).join('');
 
-      return `<section class="card"><h2>How the fund works</h2>${chain}</section>
+      return `<section class="card"><h2>How the pot is shared</h2>${split}${about}</section>
         <section class="card"><div class="card-head"><h2>The participants' fund now</h2><span class="muted small">last 12 months</span></div>
           <div class="kpi-row five">
             ${tile('Contributions', F.rm(c12), '', 'from ' + F.num(T.keys().reduce((a, k) => a + P.productPolicies(st, k), 0)) + ' takaful customers')}
@@ -69,19 +70,18 @@
             ${tile('Surplus to share now', spare > 0 ? F.rm(spare) : 'None', spare > 0 ? 'good' : '', 'after the ' + F.pct(cfg.cushion, 0) + ' cushion; shared in December')}
             ${tile('Qard owed to you', F.rm(t.qard), t.qard > 0 ? 'bad' : '', t.qard > 0 ? 'repaid from future surpluses' : 'the fund owes you nothing')}
           </div>
-          <p class="muted small">Your fees in the last 12 months: <b>${F.rm(sum('tkFee'))}</b>. Retakaful: ${F.rm(re12)}. Sukuk and Shariah-approved shares earned the fund ${F.rm(inv12)}. None of the fund's money is in your cash or capital, and its claims are not in your combined ratio.</p></section>
+          <details class="lic-more"><summary>More about the fund</summary><p class="muted small">Your fees in the last 12 months: <b>${F.rm(sum('tkFee'))}</b>. Retakaful: ${F.rm(re12)}. Sukuk and Shariah-approved shares earned the fund ${F.rm(inv12)}. None of the fund's money is in your cash or capital, and its claims are not in your combined ratio.</p></details></section>
         <div class="grid-2">
           <section class="card"><h2>Wakalah fee</h2>
-            <p class="small">Your share of every contribution. A higher fee earns you more now, but leaves less in the fund: smaller surpluses, smaller refunds, and a qard if claims run high.</p>
+            <p class="small">More for you now, or more in the pot.</p>
             ${changeBtn('fee', cfg.fees, t.fee, v => F.pct(v, 0), 'Wakalah fee')}</section>
           <section class="card"><h2>Sharing a surplus</h2>
-            <p class="small">How much of a December surplus goes back to the customers. A bigger refund wins and keeps takaful customers for the next year; the rest is a performance fee for you.${t.refundRate > 0 && st.t <= t.refundUntil ? ` <b>Last refund: ${F.pct(t.refundRate, 1)} of contributions</b>, bringing +${F.pct(T.loyalty(st, 'newBiz') - 1, 0)} new customers until ${F.esc(F.month(t.refundUntil))}.` : ''}</p>
+            <p class="small">A bigger refund brings more customers next year.${t.refundRate > 0 && st.t <= t.refundUntil ? ` <b>Last refund: ${F.pct(t.refundRate, 1)} of contributions</b>, bringing +${F.pct(T.loyalty(st, 'newBiz') - 1, 0)} new customers until ${F.esc(F.month(t.refundUntil))}.` : ''}</p>
             ${changeBtn('share', cfg.shares, t.share, v => F.pct(v, 0) + ' to customers', 'Participants\' share of a surplus')}</section>
         </div>
-        <section class="card"><h2>Retakaful</h2><p class="small">Takaful's own reinsurance: the fund pays a contribution to a bigger takaful operator, which takes most of any huge claim or flood. It protects the fund, so it protects you from lending a qard. You can change it at any time.</p>
+        <section class="card"><h2>Retakaful</h2><p class="small">Reinsurance for the pot. If the pot runs dry, you must lend it money.</p>
           <div class="grid-3">${reCards}</div></section>
-        <section class="card"><h2>The fund year by year</h2>${rows ? `<div class="table-scroll"><table class="table compact"><thead><tr><th>Year</th><th class="num">Contributions</th><th class="num">Your fee</th><th class="num">Claims</th><th class="num">Refund to customers</th><th class="num">Your share</th><th class="num">Qard</th><th class="num">Fund at year end</th></tr></thead><tbody>${rows}</tbody></table></div>` : `<p class="muted">The first year ends in ${F.esc(nextYear)}.</p>`}
-          <p class="muted small">A simplified teaching version: the rules vary between takaful operators and Shariah scholars.</p></section>`;
+        <details class="lic-more"><summary>The fund year by year</summary><section class="card">${rows ? `<div class="table-scroll"><table class="table compact"><thead><tr><th>Year</th><th class="num">Contributions</th><th class="num">Your fee</th><th class="num">Claims</th><th class="num">Refund to customers</th><th class="num">Your share</th><th class="num">Qard</th><th class="num">Fund at year end</th></tr></thead><tbody>${rows}</tbody></table></div>` : `<p class="muted">The first year ends in ${F.esc(nextYear)}.</p>`}</section></details>`;
     },
     actions: {
       'tk-set'(app, el) {

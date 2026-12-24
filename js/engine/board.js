@@ -109,13 +109,13 @@
     }
   }
 
-  // How a goal stands now: value (in words), share done (0-1), and on track / close / behind
+  // How a goal stands now: value (in words), share done (0-1), and on track / close / behind / still to do
   function progress(state, g) {
     const done = Math.max(1, yearSoFar(state).months) / 12;   // share of the year gone
     switch (g.k) {
       case 'cr': {
         const v = yearSoFar(state).cr;
-        if (v == null) return { now: 'No results yet this year', frac: 0, status: 'close', met: false };
+        if (v == null) return { now: 'No results yet this year', frac: 0, status: 'todo', met: false };
         return { now: 'So far ' + (Math.round(v * 1000) / 10) + '%', frac: Math.max(0, Math.min(1, (1.2 - v) / (1.2 - g.target))),
           status: v < g.target - 0.01 ? 'on' : v < g.target + 0.02 ? 'close' : 'behind', met: v < g.target };
       }
@@ -134,12 +134,12 @@
       }
       case 'district': {
         const ok = districtsOpen(state) > g.start;
-        return { now: ok ? 'Done' : 'Not yet: a district permit is ready', frac: ok ? 1 : 0, status: ok ? 'on' : done < 0.7 ? 'close' : 'behind', met: ok };
+        return { now: ok ? 'Done' : 'Not yet: a district permit is ready', frac: ok ? 1 : 0, status: ok ? 'on' : done < 0.7 ? 'todo' : 'behind', met: ok };
       }
       case 'licence': {
         const ok = P().isUnlocked(state, g.prod), lvl = P().get(g.prod).level;
         return { now: ok ? 'Done' : state.level >= lvl ? 'Not yet: you can apply on Licences' : 'Not yet: needs level ' + lvl, frac: ok ? 1 : Math.min(0.9, state.level / lvl * 0.5),
-          status: ok ? 'on' : done < 0.7 ? 'close' : 'behind', met: ok };
+          status: ok ? 'on' : done < 0.7 ? 'todo' : 'behind', met: ok };
       }
       case 'rank': {
         const r = state.rivals ? IT.rivals.yourRank(state) : 99, rows = state.rivals ? IT.rivals.league(state) : [];

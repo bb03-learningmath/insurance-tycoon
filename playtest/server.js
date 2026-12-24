@@ -41,6 +41,7 @@ function snapshot(full) {
       const t = (el.innerText || el.getAttribute('aria-label') || el.title || '').replace(/\s+/g, ' ').trim().slice(0, 220) || el.getAttribute('aria-label') || el.dataset.action;
       out.push(` [${tagIt(el)} ${t}${el.disabled ? ' (GREYED OUT)' : ''}${el.classList.contains('active') || el.getAttribute('aria-pressed') === 'true' ? ' (selected)' : ''}] `); return;
     }
+    if (/^(span|b|small|em|i|strong)$/.test(tag)) out.push(' ');
     const block = /^(div|p|h\d|li|ul|ol|tr|table|section|header|main|nav|article|footer|label|figure)$/.test(tag);
     if (block) out.push('\n' + (/^h\d$/.test(tag) ? '## ' : '')); else if (/^t[dh]$/.test(tag)) out.push(' | '); else if (tag === 'br' || /^d[dt]$/.test(tag)) out.push(' ');
     el.childNodes.forEach(walk);

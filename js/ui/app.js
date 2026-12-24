@@ -221,6 +221,10 @@
       if (!this.state) { root.innerHTML = ''; if (IT.ui.mapPanel) IT.ui.mapPanel.update(this); return; }
       const st = this.state;
       const scr = IT.ui.screens[this.screen] || IT.ui.screens.dashboard;
+      // what the player folded open stays open while they work on the same screen (counted, as some titles repeat)
+      const folds = () => { const n = {}; return [...document.querySelectorAll('#screen details')].map(d => { const k = d.querySelector('summary').textContent.replace(/\d+/g, '#'); n[k] = (n[k] || 0) + 1; return [k + n[k], d]; }); };
+      const wasOpen = this.drawn === this.screen ? new Set(folds().filter(x => x[1].open).map(x => x[0])) : new Set();
+      this.drawn = this.screen;
       root.innerHTML = `
         <a class="skip-link" href="#screen" data-action="skip">Skip to main content</a>
         ${this.topbar()}
@@ -234,6 +238,7 @@
           </main>
         </div>
         ${this.ticker()}`;
+      if (wasOpen.size) folds().forEach(x => { if (wasOpen.has(x[0])) x[1].open = true; });
       if (scr.after) scr.after(this, document.getElementById('screen'));
       if (IT.ui.mapPanel) IT.ui.mapPanel.update(this);
       document.body.classList.toggle('nav-open', !!this.navOpen);   // phone menu shade follows the menu
@@ -349,9 +354,9 @@
     tipHTML() {
       const own = 'screen:' + this.screen, fits = this.tipQueue.filter(k => (k.startsWith('screen:') ? k === own : k !== 'premium' || this.screen === 'pricing'));
       const key = fits.find(k => k === own || k === 'premium') || fits[0]; if (!key) return '';
-      const t = IT.learn.TIPS[key], more = fits.length - 1;
-      return `<div class="tipcard" data-key="${key}" role="status"><img class="tip-face" src="${IT.ui.face('aishah')}" alt="" width="48" height="48"><div class="tip-body"><div class="tip-title">${F.esc(t.title)}</div><p>${F.esc(t.text)}</p></div>
-        <div class="btn-row"><button class="btn small primary" data-action="dismiss-tip">Got it</button><button class="btn small ghost" data-action="tips-off">Turn tips off</button>${more ? `<span class="muted small">${more} more tip${more > 1 ? 's' : ''}</span>` : ''}</div></div>`;
+      const t = IT.learn.TIPS[key];
+      return `<div class="tipcard" data-key="${key}" role="status"><img class="tip-face" src="${IT.ui.face('aishah')}" alt="" width="48" height="48"><div class="tip-body"><div class="tip-title">${F.esc(t.title)}</div>${IT.ui.tipText(t.text)}</div>
+        <div class="btn-row"><button class="btn small primary" data-action="dismiss-tip">Got it</button><button class="btn small ghost" data-action="tips-off">No tips</button></div></div>`;
     },
     showTip() { const el = document.getElementById('tip-slot'); if (el) el.innerHTML = this.tipHTML(); },
 
@@ -427,15 +432,10 @@
     showStart() {
       const slots = IT.save.listSlots();
       this.modal(`<h2>Insurance Tycoon: Johor</h2>
-        <p>Run a small general insurer in Johor Bahru. Price your policies, survive the claims, keep enough reserves and grow into new products.</p>
-        <ol class="how-to">
-          <li><b>Set prices.</b> Like a stall at the pasar malam: too dear and people walk past, too cheap and you lose money on each sale.</li>
-          <li><b>Play a month.</b> Customers join and leave, and some have accidents and claim.</li>
-          <li><b>Read the quarterly report</b> every 3 months and adjust. Stay profitable and solvent to level up.</li>
-        </ol>
-        <p class="muted small">A learning game. All companies, numbers and the regulator are made up.</p>
+        ${this.state ? '' : `<p>Run your own insurance company in Johor Bahru.</p>
+        <ol class="how-pics"><li>${IT.ui.hundred.mood('happy', 'good', 56)}<b>Set prices</b></li><li>${IT.ui.pic('car')}<b>Survive claims</b></li><li>${IT.ui.shields(3)}<b>Grow</b></li></ol>`}
         <label class="field">Company name <input id="start-name" value="${F.esc(IT.CONFIG.start.companyName)}" maxlength="60"></label>
-        <label class="check"><input type="checkbox" id="start-tips" ${this.prefs.tips ? 'checked' : ''}> Show tips as I play (recommended for a first game)</label>
+        <label class="check"><input type="checkbox" id="start-tips" ${this.prefs.tips ? 'checked' : ''}> Show tips</label>
         ${this.prefs.dev ? '<label class="field">Seed (optional, developer) <input id="start-seed" placeholder="random"></label>' : ''}
         <div class="btn-row">
           <button class="btn primary" data-action="start-new">Start new company</button>
@@ -443,7 +443,8 @@
           <button class="btn" data-action="upload">Load a backup file</button>
           <button class="btn" data-action="backup-paste">Paste backup text</button>
           ${this.state ? '<button class="btn ghost" data-action="close">Back to my game</button>' : ''}
-        </div>`, 'start');
+        </div>
+        <p class="muted small">A learning game: companies, numbers and the regulator are made up.</p>`, 'start');
     }
   };
 
@@ -539,6 +540,7 @@
     'backup-load'(app) { IT.ui.backup.load(app, (document.getElementById('backup-in') || {}).value); },
     'backup-select'() { const t = document.querySelector('.modal .backup-text'); if (t) { t.focus(); t.select(); t.setSelectionRange(0, t.value.length); } },
     'goto-licences'(app) { app.closeModal(); app.screen = 'licences'; app.render(); },
+    'won-price'(app, el) { app.closeModal(); app.view.pricing = Object.assign(app.view.pricing || {}, { product: el.dataset.key }); app.screen = 'pricing'; app.render(); },
     'goto-map'(app) { app.closeModal(); app.screen = 'map'; app.view.map = { zoom: 'state', district: null, area: null, months: 1, risk: true }; app.render(); }
   };
 
