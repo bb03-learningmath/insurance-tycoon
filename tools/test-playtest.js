@@ -53,7 +53,7 @@ ok('no decision title has two colons', !IT.CONFIG.dilemmas.some(d => d.title.inc
     ok('backup file name keeps the whole company name', await p.evaluate(() => { let n; const A = IT.App, d = A.download; A.download = (f) => { n = f; }; return Promise.resolve(IT.ui.backup.saveFile(A)).then(() => { A.download = d; return /Berhad/.test(n); }); }));
     await go('level50', 'claims');
     await p.evaluate(() => { const A = IT.App, st = A.state, c = st.claims.open.find(x => x.st === 'O'); st.signoff.pending = { id: c.id, t: st.t, clues: [['good', 0], ['good', 1]] }; A.play('month'); });
-    ok('a claim left on the desk: you hear what Aishah did', await p.evaluate(() => /Aishah handled/.test(document.body.innerHTML + JSON.stringify(IT.App.noteQueue || ''))));
+    ok('a claim left on the desk: you hear what Aishah did', await p.evaluate(() => /Aishah handled/.test(document.body.innerHTML + (IT.ui.notes ? (IT.ui.notes.open(IT.App), document.getElementById('notes-tray').innerText) : ''))));
   } catch (e) { ok('screens could be opened', false, e.message); }
   ok('no page errors', !errors.length, errors[0]);
   await b.close();

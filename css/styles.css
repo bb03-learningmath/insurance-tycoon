@@ -221,9 +221,7 @@ select, input[type=number], input:not([type]), .field input { font: inherit; hei
 #toast-root { position: fixed; right: var(--s4); bottom: 48px; display: flex; flex-direction: column; gap: var(--s2); z-index: 60; max-width: 360px; }
 .toast { background: var(--ink); color: #fff; padding: var(--s2) var(--s3); border-radius: 6px; box-shadow: var(--shadow); }
 .toast.bad { background: var(--bad); }
-.tipcard { background: #fff; border: 1px solid var(--line); border-left: 4px solid var(--c3); border-radius: 8px; padding: var(--s3); box-shadow: 0 8px 24px rgba(0,0,0,.15); }
 .tip-title { font-weight: 700; margin-bottom: 4px; }
-.tipcard p { font-size: 13px; }
 
 /* celebration confetti (simple, CSS only) */
 .celebrate { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
@@ -995,3 +993,25 @@ button.panel { cursor: pointer; } button.panel:hover { background: #fff3c4; }
 .gives.good { color: #17603b; } .gives.bad { color: #a3231c; } .gives.muted { font-weight: 400; }
 .wb-list { margin: 10px 0 14px; padding-left: 20px; } .wb-list li { margin: 6px 0; }
 .wb-jobs { list-style: none; padding: 0; margin: 0 0 12px; } .wb-jobs li { margin: 8px 0; } .wb-jobs .btn { width: 100%; height: auto; min-height: 44px; padding-top: 8px; padding-bottom: 8px; text-align: left; white-space: normal; }
+
+/* ---------- iteration 41: one note at a time, a tray behind the bell, tips inside the page ---------- */
+.tipcard { display: flex; align-items: center; gap: var(--s3); background: #fff8df; color: #1d242b; border: 2px solid #161616; border-radius: 12px; padding: 10px 14px; margin: 0 0 var(--s4); }
+.tip-face { flex: none; border-radius: 50%; } .tip-body { flex: 1; min-width: 0; } .tip-body p { margin: 0; font-size: 13px; }
+.tipcard .btn-row { margin: 0; flex: none; align-items: center; } .tipcard .muted { color: #5b4a12; }
+.topbar .btn.bell { position: relative; margin-left: auto; padding: 0 9px; height: 38px; background: rgba(255,255,255,.08); color: #fff; border-color: rgba(255,255,255,.3); display: inline-flex; align-items: center; flex: none; }
+.topbar .btn.bell.on { border-color: #ffd23f; } .bell + .actions { margin-left: 0; }
+.bell-n { position: absolute; top: -6px; right: -6px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px; background: #c81d14; color: #fff; font-size: 12px; font-weight: 800; line-height: 20px; text-align: center; }
+.notes-tray { position: fixed; top: 66px; right: var(--s4); width: min(400px, calc(100vw - 16px)); max-height: calc(100vh - 130px); overflow: auto; z-index: 47; background: var(--surface); color: var(--ink); border: 3px solid #161616; border-radius: 14px; box-shadow: 5px 5px 0 rgba(0,0,0,.35); padding: var(--s3); }
+.notes-tray[hidden] { display: none; }
+.nt-head { display: flex; gap: var(--s2); align-items: center; margin-bottom: var(--s2); } .nt-head h2 { flex: 1; margin: 0; font-size: var(--fs-lg); }
+.nt-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.nt { display: flex; gap: 10px; align-items: flex-start; border: 1px solid var(--line-strong); border-left: 6px solid #1f4e8c; border-radius: 10px; padding: 8px 10px; }
+.nt > div { flex: 1; min-width: 0; } .nt img { flex: none; border-radius: 6px; } .nt img:not(.flash-face) { width: 72px; height: 36px; }
+.nt.good { border-left-color: #1f8a4c; } .nt.bad { border-left-color: #c81d14; } .nt.helena { border-left-color: #5a2a86; } .nt.new { background: #fff8df; color: #1d242b; }
+.nt-k { font-size: 12px; font-weight: 700; color: var(--muted); } .nt-k span { font-weight: 500; } .nt.new .nt-k { color: #5b4a12; }
+.nt-new { background: #c81d14; color: #fff; border-radius: 4px; padding: 0 5px; margin-left: 4px; } .nt-empty { margin: var(--s3) 0; }
+.flash-more { border: 0; background: none; padding: 2px 0; font: inherit; font-size: 13px; font-weight: 700; color: #1f4e8c; text-decoration: underline; cursor: pointer; }
+@media (max-width: 720px) {
+  .notes-tray { top: 8px; right: 8px; left: 8px; width: auto; max-height: calc(100dvh - var(--ticker-h) - var(--bar-h) - 16px); }
+  .tipcard { flex-wrap: wrap; } .tipcard .btn-row { width: 100%; }
+}

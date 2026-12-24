@@ -65,7 +65,7 @@
 
     // ---------------- state ----------------
     loadState(st, quiet, awaySince) {
-      this.state = st; this.queue = []; IT.game.clearReplay();
+      this.state = st; this.queue = []; this.tipQueue = []; IT.game.clearReplay(); IT.ui.notes.reset();
       this.view = {}; this.undo = null;
       IT.save.keepPrevious(st);   // another game takes over: keep the one that was here
       this.saveNow();
@@ -128,7 +128,7 @@
       const st = IT.save.deserialize(u.text);
       document.getElementById('modal-root').innerHTML = ''; this.modalOpen = false;
       this.state = st; this.queue = []; this.undo = null; IT.game.clearReplay();
-      document.querySelectorAll('#toast-root .flash').forEach(e => e.remove());
+      IT.ui.notes.reset(st.t);
       this.saveNow();
       this.render();
       this.toast('Back to the start of ' + F.month(st.t) + '. Change what you like, then play on.');
@@ -176,12 +176,18 @@
       if (N.mode() !== 'none') reports.filter(r => r.remark).slice(-1).forEach(r => N.flash(this, { tone: 'plain helena', kicker: 'Madam Helena, Seri Mahkota', face: r.remark.who, title: '"' + r.remark.text + '"' }));
       // a big claim you left on your desk: what Aishah did with it
       reports.forEach(r => { const x = r.autoSignoff; if (x) N.flash(this, { tone: 'plain', kicker: 'The claim you left', face: 'aishah', title: x.ch === 'inv' ? 'Aishah sent an investigator' : 'Aishah handled it the usual way', sub: F.claimNo(x.id) + ', ' + F.rm(x.ask) }); });
-      // how the big claims you signed ended
-      reports.forEach(r => (r.signoffDone || []).forEach(x => {
-        const caught = x.out === 'R', name = F.claimNo(x.id);
-        N.flash(this, { tone: caught ? 'good' : 'plain', kicker: 'The claim you signed', art: caught ? 'fraud' : null,
-          title: caught ? 'The claim was false!' : name + ' is paid', sub: caught ? 'Your investigator proved it. You saved ' + F.rm(x.saved) + '.' : (x.ch === 'inv' ? 'The investigator found nothing wrong. ' : '') + 'It cost you ' + F.rm(x.net) + '.' });
-      }));
+      // how the big claims you signed ended: one card, however many closed
+      const ended = reports.reduce((l, r) => l.concat(r.signoffDone || []), []), caught = ended.filter(x => x.out === 'R');
+      if (ended.length === 1) {
+        const x = ended[0], bad = caught.length === 1;
+        N.flash(this, { tone: bad ? 'good' : 'plain', kicker: 'The claim you signed', art: bad ? 'fraud' : null,
+          title: bad ? 'The claim was false!' : F.claimNo(x.id) + ' is paid', sub: bad ? 'Your investigator proved it. You saved ' + F.rm(x.saved) + '.' : (x.ch === 'inv' ? 'The investigator found nothing wrong. ' : '') + 'It cost you ' + F.rm(x.net) + '.' });
+      } else if (ended.length) {
+        const paid = ended.filter(x => x.out !== 'R'), sum = (l, k) => l.reduce((a, x) => a + (x[k] || 0), 0);
+        N.flash(this, { tone: caught.length ? 'good' : 'plain', kicker: ended.length + ' claims you signed', art: caught.length ? 'fraud' : null,
+          title: caught.length ? caught.length + (caught.length > 1 ? ' were false!' : ' was false!') : 'All paid',
+          sub: (caught.length ? 'You saved ' + F.rm(sum(caught, 'saved')) + '. ' : '') + (paid.length ? paid.length + ' paid, for ' + F.rm(sum(paid, 'net')) + '.' : '') });
+      }
     },
 
     // First-steps checklist (shown on the Dashboard during the first two years)
@@ -223,6 +229,7 @@
           <div class="nav-back" data-action="nav-toggle" aria-hidden="true"></div>
           <main id="screen" class="screen" tabindex="0" aria-label="Main content">
             <header class="screen-head"><h1>${F.esc(scr.title)}</h1>${scr.subtitle ? `<div class="muted sub">${IT.ui.more(scr.subtitle(this))}</div>` : ''}</header>
+            <div id="tip-slot">${this.tipHTML()}</div>
             ${scr.render(this)}
           </main>
         </div>
@@ -264,6 +271,7 @@
           <div><span class="muted small">Capital</span><b class="${cap < 0 ? 'neg' : ''}" data-count="${Math.round(cap)}" data-count-key="capital">${F2.rm(cap)}</b></div>
           <div><span class="muted small">Solvency</span><b><span class="light ${lvl}" aria-hidden="true"></span>${F2.pct(sol)}<span class="sr-only"> (${lvl === 'ok' ? 'fine' : lvl === 'amber' ? 'below comfort level' : 'danger'})</span></b></div>
         </div>
+        ${IT.ui.notes.bellHTML()}
         <div class="actions">
           ${st.meta.dev ? '<span class="chip dev" title="Developer tools were used in this game">DEV RUN</span>' : ''}
           ${this.saveChip()}
@@ -302,9 +310,6 @@
         || (kind === 'event' && item && item.def.id === 'flood' ? 'flood' : null)
         || (kind === 'quarter' && item ? (item.q.cr < 1 ? 'good' : 'bad') : null);
       if (snd) IT.ui.feel.play(snd);
-      // put an open tip back in the queue; it reappears when the pop-up closes
-      const tc = document.querySelector('#toast-root .tipcard');
-      if (tc) { this.tipQueue.unshift(tc.dataset.key); tc.remove(); }
       const root = document.getElementById('modal-root');
       root.innerHTML = `<div class="modal-back"><div class="modal ${kind || ''}" role="dialog" aria-modal="true">${html}</div></div>`;
       // name the dialog after its heading, for screen readers
@@ -322,7 +327,7 @@
       this.modalOpen = false;
       this.render();
       this.flush();
-      this.showTip();
+      IT.ui.notes.show(this);
     },
     toast(text, kind) {
       const root = document.getElementById('toast-root');
@@ -331,7 +336,8 @@
       root.appendChild(el);
       setTimeout(() => el.remove(), 3500);
     },
-    // Tips: shown one at a time; others wait their turn so they never pile up
+    // Tips: one at a time, inside the page above the screen's own content, so they never cover anything
+    // (iteration 41). A tip about one screen waits until you are on that screen.
     tipQueue: [],
     tip(key) {
       const st = this.state; if (!st || !this.prefs.tips || st.tipsSeen[key]) return;
@@ -340,16 +346,14 @@
       this.tipQueue.push(key);
       this.showTip();
     },
-    showTip() {
-      const root = document.getElementById('toast-root');
-      // wait while a pop-up is open, so a tip never covers its buttons
-      if (this.modalOpen || root.querySelector('.tipcard') || !this.tipQueue.length) return;
-      const key = this.tipQueue.shift(), t = IT.learn.TIPS[key];
-      const el = document.createElement('div'); el.dataset.key = key;
-      el.className = 'tipcard'; el.setAttribute('role', 'status');
-      el.innerHTML = `<div class="tip-title">${F.esc(t.title)}</div><p>${F.esc(t.text)}</p><div class="btn-row"><button class="btn small" data-action="dismiss-tip">Got it</button><button class="btn small ghost" data-action="tips-off">Turn tips off</button>${this.tipQueue.length ? `<span class="muted small">${this.tipQueue.length} more tip${this.tipQueue.length > 1 ? 's' : ''}</span>` : ''}</div>`;
-      root.appendChild(el);
+    tipHTML() {
+      const own = 'screen:' + this.screen, fits = this.tipQueue.filter(k => (k.startsWith('screen:') ? k === own : k !== 'premium' || this.screen === 'pricing'));
+      const key = fits.find(k => k === own || k === 'premium') || fits[0]; if (!key) return '';
+      const t = IT.learn.TIPS[key], more = fits.length - 1;
+      return `<aside class="tipcard" data-key="${key}" role="status"><img class="tip-face" src="${IT.ui.face('aishah')}" alt="" width="48" height="48"><div class="tip-body"><div class="tip-title">${F.esc(t.title)}</div><p>${F.esc(t.text)}</p></div>
+        <div class="btn-row"><button class="btn small primary" data-action="dismiss-tip">Got it</button><button class="btn small ghost" data-action="tips-off">Turn tips off</button>${more ? `<span class="muted small">${more} more tip${more > 1 ? 's' : ''}</span>` : ''}</div></aside>`;
     },
+    showTip() { const el = document.getElementById('tip-slot'); if (el) el.innerHTML = this.tipHTML(); },
 
     // ---------------- input handling ----------------
     onClick(e) {
@@ -394,6 +398,7 @@
           if (e.shiftKey && i <= 0) { f[f.length - 1].focus(); e.preventDefault(); } else if (!e.shiftKey && i === f.length - 1) { f[0].focus(); e.preventDefault(); } else if (i < 0) { f[0].focus(); e.preventDefault(); } }
         return;
       }
+      if (e.key === 'Escape' && !this.modalOpen && IT.ui.notes.shut(true)) return;
       if (e.key === 'Escape' && this.navOpen && !this.modalOpen) { this.setNav(false); return; }
       if (e.key === 'Escape' && this.modalOpen) { const c = document.querySelector('.modal [data-action="close"]'); if (c) this.closeModal(); return; }
       // N or Q on the month's pictures: skip them, and play on if nothing else is waiting
@@ -465,13 +470,19 @@
       if (wasModal) { document.getElementById('modal-root').innerHTML = ''; app.modalOpen = false; }   // a button inside a pop-up
       app.screen = el.dataset.screen; app.navOpen = false;
       if (IT.ui.mapPanel) IT.ui.mapPanel.away();
+      IT.ui.notes.shut();
       if (app.state) { app.state.tipsSeen['visit:' + app.screen] = true; app.checkFirstSteps(); }
       app.render(); const s = document.getElementById('screen'); if (s) s.focus();
       if (app.screen === 'pricing') app.tip('premium'); else app.tip('screen:' + app.screen);
       if (wasModal) app.flush();
     },
     close(app) { app.closeModal(); },
-    'dismiss-tip'(app, el) { el.closest('.tipcard').remove(); app.showTip(); },
+    'dismiss-tip'(app, el) { app.tipQueue = app.tipQueue.filter(k => k !== el.closest('.tipcard').dataset.key); app.showTip(); const s = document.getElementById('screen'); if (s) s.focus({ preventScroll: true }); },
+    'notes-toggle'(app) { if (!IT.ui.notes.shut(true)) IT.ui.notes.open(app); },
+    'notes-open'(app) { IT.ui.notes.open(app); },
+    'notes-close'() { IT.ui.notes.shut(true); },
+    'notes-clear'() { IT.ui.notes.clear(); },
+    'note-close'() { IT.ui.notes.close(); },
     'new-game'(app) { document.getElementById('modal-root').innerHTML = ''; app.modalOpen = false; app.queue = []; app.showStart(); },
     decide(app, el) {
       const res = IT.game.chooseDilemma(app.state, Number(el.dataset.i));
@@ -502,7 +513,7 @@
     'claim-story'(app, el) { if (app.modalOpen && app.modalItem && app.modalItem.type === 'month') app.queue.unshift(app.modalItem);   // come back to the comic strip after
       app.replaceModal({ type: 'claim', id: Number(el.dataset.id) }); },
     'open-signoff'(app) { app.replaceModal({ type: 'signoff' }); },
-    'tips-off'(app, el) { el.closest('.tipcard').remove(); app.tipQueue = []; app.prefs.tips = false; IT.save.setPref('tips', false); app.render(); app.toast('Tips off. Turn them back on at the bottom of the menu.'); },
+    'tips-off'(app) { app.tipQueue = []; app.prefs.tips = false; IT.save.setPref('tips', false); app.render(); app.toast('Tips off. Turn them back on at the bottom of the menu.'); },
     'hide-first-steps'(app) { app.state.tipsSeen['firstSteps:hidden'] = true; app.render(); },
     'start-new'(app) {
       const name = (document.getElementById('start-name') || {}).value;

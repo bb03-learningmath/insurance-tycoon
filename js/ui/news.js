@@ -72,16 +72,7 @@
   }
 
   // the small "News flash" card in the corner
-  function flash(app, s) {
-    const root = document.getElementById('toast-root');
-    const el = document.createElement('div');
-    el.className = 'flash ' + s.tone; el.setAttribute('role', 'status');
-    el.innerHTML = `${s.face ? `<img class="flash-face" src="${IT.ui.face(s.face)}" alt="" width="56" height="56">` : ''}${s.art ? `<img src="${IT.ui.comics.url(s.art)}" alt="" width="96" height="48">` : ''}<div><div class="flash-k">${s.kicker || (s.tone === 'good' ? 'Good news' : 'News flash')}</div>
-      <b>${F.esc(s.title)}</b><div class="small">${F.esc(s.sub || '')}</div></div><button class="flash-x" aria-label="Close this news">&#10005;</button>`;
-    el.querySelector('.flash-x').addEventListener('click', ev => { ev.stopPropagation(); el.remove(); });
-    root.appendChild(el);
-    setTimeout(() => el.remove(), 9000);
-  }
+  function flash(app, s) { IT.ui.notes.add(app, s); }   // one card at a time; the rest wait behind the bell (iteration 41)
 
   // which comic goes with a line in the news ticker (null: none)
   let HEAD = null;
