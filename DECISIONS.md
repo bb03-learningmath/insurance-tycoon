@@ -2,6 +2,15 @@
 
 Choices made where the handover left room. Each one is easy to change.
 
+## The swarm and what the players asked for (iterations 40 to 43)
+- **Only confirmed faults were fixed.** Reports about balance are questions in `docs/playtest-1.md`; nothing was changed for them.
+- **The three iterations follow what most of the ten reviewers named,** not the list of ideas in SUMMARY.md.
+- **The smiling face follows the forecast and last year together,** so a group that lost money last year does not get a plain "good".
+- **The RM 100 bar can pass 100.** A black line marks RM 100, and everything beyond it is money you add yourself.
+- **Numbers were folded away, not removed.** One switch or fold brings them back.
+- **Notes wait behind the bell** instead of disappearing, so a slow reader loses nothing.
+- **No tag branches for these iterations.** This session may push only to its own branch.
+
 ## Later chapters, trust and "welcome back" (iteration 39)
 - **Kindness should pay a little, not win the game.** The target was a gain you notice over years. Prices still decide.
 - **A loyal friend brings better customers, not only more.** Good drivers are worth more to an insurer than many drivers.

@@ -26,8 +26,8 @@ The game saves itself in your browser after every month, so you can close the ta
 
 ### Your first year
 
-1. **Look at the Dashboard.** The coloured banner at the top always says the most urgent thing and has a button to deal with it. A "First steps" checklist walks you through the screens.
-2. **Open the Pricing desk.** Each product has customer groups: for private cars, young drivers, family drivers and drivers over 50. For each group you set a yearly premium. The preview on the right shows what that price would do over the next 12 months: how many customers you would win or lose, and the expected *loss ratio* (claims as a share of premium). Keep it in the shaded 60–70% band: lower usually means you are pricing customers away, higher means running costs will turn the profit into a loss.
+1. **Look at the Dashboard.** "To do now", under the street, lists what is waiting, each with a button. A "First steps" checklist walks you through the screens.
+2. **Open the Pricing desk.** Each product has customer groups: for private cars, young drivers, family drivers and drivers over 50. For each group you set a yearly premium. The picture on the right shows what that price would do over the next 12 months: a face, how many customers stay or leave, and where every RM 100 goes. The orange part is claims (the expected *loss ratio*). Keep it inside the "aim" bracket, 60 to 70: lower usually means you are pricing customers away, higher means running costs will turn the profit into a loss.
 3. **Play a few months.** Claims arrive at random. A bad month doesn't mean your prices are wrong; judge them on the first quarterly report at the end of March.
 4. **Read the quarterly report.** It shows your profit, explains each ratio in one sentence, and awards *Company Points* for surviving, making a profit, growing and paying claims quickly. Some decision cards give points too. Points raise your level.
 5. **Answer decision cards.** Every few months someone from your team brings you a choice, for example hiring extra staff after a flood or giving a big client a discount. Each option shows its cost.
@@ -38,8 +38,9 @@ The game saves itself in your browser after every month, so you can close the ta
 
 | Screen | What it is for |
 |---|---|
-| Dashboard | Five key numbers (cash, reserves, premiums, claims paid, loss ratio), warning lights, your office building, the board's goals for the year, the Johor league table, next goal, decisions in effect and news |
-| Pricing desk | Set premiums per customer group and see what each price would do in a calm year, plus the likely range for a real one. Products are grouped by family. A note says when the market is soft or hard, or a kind of claim has just become dearer |
+| Dashboard | Your street, "To do now", five key numbers (cash, reserves, premiums, claims paid, loss ratio), warning lights, and four tabs with the rest: goals, the Johor league as a car race, products, decisions in effect and news |
+| Bell (top of every screen) | Notes you missed. One note shows at a time; the others wait here |
+| Pricing desk | Set premiums per customer group and see where every RM 100 would go in a calm year. "Show all the numbers" adds the details and the likely range for a real year. Products are grouped by family. A note says when the market is soft or hard, or a kind of claim has just become dearer |
 | Claims desk | Your desk (big claims to sign), then every claim: where, what happened, how much, and its status. Tap one for its story |
 | Johor map | The whole state with its 10 districts (open, ready to open, not yet), where your customers live and where claims happen, a story for each claim, a flood-risk layer, buttons to show or hide each product family's pins, and a zoom into greater JB with its 14 areas |
 | People | Everyone you have met: how much they trust you, and your story with them |
@@ -200,7 +201,7 @@ The preset IDs are in the table above. Screens are `dashboard`, `pricing`, `clai
 
 ## Testing and changing the balance
 
-Every number that shapes the game (prices, claim sizes, shock odds, licence fees, points) is in `js/config.js`. After changing it, run these. They need [Node.js](https://nodejs.org). The last two also need Playwright and its Chromium browser: `npm install playwright` then `npx playwright install chromium`.
+Every number that shapes the game (prices, claim sizes, shock odds, licence fees, points) is in `js/config.js`. After changing it, run these. They need [Node.js](https://nodejs.org). Everything that opens the page also needs Playwright and its Chromium browser: `npm install playwright` then `npx playwright install chromium`.
 
 ```
 node tools/simulate.js --games 200 --years 20   # how often a sensible bot goes bust, how fast levels and districts come, bug flags
@@ -213,6 +214,9 @@ node tools/simulate.js --games 200 --years 20   # how often a sensible bot goes 
 node tools/make-presets.js                       # rebuild the time-machine saves
 node tools/test-saves.js                         # every preset and an old save (tests/fixtures/) still load and play
 node tools/test-replay.js                        # replaying a quarter gives exactly the same result
+node tools/test-playtest.js                      # faults found by the swarm playtest stay fixed
+node playtest/bots.js 60                         # scripted bots press buttons in the real page for 60 seconds
+node playtest/careers.js 60                      # random careers, each compared with a saved and loaded copy
 node tools/check-reserves.js                     # reserves for claims not yet reported, against the claims that really were
 node tools/smoke-ui.js                           # clicks through the real game in a hidden browser, keyboard included
 node tools/screenshot.js my-folder               # pictures of every screen and the map panel, plus any JavaScript errors
@@ -233,6 +237,8 @@ The simulator uses the same autopilot as Fast-forward. With the current settings
 | `css/styles.css` | The look |
 | `presets/` | Generated time-machine saves |
 | `tools/` | Simulator, preset builder, tests, screenshots, accessibility check |
+| `playtest/` | Robot players: scripted bots, whole careers, and a table for AI players |
+| `docs/` | Playtest reports |
 | `screenshots/` | Pictures of every screen after each iteration of development |
 | `CHANGELOG.md` | What changed in each version, with the bugs found |
 | `DECISIONS.md` | Design choices and the reasons for them |

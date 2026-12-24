@@ -1,5 +1,46 @@
 # Changelog
 
+## Iteration 43: a Dashboard that says what to do, and a quarter in one picture
+
+**Problem:** the reviewers found the Dashboard crowded, and no picture showed where the money goes.
+
+**What changed:**
+- **"To do now."** Under the street, small cards with a picture and one button: a claim to sign, goals to choose, rewards to pick, a free district permit, unread letters.
+- **Four tabs** below it, so the page is shorter. When every warning light is green they fold into one line.
+- **The league table is a car race.** Each insurer is a car; the lead shows at a glance.
+- **The quarterly report starts with a face and one bar:** of every RM 100 customers paid, how much went to claims, to running costs, and to you. A "What next?" card follows. The long table folds under "All the figures".
+- **Solvency has a small bar** at the top of every screen, with a mark at the 150% comfort level.
+
+**Checks:** all UI steps pass, no accessibility problems, 186 phone views, no JavaScript errors. 200 x 20 years: 1.5% bust, median combined ratio 91.1%.
+
+## Iteration 42: a price you can see
+
+**Problem:** the Pricing desk was a wall of numbers.
+
+**What changed:**
+- **A face, one short verdict and the RM 100 bar** for each customer group: what goes to claims, to agents and staff, and what stays. A bracket marks where to aim, and an arrow shows last year.
+- **Ten little people** show how many customers stay or leave.
+- **"Show all the numbers"** brings the old details back, and the game remembers it.
+
+## Iteration 41: one note at a time
+
+**Problem:** 8 of 10 reviewers said pop-ups pile up and cover the screen.
+
+**What changed:**
+- **One note at a time,** for seven seconds, and none while a pop-up is open. Everything else waits behind a bell at the top.
+- **Tips sit inside the page** instead of floating over it.
+- **Several signed claims** are reported in one card.
+
+## Iteration 40: sixty players and 24 fixes
+
+**Problem:** nobody had tried to break the game in sixty different ways at once.
+
+**What changed:**
+- **A playtest rig** in `playtest/`: scripted bots, whole careers, and a table where AI players with different personalities press the real buttons.
+- **24 confirmed faults fixed**, most of them wrong or contradicting words: "Healthy price" on a group that loses money, "below 150%" at 150%, a Hari Raya headline in the wrong month, "businesss", a pressed -5% that raised the price. The full list is in `docs/playtest-1.md`.
+- **You hear what Aishah did** with a claim you left on the desk.
+- **The points table in the README** had 25 old numbers. Corrected.
+
 ## Iteration 39: later chapters, trust that matters, and "welcome back" (tag `iter-39`)
 
 **Problem:** the people's stories ended around level 40, trust was mostly a row of hearts, and opening a saved game after some days meant remembering everything yourself.
