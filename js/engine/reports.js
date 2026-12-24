@@ -59,7 +59,8 @@
   }
 
   function explain(kind, value) {
-    const pct = Math.round(value * 100) + '%';
+    let pct = Math.round(value * 100) + '%';
+    if (kind === 'cr' && pct === '100%' && value !== 1) pct = (value * 100).toFixed(Math.abs(value - 1) < 0.0005 ? 2 : 1) + '%';   // 99.7% must not read as "100%: under 100%"
     switch (kind) {
       case 'lr': return 'Loss ratio ' + pct + ': for every RM 100 of premium, RM ' + Math.round(value * 100) + ' went to claims.';
       case 'er': return 'Expense ratio ' + pct + ': for every RM 100 of premium, RM ' + Math.round(value * 100) + " went on staff, rent, agents' commission, reinsurance and other costs." + (value > 0.4 ? ' Reinsurance is usually the biggest part once you sell factory and liability cover.' : '');
@@ -72,16 +73,16 @@
 
   // Fictional regulator letters
   function regulatorLetter(state, level, ratio) {
-    const R = C().regulator, name = state.meta.companyName, pct = Math.round(ratio * 100) + '%';
+    const R = C().regulator, name = state.meta.companyName, pct = Math.floor(ratio * 100) + '%';   // rounded down: 149.8% is not "150%, below 150%"
     const bodies = {
       amber: 'Our review shows your solvency ratio at ' + pct + ', below our comfort level of ' + Math.round(R.amberRatio * 100) + '%. Please monitor your capital closely and ensure your pricing supports your claims experience.',
-      red: 'Your solvency ratio has fallen to ' + pct + '. You are required to submit a capital restoration plan. We expect corrective action on pricing and expenses within the next quarter.',
+      red: 'Your solvency ratio has fallen to ' + pct + '. We expect you to rebuild your capital: raise prices on the customer groups that lose money, avoid new licences, and consider reinsurance if you have it. You need not send us anything; we will look at your ratio again next quarter.',
       breach: 'Your solvency ratio of ' + pct + ' is below the regulatory minimum of 100%. With immediate effect you may not apply for new product licences. Restore your capital without delay.',
       negative: 'Your liabilities now exceed your assets. If your capital remains negative at the next quarter-end, your licence to carry on insurance business will be revoked.'
     };
     return {
       t: state.t, kind: 'letter', level,
-      title: { amber: 'Supervisory letter: solvency monitoring', red: 'Formal notice: capital restoration plan required', breach: 'Directive: solvency breach', negative: 'Final notice: negative capital' }[level],
+      title: { amber: 'Supervisory letter: solvency monitoring', red: 'Formal notice: rebuild your capital', breach: 'Directive: solvency breach', negative: 'Final notice: negative capital' }[level],
       from: R.name + ' (' + R.short + ') - Insurance Supervision Department',
       to: 'The Board of Directors, ' + name,
       body: bodies[level]

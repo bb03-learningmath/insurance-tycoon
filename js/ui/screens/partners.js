@@ -27,7 +27,7 @@
           <ul class="plain small">
             <li>New customers for ${names(x.products)}: <b>+${F.pct(x.newBiz - 1, 0)}</b></li>
             <li>The partner earns <b>${F.pct(add, 0)}</b> extra commission on the policies it sells (in time, about ${F.pct(share, 0)} of these customers)</li>
-            <li>Extra commission at today's size: about <b>${F.rm(prem * add * share)}</b> a year</li>
+            ${prem > 0 ? `<li>Extra commission at today's size: about <b>${F.rm(prem * add * share)}</b> a year</li>` : `<li>You don't sell ${names(x.products)} yet, so there is nothing to pay for</li>`}
           </ul>${on ? '<span class="chip good">Signed</span> ' : ''}${btn}</article>`;
       }).join('');
       const ROLE = { lead: 'Leader', follow: 'Follower' };

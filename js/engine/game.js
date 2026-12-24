@@ -87,7 +87,9 @@
 
   function setPrice(state, key, si, price) {
     const mkt = P().marketPrice(state, key, si), M = C().market;
-    const p = Math.round(Math.max(mkt * M.priceSliderMin, Math.min(mkt * M.priceSliderMax, Number(price) || mkt)));
+    // the market moves: a price you already charge stays allowed, so "-5%" on a very low price never raises it
+    const now = state.products[key].segments[si].price;
+    const p = Math.round(Math.max(Math.min(now, mkt * M.priceSliderMin), Math.min(Math.max(now, mkt * M.priceSliderMax), Number(price) || mkt)));
     if (state.products[key].segments[si].price !== p) record(state, 'price', [key, si, p]);
     state.products[key].segments[si].price = p;
     return p;

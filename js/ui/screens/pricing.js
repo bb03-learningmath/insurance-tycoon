@@ -25,16 +25,26 @@
     return { now, end, prem, lr: prem > 0 ? claims / prem : 0, profit };
   }
 
+  // One plain sentence about a price: the forecast for a calm year, then what last year really cost.
+  function verdict(pv, a) {
+    const lr = pv.lossRatio, drift = pv.policiesEnd < pv.policiesNow;
+    let v = lr > 0.8 ? { cls: 'bad', mood: 'sad', head: 'Too cheap', text: 'Too cheap: claims eat most of the premium' }
+      : lr > 0.72 ? { cls: 'warn', mood: 'flat', head: 'Thin margin', text: 'Thin margin: a bad year costs you money' }
+      : lr >= 0.6 ? { cls: 'good', mood: 'happy', head: 'Healthy price', text: 'Healthy price' }
+      : lr >= 0.5 ? { cls: 'good', mood: 'happy', head: 'Good margin', text: 'Good margin' + (drift ? ', a little dear: some customers leave' : '') }
+      : { cls: 'rich', mood: drift ? 'flat' : 'happy', head: 'Very profitable', text: drift ? 'Very expensive: profitable, but customers will drift away' : 'Very profitable, and customers still come' };
+    // enough claims to trust, and last year was far worse than this forecast: say so
+    if (a.reliable && a.lr > 0.8 && a.lr > lr + 0.12 && lr <= 0.8) v = { cls: 'warn', mood: 'flat', head: 'Watch it', text: `Fine for a calm year, but last year really ran at ${F.pct(a.lr)}. If that keeps up, raise the price` };
+    return v;
+  }
+
   // The "what will happen" part of a row (re-drawn live while dragging)
   function previewHTML(st, key, si) {
     const seg = st.products[key].segments[si];
     const pv = M.preview(st, key, si, seg.price);
     const pos = v => Math.max(0, Math.min(100, v / LR_MAX * 100));
-    const lrCls = pv.lossRatio > 0.8 ? 'bad' : pv.lossRatio < 0.55 ? 'rich' : pv.lossRatio <= 0.72 ? 'good' : 'warn';
     const change = pv.policiesEnd - pv.policiesNow;
-    const words = pv.lossRatio > 0.8 ? 'Too cheap: claims eat most of the premium'
-      : pv.lossRatio < 0.5 ? 'Very expensive: profitable, but customers will drift away'
-      : pv.lossRatio <= 0.72 ? 'Healthy price' : 'Thin margin';
+    const vd = verdict(pv, actual(st, key, si)), lrCls = vd.cls, words = vd.text;
     return `<div class="pv-line"><span class="pv-label">Customers (12 mo)</span>
         <b>${F.num(pv.policiesNow)} &rarr; ${F.num(pv.policiesEnd)}</b> <span class="${change >= 0 ? 'good' : 'bad'} small">(${F.signed(change)})</span>
         <span class="muted small">&middot; ${pv.newPerMonth.toFixed(pv.newPerMonth < 10 ? 1 : 0)} new/month &middot; ${F.pct(pv.retention)} renew</span></div>
@@ -45,7 +55,7 @@
           <span class="lr-mark ${lrCls}" style="left:${pos(pv.lossRatio)}%"></span></div>
         <b class="lr-val ${lrCls}">${F.pct(pv.lossRatio)}</b></div>
       <div class="pv-line small"><span class="pv-label">A real year</span><span>likely <b>${F.pct(pv.lrLow)}–${F.pct(pv.lrHigh)}</b>
-        <span class="muted">(two years in three; seasons, floods and bad luck included${pv.expectedClaims < 30 ? '. Few claims, so it swings a lot' : ''})</span></span></div>
+        <span class="muted">(${pv.expectedClaims >= 100 ? 'two years in three' : 'more than half of all years'}; seasons, floods and bad luck included${pv.expectedClaims < 30 ? '. Few claims, so it swings a lot' : ''})</span></span></div>
       <div class="pv-line"><span class="pv-label">Profit (12 mo)</span><b class="${pv.profit >= 0 ? 'good' : 'bad'}">${F.rm(pv.profit)}</b>
         <span class="muted small">${words}</span></div>`;
   }
@@ -53,7 +63,7 @@
   function rowHTML(st, key, si) {
     const prod = P.get(key), seg = st.products[key].segments[si], sd = prod.segments[si];
     const mkt = P.marketPrice(st, key, si), C = IT.CONFIG.market;
-    const min = Math.round(mkt * C.priceSliderMin), max = Math.round(mkt * C.priceSliderMax);
+    const min = Math.min(seg.price, Math.round(mkt * C.priceSliderMin)), max = Math.max(seg.price, Math.round(mkt * C.priceSliderMax));
     const mktPos = (mkt - min) / (max - min) * 100;
     const diff = seg.price / mkt - 1;
     const a = actual(st, key, si);
@@ -140,7 +150,7 @@
         <div class="ptabs ${keys.length > 6 ? 'grouped' : ''}" role="toolbar" aria-label="Products (percent = expected loss ratio)">${tabs}</div>
         <section class="card product-card">
           <div class="card-head"><h2>${IT.ui.famIcon(IT.ui.famOf(key), 26)} ${F.esc(prod.name)}</h2>
-            <span class="muted small">Agent commission ${F.pct(prod.commission)} &middot; about ${(prod.freq * 100).toFixed(prod.freq < 0.1 ? 1 : 0)} claims per 100 ${F.esc(prod.unit)}s a year &middot; average claim ${F.rm(P.expectedSeverity(prod) * st.market[key].claimIndex)}</span>
+            <span class="muted small">Agent commission ${F.pct(prod.commission)} &middot; about ${(prod.freq * 100).toFixed(prod.freq < 0.1 ? 1 : 0)} claims per 100 ${F.esc(P.units(prod))} a year &middot; average claim ${F.rm(P.expectedSeverity(prod) * st.market[key].claimIndex)}</span>
             <div class="card-actions"><button class="btn small" data-action="price-market" data-key="${key}">Set all to market</button></div></div>
           ${prod.takaful ? `<p class="callout small"><b>Takaful:</b> customers pay a <i>contribution</i> into their own fund. You keep the wakalah fee (${F.pct(IT.takaful.ensure(st).fee, 0)}); the loss ratio here is the fund's. A low loss ratio means a surplus to share in December. <button class="btn small" data-action="go" data-screen="takaful">Open Takaful</button></p>` : ''}
           ${luckHTML(st, key)}

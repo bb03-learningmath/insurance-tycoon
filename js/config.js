@@ -1430,7 +1430,7 @@
           { label: 'Agree', hint: 'Commission on the partner\'s sales rises by 3 points. The customers keep coming.', act: 'partners:raise', result: 'The partner is happy and keeps selling your policies.' },
           { label: 'Refuse', hint: 'About an even chance they leave and stop selling your policies.', chance: 0.5, act: 'partners:leave', result: 'The partner ends the agreement and moves to a competitor.', failResult: 'The partner grumbles but stays on the old terms.' } ] },
       /* Shariah committee cards (iteration 26): a takaful operator must follow its Shariah committee's rulings */
-      { id: 'shariah_shares', needs: ['tcar'], cooldownMonths: 60, title: 'The Shariah committee: shares that are no longer allowed',
+      { id: 'shariah_shares', needs: ['tcar'], cooldownMonths: 60, title: 'Shares the Shariah committee no longer allows',
         text: 'A company whose shares the takaful fund holds has opened a gambling business. Your Shariah committee rules that its shares are no longer Shariah-compliant. The fund holds about {held} of them.',
         def: 0, choices: [
           { label: 'Sell them now', hint: 'The fund sells at today\'s low price and loses about {loss}. Nothing else changes.', act: 'takaful:sell', result: 'The fund sells the shares. The committee records that the fund is clean again.' },

@@ -51,7 +51,7 @@
       const changeBtn = (what, vals, cur, fmt, label) => {
         const can = T.canChange(st, what);
         return `<div class="btn-row" role="group" aria-label="${label}">${vals.map(v => `<button class="btn ${v === cur ? 'primary' : ''}" data-action="tk-set" data-what="${what}" data-v="${v}" aria-pressed="${v === cur}" ${!can && v !== cur ? 'disabled' : ''}>${fmt(v)}</button>`).join('')}</div>
-          ${can ? '' : `<p class="muted small">You can change this again in ${F.esc(F.month(t[what + 'At'] + cfg.changeEveryMonths))}.</p>`}`;
+          ${can ? `<p class="muted small">You can change this once every ${cfg.changeEveryMonths} months.</p>` : `<p class="muted small">You can change this again in ${F.esc(F.month(t[what + 'At'] + cfg.changeEveryMonths))}.</p>`}`;
       };
       const reCards = cfg.retakaful.map(o => `<article class="card ri-option ${t.re === o.id ? 'selected' : ''}"><h3>${F.esc(o.name)}</h3><p class="small">${F.esc(o.text)}</p>
         <p class="small">Costs the fund ${o.cost.tcar ? F.pct(o.cost.tcar, 0) + ' of car contributions' + (o.cost.thome ? ', ' + F.pct(o.cost.thome, 0) + ' of home' : '') : 'nothing'}.</p>

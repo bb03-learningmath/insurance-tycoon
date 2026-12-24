@@ -68,33 +68,33 @@ A sensible player reaches level 50 after about 9 years, level 100 after about 19
 | Level | Points needed | New product | Licence fee | Capital needed after the fee |
 |---|---|---|---|---|
 | 1 | 0 | Private car | – | – |
-| 6 | 205 | Motorcycle | RM 0.15m | RM 3.5m |
-| 12 | 450 | Third-party car | RM 0.2m | RM 4.5m |
-| 18 | 700 | Fleets | RM 0.4m | RM 5m |
-| 24 | 945 | Goods in transit | RM 0.5m | RM 5.5m |
-| 30 | 1,190 | Personal accident | RM 0.3m | RM 6m |
-| 35 | 1,390 | Reinsurance (basic cover; strong cover from level 40) | – | – |
-| 38 | 1,505 | Warehouse and stock (sold mainly in Kulai) | RM 1m | RM 7m |
-| 44 | 1,745 | Home & fire | RM 0.8m | RM 8m |
-| 50 | 1,980 | Travel | RM 0.4m | RM 9m |
+| 6 | 215 | Motorcycle | RM 0.15m | RM 3.5m |
+| 12 | 480 | Third-party car | RM 0.2m | RM 4.5m |
+| 18 | 740 | Fleets | RM 0.4m | RM 5m |
+| 24 | 1,000 | Goods in transit | RM 0.5m | RM 5.5m |
+| 30 | 1,260 | Personal accident | RM 0.3m | RM 6m |
+| 35 | 1,470 | Reinsurance (basic cover; strong cover from level 40) | – | – |
+| 38 | 1,595 | Warehouse and stock (sold mainly in Kulai) | RM 1m | RM 7m |
+| 44 | 1,850 | Home & fire | RM 0.8m | RM 8m |
+| 50 | 2,100 | Travel | RM 0.4m | RM 9m |
 | 50, and from 2037 | – | Takaful car (Islamic car cover) | RM 1m | RM 15m |
-| 56 | 2,295 | Smallholder crop cover (needs a branch in Pontian or Tangkak) | RM 0.5m | RM 10m |
-| 62 | 2,610 | Medical card | RM 1.2m | RM 12m |
+| 56 | 2,435 | Smallholder crop cover (needs a branch in Pontian or Tangkak) | RM 0.5m | RM 10m |
+| 62 | 2,765 | Medical card | RM 1.2m | RM 12m |
 | 62 | – | Takaful home (needs takaful car) | RM 0.8m | RM 18m |
-| 68 | 2,925 | Fishing boats (Mersing or Pontian) | RM 0.6m | RM 13m |
-| 74 | 3,240 | Public liability | RM 0.8m | RM 14m |
-| 80 | 3,550 | Marine cargo | RM 1.5m | RM 16m |
-| 86 | 3,865 | Plantation cover (Kluang, Kota Tinggi or Segamat) | RM 1.2m | RM 18m |
-| 93 | 4,235 | Livestock and fish farms (Kluang, Pontian or Muar) | RM 0.8m | RM 20m |
-| 100 | 4,600 | Engineering | RM 2m | RM 22m |
-| 107 | 4,935 | Plant and machinery | RM 0.8m | RM 24m |
-| 114 | 5,270 | Product liability | RM 1.2m | RM 26m |
-| 122 | 5,655 | Workmen's comp | RM 2m | RM 28m |
-| 130 | 6,040 | Industrial all risks | RM 2.5m | RM 30m |
-| 138 | 6,425 | Business interruption (needs industrial all risks or warehouse cover) | RM 1.5m | RM 32m |
-| 148 | 6,905 | Professional indemnity | RM 1m | RM 34m |
-| 160 | 7,480 | Trade credit | RM 1.5m | RM 36m |
-| 175 | 8,200 | Cyber | RM 1.5m | RM 40m |
+| 68 | 3,100 | Fishing boats (Mersing or Pontian) | RM 0.6m | RM 13m |
+| 74 | 3,435 | Public liability | RM 0.8m | RM 14m |
+| 80 | 3,770 | Marine cargo | RM 1.5m | RM 16m |
+| 86 | 4,100 | Plantation cover (Kluang, Kota Tinggi or Segamat) | RM 1.2m | RM 18m |
+| 93 | 4,490 | Livestock and fish farms (Kluang, Pontian or Muar) | RM 0.8m | RM 20m |
+| 100 | 4,880 | Engineering | RM 2m | RM 22m |
+| 107 | 5,235 | Plant and machinery | RM 0.8m | RM 24m |
+| 114 | 5,595 | Product liability | RM 1.2m | RM 26m |
+| 122 | 6,000 | Workmen's comp | RM 2m | RM 28m |
+| 130 | 6,410 | Industrial all risks | RM 2.5m | RM 30m |
+| 138 | 6,815 | Business interruption (needs industrial all risks or warehouse cover) | RM 1.5m | RM 32m |
+| 148 | 7,325 | Professional indemnity | RM 1m | RM 34m |
+| 160 | 7,935 | Trade credit | RM 1.5m | RM 36m |
+| 175 | 8,700 | Cyber | RM 1.5m | RM 40m |
 
 District permits come at levels 20, 34, 48, 60, 66, 76, 84 and 96. Some products are sold only in the districts they belong to, so you need a branch office there first.
 

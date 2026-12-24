@@ -134,7 +134,7 @@
     if (R().next(state) < 0.6) addNews(state, R().pick(state, C().flavourNews), 'flavour');
     // seasonal hints
     const m = state.t % 12, yi = Math.floor(state.t / 12);
-    if ((m + 1) % 12 === P().rayaMonth(yi)) addNews(state, 'Hari Raya next month: balik kampung traffic and travel expected to surge', 'season');
+    if ((m + 1) % 12 === P().rayaMonth(Math.floor((state.t + 1) / 12))) addNews(state, 'Hari Raya next month: balik kampung traffic and travel expected to surge', 'season');
     if (m === 9) addNews(state, 'Meteorological department warns northeast monsoon season is near', 'season');
     // the economy turns: news at the top and bottom of the cycle
     const a = economyIndex(state, state.t - 1), b = economyIndex(state, state.t), c = economyIndex(state, state.t + 1);

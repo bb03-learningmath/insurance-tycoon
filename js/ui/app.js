@@ -174,6 +174,8 @@
       plan.flashes.forEach(s => N.flash(this, s));
       // Madam Helena has something to say
       if (N.mode() !== 'none') reports.filter(r => r.remark).slice(-1).forEach(r => N.flash(this, { tone: 'plain helena', kicker: 'Madam Helena, Seri Mahkota', face: r.remark.who, title: '"' + r.remark.text + '"' }));
+      // a big claim you left on your desk: what Aishah did with it
+      reports.forEach(r => { const x = r.autoSignoff; if (x) N.flash(this, { tone: 'plain', kicker: 'The claim you left', face: 'aishah', title: x.ch === 'inv' ? 'Aishah sent an investigator' : 'Aishah handled it the usual way', sub: F.claimNo(x.id) + ', ' + F.rm(x.ask) }); });
       // how the big claims you signed ended
       reports.forEach(r => (r.signoffDone || []).forEach(x => {
         const caught = x.out === 'R', name = F.claimNo(x.id);

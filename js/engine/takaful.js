@@ -146,7 +146,8 @@
       res.opShare = Math.round(rest - res.refund);
       t.fund -= res.refund + res.opShare; state.cash += res.opShare; res.flow += res.opShare;
     }
-    t.refundRate = c12 > 0 ? res.refund / c12 : 0;
+    const paidIn = state.history.months.slice(-11).filter(m => m.contrib > 0).length === 11 ? y.contrib : c12;   // a full year: the same contributions the table shows
+    t.refundRate = paidIn > 0 ? res.refund / paidIn : 0;
     t.refundUntil = state.t + TC().refund.months;
     const entry = { year: Math.floor(state.t / 12), contrib: Math.round(y.contrib), fee: Math.round(y.fee), paid: Math.round(y.paid), re: Math.round(y.re),
       inv: Math.round(y.inv), lent: Math.round(y.lent), repaid: res.repaid, refund: res.refund, opShare: res.opShare,

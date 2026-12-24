@@ -388,7 +388,7 @@
       return `<h2>Autopilot report</h2>
         <p>Played from ${F.month(log.startT)} to ${F.month(st.t - 1)}. Stopped because ${reason}.</p>
         ${awayPage(st, log.startT)}
-        <table class="table compact"><thead><tr><th>Quarter</th><th class="num">Combined</th><th class="num">Result</th><th class="num">Customers</th><th class="num">Solvency</th><th class="num">CP</th></tr></thead><tbody>${rows || '<tr><td colspan="6" class="muted">No full quarter played</td></tr>'}</tbody></table>
+        <table class="table compact"><thead><tr><th>Quarter</th><th class="num">Combined</th><th class="num">Result</th><th class="num">Customers</th><th class="num">Solvency</th><th class="num" title="Company Points earned">Points</th></tr></thead><tbody>${rows || '<tr><td colspan="6" class="muted">No full quarter played</td></tr>'}</tbody></table>
         ${log.events.length ? '<p>Events: ' + log.events.map(e => F.esc(IT.events.def(e.id).name) + ' (' + F.month(e.t) + ')').join(', ') + '</p>' : ''}
         ${log.letters.length ? '<p class="bad">Regulator letters received: ' + log.letters.length + '</p>' : ''}
         ${closeBtn()}`;

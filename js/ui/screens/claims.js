@@ -23,7 +23,7 @@
 
   // your own desk: the big claim that needs a signature, and how the last ones you signed ended
   function desk(st) {
-    const v = IT.signoff.view(st), log = st.signoff.log.filter(r => r.ch !== 'desk').slice(-5).reverse();
+    const v = IT.signoff.view(st), log = st.signoff.log.slice(-5).reverse();
     const CH = { pay: 'You paid at once', inv: 'You sent an investigator', offer: 'You offered less' };
     const res = r => r.ch === 'offer' && !r.ok ? ['bad', 'Offer refused' + (r.out === 'P' ? ', paid in full' : '')]
       : r.ch === 'offer' ? ['good', 'Accepted, saved ' + F.rm(r.off || 0)]
@@ -32,7 +32,7 @@
     return `<section class="card desk-card" aria-label="Your desk"><div class="card-head"><h2>Your desk</h2>${v ? '<span class="chip warn">1 to sign</span>' : '<span class="chip">Nothing to sign</span>'}</div>
       ${v ? `<div class="desk-now"><img class="face" src="${IT.ui.face(IT.ui.stories.who(v.claim), '')}" alt="" width="56" height="56"><div><b>${F.rm(v.ask)}</b> &middot; ${F.esc(IT.ui.stories.sentence(v.claim))}.</div><button class="btn primary" data-action="open-signoff">Decide</button></div>`
         : '<p class="muted small">A few times a year a big claim needs your signature: pay it, check it, or offer less.</p>'}
-      ${log.length ? `<ul class="plain desk-log">${log.map(r => { const x = res(r); return `<li><span class="muted small">${F.monthShort(r.t)}</span> ${F.esc(P.get(r.p).short)}, ${F.rm(r.ask)}: ${r.auto ? 'Your manager sent an investigator' : CH[r.ch]}. <span class="chip small ${x[0]}">${x[1]}</span></li>`; }).join('')}</ul>
+      ${log.length ? `<ul class="plain desk-log">${log.map(r => { const x = res(r); return `<li><span class="muted small">${F.monthShort(r.t)}</span> ${F.esc(P.get(r.p).short)}, ${F.rm(r.ask)}: ${r.auto ? (r.ch === 'desk' ? 'You left it; Aishah handled it the usual way' : 'You left it; Aishah sent an investigator') : CH[r.ch]}. <span class="chip small ${x[0]}">${x[1]}</span></li>`; }).join('')}</ul>
         ${saved ? `<p class="small">Your decisions have ${saved > 0 ? 'saved' : 'cost'} <b class="${saved > 0 ? 'good' : 'bad'}">${F.rm(Math.abs(saved))}</b> so far, after investigators' fees.</p>` : ''}` : ''}</section>`;
   }
 
@@ -181,7 +181,7 @@
             <p class="muted small">Click a product to see its customer groups.</p></section>
           <section class="card"><h2>Joiners and leavers</h2>${chart}</section>
         </div>
-        <section class="card"><div class="card-head"><h2>${F.esc(prod.name)}</h2><span class="muted small">${F.num(P.productPolicies(st, k))} ${F.esc(prod.unit)}s insured</span></div>
+        <section class="card"><div class="card-head"><h2>${F.esc(prod.name)}</h2><span class="muted small">${F.num(P.productPolicies(st, k))} ${F.esc(P.units(prod))} insured</span></div>
           <div class="table-scroll"><table class="table"><thead><tr><th>Customer group</th><th class="num">Customers</th><th class="num">Price now</th><th class="num">Joined 12m</th><th class="num">Left 12m</th><th class="num">Renewed</th><th class="num">Renewing</th></tr></thead><tbody>${detailRows}</tbody></table></div>
           <h3>Renewal calendar</h3><p class="muted small">Customers renewing in each month (darker = more). The outlined month is now. Hover for the price each group pays.</p>
           <div class="table-scroll"><table class="table register"><thead><tr><th><span class="sr-only">Customer group</span></th>${months.map((m, i) => `<th class="cal-h ${i === mNow ? 'now' : ''}">${m}</th>`).join('')}</tr></thead><tbody>${calRows}</tbody></table></div>

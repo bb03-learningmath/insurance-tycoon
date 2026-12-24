@@ -41,7 +41,7 @@
   // Inside a Claude link the page may not download by itself; Claude offers its own "downloads" helper there.
   let helper;                       // a promise of the helper, or undefined outside Claude
   function init() { try { if (globalThis.claude && typeof claude.use === 'function') helper = Promise.resolve(claude.use('downloads')).catch(() => null); } catch (e) { helper = undefined; } }
-  const fileName = st => 'insurance-tycoon-' + (st.meta.companyName.replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 30) || 'game') + '-' + IT.reports.monthLabel(st.t).replace(' ', '-') + (st.meta.dev ? '-DEV' : '') + '.json';
+  const fileName = st => 'insurance-tycoon-' + (st.meta.companyName.replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60).replace(/-$/, '') || 'game') + '-' + IT.reports.monthLabel(st.t).replace(' ', '-') + (st.meta.dev ? '-DEV' : '') + '.json';
 
   async function saveFile(app) {
     const st = app.state, name = fileName(st), text = IT.save.serialize(st, 'Backup');

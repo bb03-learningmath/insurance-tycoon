@@ -20,6 +20,8 @@
   // Short money for chart axes: RM 5m, RM 12.5m, RM 250k
   F.rmAxis = n => { const a = Math.abs(n), sg = n < 0 ? '-' : ''; if (a >= 1e9) return sg + 'RM ' + +(a / 1e9).toFixed(2) + 'bn'; if (a >= 1e6) return sg + 'RM ' + +(a / 1e6).toFixed(2) + 'm'; if (a >= 1e3) return sg + 'RM ' + +(a / 1e3).toFixed(1) + 'k'; return sg + 'RM ' + Math.round(a); };
   F.pct = (x, d) => (x == null || !isFinite(x)) ? '-' : (x * 100).toFixed(d == null ? 0 : d) + '%';
+  // A combined ratio, where 100% is the line between profit and loss: 99.7% must not read as "100%"
+  F.cr = x => F.pct(x, x !== 1 && F.pct(x) === '100%' ? (Math.abs(x - 1) < 0.0005 ? 2 : 1) : 0);
   F.month = t => IT.reports.monthLabel(t);
   F.monthShort = t => { const l = IT.reports.monthLabel(t); return l.slice(0, 4) + "'" + l.slice(-2); }; // Feb '38
   // 1 claim, 2 claims

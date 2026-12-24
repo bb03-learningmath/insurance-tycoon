@@ -140,7 +140,7 @@
     const result = happens ? ch.result : (ch.failResult || ch.result);
     state.dilemmaLog.push({ id: d.id, t: state.t, c: idx, ok: happens, cost });
     if (state.dilemmaLog.length > 60) state.dilemmaLog.shift();
-    state.inbox.push({ t: state.t, kind: 'decision', title: d.title.replace(/\?$/, '') + ': ' + ch.label, body: (auto ? '(Decided automatically.) ' : '') + result + (cost ? ' Cost: ' + IT.reports.rm(cost) + '.' : '') });
+    state.inbox.push({ t: state.t, kind: 'decision', title: d.title.replace(/\?$/, '') + (d.title.includes(':') ? ' - ' : ': ') + ch.label, body: (auto ? '(Decided automatically.) ' : '') + result + (cost ? ' Cost: ' + IT.reports.rm(cost) + '.' : '') });
     state.dilemma = null;
     IT.reserves.recompute(state);
     return { title: d.title, label: ch.label, result, cost, happened: happens, who: d.who || null, trust: d.who ? IT.people.trust(state, d.who) : null };

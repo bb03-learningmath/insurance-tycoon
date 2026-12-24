@@ -109,7 +109,7 @@
       const st = app.state;
       const v = app.view.inbox || (app.view.inbox = { f: 'all', limit: 40 });
       const kindOf = m => (m.kind === 'letter' || m.kind === 'decision' || m.kind === 'unlock') ? m.kind : 'other';
-      const all = st.inbox.slice().reverse();
+      const all = st.inbox.slice().sort((a, b) => a.t - b.t).reverse();   // January's board letter is written in December
       const clips = IT.ui.news.clippings(st);
       const count = k => k === 'all' ? all.length : k === 'clips' ? clips.length : all.filter(m => kindOf(m) === k).length;
       const list = all.filter(m => v.f === 'all' || kindOf(m) === v.f);

@@ -241,7 +241,7 @@
     const buy = open ? '' : `<h3 class="small-h">Open a branch office</h3>
       <ul class="checklist small">
         <li class="${pm.free > 0 ? 'done' : ''}">A district permit <span class="muted">(${pm.free} free; ${IT.districts.nextPermitLevel(st) ? 'next at level ' + IT.districts.nextPermitLevel(st) : 'no more to come'})</span></li>
-        ${early > 1 ? `<li class="${st.level >= early ? 'done' : ''}">Company level ${early} (serious flood risk)</li>` : ''}
+        ${early > 1 ? `<li class="${st.level >= early ? 'done' : ''}">Company level ${early} <span class="muted">(${F.esc((IT.CONFIG.districtEarliestWhy[d.key] || 'Serious flood risk').toLowerCase().replace('johor bahru', 'Johor Bahru'))})</span></li>` : ''}
         <li class="${st.cash >= d.fee ? 'done' : ''}">Office fee ${F.rm(d.fee)}, then rent ${F.rm(d.rent)} a month</li>
         <li class="${cap - d.fee >= d.minCapital ? 'done' : ''}">Capital after the fee at least ${F.rm(d.minCapital)} <span class="muted">(you: ${F.rm(cap - d.fee)})</span></li>
       </ul>

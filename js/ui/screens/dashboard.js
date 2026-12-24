@@ -18,13 +18,13 @@
     const prem = m.reduce((a, r) => a + r.premium, 0), inc = m.reduce((a, r) => a + r.incurred + r.expenses, 0);
     const cr = prem > 0 ? inc / prem : 0;
     out.push({ name: 'Profitability (last 3 months)', level: !m.length ? 'ok' : cr < 1 ? 'ok' : cr < 1.1 ? 'amber' : 'red',
-      text: m.length ? 'Combined ratio ' + F.pct(cr) + (cr < 1 ? ': making money on insurance.' : ': paying out more than you take in.') : 'No results yet.' });
+      text: m.length ? 'Combined ratio ' + F.cr(cr) + (cr < 1 ? ': making money on insurance.' : ': paying out more than you take in.') : 'No results yet.' });
     const last = st.history.months[st.history.months.length - 1];
     const backlog = last ? last.backlog : 0;
     out.push({ name: 'Claims desk', level: backlog === 0 ? 'ok' : backlog < (last.capacity || 1) * 0.5 ? 'amber' : 'red',
       text: backlog ? F.num(backlog) + (backlog === 1 ? ' claim' : ' claims') + '\' worth of work over what the team can handle: payments will be slower.' + (st.ops && !st.ops.auto ? ' See Operations.' : '') : 'Keeping up with new claims.' });
     out.push({ name: 'Customer satisfaction', level: st.satisfaction >= 70 ? 'ok' : st.satisfaction >= 55 ? 'amber' : 'red',
-      text: Math.round(st.satisfaction) + '/100. ' + (st.satisfaction >= 70 ? 'Customers are happy with claims service.' : 'Slow claim payments push customers away.') });
+      text: Math.floor(st.satisfaction) + '/100. ' + (st.satisfaction >= 70 ? 'Customers are happy with claims service.' : 'Slow claim payments push customers away.') });
     return out;
   }
 
@@ -50,7 +50,7 @@
     if (ow) return { level: 'watch', title: 'Regulator warning: ' + F.esc(IT.oversight.KIND[ow.kind]), text: 'Fix it by <b>' + F.esc(IT.reports.monthLabel(ow.deadline)) + '</b> or pay a fine of about ' + F.rm(IT.oversight.fine(st)) + '.' + (st.oversight.warnings.length > 1 ? ' You have ' + st.oversight.warnings.length + ' open warnings.' : ''), btn: ['oversight', 'Open Audit & regulator'] };
     const lm = st.history.months[st.history.months.length - 1];
     if (lm && lm.salesFactor != null && lm.salesFactor < 0.95) return { level: 'watch', title: 'Customers turned away', text: 'Your underwriters and sales team could serve only ' + F.pct(lm.salesFactor) + ' of the customers who wanted to buy last month. The rest went to other insurers.' + (st.ops && st.ops.auto ? ' Auto-staff is hiring; new people start next month.' : ' Hire more on the Operations screen.'), btn: ['ops', 'Open Operations'] };
-    if (m.length && cr > 1.05) return { level: 'watch', title: 'Losing money on insurance', text: 'Over the last 3 months you paid out ' + F.pct(cr) + ' of premium in claims and costs.' + fix, btn: ['pricing', 'Review prices'] };
+    if (m.length && cr > 1.05) return { level: 'watch', title: 'Losing money on insurance', text: 'Over the last 3 months you paid out ' + F.cr(cr) + ' of premium in claims and costs.' + fix, btn: ['pricing', 'Review prices'] };
     if (lvl === 'amber') return { level: 'watch', title: 'Solvency ' + F.pct(sol) + ': below the comfort level', text: 'Above 150% the regulator leaves you alone. Keep prices profitable and consider reinsurance.', btn: ['reports', 'See the trend'] };
     // stuck: allowed a new product by level, but capital has shrunk over 3 years so the licence stays out of reach
     const H = st.history.months, past = H.length >= 36 ? H[H.length - 36] : null;
@@ -62,8 +62,8 @@
     if (avail) return { level: 'info', title: 'Licence available: ' + F.esc(avail.name), text: 'You meet the level and capital rules. Fee ' + F.rm(IT.progression.licenceFee(st, avail)) + '.', btn: ['licences', 'Open Licences'] };
     if (!st.history.months.length) return { level: 'info', title: 'Your first month', text: 'You start with 3,000 private car customers and ' + F.rm(st.cash) + '. Check your prices, then press <b>Next month</b>.', btn: ['pricing', 'Open Pricing desk'] };
     if (m.length < 3) return { level: 'info', title: 'Too early to judge', text: 'After ' + m.length + ' month' + (m.length > 1 ? 's' : '') + ' the numbers swing a lot: one big claim can move them by 10 points. Judge your prices on the first quarterly report at the end of March.', btn: ['claims', 'See your claims'] };
-    if (cr > 0.97) return { level: 'info', title: 'Roughly breaking even', text: 'Combined ratio ' + F.pct(cr) + ' over the last 3 months: claims and costs use up almost all the premium. A small price rise on the worst groups would put you in profit.' + fix, btn: ['pricing', 'Review prices'] };
-    return { level: 'good', title: 'Healthy', text: 'Combined ratio ' + F.pct(cr) + ' over the last 3 months, solvency ' + F.pct(sol) + '. Keep claims paid on time and grow steadily.' };
+    if (cr > 0.97) return { level: 'info', title: 'Roughly breaking even', text: 'Combined ratio ' + F.cr(cr) + ' over the last 3 months: claims and costs use up almost all the premium. A small price rise on the worst groups would put you in profit.' + fix, btn: ['pricing', 'Review prices'] };
+    return { level: 'good', title: 'Healthy', text: 'Combined ratio ' + F.cr(cr) + ' over the last 3 months, solvency ' + F.pct(sol) + '. Keep claims paid on time and grow steadily.' };
   }
 
   function firstSteps(app) {
@@ -87,6 +87,14 @@
     return `<span class="delta ${good ? 'good' : 'bad'}">${d > 0 ? '&#9650;' : '&#9660;'} ${F.pct(Math.abs(d))}</span>`;
   }
 
+  // a ratio moves in points: from 41% to 57% is "up 16 points", not "up 38%"
+  function deltaPts(now, prev) {
+    if (prev == null || now == null) return '';
+    const d = Math.round(now * 100) - Math.round(prev * 100);
+    if (!d) return '<span class="delta flat">no change</span>';
+    return `<span class="delta ${d < 0 ? 'good' : 'bad'}">${d > 0 ? '&#9650;' : '&#9660;'} ${Math.abs(d)} point${Math.abs(d) > 1 ? 's' : ''}</span>`;
+  }
+
   function gauge(sol) {
     const max = 3, pos = v => Math.max(0, Math.min(100, v / max * 100));
     const lvl = IT.reserves.solvencyLevel(sol);
@@ -101,7 +109,7 @@
     const y = IT.ui.investLastMonths(st, Math.min(months, st.history.months.length));
     const charge = I.capitalCharge(st);
     return `<section class="card invest-card" aria-label="Investments"><div class="card-head"><h2>Investments</h2><button class="btn small" data-action="go" data-screen="invest">Open</button></div>
-      <p>Style: <b>${F.esc(s.name)}</b> &middot; this year so far: <b class="${y.income >= 0 ? 'good' : 'bad'}">${F.rm(y.income)}</b> (${F.pct(y.ret, 1)})</p>
+      <p>Style: <b>${F.esc(s.name)}</b> &middot; ${st.t % 12 || !st.history.months.length ? 'this year so far' : 'last year'}: <b class="${y.income >= 0 ? 'good' : 'bad'}">${F.rm(y.income)}</b> (${F.pct(y.ret, 1)})</p>
       <p class="muted small">${charge > 0 ? `Needs ${F.rm(charge)} more capital than Safe would.` : 'Safe: no extra capital needed.'} Investment income is not part of the combined ratio.</p></section>`;
   }
 
@@ -112,7 +120,7 @@
     const spare = t.fund - t.reserves - cfg.cushion * IT.takaful.contrib12(st);
     return `<section class="card takaful-card" aria-label="Takaful fund"><div class="card-head"><h2>Takaful fund</h2><button class="btn small" data-action="go" data-screen="takaful">Open</button></div>
       <p>In the fund: <b>${F.rm(t.fund)}</b>, owes claimants ${F.rm(t.reserves)}.</p>
-      <p class="small">${t.qard > 0 ? `<span class="chip bad">Qard</span> The fund owes you ${F.rm(t.qard)}.` : spare > 0 ? `<span class="chip good">Surplus</span> About ${F.rm(spare)} to share in December.` : '<span class="chip">No surplus yet</span> The fund is building its cushion.'}</p>
+      <p class="small">${t.qard > 0 ? `<span class="chip bad">Qard</span> The fund owes you ${F.rm(t.qard)}.` : spare > 0 ? `<span class="chip good">Surplus</span> About ${F.rm(spare)} to share in December.` : (t.log.length && t.log[t.log.length - 1].refund > 0 && Math.floor(st.t / 12) - t.log[t.log.length - 1].year === 1) ? '<span class="chip good">Shared in December</span> The fund keeps its cushion and builds this year\'s surplus.' : '<span class="chip">No surplus yet</span> The fund is building its cushion.'}</p>
       <p class="muted small">Your fee: ${F.pct(t.fee, 0)} &middot; ${F.pct(t.share, 0)} of a surplus goes to customers.</p></section>`;
   }
 
@@ -153,7 +161,7 @@
       const note = r.you ? (mv > 0 ? `<span class="good">&#9650; up ${mv} this year</span>` : mv < 0 ? `<span class="bad">&#9660; down ${-mv} this year</span>` : '')
         : r.stance && stanceWord[r.stance] ? `<span class="muted">${stanceWord[r.stance]}</span>` : '';
       return `<tr class="${r.you ? 'lt-you' : ''}"><td class="num">${r.rank}</td><td>${r.you ? `<b>${F.esc(shortName(r.name))} (you)</b>` : F.esc(r.short)}${note ? `<br><span class="small">${note}</span>` : ''}</td><td class="num">${F.pct(r.share)}</td>
-        <td class="num ${r.cr != null && r.cr >= 1 ? 'bad' : ''}">${r.cr == null ? '-' : F.pct(r.cr)}</td></tr>`;
+        <td class="num ${r.cr != null && r.cr >= 1 ? 'bad' : ''}">${r.cr == null ? '-' : F.cr(r.cr)}</td></tr>`;
     }).join('');
     return `<section class="card league-card" aria-label="Johor league table"><div class="card-head"><h2>Johor league table</h2><span class="muted small">by premium, last 12 months</span></div>
       <div class="table-scroll"><table class="table compact"><thead><tr><th class="num">#</th><th>Insurer</th><th class="num">Share</th><th class="num"><abbr title="Combined ratio, last full year">CR</abbr></th></tr></thead><tbody>${body}</tbody></table></div>${IT.ui.goals.raceLine(st)}
@@ -187,7 +195,7 @@
         hero('Reserves', F.rm(st.finance.reserves), 'promised to claimants', '', recent.map(r => r.reserves), { light: coverLight, help: IT.learn.GLOSSARY.reserves.analogy }),
         hero('Premiums in', last ? F.rm(last.premium) : 'After month 1', last ? 'last month' : '', prev ? delta(last.premium, prev.premium) : '', recent.map(r => r.premium), { placeholder: !last }),
         hero('Claims out', last ? F.rm(last.paidNet) : 'After month 1', last ? 'paid last month' : '', prev ? delta(last.paidNet, prev.paidNet, true) : '', recent.map(r => r.paidNet), { placeholder: !last }),
-        hero('Loss ratio', q ? F.pct(q.lr) : 'After March', q ? 'last quarter' : 'first quarterly report', pq ? delta(q.lr, pq.lr, true) : '', Q.slice(-8).map(x => x.lr), { cls: lrCls, help: IT.learn.GLOSSARY.lossRatio.analogy, placeholder: !q })
+        hero('Loss ratio', q ? F.pct(q.lr) : 'After March', q ? 'last quarter' : 'first quarterly report', pq ? deltaPts(q.lr, pq.lr) : '', Q.slice(-8).map(x => x.lr), { cls: lrCls, help: IT.learn.GLOSSARY.lossRatio.analogy, placeholder: !q })
       ].join('');
 
       const strip = lt.map(l => `<li class="pill-light ${l.level}" title="${F.esc(l.text)}"><span class="light ${l.level}" aria-hidden="true"></span><span><b>${l.name}</b><span class="small muted">${F.esc(l.text)}</span></span></li>`).join('');
@@ -205,9 +213,9 @@
 
       const health = `<dl class="health">
           <div><dt>Capital <span class="help" title="${F.esc(IT.learn.GLOSSARY.capital.analogy)}">?</span></dt><dd class="${cap < 0 ? 'bad' : ''}">${F.rm(cap)}</dd></div>
-          <div><dt>Combined ratio (last quarter)</dt><dd class="${q ? (q.cr < 1 ? 'good' : 'bad') : ''}">${q ? F.pct(q.cr) : '-'}</dd></div>
+          <div><dt>Combined ratio (last quarter)</dt><dd class="${q ? (q.cr < 1 ? 'good' : 'bad') : ''}">${q ? F.cr(q.cr) : '-'}</dd></div>
           <div><dt>Customers</dt><dd>${F.num(P.totalPolicies(st))} <small class="muted">${last ? F.signed(last.joined - last.left) + ' last month' : ''}</small></dd></div>
-          <div><dt>Satisfaction</dt><dd>${Math.round(st.satisfaction)}<small class="muted">/100</small></dd></div>
+          <div><dt>Satisfaction</dt><dd>${Math.floor(st.satisfaction)}<small class="muted">/100</small></dd></div>
         </dl>
         <div class="kpi-label">Solvency ratio <b>${F.pct(sol)}</b> <span class="help" title="${F.esc(IT.learn.GLOSSARY.solvency.analogy)}">?</span></div>${gauge(sol)}`;
 

@@ -6,6 +6,8 @@
   const C = () => IT.CONFIG;
 
   function list() { return C().products; }
+  const PLURAL = { business: 'businesses', 'traveller (annual)': 'travellers (annual)' };
+  const units = prod => PLURAL[prod.unit] || prod.unit + 's';   // 100 cars, 100 businesses
   function get(key) {
     const p = C().products.find(x => x.key === key);
     if (!p) throw new Error('Unknown product: ' + key);
@@ -99,6 +101,6 @@
     return u.min + (u.max - u.min) * (h % 10000) / 10000;
   }
 
-  IT.products = { trueRisk, list, get, expectedSeverity, linkedCost, rayaMonth, seasonFactor, marketPrice, expectedClaimCost,
+  IT.products = { units, trueRisk, list, get, expectedSeverity, linkedCost, rayaMonth, seasonFactor, marketPrice, expectedClaimCost,
     isUnlocked, family, activeKeys, policiesIn, productPolicies, totalPolicies, phi };
 })(globalThis.IT = globalThis.IT || {});
