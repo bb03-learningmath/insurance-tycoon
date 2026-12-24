@@ -37,12 +37,6 @@
       <p class="lead">${r.cash ? F.rm(r.cash) + ' is in your cash box.' : F.esc(r.text) + '.'}</p>
       <div class="btn-row end"><button class="btn primary" data-action="${more ? 'next-pick' : 'close'}" data-first="1">${more ? 'Next reward' : 'Continue'}</button></div>`;
   }
-  // the reminder on the Dashboard
-  function card(st) {
-    const n = IT.ladder.waiting(st).length;
-    return n ? `<section class="card pick-wait" aria-label="Reward waiting"><div class="gift" aria-hidden="true">&#127873;</div><div><b>${n === 1 ? 'A level reward is' : n + ' level rewards are'} waiting for you</b><br><span class="muted small">Pick one of three.</span></div><button class="btn primary" data-action="next-pick">Choose</button></section>` : '';
-  }
-
   // "Because you...": n = months to look back over, most = how many notes
   const MARK = { good: ['&#9650;', 'Good for you'], bad: ['&#9660;', 'Bad for you'], mixed: ['&#9878;', 'Something gained, something lost'] };
   function because(st, n, most) {
@@ -50,5 +44,5 @@
     return `<section class="because" aria-label="Because you">${most === 1 ? '' : '<h3>Because you&hellip;</h3>'}<ul>${list.map(x => `<li class="${x.tone}"><span class="bmark" title="${MARK[x.tone][1]}" aria-hidden="true">${MARK[x.tone][0]}</span><span><b>${F.esc(x.lead)}</b>, ${F.esc(x.text)}</span></li>`).join('')}</ul>${most === 1 ? '' : '<p class="muted small">Customer numbers are estimates: what happened, compared with what your old choice would have brought.</p>'}</section>`;
   }
 
-  IT.ui.rewards = { choices, modal, done, card, because, pic };
+  IT.ui.rewards = { choices, modal, done, because, pic };
 })(globalThis.IT = globalThis.IT || {});

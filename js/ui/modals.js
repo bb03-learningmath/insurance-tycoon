@@ -39,7 +39,13 @@
     return `<section class="away"><h3>While you were away</h3><div class="away-grid">${clips.map(n => { const a = IT.ui.news.artFor(n);
       return `<figure><img src="${IT.ui.comics.url(a)}" alt="${F.esc(IT.ui.comics.alt(a))}" width="200" height="100"><figcaption><span class="muted small">${F.month(n.t)}</span> ${F.esc(n.text)}</figcaption></figure>`; }).join('')}</div></section>`;
   }
-  const closeBtn = (label) => `<div class="btn-row end"><button class="btn primary" data-action="close">${label || 'Continue'}</button></div>`;
+  // one thing to do after a quarterly report: the same advice as the Dashboard's
+  function nextStep(app, q) {
+    if (q.to !== app.state.t - 1) return '';
+    const a = IT.ui.dashAdvice(app.state);
+    return `<div class="next-step ${a.level}"><div><b>What next? ${a.title}</b><p>${a.text}</p></div>${a.btn ? `<button class="btn" data-action="go" data-screen="${a.btn[0]}">${a.btn[1]}</button>` : ''}</div>`;
+  }
+  const closeBtn = (label, first) => `<div class="btn-row end"><button class="btn primary" data-action="close" ${first ? 'data-first="1"' : ''}>${label || 'Continue'}</button></div>`;
 
   // Ratio rows: value, a small bar with the 100% line, and one plain sentence
   function ratioRows(r, prev) {
@@ -267,13 +273,17 @@
           ${tile('Customers', F.num(q.policies), '', F.signed(q.policies - q.policiesStart) + ' this quarter')}
           ${tile('Solvency', `<span class="light ${sol}"></span>${F.pct(q.solvency)}`, '', prev ? 'was ' + F.pct(prev.solvency) : '')}
         </div>
+        <section class="q-pic"><div class="q-mood">${IT.ui.hundred.mood(q.cr < 0.97 ? 'happy' : q.cr < 1.03 ? 'flat' : 'sad', q.cr < 0.97 ? 'good' : q.cr < 1.03 ? 'warn' : 'bad', 56)}</div>
+          <div><div class="q-key"><b>Of every RM 100 customers paid:</b> ${IT.ui.hundred.key('running costs', 'yours')}</div>
+          ${IT.ui.hundred.bar({ claims: q.lr, costs: q.er, costName: 'running costs', leftName: 'yours', last: prev ? prev.lr : null, lastName: 'Last quarter' })}</div></section>
         ${!prev ? `<div class="callout learn"><b>Reading your first report.</b> The combined ratio is the one number to watch: below 100% the insurance itself made money.
           ${q.cr >= 1 ? 'Yours is above 100% this time. ' : ''}January to March is monsoon and Chinese New Year season, when car claims run about 20% above average. With only a few thousand customers, one big claim can move the ratio by 10 points, so judge prices over several quarters, not one.</div>` : ''}
         ${q === Q[Q.length - 1] && q.to === app.state.t - 1 ? IT.ui.rewards.because(app.state, 3) : ''}
-        ${ratioRows(q, prev)}
-        ${pnl(q, prev, ['This quarter', 'Last quarter'])}
+        ${nextStep(app, q)}
+        <details class="all-figures"><summary>All the figures</summary>${ratioRows(q, prev)}
+        ${pnl(q, prev, ['This quarter', 'Last quarter'])}</details>
         ${awardsList(q.awards, 'Company Points this quarter')}
-        ${closeBtn()}`;
+        ${closeBtn('Continue', true)}`;
     },
 
     year(app, item) {

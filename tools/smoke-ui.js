@@ -173,6 +173,7 @@ const URL = 'file://' + path.join(__dirname, '..', 'index.html');
     await page.click('[data-action="go"][data-screen="dashboard"]');
     // 25 products: one line per family, a button shows every product under family headings
     await expectText('[data-action="dash-products"]', /Show all \d+ products/);
+    await page.click('[data-action="dash-tab"][data-tab="products"]');
     await page.click('[data-action="dash-products"]');
     if (await page.locator('.group-row').count() < 3) throw new Error('products not grouped by family');
     await page.click('[data-action="dash-products"]');
@@ -274,11 +275,11 @@ const URL = 'file://' + path.join(__dirname, '..', 'index.html');
     await page.click('[data-action="go"][data-screen="dev"]');
     await page.click('[data-action="preset"][data-id="level20"]'); await closeAll();
     await page.evaluate(() => { const A = IT.App, st = A.state; st.picks = [{ l: 21, o: ['news', 'voucher', 'grant'] }, { l: 22, o: ['award', 'agents', 'safety'] }]; A.queue = []; A.screen = 'dashboard'; A.render(); });
-    await page.click('.pick-wait [data-action="next-pick"]');
+    await page.click('.todo [data-action="next-pick"]');
     if (await page.locator('.modal .pick-card').count() !== 3) throw new Error('there should be three rewards to pick from');
     await page.click('.modal .pick-card[data-id="voucher"]'); await expectText('.modal h2', /licence voucher/i);
     await page.click('.modal [data-action="next-pick"]'); await page.click('.modal .pick-card[data-id="agents"]'); await page.click('.modal [data-action="close"]');
-    if (await page.locator('.pick-wait').count()) throw new Error('the reminder is still there');
+    if (await page.locator('.todo [data-action="next-pick"]').count()) throw new Error('the reminder is still there');
     await page.click('[data-action="go"][data-screen="licences"]'); await expectText('#screen', /with your 10% voucher/);
     await page.evaluate(() => { const A = IT.App, st = A.state; IT.game.setPrice(st, 'car', 0, st.products.car.segments[0].price * 1.1); do { IT.game.playMonth(st); } while (st.t % 3 !== 0); st.dilemma = null; st.signoff.pending = null; A.queue = []; A.replaceModal({ type: 'quarter', q: st.history.quarters[st.history.quarters.length - 1] }); });
     await expectText('.modal .because', /Because you raised Car prices/);
@@ -410,6 +411,30 @@ const URL = 'file://' + path.join(__dirname, '..', 'index.html');
     await page.click('[data-action="go"][data-screen="inbox"]'); await closeAll();
     await page.click('[data-action="inbox-filter"][data-f="clips"]');
     if (!(await page.locator('.clip').count())) throw new Error('no news clippings');
+  });
+  await step('notes: one card at a time, none over a pop-up, the tray behind the bell (iteration 41)', async () => {
+    await page.click('nav [data-screen="pricing"]'); await closeAll();
+    const r = await page.evaluate(() => { const A = IT.App, N = IT.ui.news; IT.ui.notes.reset(); A.closeModal();
+      for (let i = 0; i < 4; i++) N.flash(A, { tone: 'plain', title: 'Note ' + i }); const cards = document.querySelectorAll('.flash').length;
+      IT.ui.notes.reset(); A.modal('<h2>Test</h2><button data-action="close">Close</button>', 'test'); N.flash(A, { tone: 'plain', title: 'Under a pop-up' }); const over = document.querySelectorAll('.flash').length;
+      A.closeModal(); return { cards, over, after: document.querySelectorAll('.flash').length }; });
+    if (r.cards !== 1 || r.over !== 0 || r.after !== 1) throw new Error(JSON.stringify(r));
+    await page.click('.bell'); await expectText('#notes-tray', /Under a pop-up/); await page.keyboard.press('Escape');
+    if (await page.locator('#notes-tray').isVisible()) throw new Error('Escape did not close the tray');
+    // tips sit inside the page, so they cannot cover a button
+    if (!(await page.evaluate(() => { const A = IT.App, was = A.prefs.tips; A.prefs.tips = true; A.tipQueue = ['reserves']; A.showTip(); const ok = !!document.querySelector('#screen .tipcard') && !document.querySelector('#toast-root .tipcard'); A.tipQueue = []; A.prefs.tips = was; A.showTip(); return ok; }))) throw new Error('the tip is not inside the page');
+  });
+  await step('pricing: the RM 100 bar adds up, the numbers open (iteration 42)', async () => {
+    const wrong = await page.evaluate(() => { const A = IT.App, out = []; IT.products.activeKeys(A.state).forEach(k => { A.view.pricing = { product: k }; A.render();
+      document.querySelectorAll('.money-bar').forEach(b => { const m = b.getAttribute('aria-label').match(/RM (\d+) claims, RM (\d+) [^,]+, RM (\d+) (.+?)\./); if (!m || +m[1] + +m[2] + (m[4] === 'short' ? -m[3] : +m[3]) !== 100) out.push(k + ': ' + b.getAttribute('aria-label')); }); }); return out; });
+    if (wrong.length) throw new Error(wrong[0]);
+    if (await page.locator('.pv-more').first().isVisible()) throw new Error('numbers should start folded'); await page.click('[data-pricemore]'); if (!(await page.locator('.pr-preview .pv-more').first().isVisible())) throw new Error('numbers did not open'); await page.click('[data-pricemore]');
+  });
+  await step('dashboard: what waits for you, four tabs (iteration 43)', async () => {
+    await page.click('nav [data-screen="dashboard"]'); await closeAll();
+    for (const [t, re] of [['rivals', /Johor league table/], ['money', /Company health/], ['products', /Events and news/], ['goals', /Board goals/]]) { await page.click(`[data-tab="${t}"]`); await expectText('#dash-' + t, re); if (await page.locator('.dash-panel:visible').count() !== 1) throw new Error('more than one tab open'); }
+    const todo = await page.evaluate(() => { const A = IT.App; IT.ladder.ensure(A.state).picks = [{ l: 7, o: ['news', 'voucher', 'training'] }]; A.render(); const t = document.querySelector('.todo').innerText; IT.ladder.ensure(A.state).picks = []; A.render(); return t; });
+    if (!/A reward to pick/.test(todo)) throw new Error('the reward is not on the list');
   });
   await step('reassurance: saved note, undo last month, double-check before a spend', async () => {
     await page.click('[data-action="go"][data-screen="dev"]');

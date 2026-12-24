@@ -269,7 +269,7 @@
         <div class="kpis">
           <div><span class="muted small">Cash</span><b data-count="${Math.round(st.cash)}" data-count-key="cash">${F2.rm(st.cash)}</b></div>
           <div><span class="muted small">Capital</span><b class="${cap < 0 ? 'neg' : ''}" data-count="${Math.round(cap)}" data-count-key="capital">${F2.rm(cap)}</b></div>
-          <div><span class="muted small">Solvency</span><b><span class="light ${lvl}" aria-hidden="true"></span>${F2.pct(sol)}<span class="sr-only"> (${lvl === 'ok' ? 'fine' : lvl === 'amber' ? 'below comfort level' : 'danger'})</span></b></div>
+          <div><span class="muted small">Solvency</span><b><span class="light ${lvl}" aria-hidden="true"></span>${F2.pct(sol)}<span class="sr-only"> (${lvl === 'ok' ? 'fine' : lvl === 'amber' ? 'below comfort level' : 'danger'})</span></b><span class="sol-bar" aria-hidden="true" title="The line marks 150%: above it the regulator leaves you alone"><i class="${lvl}" style="width:${Math.max(3, Math.min(100, sol / 3 * 100)).toFixed(0)}%"></i></span></div>
         </div>
         ${IT.ui.notes.bellHTML()}
         <div class="actions">
@@ -350,8 +350,8 @@
       const own = 'screen:' + this.screen, fits = this.tipQueue.filter(k => (k.startsWith('screen:') ? k === own : k !== 'premium' || this.screen === 'pricing'));
       const key = fits.find(k => k === own || k === 'premium') || fits[0]; if (!key) return '';
       const t = IT.learn.TIPS[key], more = fits.length - 1;
-      return `<aside class="tipcard" data-key="${key}" role="status"><img class="tip-face" src="${IT.ui.face('aishah')}" alt="" width="48" height="48"><div class="tip-body"><div class="tip-title">${F.esc(t.title)}</div><p>${F.esc(t.text)}</p></div>
-        <div class="btn-row"><button class="btn small primary" data-action="dismiss-tip">Got it</button><button class="btn small ghost" data-action="tips-off">Turn tips off</button>${more ? `<span class="muted small">${more} more tip${more > 1 ? 's' : ''}</span>` : ''}</div></aside>`;
+      return `<div class="tipcard" data-key="${key}" role="status"><img class="tip-face" src="${IT.ui.face('aishah')}" alt="" width="48" height="48"><div class="tip-body"><div class="tip-title">${F.esc(t.title)}</div><p>${F.esc(t.text)}</p></div>
+        <div class="btn-row"><button class="btn small primary" data-action="dismiss-tip">Got it</button><button class="btn small ghost" data-action="tips-off">Turn tips off</button>${more ? `<span class="muted small">${more} more tip${more > 1 ? 's' : ''}</span>` : ''}</div></div>`;
     },
     showTip() { const el = document.getElementById('tip-slot'); if (el) el.innerHTML = this.tipHTML(); },
 

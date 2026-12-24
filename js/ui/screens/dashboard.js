@@ -66,6 +66,39 @@
     return { level: 'good', title: 'Healthy', text: 'Combined ratio ' + F.cr(cr) + ' over the last 3 months, solvency ' + F.pct(sol) + '. Keep claims paid on time and grow steadily.' };
   }
 
+  IT.ui.dashAdvice = advice;
+
+  // "To do now" (iteration 43): everything that waits for you, most urgent first, in one strip
+  const ICON = {
+    alarm: '<path d="M16 3 L30 28 H2 Z" fill="#ff7a66"/><path d="M16 11 V19 M16 23.5 V24" stroke-width="3.4"/>',
+    watch: '<path d="M16 3 L30 28 H2 Z" fill="#ffd23f"/><path d="M16 11 V19 M16 23.5 V24" stroke-width="3.4"/>',
+    info: '<circle cx="16" cy="16" r="13" fill="#9be1ff"/><path d="M16 14 V23 M16 9 V9.5" stroke-width="3.4"/>',
+    good: '<circle cx="16" cy="16" r="13" fill="#5fd08a"/><path d="M9.5 16.5 L14.5 21.5 L23 11.5" stroke-width="3.2"/>',
+    sign: '<rect x="5" y="3" width="20" height="26" rx="2" fill="#fff"/><path d="M9 9 H21 M9 14 H21 M9 23 Q12 18 14 23 T19 22"/><path d="M29 12 L22 23 L20.5 26" stroke="#e2231a" stroke-width="3"/>',
+    gift: '<rect x="4" y="13" width="24" height="16" fill="#e2231a"/><rect x="2.5" y="8" width="27" height="6" fill="#ff7a66"/><path d="M16 8 V29" stroke="#ffd23f" stroke-width="4"/><path d="M16 8 C8 -1 4 7 16 8 C28 7 24 -1 16 8"/>',
+    goals: '<circle cx="16" cy="16" r="13" fill="#fff"/><circle cx="16" cy="16" r="8.5" fill="#e2231a"/><circle cx="16" cy="16" r="3.8" fill="#fff"/>',
+    map: '<path d="M3 7 L12 4 L20 7 L29 4 V25 L20 28 L12 25 L3 28 Z" fill="#7fdba2"/><path d="M12 4 V25 M20 7 V28"/>',
+    licence: '<rect x="3" y="5" width="26" height="19" rx="2" fill="#ffe9a8"/><path d="M8 11 H20 M8 16 H16"/><circle cx="23" cy="20" r="5" fill="#e2231a"/>',
+    letter: '<rect x="3" y="7" width="26" height="18" rx="2" fill="#fff"/><path d="M3 9 L16 18 L29 9"/>'
+  };
+  const icon = k => `<svg class="td-icon" viewBox="0 0 32 32" width="40" height="40" fill="none" stroke="#161616" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[k]}</svg>`;
+  function todo(st, a) {
+    const L = [], go = (screen, label) => `<button class="btn small" data-action="go" data-screen="${screen}">${label}</button>`;
+    if (a.level !== 'danger') L.push({ k: a.level === 'watch' ? 'watch' : a.level === 'good' ? 'good' : /^Licence/.test(a.title) ? 'licence' : 'info', cls: 'status-banner ' + a.level, title: a.title, text: a.text, btn: a.btn ? go(a.btn[0], a.btn[1]) : '' });
+    if (!st.flags.gameOver) {
+      const sig = IT.signoff.view(st), W = IT.ladder.waiting(st).length, pm = IT.districts.permits(st).free, letters = st.inbox.filter(m => !m.read && m.kind === 'letter').length;
+      if (sig) L.push({ k: 'sign', title: 'A claim to sign', text: F.rm(sig.ask) + ' is waiting on your desk.', btn: '<button class="btn small" data-action="open-signoff">Decide</button>' });
+      if (IT.board.canChoose(st)) L.push({ k: 'goals', title: 'Goals for the year', text: 'Swap or harden them before you play January.', btn: '<button class="btn small" data-action="open-goals">Choose goals</button>' });
+      if (W) L.push({ k: 'gift', title: W === 1 ? 'A reward to pick' : W + ' rewards to pick', text: 'Pick one of three.', btn: '<button class="btn small" data-action="next-pick">Choose</button>' });
+      if (pm > 0) L.push({ k: 'map', title: pm === 1 ? 'A district permit' : pm + ' district permits', text: 'Open an office in a new part of Johor.', btn: go('map', 'Choose on the map') });
+      if (letters) L.push({ k: 'letter', title: letters === 1 ? 'A letter from the regulator' : letters + ' letters from the regulator', text: 'Not read yet.', btn: go('inbox', 'Open Inbox') });
+    }
+    if (!L.length) return '';
+    if (a.level === 'good') L.push(L.shift());   // "all is well" comes after what waits for you
+    const wide = L.length === 1 || a.level === 'watch';
+    return `<section class="todo" aria-label="To do now"><h2>${L.length === 1 && a.level === 'good' ? 'How things stand' : 'To do now'}</h2><ul>${L.map((x, i) => `<li class="td ${x.cls || ''} ${!i && wide ? 'first' : ''}">${icon(x.k)}<div><b>${x.title}</b><p>${x.text}</p></div>${x.btn}</li>`).join('')}</ul></section>`;
+  }
+
   function firstSteps(app) {
     const st = app.state;
     if (st.t >= 24 || st.tipsSeen['firstSteps:hidden'] || st.tipsSeen['firstSteps:done']) return '';
@@ -156,17 +189,24 @@
     const struggling = IT.rivals.struggling(st);
     const stanceWord = { cheap: 'cutting prices', dear: 'raising prices' };
     const shortName = n => n.replace(/\s+(Insurance|Insurans|General|Assurance|Takaful)?\s*(Berhad|Bhd\.?)$/i, '').split(' ').slice(0, 2).join(' ');
-    const body = rows.map(r => {
+    const top = Math.max(...rows.map(r => r.share), 0.01), CAR = ['#e2231a', '#2e9b6a', '#d9822b', '#7a4fb0', '#00796b'];
+    const body = rows.map((r, i) => {
       const mv = r.you && start ? start - r.rank : 0;
       const note = r.you ? (mv > 0 ? `<span class="good">&#9650; up ${mv} this year</span>` : mv < 0 ? `<span class="bad">&#9660; down ${-mv} this year</span>` : '')
         : r.stance && stanceWord[r.stance] ? `<span class="muted">${stanceWord[r.stance]}</span>` : '';
-      return `<tr class="${r.you ? 'lt-you' : ''}"><td class="num">${r.rank}</td><td>${r.you ? `<b>${F.esc(shortName(r.name))} (you)</b>` : F.esc(r.short)}${note ? `<br><span class="small">${note}</span>` : ''}</td><td class="num">${F.pct(r.share)}</td>
-        <td class="num ${r.cr != null && r.cr >= 1 ? 'bad' : ''}">${r.cr == null ? '-' : F.cr(r.cr)}</td></tr>`;
+      const car = `<svg viewBox="-38 -38 78 42" width="58" height="31" aria-hidden="true">${IT.ui.art.car(r.you ? '#ffd23f' : CAR[i % CAR.length])}</svg>`;
+      return `<li class="lane ${r.you ? 'lt-you' : ''}"><span class="ln-rank">${r.rank}</span><div class="ln-name">${r.you ? `<b>${F.esc(shortName(r.name))} (you)</b>` : F.esc(r.short)}${note ? `<br><span class="small">${note}</span>` : ''}</div>
+        <div class="ln-road"><span style="left:${(Math.max(0, r.share) / top * 100).toFixed(1)}%">${car}</span></div><b class="ln-share">${F.pct(r.share)}<small>of the market</small></b>
+        <span class="ln-cr ${r.cr == null ? '' : r.cr >= 1 ? 'bad' : 'good'}">${r.cr == null ? '-' : F.cr(r.cr)}<small>combined ratio</small></span></li>`;
     }).join('');
     return `<section class="card league-card" aria-label="Johor league table"><div class="card-head"><h2>Johor league table</h2><span class="muted small">by premium, last 12 months</span></div>
-      <div class="table-scroll"><table class="table compact"><thead><tr><th class="num">#</th><th>Insurer</th><th class="num">Share</th><th class="num"><abbr title="Combined ratio, last full year">CR</abbr></th></tr></thead><tbody>${body}</tbody></table></div>${IT.ui.goals.raceLine(st)}
+      <ol class="lanes">${body}</ol>${IT.ui.goals.raceLine(st)}
       <p class="muted small">Rivals change their prices too: when they cut prices you win a few fewer new customers.${struggling ? ` ${F.esc(struggling)} is losing money and may sell its customers.` : ''}</p></section>`;
   }
+
+  // Four tabs under the numbers; each says how things stand before you open it
+  const TABS = [['goals', 'Goals'], ['rivals', 'Rivals'], ['money', 'Money'], ['products', 'Products and news']];
+  const TAB_ICON = { goals: ICON.goals, rivals: '<path d="M6 4 V29" stroke-width="3"/><path d="M6 5 H27 L22 11 L27 17 H6 Z" fill="#ffd23f"/>', money: '<circle cx="16" cy="16" r="13" fill="#ffd23f"/><path d="M11 21 V11 H15 Q18 11 18 14 T15 17 H11 M15 17 L19 21"/>', products: '<path d="M16 3 L28 8 V16 C28 23 22 28 16 30 C10 28 4 23 4 16 V8 Z" fill="#9be1ff"/><path d="M10 16 L14.5 20.5 L22 12"/>' };
 
   IT.ui.screens.dashboard = {
     title: 'Dashboard',
@@ -198,6 +238,7 @@
         hero('Loss ratio', q ? F.pct(q.lr) : 'After March', q ? 'last quarter' : 'first quarterly report', pq ? deltaPts(q.lr, pq.lr) : '', Q.slice(-8).map(x => x.lr), { cls: lrCls, help: IT.learn.GLOSSARY.lossRatio.analogy, placeholder: !q })
       ].join('');
 
+      const calm = lt.every(l => l.level === 'ok');
       const strip = lt.map(l => `<li class="pill-light ${l.level}" title="${F.esc(l.text)}"><span class="light ${l.level}" aria-hidden="true"></span><span><b>${l.name}</b><span class="small muted">${F.esc(l.text)}</span></span></li>`).join('');
 
       const chart = IT.charts.lineChart({
@@ -260,32 +301,32 @@
       const distGoal = pm.free > 0 ? `<p class="dist-goal"><b>${pm.free} district permit${pm.free > 1 ? 's' : ''} to use.</b> You trade in ${openN} of 10 districts. <button class="btn small" data-action="go" data-screen="map">Choose on the map</button></p>`
         : openN < 10 && nxp ? `<p class="muted small">Districts: you trade in ${openN} of 10. Next district permit at level ${nxp}.</p>` : '';
 
-      const banner = `<section class="status-banner ${a.level}" role="status"><div><b>${a.title}</b><p>${a.text}</p></div>${a.btn ? `<button class="btn ${a.level === 'danger' ? 'primary' : ''}" data-action="go" data-screen="${a.btn[0]}">${a.btn[1]}</button>` : ''}</section>`;
-      // the street comes first, unless the company is in danger
-      return `${a.level === 'danger' ? banner + IT.ui.street.card(app) : IT.ui.street.card(app) + banner}${IT.ui.rewards.card(st)}
-        ${firstSteps(app)}
-        <section class="hero-grid" aria-label="The five numbers that matter most">${heroes}</section>
-        <section class="card light-strip-card" aria-label="Warning lights"><ul class="light-strip">${strip}</ul></section>
-        <div class="grid-2 lively">${boardCard(st)}${leagueCard(st)}</div>
-        <div class="grid-2 wide-left">
-          <section class="card"><h2>Premium vs claims</h2>${chart}</section>
-          <section class="card"><h2>Company health</h2>${health}</section>
-        </div>
-        <div class="grid-2 wide-left">
-          <section class="card"><div class="card-head"><h2>Products</h2>${prodToggle}</div><table class="table compact"><thead><tr><th>${byFamily ? 'Product family' : 'Product'}</th><th class="num">Customers</th><th class="num">Premium/mo</th><th class="num">Claims/mo</th><th class="num">Loss ratio, 12 months <span class="help" title="${F.esc(IT.learn.GLOSSARY.lossRatio ? IT.learn.GLOSSARY.lossRatio.analogy : 'Claims as a share of premium')}">?</span></th></tr></thead><tbody>${prodRows}</tbody></table></section>
-          <div class="stack">
-          <section class="card"><h2>Next goal</h2>${goal}${distGoal}</section>
-          ${nextRewards(st)}
-          ${investCard(st)}
-          ${takafulCard(st)}
-          <section class="card"><h2>Events and news</h2>${active ? '<ul class="plain">' + active + '</ul>' : '<p class="muted">No active shocks.</p>'}
+      const danger = a.level === 'danger' ? `<section class="status-banner danger" role="status"><div><b>${a.title}</b><p>${a.text}</p></div>${a.btn ? `<button class="btn primary" data-action="go" data-screen="${a.btn[0]}">${a.btn[1]}</button>` : ''}</section>` : '';
+      const tab = TABS.some(x => x[0] === dv.tab) ? dv.tab : 'goals';
+      const gs = IT.board.view(st), good = gs.filter(g => g.status === 'on').length, me = st.rivals ? IT.rivals.league(st).find(r => r.you) : null;
+      const says = { goals: gs.length ? `${good} of ${gs.length} on track` : 'set in January', rivals: me ? `you are number ${me.rank}` : '', money: q ? `combined ratio ${F.cr(q.cr)}` : 'no report yet', products: `${F.n(keys.length, 'product')}${st.events.active.length ? ', ' + F.n(st.events.active.length, 'shock') : ''}` };
+      const panel = (id, html) => `<div class="dash-panel" id="dash-${id}" role="tabpanel" aria-labelledby="dtab-${id}" ${id === tab ? '' : 'hidden'}>${html}</div>`;
+      const productCard = `<section class="card"><div class="card-head"><h2>Products</h2>${prodToggle}</div><table class="table compact"><thead><tr><th>${byFamily ? 'Product family' : 'Product'}</th><th class="num">Customers</th><th class="num">Premium/mo</th><th class="num">Claims/mo</th><th class="num">Loss ratio, 12 months <span class="help" title="${F.esc(IT.learn.GLOSSARY.lossRatio ? IT.learn.GLOSSARY.lossRatio.analogy : 'Claims as a share of premium')}">?</span></th></tr></thead><tbody>${prodRows}</tbody></table></section>`;
+      const newsCard = `<section class="card"><h2>Events and news</h2>${active ? '<ul class="plain">' + active + '</ul>' : '<p class="muted">No active shocks.</p>'}
             ${effects.length ? `<h3 class="small-h">Decisions in effect</h3><ul class="plain effects">${effects.map(e => `<li><span class="chip ${e.good ? 'good' : 'warn'}">${F.esc(e.text)}</span> <span class="muted small">${e.until < 0 ? 'permanent' : 'until ' + F.month(e.until - 1)}</span></li>`).join('')}</ul>` : ''}
             ${(() => { const hs = IT.ui.stories.highlights(st, 2, 1); return hs.length ? `<h3 class="small-h">From the claims desk</h3><ul class="plain small stories-mini">${hs.map(h => `<li>${F.esc(h.text)}. <span class="muted">${F.esc(h.outcome)}</span></li>`).join('')}</ul><button class="btn small" data-action="go" data-screen="map">Open the map</button>` : ''; })()}
-            <ul class="plain small news-list">${st.news.slice(-4).reverse().map(n => `<li><span class="muted">${F.month(n.t)}</span> ${F.esc(n.text)}</li>`).join('')}</ul></section>
-          </div>
-        </div>`;
+            <ul class="plain small news-list">${st.news.slice(-4).reverse().map(n => `<li><span class="muted">${F.month(n.t)}</span> ${F.esc(n.text)}</li>`).join('')}</ul></section>`;
+      // the street comes first, unless the company is in danger; then what waits for you, the numbers, and four tabs
+      return `${danger}${IT.ui.street.card(app)}${todo(st, a)}
+        ${firstSteps(app)}
+        <section class="hero-grid" aria-label="The five numbers that matter most">${heroes}</section>
+        ${calm ? `<details class="card light-strip-card calm"><summary><span class="light ok" aria-hidden="true"></span> <b>All five warning lights are green</b> <span class="more-link">show</span></summary><ul class="light-strip">${strip}</ul></details>`
+          : `<section class="card light-strip-card" aria-label="Warning lights"><ul class="light-strip">${strip}</ul></section>`}
+        <div class="dash-tabs" role="tablist" aria-label="More about your company">${TABS.map(([id, name]) => `<button class="dash-tab ${id === tab ? 'active' : ''}" id="dtab-${id}" role="tab" aria-selected="${id === tab}" aria-controls="dash-${id}" data-action="dash-tab" data-tab="${id}"><svg viewBox="0 0 32 32" width="34" height="34" fill="none" stroke="#161616" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${TAB_ICON[id]}</svg><span><b>${name}</b><small>${says[id]}</small></span></button>`).join('')}</div>
+        ${panel('goals', `<div class="grid-2">${boardCard(st)}<div class="stack"><section class="card"><h2>Next goal</h2>${goal}${distGoal}</section>${nextRewards(st)}</div></div>`)}
+        ${panel('rivals', leagueCard(st))}
+        ${panel('money', `<div class="grid-2 wide-left"><section class="card"><h2>Premium vs claims</h2>${chart}</section><div class="stack"><section class="card"><h2>Company health</h2>${health}</section>${investCard(st)}${takafulCard(st)}</div></div>`)}
+        ${panel('products', `<div class="grid-2 wide-left">${productCard}${newsCard}</div>`)}`;
     },
     actions: {
+      'dash-tab'(app, el) { const dv = app.view.dashboard || (app.view.dashboard = {}); dv.tab = el.dataset.tab;
+        document.querySelectorAll('.dash-tab').forEach(b => { const on = b === el; b.classList.toggle('active', on); b.setAttribute('aria-selected', on); });
+        document.querySelectorAll('.dash-panel').forEach(p => { p.hidden = p.id !== 'dash-' + dv.tab; }); },
       'dash-products'(app) { const dv = app.view.dashboard || (app.view.dashboard = {}); dv.allProducts = !dv.allProducts; app.render(); }
     }
   };

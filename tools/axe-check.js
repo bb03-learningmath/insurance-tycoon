@@ -47,7 +47,10 @@ const AXE = fs.readFileSync(axePath, 'utf8');
   await modal('modal:goodnews', () => { const s = IT.App.state; IT.App.queue.push({ type: 'goodnews', story: { tone: 'good', art: 'overtake', title: 'You climb to number 2', sub: 'A test headline', t: s.t - 1, means: '<p>Test.</p>' } }); IT.App.flush(); });
   await page.evaluate(() => { IT.ui.news.flash(IT.App, { tone: 'bad', art: 'dengue', title: 'Dengue outbreak', sub: 'A test flash' }); IT.App.view.inbox = { f: 'clips', limit: 40 }; IT.App.screen = 'inbox'; IT.App.render(); });
   await page.waitForTimeout(500); await run('news flash + clippings');
-  await page.evaluate(() => document.querySelectorAll('.flash').forEach(e => e.remove()));
+  await page.click('.bell'); await page.waitForTimeout(150); await run('notes tray'); await page.keyboard.press('Escape');
+  await page.evaluate(() => { IT.App.prefs.tips = true; IT.App.tipQueue = ['reserves']; IT.App.showTip(); }); await run('tip'); await page.evaluate(() => { IT.App.prefs.tips = false; IT.App.tipQueue = []; IT.App.showTip(); });
+  await page.click('nav [data-screen="dashboard"]'); for (const t of ['rivals', 'money', 'products']) { await page.click(`[data-tab="${t}"]`); await run('dashboard ' + t); }
+  await page.evaluate(() => { IT.save.setPref('priceMore', true); }); await page.click('nav [data-screen="pricing"]'); await page.waitForTimeout(150); await run('pricing with all numbers');
   await modal('modal:dilemma', () => { const s = IT.App.state; s.dilemma = null; IT.dilemmas.roll(s, { events: [{ id: 'flood' }] }, null); IT.App.queue.push({ type: 'dilemma' }); IT.App.flush(); });
   await modal('modal:claim story', () => { const s = IT.App.state; IT.App.replaceModal({ type: 'claim', id: s.claims.closed.at(-1).id }); });
   await modal('modal:person', () => { const s = IT.App.state; s.dilemma = null; IT.dilemmas.makePending(s, IT.dilemmas.def('tan_sign'), null); IT.App.replaceModal({ type: 'dilemma' }); });
