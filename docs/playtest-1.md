@@ -52,7 +52,7 @@ Two of the fixes touch rules, very slightly: pressing -5% can no longer raise a 
 
 Drawn at random from the 60: a retired teacher, a shy beginner (phone), an accountant, an empire builder, a minimalist, a map lover on the bus (phone), a micromanager, a factory boss, a claims detective (phone) and a goal chaser.
 
-Average marks out of 10: clear 5.6, good to look at 5.4, fun 4.7, easy to use 5.4. They gave these marks before iterations 41 to 43. Nobody has marked the new version yet.
+Average marks out of 10: clear 5.6, good to look at 5.4, fun 4.6, easy to use 5.3. They gave these marks before iterations 41 to 43. Nobody has marked the new version yet.
 
 | What they said | What was built |
 |---|---|
