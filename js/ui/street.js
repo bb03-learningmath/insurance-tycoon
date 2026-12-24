@@ -160,12 +160,13 @@
     const st = app.state, x = scene(st), f = x.f, os = f.os, nl = os.next ? officeUpgradeLevels()[os.next.at - 1] : null, boost = Math.round(os.i * (IT.CONFIG.ladder.officeStageNewBiz || 0) * 100);
     const spot = (scr, label, X, Y, w, h) => `<g class="spot" role="button" tabindex="0" data-action="go" data-screen="${scr}" aria-label="${label}"><title>${label}</title><rect x="${X}" y="${Y}" width="${w}" height="${h}" rx="8" fill="transparent"/></g>`;
     return `<section class="card street-card office-card" aria-label="Your office">
-      <div class="street-wrap"><svg class="street${os.i >= 2 ? ' tall' : ''}" viewBox="0 0 ${W} 346" preserveAspectRatio="xMidYMax slice" role="group" aria-label="Your street: ${F.esc(words(st, f))}">${x.svg}
-        ${spot('ops', 'Your office: open Operations', x.o.x, x.o.y, x.o.w, GY - x.o.y)}${spot('claims', 'The workshop: open the Claims desk', 196, 134, 118, 126)}${spot('policies', 'Customers at the door: open the Policy register', x.o.x + x.o.w + 2, GY - 24, 120, 48)}</svg></div>
+      <div class="street-wrap"><svg class="street${os.i >= 2 ? ' tall' : os.i ? ' mid' : ''}" viewBox="0 0 ${W} 346" preserveAspectRatio="xMidYMax slice" role="group" aria-label="Your street: ${F.esc(words(st, f))}">${x.svg}
+        ${spot('office', 'Your office: step inside', x.o.x, x.o.y, x.o.w, GY - x.o.y)}${spot('claims', 'The workshop: open the Claims desk', 196, 134, 118, 126)}${spot('policies', 'Customers at the door: open the Policy register', x.o.x + x.o.w + 2, GY - 24, 120, 48)}</svg></div>
       <div class="street-cap"><div><b>${F.esc(os.name)}</b> <span class="muted">&middot; ${F.num(f.staff)} staff &middot; ${F.n(f.pol, 'customer')}</span><br><span class="small">${F.esc(words(st, f))}</span></div>
         <div class="street-next small muted">${os.next ? `Next office: ${F.esc(os.next.name.toLowerCase())}${nl ? ' at level ' + nl : ''}` : 'The tallest building in Johor Bahru'}${boost ? `<br>A bigger name: +${boost}% new customers` : ''}</div>
-        ${st.history.months.length ? '<button class="btn small" data-action="watch-month">&#9654; Watch last month</button>' : ''}</div></section>`;
+        <button class="btn small primary" data-action="go" data-screen="office">Step inside</button>${st.history.months.length ? '<button class="btn small" data-action="watch-month">&#9654; Watch last month</button>' : ''}</div></section>`;
   }
 
-  IT.ui.street = { card, scene, facts, words, FEST };
+  const picture = st => `<svg class="street" viewBox="0 0 ${W} 346" role="img" aria-label="${F.esc(words(st, facts(st)))}">${scene(st).svg}</svg>`;
+  IT.ui.street = { picture, officeLevels: officeUpgradeLevels, card, scene, facts, words, FEST };
 })(globalThis.IT = globalThis.IT || {});

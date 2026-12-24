@@ -113,7 +113,7 @@
       title: 'Climate stress test results',
       from: R.name + ' (' + R.short + ') - Insurance Supervision Department',
       to: 'The Board of Directors, ' + state.meta.companyName,
-      body: 'Floods in Johor are becoming more frequent and more severe. We have tested insurers against a flood costing twice your worst month of claims in the last three years (' + rm(gross) + ').' + (back > 0 ? ' Your disaster reinsurance would pay back about ' + rm(back) + ', leaving you ' + rm(loss) + ' to carry.' : ' You have no disaster reinsurance, so you would carry all of it.') + ' Your solvency ratio would fall from ' + Math.round(cap / req * 100) + '% to ' + pct + '. ' + verdict };
+      body: 'Floods in Johor are becoming more frequent and more severe. We have tested insurers against a flood costing ' + rm(gross) + ', twice your worst month of claims in the last three years.' + (back > 0 ? ' Your disaster reinsurance would pay back about ' + rm(back) + ', leaving you ' + rm(loss) + ' to carry.' : ' You have no disaster reinsurance, so you would carry all of it.') + ' Your solvency ratio would fall from ' + Math.round(cap / req * 100) + '% to ' + pct + '. ' + verdict };
   }
 
   // 20-year career summary: score, rank, and facts for the newspaper front page

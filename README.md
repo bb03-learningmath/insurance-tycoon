@@ -24,6 +24,8 @@ The game saves itself in your browser after every month, so you can close the ta
 
 **How you lose.** The game ends if your cash runs out, or if your capital (cash minus the money you still owe claimants) is below zero at two quarter-ends in a row.
 
+**Your office, in 3D.** **My office** shows your building and its rooms as they grow. Decorate them with coins from levels, goals and good quarters. It is a side quest: it never costs company money.
+
 ### Your first year
 
 1. **Look at the Dashboard.** "To do now", under the street, lists what is waiting, each with a button. A "First steps" checklist walks you through the screens.
@@ -232,6 +234,8 @@ The simulator uses the same autopilot as Fast-forward. With the current settings
 |---|---|
 | `index.html` | Open this to play |
 | `js/config.js` | All the numbers that shape the game |
+| `js/config-office.js` | The office: rooms, furniture, prices in coins, wishes |
+| `js/lib/` | three.js for the 3D office (MIT licence, see the file beside it) |
 | `js/engine/` | The game rules: customers, claims, reserves, districts, shocks, levels, decisions, saving. No screen code. |
 | `js/ui/` | Screens, pop-ups, charts, map (with its outlines in `geo.js`), the slide-in map panel (`mappanel.js`), news comics (`comics.js`, `news.js`), small figures and claim scenes (`art.js`), the street (`street.js`), the month in pictures (`month.js`), family icons, faces and "more" (`look.js`), glossary, tips, sounds |
 | `css/styles.css` | The look |

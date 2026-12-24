@@ -61,5 +61,5 @@
   }
   function bell() { const b = document.querySelector('.bell'); if (b) b.outerHTML = bellHTML(); }
 
-  IT.ui.notes = { add, show, open, shut, close, reset, bellHTML, clear() { list = []; fresh = []; open(); }, isOpen: () => !!tray() && !tray().hidden, count: () => ({ all: list.length, unread: unread() }) };
+  IT.ui.notes = { hide() { if (root() && root().querySelector('.flash')) done(); }, add, show, open, shut, close, reset, bellHTML, clear() { list = []; fresh = []; open(); }, isOpen: () => !!tray() && !tray().hidden, count: () => ({ all: list.length, unread: unread() }) };
 })(globalThis.IT = globalThis.IT || {});

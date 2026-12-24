@@ -196,6 +196,9 @@
     const q = IT.reports.aggregate(months);
     q.label = IT.reports.quarterLabel(state.t);
     q.awards = IT.progression.quarterAwards(state, q);
+    // office coins: a little more for each good quarter in a row
+    const deco = IT.office.ensure(state); deco.streak = q.cr < 1 ? (deco.streak || 0) + 1 : 0;
+    if (deco.streak) IT.office.earn(state, C().office.coins.profit + Math.min(deco.streak - 1, C().office.coins.streak));
     let awards = q.awards.slice();
     // regulator
     const lvl = IT.reserves.solvencyLevel(q.solvency);
@@ -240,6 +243,7 @@
       if (bv.allMet) y.grade = IT.board.liftGrade(y.grade);
       y.board = { goals: bv.goals, met: bv.met, of: bv.of, allMet: bv.allMet, lifted: y.grade.lifted || null };
     }
+    if (bv && bv.met) IT.office.earn(state, bv.met * C().office.coins.goal);
     IT.rivals.yearEnd(state, y);
     IT.nemesis.yearEnd(state, y);   // your race with Madam Helena
     // next year: rivals pick their prices, the board writes with its goals (so they show from 1 January)

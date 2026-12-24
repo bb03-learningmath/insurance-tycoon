@@ -146,6 +146,7 @@ const URL = 'file://' + path.join(__dirname, '..', 'index.html');
     await page.click('.modal [data-action="close"]');
   });
   await step('dev menu toggle + fast-forward', async () => {
+    await page.evaluate(() => { document.querySelector('.nav-set').open = true; });
     await page.check('[data-pref="dev"]');
     await page.click('[data-action="go"][data-screen="dev"]');
     await page.click('[data-action="ff"][data-n="4"]');
@@ -408,6 +409,7 @@ const URL = 'file://' + path.join(__dirname, '..', 'index.html');
     await page.click('[data-action="news-map"]');
     await page.waitForSelector('.mp.open');
     await page.keyboard.press('Escape');
+    await page.evaluate(() => { document.querySelector('.nav-set').open = true; });
     await page.selectOption('select[data-newsmode]', 'none');
     const n = await page.evaluate(() => { const st = IT.App.state, before = IT.ui.news.snapshot(st); IT.events.start(st, 'fraud'); IT.App.handleReports([{ events: [st.events.active.slice(-1)[0]], letters: [] }], before); return document.querySelectorAll('.modal .front').length; });
     if (n) throw new Error('"No pop-ups" still showed a pop-up');
@@ -449,6 +451,28 @@ const URL = 'file://' + path.join(__dirname, '..', 'index.html');
     await page.evaluate(() => { const A = IT.App; A.screen = 'map'; A.view.map.risk = true; A.render(); });
     const r = await page.evaluate(() => [document.querySelectorAll('.jbmap.full .dist-risk').length, document.querySelectorAll('.jbmap.full .drop').length]);
     if (r[0] !== 10 || r[1] < 15) throw new Error('flood risk: ' + r); if (await page.evaluate(() => { const i = [...document.querySelectorAll('[id]')].map(e => e.id); return i.length !== new Set(i).size; })) throw new Error('two things on the page have the same id'); await page.evaluate(() => { IT.App.view.map.risk = false; IT.App.render(); });
+  });
+  await step('my office in 3D: every stage, buy, move, turn, wishes, keyboard, without 3D (iterations 47-48)', async () => {
+    await closeAll(); await page.click('nav [data-screen="office"]'); await page.waitForSelector('.o3-host .o3-canvas', { timeout: 15000 });
+    const painted = () => page.evaluate(() => { const c = IT.ui.office3d.canvas; { const E = IT.ui.office3d; E.place(); E.r.render(E.scene, E.cam); } const x = document.createElement('canvas'); x.width = x.height = 40; const g = x.getContext('2d'); g.drawImage(c, 0, 0, 40, 40); const s = new Set(), d = g.getImageData(0, 0, 40, 40).data; for (let i = 0; i < d.length; i += 4) s.add(d[i] >> 4 << 8 | d[i + 1] >> 4 << 4 | d[i + 2] >> 4); return s.size; });
+    for (let i = 0; i < 5; i++) for (const m of ['in', 'out']) { await page.click(`.of-stages [data-i="${i}"]`); await page.click(`[data-m="${m}"]`); const n = await painted(); if (n < 15) throw new Error(`stage ${i} ${m}: only ${n} colours`); }
+    await page.evaluate(() => { const A = IT.App; IT.office.ensure(A.state).coins = 200; A.view.office = { mode: 'in', look: null, tab: 'shop', cat: 'green' }; A.render(); });
+    const put = () => page.evaluate(() => JSON.stringify(IT.App.state.deco.put)), cash = await page.evaluate(() => IT.App.state.cash);
+    for (const id of ['fern', 'palm', 'fern']) await page.click(`.of-item[data-id="${id}"]`);
+    let a = await put(); await page.click('.of-bar [data-x="1"]'); if (await put() === a) throw new Error('the arrow did not move it');
+    a = await put(); await page.focus('.o3-canvas'); await page.keyboard.press('ArrowLeft'); if (await put() === a) throw new Error('the keyboard did not move it');
+    if (!(await page.evaluate(() => IT.App.state.deco.done.length))) throw new Error('three plants did not make a wish come true');
+    await page.click('[data-t="quests"]'); await expectText('.of-done', /[1-9] of 9/); await page.click('.of-bar [data-action="of-store"]'); await expectText('.of-body', /Store room/); await page.click('[data-action="of-unbox"]');
+    if (await page.evaluate(() => IT.App.state.cash) !== cash) throw new Error('decorating changed the company cash');
+    await page.evaluate(() => { const E = IT.ui.office3d; E.wasInit = E.init; E.ready = false; E.init = () => Promise.resolve(false); IT.App.render(); }); await page.waitForSelector('.o3-plan'); await page.click('.o3-plan [data-k="0"]'); await page.waitForSelector('.of-bar');
+    await page.evaluate(() => { const E = IT.ui.office3d; E.init = E.wasInit; E.ready = true; IT.App.render(); });
+  });
+  await step('within reach, what changed, fix a goal, explain a word, bigger text (iteration 49)', async () => {
+    await page.click('nav [data-screen="dashboard"]'); if (await page.locator('.reach .rc').count() !== 3) throw new Error('three things within reach');
+    await page.click('[data-action="play"][data-kind="month"]'); await closeAll(); await expectText('.moved', /What changed/);
+    await page.click('.rc[data-screen="office"]'); await expectText('h1', /My office/); await page.click('nav [data-screen="dashboard"]'); await page.click('.rc[data-tab="rivals"]'); if (!(await page.isVisible('#dash-rivals'))) throw new Error('the race did not open');
+    await page.click('[data-tab="money"]'); await page.locator('#dash-money .help').first().click(); await page.waitForSelector('.help-pop'); await page.keyboard.press('Escape'); if (await page.locator('.help-pop').count()) throw new Error('Escape did not close the explanation');
+    await page.evaluate(() => { document.querySelector('.nav-set').open = true; }); await page.check('[data-pref="big"]'); if (!(await page.evaluate(() => document.body.classList.contains('big-text')))) throw new Error('bigger text'); await page.uncheck('[data-pref="big"]'); await page.click('[data-tab="goals"]');
   });
   await step('dashboard: what waits for you, four tabs (iteration 43)', async () => {
     await page.click('nav [data-screen="dashboard"]'); await closeAll();

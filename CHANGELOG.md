@@ -1,5 +1,36 @@
 # Changelog
 
+## Iteration 49: something to chase, and a calmer frame
+
+**Problem:** twenty reviewers gave motivation 5.4 and the interface 5.7 out of 10. Most wrote that they had nothing to chase, could not see what a month had changed, or found notes lying on the buttons.
+
+**What changed:**
+- **"Within reach" on the Dashboard:** the next level, the next rival and the next wish for your office, each with a bar.
+- **"What changed" after every turn:** customers, capital, solvency, claims and your place in Johor, with the most important reason.
+- **Board goals that are behind have a button** to the screen that helps.
+- **Notes move to the top,** leave when you touch the page, and never lie on a pop-up.
+- **The menu is grouped, with small pictures.** Settings are folded. The five big numbers moved to the Money tab.
+- **"Bigger text"** under Settings.
+- **The small "?" opens with a tap.** The claims list on a phone is one small card for each claim.
+- **Thirteen faults from the third playtest fixed** (see [the report](docs/playtest-3.md)).
+
+**Checks:** all UI steps pass, no accessibility problems, 192 phone views, every screen within its word limit, no JavaScript errors. 200 x 20 years: 1.5% bust, median combined ratio 91.1%. Old saves from every version load.
+
+## Iteration 48: a shop for your office
+
+- **45 things to buy** in six groups, from a fern to a tiger statue, plus paint for the walls and floor. Put them where you like: drag, arrows or keyboard. The shop takes everything back at the full price.
+- **You pay in coins, never company money.** Levels, board goals, good quarters (more for several in a row) and a new office bring coins.
+- **Nine wishes** from the people you know: Teacher Siti wants plants, Uncle Tan a corner for kopi. Each pays coins. All of it is optional.
+- **Your own things move with you** to every new office.
+
+## Iteration 47: your office in 3D
+
+- **New tab: My office.** Turn it, tilt it, zoom in. All five offices, from the shophouse to the landmark, inside and from the street, each with its own designed room.
+- **Every office upgrade shows,** in the room or on the building, and your staff sit at the desks.
+- **Look ahead:** visit the offices you have not reached yet.
+- **Without 3D in the browser** you get a floor plan from above that works the same way.
+- **Save version 17.** Old saves load; the office is furnished and the coins for your levels are added.
+
 ## Iteration 46: the map from above, and a limit on words
 
 **Problem:** the owner was "astounded by how much text was flooding me", and 20 reviewers said the same.

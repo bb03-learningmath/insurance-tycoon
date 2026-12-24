@@ -28,6 +28,9 @@
     return out;
   }
 
+  // an ordinary month's claims, to tell a one-off from a trend
+  const H12 = st => { const l = st.history.months.slice(-15, -3).map(r => r.incurred).sort((a, b) => a - b); return l.length >= 6 ? l[l.length >> 1] : Infinity; };
+
   // The single most urgent thing to say, with a button to fix it
   function advice(st) {
     const cap = IT.reserves.capital(st), sol = IT.reserves.solvencyRatio(st), lvl = IT.reserves.solvencyLevel(sol);
@@ -42,7 +45,7 @@
       const expectedClaims = P.policiesIn(seg) * P.get(k).freq * P.get(k).segments[si].risk;
       if (p > 50000 && expectedClaims >= 15 && (!worst || c / p > worst.lr)) worst = { lr: c / p, name: P.get(k).segments[si].name, prod: P.get(k).short };
     }));
-    const fix = worst && worst.lr > 0.75 ? ` The worst group is <b>${F.esc(worst.prod)}: ${F.esc(worst.name)}</b> (loss ratio ${F.pct(worst.lr)}).` : '';
+    const fix = worst && worst.lr > 0.75 ? ` The worst group is <b>${F.esc(worst.prod)}: ${F.esc(worst.name)}</b> (loss ratio ${F.pct(worst.lr)} over 12 months).` : '';
     if (st.flags.gameOver) return { level: 'danger', title: 'Game over', text: F.esc(st.flags.gameOverReason), btn: ['saves', 'Load a save'] };
     if (cap < 0) return { level: 'danger', title: 'Capital is below zero', text: 'You owe claimants more than you hold. If capital is still negative at a quarter-end ' + (st.flags.negCapitalQuarters ? 'again, your licence is revoked.' : 'twice in a row, your licence is revoked.') + ' Raise prices and stop chasing growth.' + fix, btn: ['pricing', 'Open Pricing desk'] };
     if (lvl === 'breach' || lvl === 'red') return { level: 'danger', title: 'Solvency ' + F.pct(sol) + ': the regulator is watching', text: 'Your capital cushion is too thin. Rebuild it with profitable prices; avoid new licences until it recovers.' + fix, btn: ['pricing', 'Open Pricing desk'] };
@@ -50,7 +53,7 @@
     if (ow) return { level: 'watch', title: 'Regulator warning: ' + F.esc(IT.oversight.KIND[ow.kind]), text: 'Fix it by <b>' + F.esc(IT.reports.monthLabel(ow.deadline)) + '</b> or pay a fine of about ' + F.rm(IT.oversight.fine(st)) + '.' + (st.oversight.warnings.length > 1 ? ' You have ' + st.oversight.warnings.length + ' open warnings.' : ''), btn: ['oversight', 'Open Audit & regulator'] };
     const lm = st.history.months[st.history.months.length - 1];
     if (lm && lm.salesFactor != null && lm.salesFactor < 0.95) return { level: 'watch', title: 'Customers turned away', text: 'Your underwriters and sales team could serve only ' + F.pct(lm.salesFactor) + ' of the customers who wanted to buy last month. The rest went to other insurers.' + (st.ops && st.ops.auto ? ' Auto-staff is hiring; new people start next month.' : ' Hire more on the Operations screen.'), btn: ['ops', 'Open Operations'] };
-    if (m.length && cr > 1.05) return { level: 'watch', title: 'Losing money on insurance', text: 'Over the last 3 months you paid out ' + F.cr(cr) + ' of premium in claims and costs.' + fix, btn: ['pricing', 'Review prices'] };
+    if (m.length && cr > 1.05) return { level: 'watch', title: 'Losing money on insurance', text: 'Over the last 3 months you paid out ' + F.cr(cr) + ' of premium in claims and costs.' + (st.events.active.length || m.some(r => r.incurred > 1.6 * H12(st)) ? ' A few big claims did much of this: do not raise prices for one bad month.' : '') + fix, btn: ['pricing', 'Review prices'] };
     if (lvl === 'amber') return { level: 'watch', title: 'Solvency ' + F.pct(sol) + ': below the comfort level', text: 'Above 150% the regulator leaves you alone. Keep prices profitable and consider reinsurance.', btn: ['reports', 'See the trend'] };
     // stuck: allowed a new product by level, but capital has shrunk over 3 years so the licence stays out of reach
     const H = st.history.months, past = H.length >= 36 ? H[H.length - 36] : null;
@@ -179,7 +182,7 @@
     return `<section class="card board-card" aria-label="Board goals for ${year}"><div class="card-head"><h2>Board goals for ${year}</h2><span class="muted small">${left} month${left > 1 ? 's' : ''} left</span></div>
       <ul class="plain bg-list">${goals.map(g => `<li><div class="bg-row"><span class="chip ${STATUS[g.status][0]}">${STATUS[g.status][1]}</span> <b>${F.esc(g.text)}</b></div>
         <div class="bg-bar" aria-hidden="true"><span class="${STATUS[g.status][0]}" style="width:${Math.round(g.frac * 100)}%"></span></div>
-        <div class="muted small">${F.esc(g.now)} &middot; ${g.hard ? '<b>Harder:</b> ' : ''}+${g.cp} points if met</div></li>`).join('')}</ul>
+        <div class="muted small">${F.esc(g.now)}${g.k === 'cr' && g.now.startsWith('So far') ? ' this year' : ''} &middot; ${g.hard ? '<b>Harder:</b> ' : ''}+${g.cp} points if met</div>${IT.ui.reach.fix(g)}</li>`).join('')}</ul>
       <p class="muted small">Meet all ${goals.length} and the year grade goes up one step. The board gives its verdict in December.</p>${IT.board.canChoose(st) ? '<button class="btn small" data-action="open-goals">Change this year\'s goals</button>' : ''}</section>`;
   }
 
@@ -223,7 +226,7 @@
       const hero = (label, value, sub, d, sparkVals, opts) => {
         opts = opts || {};
         return `<div class="card hero-card ${opts.cls || ''}">
-          <div class="kpi-label">${opts.light ? `<span class="light ${opts.light}" aria-hidden="true"></span>` : ''}${label}${opts.help ? ` <span class="help" title="${F.esc(opts.help)}">?</span>` : ''}</div>
+          <div class="kpi-label">${opts.light ? `<span class="light ${opts.light}" aria-hidden="true"></span>` : ''}${label}${opts.help ? ` ${IT.ui.help(opts.help, label.toLowerCase())}` : ''}</div>
           <div class="kpi-value ${opts.placeholder ? 'placeholder' : ''}">${value}</div>
           <div class="kpi-sub">${d || ''} <span class="muted">${sub || ''}</span></div>
           ${sparkVals ? IT.charts.spark(sparkVals) : ''}</div>`;
@@ -253,12 +256,12 @@
       });
 
       const health = `<dl class="health">
-          <div><dt>Capital <span class="help" title="${F.esc(IT.learn.GLOSSARY.capital.analogy)}">?</span></dt><dd class="${cap < 0 ? 'bad' : ''}">${F.rm(cap)}</dd></div>
+          <div><dt>Capital ${IT.ui.help(IT.learn.GLOSSARY.capital.analogy, 'capital')}</dt><dd class="${cap < 0 ? 'bad' : ''}">${F.rm(cap)}</dd></div>
           <div><dt>Combined ratio (last quarter)</dt><dd class="${q ? (q.cr < 1 ? 'good' : 'bad') : ''}">${q ? F.cr(q.cr) : '-'}</dd></div>
           <div><dt>Customers</dt><dd>${F.num(P.totalPolicies(st))} <small class="muted">${last ? F.signed(last.joined - last.left) + ' last month' : ''}</small></dd></div>
           <div><dt>Satisfaction</dt><dd>${Math.floor(st.satisfaction)}<small class="muted">/100</small></dd></div>
         </dl>
-        <div class="kpi-label">Solvency ratio <b>${F.pct(sol)}</b> <span class="help" title="${F.esc(IT.learn.GLOSSARY.solvency.analogy)}">?</span></div>${gauge(sol)}`;
+        <div class="kpi-label">Solvency ratio <b>${F.pct(sol)}</b> ${IT.ui.help(IT.learn.GLOSSARY.solvency.analogy, 'solvency')}</div>${gauge(sol)}`;
 
       // products: actual loss ratio over the last 12 months; grouped by family once there are many
       const lr12 = k => { let pr = 0, cl = 0; st.products[k].segments.forEach(sg => { pr += sg.hist.prem.reduce((a, b) => a + b, 0); cl += sg.hist.claims.reduce((a, b) => a + b, 0); }); return pr > 0 ? cl / pr : null; };
@@ -304,23 +307,22 @@
       const danger = a.level === 'danger' ? `<section class="status-banner danger" role="status"><div><b>${a.title}</b><p>${a.text}</p></div>${a.btn ? `<button class="btn primary" data-action="go" data-screen="${a.btn[0]}">${a.btn[1]}</button>` : ''}</section>` : '';
       const tab = TABS.some(x => x[0] === dv.tab) ? dv.tab : 'goals';
       const gs = IT.board.view(st), good = gs.filter(g => g.status === 'on').length, me = st.rivals ? IT.rivals.league(st).find(r => r.you) : null;
-      const says = { goals: gs.length ? `${good} of ${gs.length} on track` : 'set in January', rivals: me ? `you are number ${me.rank}` : '', money: q ? `combined ratio ${F.cr(q.cr)}` : 'no report yet', products: `${F.n(keys.length, 'product')}${st.events.active.length ? ', ' + F.n(st.events.active.length, 'shock') : ''}` };
+      const says = { goals: gs.length ? `${good} of ${gs.length} on track` : 'set in January', rivals: me ? `you are number ${me.rank}` : '', money: q ? `combined ratio ${F.cr(q.cr)} last quarter` : 'no report yet', products: `${F.n(keys.length, 'product')}${st.events.active.length ? ', ' + F.n(st.events.active.length, 'shock') : ''}` };
       const panel = (id, html) => `<div class="dash-panel" id="dash-${id}" role="tabpanel" aria-labelledby="dtab-${id}" ${id === tab ? '' : 'hidden'}>${html}</div>`;
-      const productCard = `<section class="card"><div class="card-head"><h2>Products</h2>${prodToggle}</div><table class="table compact"><thead><tr><th>${byFamily ? 'Product family' : 'Product'}</th><th class="num">Customers</th><th class="num">Premium/mo</th><th class="num">Claims/mo</th><th class="num">Loss ratio, 12 months <span class="help" title="${F.esc(IT.learn.GLOSSARY.lossRatio ? IT.learn.GLOSSARY.lossRatio.analogy : 'Claims as a share of premium')}">?</span></th></tr></thead><tbody>${prodRows}</tbody></table></section>`;
+      const productCard = `<section class="card"><div class="card-head"><h2>Products</h2>${prodToggle}</div><table class="table compact"><thead><tr><th>${byFamily ? 'Product family' : 'Product'}</th><th class="num">Customers</th><th class="num">Premium/mo</th><th class="num">Claims/mo</th><th class="num">Loss ratio, 12 months ${IT.ui.help(IT.learn.GLOSSARY.lossRatio.analogy, 'the loss ratio')}</th></tr></thead><tbody>${prodRows}</tbody></table></section>`;
       const newsCard = `<section class="card"><h2>Events and news</h2>${active ? '<ul class="plain">' + active + '</ul>' : '<p class="muted">No active shocks.</p>'}
             ${effects.length ? `<h3 class="small-h">Decisions in effect</h3><ul class="plain effects">${effects.map(e => `<li><span class="chip ${e.good ? 'good' : 'warn'}">${F.esc(e.text)}</span> <span class="muted small">${e.until < 0 ? 'permanent' : 'until ' + F.month(e.until - 1)}</span></li>`).join('')}</ul>` : ''}
             ${(() => { const hs = IT.ui.stories.highlights(st, 2, 1); return hs.length ? `<h3 class="small-h">From the claims desk</h3><ul class="plain small stories-mini">${hs.map(h => `<li>${F.esc(h.text)}. <span class="muted">${F.esc(h.outcome)}</span></li>`).join('')}</ul><button class="btn small" data-action="go" data-screen="map">Open the map</button>` : ''; })()}
             <ul class="plain small news-list">${st.news.slice(-4).reverse().map(n => `<li><span class="muted">${F.month(n.t)}</span> ${F.esc(n.text)}</li>`).join('')}</ul></section>`;
-      // the street comes first, unless the company is in danger; then what waits for you, the numbers, and four tabs
-      return `${danger}${IT.ui.street.card(app)}${todo(st, a)}
-        ${firstSteps(app)}
-        <section class="hero-grid" aria-label="The five numbers that matter most">${heroes}</section>
+      // the street comes first, unless the company is in danger; what changed, what waits for you, what is within reach, and four tabs
+      return `${danger}${IT.ui.street.card(app)}${IT.ui.reach.changed(app)}${todo(st, a)}
+        ${firstSteps(app)}${IT.ui.reach.card(st)}
         ${calm ? `<details class="card light-strip-card calm"><summary><span class="light ok" aria-hidden="true"></span> <b>All five warning lights are green</b> <span class="more-link">show</span></summary><ul class="light-strip">${strip}</ul></details>`
           : `<section class="card light-strip-card" aria-label="Warning lights"><ul class="light-strip">${strip}</ul></section>`}
         <div class="dash-tabs" role="tablist" aria-label="More about your company">${TABS.map(([id, name]) => `<button class="dash-tab ${id === tab ? 'active' : ''}" id="dtab-${id}" role="tab" aria-selected="${id === tab}" aria-controls="dash-${id}" data-action="dash-tab" data-tab="${id}"><svg viewBox="0 0 32 32" width="34" height="34" fill="none" stroke="#161616" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${TAB_ICON[id]}</svg><span><b>${name}</b><small>${says[id]}</small></span></button>`).join('')}</div>
         ${panel('goals', `<div class="grid-2">${boardCard(st)}<div class="stack"><section class="card"><h2>Next goal</h2>${goal}${distGoal}</section>${nextRewards(st)}</div></div>`)}
         ${panel('rivals', leagueCard(st))}
-        ${panel('money', `<div class="grid-2 wide-left"><section class="card"><h2>Premium vs claims</h2>${chart}</section><div class="stack"><section class="card"><h2>Company health</h2>${health}</section>${investCard(st)}${takafulCard(st)}</div></div>`)}
+        ${panel('money', `<section class="hero-grid" aria-label="The five numbers that matter most">${heroes}</section><div class="grid-2 wide-left"><section class="card"><h2>Premium vs claims</h2>${chart}</section><div class="stack"><section class="card"><h2>Company health</h2>${health}</section>${investCard(st)}${takafulCard(st)}</div></div>`)}
         ${panel('products', `<div class="grid-2 wide-left">${productCard}${newsCard}</div>`)}`;
     },
     actions: {

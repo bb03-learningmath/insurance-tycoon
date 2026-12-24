@@ -68,6 +68,9 @@
       const statCard = (code, label) => `<button class="stat stat-btn s${code} ${v.status === code ? 'on' : ''}" data-action="status-filter" data-st="${code}" aria-pressed="${v.status === code}" title="Show only ${IT.claims.STATUS[code]} claims">
           <span class="stat-label"><i class="glyph g${code}" aria-hidden="true">${GLYPH[code]}</i>${IT.claims.STATUS[code]}</span><b>${F.num(counts[code] || 0)}</b><small>${label}</small></button>`;
 
+      // only the newest closed claims are kept, so say what the two closed tiles count
+      const closed = st.claims.closed.length, closedNote = closed >= 300 ? 'of the last 300 closed' : 'so far';
+
       const body = shown.map(c => {
         const prod = P.get(c.p), amt = amountOf(c);
         return `<tr class="claim-row ${amt >= LARGE * 2 ? 'row-large' : ''}" data-action="claim-story" data-id="${c.id}"><td class="mono"><button class="linklike" data-action="claim-story" data-id="${c.id}" aria-label="Open claim ${F.claimNo(c.id)}: its story">${F.claimNo(c.id)}</button></td>
@@ -81,7 +84,7 @@
       }).join('');
 
       return `${desk(st)}<div class="summary-row six cl-tiles">
-          ${statCard('O', 'to be paid')}${statCard('I', 'being checked')}${statCard('P', 'lately')}${statCard('R', 'lately')}
+          ${statCard('O', 'to be paid')}${statCard('I', 'being checked')}${statCard('P', closedNote)}${statCard('R', closedNote)}
           <div class="stat"><span>Still to pay</span><b>${F.rm(openTotal)}</b><small>estimate</small></div>
           <div class="stat" title="Claims that have happened but nobody has told us yet. Covered by the IBNR reserve."><span>Not yet reported</span><b>~${F.rm(st.finance.ibnr)}</b><small>${F.n(unreported, 'claim')} (IBNR)</small></div>
         </div>

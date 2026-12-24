@@ -2,6 +2,15 @@
 
 Choices made where the handover left room. Each one is easy to change.
 
+## The office and the shop (iterations 47 to 49)
+- **Decorating is only decoration.** It changes no money, prices, customers or chance, so nobody has to do it to play well. A test checks this.
+- **Coins, not ringgit.** Company money for sofas would punish players who like to decorate. The amounts are in `js/config-office.js`: 25 to start, 5 a level, 30 for a new office, 10 for a board goal, 3 to 6 for a good quarter.
+- **Full price back** when you return a thing, so trying is free.
+- **Only the current office can be decorated.** Older and later ones are to look at.
+- **three.js (MIT licence) is in the repository** as `js/lib/three.min.js`, version 0.160.1, because the game must work without internet. It adds about 670 KB and loads only when you open the office. It is the last version that ships as an ordinary script; newer ones need a web server.
+- **After game over the company cannot be changed,** but the office can still be decorated.
+- **December's motor pool levy still comes after the quarter closes,** so solvency can differ by a point or two between the table and the top of the screen. Moving it would change the balance.
+
 ## Less text (iterations 44 to 46)
 - **Moved, not deleted.** Explanations stay in the game, behind "more", "How it works" or a fold, because the game is also for learning.
 - **A limit instead of a good intention.** `tools/word-check.js` allows 135 words in view on a screen and 75 in a pop-up. Pricing (215), the Inbox (150), and the month, quarter, year, decision and sign-off pop-ups have their own limits, because their labels, letter titles or story need more.

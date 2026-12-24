@@ -27,6 +27,24 @@ ok('no decision title has two colons', !IT.CONFIG.dilemmas.some(d => d.title.inc
 { const st = preset('nearbust'); while (st.t % 12 !== 11) { st.dilemma = null; IT.game.playMonth(st); } st.cash = -5e6; st.dilemma = null; IT.game.playMonth(st); const l = st.inbox.filter(m => m.t >= st.t - 1 && /audit/i.test(m.title));
   ok('no "Clean audit" for a company that owes more than it owns', !l.some(m => m.title === 'Clean audit'), l.map(m => m.title)); }
 ok('no stored letter calls 150% "below 150%"', !fs.readdirSync(path.join(ROOT, 'presets')).some(f => /at 150%, below our comfort level of 150%/.test(fs.readFileSync(path.join(ROOT, 'presets', f), 'utf8'))));
+// round 3
+{ const st = IT.game.newGame({ seed: 5 }), s = st.products.car.segments[0], was = s.price; st.flags.gameOver = true; IT.game.setPrice(st, 'car', 0, was * 1.1); ok('after game over prices stay as they are', s.price === was, was + ' -> ' + s.price); }
+{ const src = fs.readFileSync(path.join(ROOT, 'js/ui/stories.js'), 'utf8'); ok('no "lorry with a lorry load"', !/A lorry (with|carrying) a \{item\}/.test(src)); }
+{ const st = preset('level50'), l = IT.reports.stressTest ? IT.reports.stressTest(st) : null, src = l ? l.body : fs.readFileSync(path.join(ROOT, 'js/engine/reports.js'), 'utf8'); ok('the stress test does not call its own flood "your worst month"', !/last three years \('? ?\+?/.test(src)); }
+ok('Uncle Tan\'s story can be read on its own', !IT.CONFIG.dilemmas.some(d => d.choices.some(x => x.label === 'He can sell without one')));
+if (IT.office) {   // the office (iterations 47-48): decoration only, and it can never lose what you bought
+  const money = s => JSON.stringify([s.cash, s.rng, s.finance, s.products, s.satisfaction]), st = preset('level50'), was = money(st); st.deco.coins = 500;
+  const ids = IT.CONFIG.office.items.filter(i => IT.office.open(st, i)).map(i => i.id); let bought = 0; ids.forEach(id => { if (IT.game.office(st, 'buy', id)) bought++; });
+  IT.game.office(st, 'paint', 'wall', 'mint'); for (let k = 0; k < st.deco.put.length; k++) { IT.game.office(st, 'turn', k); IT.game.office(st, 'move', k, 1, 1, 0); }
+  ok('decorating changes no money, prices or chance', bought > 10 && money(st) === was, bought);
+  const mine = s => s.deco.put.filter(p => p[4]).length + s.deco.box.filter(b => b[1]).length, clash = s => s.deco.put.filter((p, k) => !IT.office.fits(s.deco.put, s.deco.stage, p, k)).length;
+  let lost = 0, bad3 = 0; for (let up = st.office || 0; up <= 25; up++) { st.office = up; IT.office.sync(st); if (mine(st) !== bought) lost++; bad3 += clash(st); }
+  ok('your furniture moves with you to every office', !lost && !bad3, lost + ' lost, ' + bad3 + ' in the wall');
+  { const s = preset('level50'), c = s.deco.coins, r = IT.game.office(s, 'visit'); ok('a wish that is already true is paid when you walk in', !IT.office.quests(s).some(q => q.ready && !q.done) && (!r || s.deco.coins > c)); }
+  const ff = IT.game.newGame({ seed: 9 }); ok('a stolen coin: nothing is sold twice', (() => { ff.deco.coins = 20; IT.game.office(ff, 'buy', 'fern'); const k = ff.deco.put.length - 1, c = ff.deco.coins; IT.game.office(ff, 'sell', k); return ff.deco.coins === 20 && c < 20 && !IT.game.office(ff, 'sell', 0); })());
+  let holes = 0; for (let s = 0; s < 5; s++) for (let up = 0; up <= 25; up++) { const l = IT.office.layout(s, up); holes += l.filter((x, k) => !IT.office.fits(l.map(y => y.slice(0, 4)), s, x.slice(0, 4), k)).length; }
+  ok('the designed rooms fit', !holes, holes);
+}
 { const st = IT.game.newGame({ seed: 5 }), g = IT.board.progress ? IT.board.progress(st, { k: 'district', start: 9 }) : null, src = fs.readFileSync(path.join(ROOT, 'js/engine/board.js'), 'utf8');
   ok('a goal nobody has started is not "Close"', g ? g.status === 'todo' : !/No results yet this year', frac: 0, status: 'close'/.test(src), g && g.status); }
 
@@ -71,6 +89,16 @@ ok('no stored letter calls 150% "below 150%"', !fs.readdirSync(path.join(ROOT, '
     ok('a price outside the limits tells you the limit', /(Lowest|Highest) price here/.test(await p.locator('#toast-root').innerText()));
     const size = await p.evaluate(() => { const A = IT.App; A.screen = 'map'; A.render(); return 0; }).then(() => p.setViewportSize({ width: 412, height: 915 })).then(() => p.waitForTimeout(150)).then(() => p.evaluate(() => { const e = document.querySelector('.statemap .lbl.st'); return parseFloat(getComputedStyle(e).fontSize) * e.ownerSVGElement.getBoundingClientRect().width / e.ownerSVGElement.viewBox.baseVal.width; }));
     ok('district captions on a phone are at least 7 px', size >= 7, size.toFixed(1)); await p.setViewportSize({ width: 1440, height: 900 });
+    // round 3
+    await go('level50', 'dashboard'); await p.evaluate(() => { const b = document.querySelector('[data-tab="money"]'); if (b) b.click(); });
+    const q = p.locator('#dash-money .help').first(); const word = await p.evaluate(() => IT.learn.GLOSSARY.reserves.analogy.slice(0, 25)); await q.click().catch(() => {}); await p.waitForTimeout(100);
+    ok('the small "?" answers a tap, not only a mouse', (await p.locator('body').innerText()).includes(word)); await p.keyboard.press('Escape');
+    ok('the combined ratio on the Dashboard says which period', /combined ratio \d+(\.\d)?% last quarter/i.test(await p.locator('.dash-tabs').innerText()));
+    ok('a note never lies on top of a pop-up', await p.evaluate(() => { const A = IT.App; IT.ui.notes.reset(); IT.ui.news.flash(A, { tone: 'plain', title: 'x' }); A.modal('<h2>T</h2><button data-action="close">c</button>', 'test'); const n = document.querySelectorAll('.flash').length; A.closeModal(); IT.ui.notes.reset(); return n === 0; }));
+    await go('level100', 'claims'); ok('the closed-claims tiles say what they count', /last 300 closed/i.test(await p.locator('.cl-tiles').innerText()));
+    await go('level50', 'reports'); ok('product bars say why they differ from the tables', /before reinsurance pays/i.test(await text()));
+    await p.setViewportSize({ width: 412, height: 915 }); await go('level100', 'claims'); await p.click('[data-action="claims-table"]');
+    ok('the claims list fits on a phone', await p.evaluate(() => { const t = document.querySelector('.claims-table'); return [...t.querySelectorAll('tbody td:nth-child(6)')].every(d => d.getBoundingClientRect().right <= innerWidth); })); await p.setViewportSize({ width: 1440, height: 900 });
   } catch (e) { ok('screens could be opened', false, e.message); }
   ok('no page errors', !errors.length, errors[0]);
   await b.close();

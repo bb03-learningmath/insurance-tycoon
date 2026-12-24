@@ -72,7 +72,7 @@
           <section class="card"><h2>Ratios</h2>${ratios}${IT.ui.how(explain, 'What they mean')}</section>
           <section class="card"><h2>Capital and reserves</h2>${capChart}${IT.ui.how('<p>Capital is your safety cushion: cash minus money promised to claimants. Reserves rise when many claims are waiting to be paid.</p>', 'What they mean')}</section>
         </div>
-        <section class="card"><div class="card-head"><h2>Loss ratio by ${famView ? 'product family' : 'product'}, last 4 quarters</h2>${prodToggle}</div>${prodBars}${IT.ui.how('<p>Which products earn their keep. Uses claims as first reported. Numbers after each bar are premium. Products marked "small" have too few customers for the ratio to mean much yet. All figures are after reinsurance.</p>', 'Reading the bars')}</section>
+        <section class="card"><div class="card-head"><h2>Loss ratio by ${famView ? 'product family' : 'product'}, last 4 quarters</h2>${prodToggle}</div>${prodBars}<p class="muted small">Claims as first reported, before reinsurance pays its share: higher than in the tables below.</p>${IT.ui.how('<p>Which products earn their keep. These are first estimates, and the reinsurer\'s part is still in them; the tables count what you paid in the end. Numbers after each bar are premium. Products marked "small" have too few customers for the ratio to mean much yet.</p>', 'Reading the bars')}</section>
         <p><button class="btn" data-action="rep-table" aria-expanded="${!!v.table}">${v.table ? 'Hide the tables' : 'Show the tables'}</button></p>
         ${!v.table ? '' : `<section class="card">
           <div class="tabs" role="tablist">

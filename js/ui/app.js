@@ -9,30 +9,36 @@
   const F = IT.fmt;
   IT.ui = IT.ui || {}; IT.ui.screens = IT.ui.screens || {};
 
+  // grouped, each with its own small picture (iteration 49)
   const NAV = [
-    { id: 'dashboard', label: 'Dashboard' },
-    { id: 'pricing', label: 'Pricing desk' },
-    { id: 'claims', label: 'Claims desk' },
-    { id: 'ops', label: 'Operations' },
-    { id: 'map', label: 'Johor map' },
-    { id: 'people', label: 'People' },
-    { id: 'policies', label: 'Policy register' },
-    { id: 'reports', label: 'Management report' },
-    { id: 'licences', label: 'Licences' },
-    { id: 'reinsurance', label: 'Reinsurance' },
-    { id: 'invest', label: 'Investments' },
-    { id: 'oversight', label: 'Audit & regulator' },
-    { id: 'partners', label: 'Partners' },
-    { id: 'takaful', label: 'Takaful' },
-    { id: 'inbox', label: 'Inbox' },
-    { id: 'learn', label: 'Glossary' },
-    { id: 'saves', label: 'Save & load' },
-    { id: 'dev', label: 'Developer', dev: true }
+    { id: 'dashboard', label: 'Dashboard', icon: '<path d="M3 11 12 3l9 8v10H3z"/><path d="M9 21v-6h6v6"/>' },
+    { id: 'office', label: 'My office', icon: '<path d="M5 21V4h9v17M14 9h5v12M3 21h18"/><path d="M8 8h3M8 12h3M8 16h3"/>' },
+    { id: 'map', label: 'Johor map', icon: '<path d="M12 21s7-7 7-12a7 7 0 0 0-14 0c0 5 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/>' },
+    { id: 'people', label: 'People', icon: '<path d="M12 20S3 14 3 8.5A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 9 1.5C21 14 12 20 12 20z"/>' },
+    { id: 'inbox', label: 'Inbox', icon: '<path d="M3 5h18v14H3zM3 6l9 7 9-7"/>' },
+    { id: 'pricing', label: 'Pricing desk', group: 'Every day', icon: '<path d="M3 12V3h9l9 9-9 9z"/><circle cx="8" cy="8" r="1.5"/>' },
+    { id: 'claims', label: 'Claims desk', icon: '<path d="M6 3h9l4 4v14H6z"/><path d="M9 11h7M9 15h7"/>' },
+    { id: 'ops', label: 'Operations', icon: '<circle cx="8" cy="8" r="3.5"/><path d="M2 21c0-5 12-5 12 0"/><circle cx="17" cy="9" r="2.5"/><path d="M16 15c4-.5 6 2 6 5"/>' },
+    { id: 'policies', label: 'Policy register', icon: '<path d="M4 4h16v16H4zM4 9h16M9 9v11"/>' },
+    { id: 'licences', label: 'Licences', group: 'Grow', icon: '<rect x="3" y="4" width="18" height="13"/><circle cx="16" cy="15" r="3"/><path d="M14.5 18v4l1.5-1 1.5 1v-4M7 9h7"/>' },
+    { id: 'partners', label: 'Partners', icon: '<path d="M2 9l5-3 5 3 5-3 5 3v7l-4 1-6 4-6-4-4-1z"/>' },
+    { id: 'takaful', label: 'Takaful', icon: '<path d="M12 3 4 6v6c0 5 4 8 8 9 4-1 8-4 8-9V6z"/>' },
+    { id: 'reports', label: 'Management report', group: 'Money and rules', icon: '<path d="M4 20V4M4 20h17M8 16v-4M13 16V8M18 16v-7"/>' },
+    { id: 'reinsurance', label: 'Reinsurance', icon: '<path d="M3 12a9 9 0 0 1 18 0zM12 12v7a2.5 2.5 0 0 1-5 0"/>' },
+    { id: 'invest', label: 'Investments', icon: '<path d="M3 17l6-6 4 4 8-9M15 6h6v6"/>' },
+    { id: 'oversight', label: 'Audit & regulator', icon: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/>' },
+    { id: 'learn', label: 'Glossary', group: 'Help', icon: '<path d="M12 6C9 4 6 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1zM12 6v14"/>' },
+    { id: 'saves', label: 'Save & load', icon: '<path d="M4 4h13l3 3v13H4z"/><path d="M8 4v5h7V4M8 20v-6h8v6"/>' },
+    { id: 'dev', label: 'Developer', dev: true, icon: '<path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/>' }
   ];
+
+  IT.ui.help = (text, word) => `<button type="button" class="help" data-action="help" data-text="${F.esc(text)}" title="${F.esc(text)}" aria-expanded="false" aria-label="What is ${F.esc(word)}?">?</button>`;
+  // close the open explanation; tapping the same "?" again only closes it
+  IT.ui.closeHelp = t => { const b = document.querySelector('.help-pop'); if (!b) return false; b.remove(); b.from.setAttribute('aria-expanded', 'false'); if (t && t.closest && t.closest('.help') === b.from) IT.ui.helpShut = b.from; return true; };
 
   const App = {
     state: null, screen: 'dashboard', queue: [], modalOpen: false,
-    prefs: { dev: false, tips: true, sound: false, motion: true },
+    prefs: { dev: false, tips: true, sound: false, motion: true, big: false },
     view: {},            // per-screen UI memory (filters, sorting, selected tab)
     lastFastForward: null,
     navOpen: false,      // phone layout: is the fold-away menu open?
@@ -44,6 +50,7 @@
       this.prefs.tips = IT.save.getPref('tips', true);
       this.prefs.sound = IT.save.getPref('sound', false);
       this.prefs.motion = IT.save.getPref('motion', true);
+      this.prefs.big = IT.save.getPref('big', false); document.body.classList.toggle('big-text', !!this.prefs.big);
       document.body.classList.toggle('still', !this.prefs.motion);
       document.addEventListener('click', e => this.onClick(e));
       document.addEventListener('keydown', e => this.onKey(e));
@@ -66,7 +73,7 @@
     // ---------------- state ----------------
     loadState(st, quiet, awaySince) {
       this.state = st; this.queue = []; this.tipQueue = []; IT.game.clearReplay(); IT.ui.notes.reset();
-      this.view = {}; this.undo = null;
+      this.view = {}; this.undo = null; this.was = null;
       IT.save.keepPrevious(st);   // another game takes over: keep the one that was here
       this.saveNow();
       this.render();
@@ -92,6 +99,7 @@
       const st = this.state;
       if (!st || st.flags.gameOver || this.modalOpen) return;
       const reports = [], before = IT.ui.news.snapshot(st);
+      this.was = IT.ui.reach.facts(st);
       const undoText = IT.save.serialize(st, 'Undo'), undoT = st.t;
       do {
         const r = IT.game.playMonth(st);
@@ -127,7 +135,7 @@
       const u = this.undo; if (!u) return;
       const st = IT.save.deserialize(u.text);
       document.getElementById('modal-root').innerHTML = ''; this.modalOpen = false;
-      this.state = st; this.queue = []; this.undo = null; IT.game.clearReplay();
+      this.state = st; this.queue = []; this.undo = null; this.was = null; IT.game.clearReplay();
       IT.ui.notes.reset(st.t);
       this.saveNow();
       this.render();
@@ -222,7 +230,7 @@
       const st = this.state;
       const scr = IT.ui.screens[this.screen] || IT.ui.screens.dashboard;
       // what the player folded open stays open while they work on the same screen (counted, as some titles repeat)
-      const folds = () => { const n = {}; return [...document.querySelectorAll('#screen details')].map(d => { const k = d.querySelector('summary').textContent.replace(/\d+/g, '#'); n[k] = (n[k] || 0) + 1; return [k + n[k], d]; }); };
+      const folds = () => { const n = {}; return [...document.querySelectorAll('#screen details, #sidenav details')].map(d => { const k = d.querySelector('summary').textContent.replace(/\d+/g, '#'); n[k] = (n[k] || 0) + 1; return [k + n[k], d]; }); };
       const wasOpen = this.drawn === this.screen ? new Set(folds().filter(x => x[1].open).map(x => x[0])) : new Set();
       this.drawn = this.screen;
       root.innerHTML = `
@@ -240,6 +248,7 @@
         ${this.ticker()}`;
       if (wasOpen.size) folds().forEach(x => { if (wasOpen.has(x[0])) x[1].open = true; });
       if (scr.after) scr.after(this, document.getElementById('screen'));
+      if (st.flags.gameOver) document.querySelectorAll('#screen [data-price], #screen [data-action="nudge"], #screen [data-action="price-market"]').forEach(x => { x.disabled = true; });   // the books are closed
       if (IT.ui.mapPanel) IT.ui.mapPanel.update(this);
       document.body.classList.toggle('nav-open', !!this.navOpen);   // phone menu shade follows the menu
       IT.ui.feel.animateCounts(root);
@@ -280,7 +289,7 @@
         <div class="actions">
           ${st.meta.dev ? '<span class="chip dev" title="Developer tools were used in this game">DEV RUN</span>' : ''}
           ${this.saveChip()}
-          ${this.undo && !st.flags.gameOver ? `<button class="btn ghost undo" data-action="undo" title="Go back to the start of ${F.month(this.undo.t)}, before you pressed Next. Shortcut: U"><span aria-hidden="true">&#8630;</span> Undo</button>` : ''}
+          ${this.undo && !st.flags.gameOver ? `<button class="btn ghost undo" data-action="undo" title="Go back to the start of ${F.month(this.undo.t)}, before you pressed Next. Shortcut: U"><span aria-hidden="true">&#8630;</span> Undo<span class="undo-m"> ${F.month(this.undo.t).slice(0, 3)}</span></button>` : ''}
           ${st.flags.gameOver ? '<span class="chip bad">GAME OVER</span>'
             : `<button class="btn" data-action="play" data-kind="month" title="Shortcut: N">Next month</button>
                <button class="btn primary" data-action="play" data-kind="quarter" title="Shortcut: Q">Next quarter</button>`}
@@ -293,13 +302,14 @@
       const unread = st.inbox.filter(m => !m.read && m.kind === 'letter').length;  // only regulator letters need attention
       return '<ul>' + NAV.filter(n => !n.dev || this.prefs.dev).map(n => {
         const badge = n.id === 'claims' && IT.signoff.view(st) ? '<span class="badge warn" title="A claim needs your signature">1</span>' : n.id === 'inbox' && unread ? `<span class="badge">${unread}</span>` : n.id === 'dev' && st.checks.length ? `<span class="badge warn">${st.checks.length}</span>` : '';
-        return `<li><a href="#" class="${this.screen === n.id ? 'active' : ''}" data-action="go" data-screen="${n.id}" ${this.screen === n.id ? 'aria-current="page"' : ''}>${n.label}${badge}</a></li>`;
-      }).join('') + `</ul><div class="nav-foot"><label class="switch small"><input type="checkbox" data-pref="dev" ${this.prefs.dev ? 'checked' : ''}> Developer menu</label>
+        return `${n.group ? `<li class="nav-h">${n.group}</li>` : ''}<li><a href="#" class="${this.screen === n.id ? 'active' : ''}" data-action="go" data-screen="${n.id}" ${this.screen === n.id ? 'aria-current="page"' : ''}><span class="nav-l"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">${n.icon}</svg>${n.label}</span>${badge}</a></li>`;
+      }).join('') + `</ul><details class="nav-set"><summary>Settings</summary><div class="nav-foot">
+        <label class="switch small"><input type="checkbox" data-pref="big" ${this.prefs.big ? 'checked' : ''}> Bigger text</label><label class="switch small"><input type="checkbox" data-pref="dev" ${this.prefs.dev ? 'checked' : ''}> Developer menu</label>
         <label class="switch small"><input type="checkbox" data-pref="tips" ${this.prefs.tips ? 'checked' : ''}> Show tips</label>
         <label class="switch small"><input type="checkbox" data-pref="sound" ${this.prefs.sound ? 'checked' : ''}> Sounds</label>
         <label class="switch small"><input type="checkbox" data-pref="motion" ${this.prefs.motion ? 'checked' : ''}> Moving pictures</label>
         <label class="field small news-mode">Month in pictures <select data-monthpics="1">${IT.ui.month.MODES.map(([v, l]) => `<option value="${v}" ${IT.ui.month.mode() === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
-        <label class="field small news-mode">Breaking news pop-ups <select data-newsmode="1">${IT.ui.news.MODES.map(([v, l]) => `<option value="${v}" ${IT.ui.news.mode() === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label></div>`;
+        <label class="field small news-mode">Breaking news pop-ups <select data-newsmode="1">${IT.ui.news.MODES.map(([v, l]) => `<option value="${v}" ${IT.ui.news.mode() === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label></div></details>`;
     },
 
     ticker() {
@@ -310,7 +320,7 @@
 
     // ---------------- modals, toasts, tips ----------------
     modal(html, kind, item) {
-      this.modalOpen = true; this.modalItem = item;
+      this.modalOpen = true; this.modalItem = item; IT.ui.notes.hide();   // a note never lies on top of a pop-up; it stays behind the bell
       const snd = { level: 'level', career: 'level', unlock: 'stamp', decision: 'decide', gameover: 'bad', goodnews: item && item.story && item.story.tone === 'good' ? 'good' : 'bad' }[kind]
         || (kind === 'event' && item && item.def.id === 'flood' ? 'flood' : null)
         || (kind === 'quarter' && item ? (item.q.cr < 1 ? 'good' : 'bad') : null);
@@ -362,6 +372,8 @@
 
     // ---------------- input handling ----------------
     onClick(e) {
+      if (!e.target.closest('#toast-root')) IT.ui.notes.hide();      // touch the page and the note gets out of the way
+      IT.ui.closeHelp(e.target);
       const el = e.target.closest('[data-action]');
       if (!el) return;
       e.preventDefault();
@@ -372,6 +384,7 @@
       else console.warn('No handler for action', name);
     },
     onInput(e) {
+      IT.ui.notes.hide();
       const scr = IT.ui.screens[this.screen];
       if (scr && scr.onInput) scr.onInput(this, e.target, e);
     },
@@ -381,7 +394,7 @@
       if (t.dataset.newsmode) { IT.save.setPref('newsMode', t.value); this.toast(t.value === 'none' ? 'News stays in the ticker; no pop-ups.' : t.value === 'all' ? 'Every shock gets a front-page pop-up.' : 'Only big events get a front-page pop-up.'); return; }
       if (t.dataset.pref) {
         this.prefs[t.dataset.pref] = t.checked; IT.save.setPref(t.dataset.pref, t.checked);
-        document.body.classList.toggle('still', !this.prefs.motion);
+        document.body.classList.toggle('still', !this.prefs.motion); document.body.classList.toggle('big-text', !!this.prefs.big);
         if (t.dataset.pref === 'dev' && !t.checked && this.screen === 'dev') this.screen = 'dashboard';
         this.render(); return;
       }
@@ -403,6 +416,7 @@
           if (e.shiftKey && i <= 0) { f[f.length - 1].focus(); e.preventDefault(); } else if (!e.shiftKey && i === f.length - 1) { f[0].focus(); e.preventDefault(); } else if (i < 0) { f[0].focus(); e.preventDefault(); } }
         return;
       }
+      if (e.key === 'Escape' && IT.ui.closeHelp()) return;
       if (e.key === 'Escape' && !this.modalOpen && IT.ui.notes.shut(true)) return;
       if (e.key === 'Escape' && this.navOpen && !this.modalOpen) { this.setNav(false); return; }
       if (e.key === 'Escape' && this.modalOpen) { const c = document.querySelector('.modal [data-action="close"]'); if (c) this.closeModal(); return; }
@@ -514,7 +528,20 @@
     'claim-story'(app, el) { if (app.modalOpen && app.modalItem && app.modalItem.type === 'month') app.queue.unshift(app.modalItem);   // come back to the comic strip after
       app.replaceModal({ type: 'claim', id: Number(el.dataset.id) }); },
     'open-signoff'(app) { app.replaceModal({ type: 'signoff' }); },
-    'tips-off'(app) { app.tipQueue = []; app.prefs.tips = false; IT.save.setPref('tips', false); app.render(); app.toast('Tips off. Turn them back on at the bottom of the menu.'); },
+    'reach-go'(app, el) {
+      if (el.dataset.of) (app.view.office || (app.view.office = { mode: 'in', look: null, cat: 'sit' })).tab = el.dataset.of;
+      if (el.dataset.screen) return IT.ui.actions.go.call(app, app, el);
+      const b = document.getElementById('dtab-' + el.dataset.tab); b.click(); b.scrollIntoView({ block: 'start' }); b.focus({ preventScroll: true });
+    },
+    'see-office'(app) { app.view.office = { mode: 'out', look: null, tab: 'shop', cat: 'sit' }; app.screen = 'office'; app.queue = app.queue || []; app.closeModal(); },
+    // the small "?": a word explained where you tap it (it used to need a mouse)
+    help(app, el) {
+      if (IT.ui.helpShut === el) { IT.ui.helpShut = null; return; } IT.ui.helpShut = null;
+      const b = document.createElement('div'), r = el.getBoundingClientRect(); b.className = 'help-pop'; b.setAttribute('role', 'status'); b.textContent = el.dataset.text;
+      document.body.appendChild(b); b.from = el; el.setAttribute('aria-expanded', 'true');
+      b.style.left = Math.max(8, Math.min(innerWidth - b.offsetWidth - 8, r.left - 20)) + 'px'; b.style.top = (r.bottom + b.offsetHeight + 12 > innerHeight - 90 ? r.top - b.offsetHeight - 8 : r.bottom + 8) + 'px';
+    },
+    'tips-off'(app) { app.tipQueue = []; app.prefs.tips = false; IT.save.setPref('tips', false); app.render(); app.toast('Tips off. Turn them back on under Settings in the menu.'); },
     'hide-first-steps'(app) { app.state.tipsSeen['firstSteps:hidden'] = true; app.render(); },
     'start-new'(app) {
       const name = (document.getElementById('start-name') || {}).value;

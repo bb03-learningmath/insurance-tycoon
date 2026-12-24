@@ -15,7 +15,7 @@ const arg = (n, d) => { const i = process.argv.indexOf('--' + n); return i > 0 ?
 // limits: [in view, whole page]; the Glossary is a book, and the Developer menu is not part of the game;
 // Pricing repeats its few labels for each product and customer group, so its limit is higher
 const LIMIT = { screen: [135, 330], popup: [75, 75] }, OWN = { pricing: [215, 245], inbox: [150, 330], month: [90, 90], quarter: [110, 110], year: [130, 330], signoff: [130, 130], dilemma: [120, 120] };
-const SCREENS = ['dashboard', 'pricing', 'claims', 'ops', 'map', 'people', 'policies', 'reports', 'licences', 'reinsurance', 'invest', 'oversight', 'partners', 'takaful', 'inbox', 'saves'];
+const SCREENS = ['dashboard', 'office', 'pricing', 'claims', 'ops', 'map', 'people', 'policies', 'reports', 'licences', 'reinsurance', 'invest', 'oversight', 'partners', 'takaful', 'inbox', 'saves'];
 const POPUPS = {
   levelup: () => { const st = IT.App.state; IT.App.replaceModal({ type: 'level', res: { from: st.level - 1, to: st.level, levelUp: true, newlyAvailable: ['travel'], newPermits: 1, rewards: [] } }); },
   unlock: () => IT.App.replaceModal({ type: 'unlock', key: 'travel' }),

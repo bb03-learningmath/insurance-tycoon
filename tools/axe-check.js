@@ -33,7 +33,7 @@ const AXE = fs.readFileSync(axePath, 'utf8');
   };
   await page.goto(URL + '#preset=year35&screen=dashboard');
   await page.evaluate(() => { IT.App.prefs.tips = false; document.querySelectorAll('.tipcard').forEach(e => e.remove()); });
-  for (const s of ['dashboard', 'pricing', 'claims', 'ops', 'map', 'people', 'policies', 'reports', 'licences', 'reinsurance', 'invest', 'oversight', 'partners', 'takaful', 'inbox', 'learn', 'saves', 'dev']) {
+  for (const s of ['dashboard', 'office', 'pricing', 'claims', 'ops', 'map', 'people', 'policies', 'reports', 'licences', 'reinsurance', 'invest', 'oversight', 'partners', 'takaful', 'inbox', 'learn', 'saves', 'dev']) {
     await page.click(`nav [data-screen="${s}"]`); await page.waitForTimeout(150); await run(s);
   }
   await page.click('nav [data-screen="dashboard"]'); await page.click('.mp-handle'); await page.waitForTimeout(2800); await run('map panel');   // after the live show has played

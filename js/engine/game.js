@@ -26,6 +26,7 @@
     P().list().forEach(p => addProduct(state, p));
     IT.districts.initState(state);
     IT.ladder.ensure(state);
+    IT.office.ensure(state);
     IT.investments.ensure(state);
     IT.oversight.ensure(state);
     IT.partners.ensure(state);
@@ -221,6 +222,14 @@
     return log;
   }
 
+  // Decorating the office: op is a function of IT.office (buy, move, turn, store, unbox, sell, paint)
+  function office(state, op, ...args) {
+    const res = IT.office[op](state, ...args); if (!res) return res;
+    const done = IT.office.check(state);
+    record(state, 'office', [op, args]);
+    return { res, done };
+  }
+
   function replayQuarter(state) {
     if (!quarterSnapshot) return null;
     const target = state.t, from = quarterSnapshot.t, steps = journal.slice();
@@ -233,6 +242,7 @@
       if (j.op === 'price') { const [k, si, p] = j.args; replay.products[k].segments[si].price = p; }
       if (j.op === 'reinsurance') replay.reinsurance = j.args[0];
       if (j.op === 'invest') IT.investments.setStyle(replay, j.args[0]);
+      if (j.op === 'office') { IT.office[j.args[0]](replay, ...j.args[1]); IT.office.check(replay); }
       if (j.op === 'team') IT.ops.setTeam(replay, j.args[0], j.args[1]);
       if (j.op === 'auto') IT.ops.setAuto(replay, j.args[0]);
       if (j.op === 'it') IT.ops.buyIT(replay);
@@ -259,6 +269,7 @@
       const before = state.level;
       state.level = level; state.cp = Math.max(state.cp, C().levelThresholds[level - 1]);
       for (let l = before + 1; l <= level; l++) IT.ladder.grant(state, l, true);   // offices and badges (no boosts)
+      IT.office.earn(state, Math.max(0, level - before) * C().office.coins.level); IT.office.sync(state);
       markDev(state, 'set level ' + level);
     },
     setCash(state, cash) { state.cash = Number(cash); markDev(state, 'set cash ' + cash); IT.reserves.recompute(state); },
@@ -275,6 +286,12 @@
     }
   };
 
-  IT.game = { repairProducts, newGame, playMonth, playQuarter, setPrice, setGoals, pickReward, chooseDilemma, signClaim, setReinsurance, setInvestStyle, setReserveStrength, setSalesPartner, setTakaful, setTeam, setAutoStaff, buyIT, buyLicence, openDistrict, fastForward, replayQuarter, markDev, dev,
+  // after game over the books are closed: nothing can be changed any more (the office is only decoration)
+  const shut = (f, no) => (state, ...a) => state.flags.gameOver ? no(state, ...a) : f(state, ...a), never = () => false;
+  setPrice = shut(setPrice, (s, k, i) => s.products[k].segments[i].price);
+  buyLicence = shut(buyLicence, () => ({ ok: false, reasons: ['The company has closed.'] })); openDistrict = shut(openDistrict, () => ({ ok: false, reasons: ['The company has closed.'] }));
+  [setReinsurance, setInvestStyle, setTeam, setAutoStaff, buyIT, setTakaful, setSalesPartner, setReserveStrength] = [setReinsurance, setInvestStyle, setTeam, setAutoStaff, buyIT, setTakaful, setSalesPartner, setReserveStrength].map(f => shut(f, never));
+
+  IT.game = { repairProducts, newGame, playMonth, playQuarter, setPrice, setGoals, pickReward, chooseDilemma, signClaim, setReinsurance, setInvestStyle, setReserveStrength, setSalesPartner, setTakaful, setTeam, setAutoStaff, buyIT, buyLicence, openDistrict, office, fastForward, replayQuarter, markDev, dev,
     hasReplay: () => !!quarterSnapshot, clearReplay: () => { quarterSnapshot = null; journal = []; } };
 })(globalThis.IT = globalThis.IT || {});

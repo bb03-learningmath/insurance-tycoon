@@ -1168,7 +1168,7 @@
         text: 'Uncle Tan has sold insurance from a coffee shop table for thirty years. Everyone in the street knows him. He would like to sell your policies, and asks for a proper signboard.',
         def: 0, choices: [
           { label: 'Buy him the signboard', hint: '12% more new car customers for 6 months.', cost: { fixed: 6000 }, trust: 1, mods: [{ k: 'newBiz', p: 'car', v: 1.12, months: 6 }], result: 'The sign hangs above the kopi machine. Business comes in with every breakfast.' },
-          { label: 'He can sell without one', hint: '4% more new car customers for 6 months.', mods: [{ k: 'newBiz', p: 'car', v: 1.04, months: 6 }], result: 'He writes your name on a piece of cardboard.' } ] },
+          { label: 'He can sell without a signboard', hint: '4% more new car customers for 6 months.', mods: [{ k: 'newBiz', p: 'car', v: 1.04, months: 6 }], result: 'He writes your name on a piece of cardboard.' } ] },
       { id: 'tan_late', who: 'tan', after: 'tan_sign', wait: 5, pic: 'crash', title: 'Uncle Tan asks a favour',
         text: 'One of Uncle Tan\'s customers forgot to renew. The policy ended on Friday, and the car crashed on Sunday. "Two days only," Tan pleads. "Please pay."',
         def: 0, choices: [

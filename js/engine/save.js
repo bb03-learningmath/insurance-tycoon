@@ -10,7 +10,7 @@
   'use strict';
   const FORMAT = 'insurance-tycoon-save';
   const C = () => IT.CONFIG;
-  const VERSION = 16;
+  const VERSION = 17;
   const AUTO_KEYS = 8;
   const PREFIX = 'insurance-tycoon:';
 
@@ -58,7 +58,9 @@
     14: function (state) { IT.nemesis.ensure(state); return state; },
     // 15 -> 16 (iteration 39): trust helps or hurts, and later chapters. Nothing new is stored; the number only keeps an
     // older copy of the game from opening a story it does not know.
-    15: function (state) { return state; }
+    15: function (state) { return state; },
+    // 16 -> 17 (iteration 47): your own office. Coins for the levels already reached.
+    16: function (state) { IT.ladder.ensure(state); IT.office.ensure(state); return state; }
   };
 
   // ---- compact claims (iteration 16) ----

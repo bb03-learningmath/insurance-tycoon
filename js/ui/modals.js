@@ -347,9 +347,10 @@
         ${r.reinsuranceAvailable ? '<div class="unlock-card"><b>Reinsurance</b><p>' + F.esc(IT.learn.GLOSSARY.reinsurance.analogy) + '</p></div>' : ''}
         ${r.newPermits ? `<div class="unlock-card"><b>District permit${r.newPermits > 1 ? 's' : ''} (${r.newPermits})</b><p>Open a branch in ${r.newPermits > 1 ? r.newPermits + ' new districts' : 'one new district'}. Choose on the map.</p></div>` : ''}
         ${small.length ? `<ul class="reward-list">${small.map(x => `<li><span class="reward-kind ${x.kind}">${F.esc(x.title)}</span> ${F.esc(x.text)}${r.to - r.from > 1 ? ` <span class="muted small">(level ${x.level})</span>` : ''}</li>`).join('')}</ul>` : ''}
+        ${r.newOffice != null ? `<div class="unlock-card pic moving">${IT.ui.reach.PIC.office}<div><b>Moving day!</b><p>Your new home: ${F.esc(IT.CONFIG.ladder.officeStages[r.newOffice].name.toLowerCase())}.</p></div></div>` : ''}${r.coins ? `<p class="lv-coins">+${IT.ui.coin(r.coins)} for your office</p>` : ''}
         </div>
         ${IT.ui.rewards.choices(st)}
-        <div class="btn-row end">${prods.length ? '<button class="btn" data-action="goto-licences">Open Licences</button>' : ''}${r.newPermits ? '<button class="btn" data-action="goto-map">Open the map</button>' : ''}${IT.ladder.waiting(st).length ? '<button class="btn ghost" data-action="close">Decide later</button>' : '<button class="btn primary" data-action="close">Continue</button>'}</div>`;
+        <div class="btn-row end">${r.newOffice != null ? '<button class="btn" data-action="see-office">See the new office</button>' : ''}${prods.length ? '<button class="btn" data-action="goto-licences">Open Licences</button>' : ''}${r.newPermits ? '<button class="btn" data-action="goto-map">Open the map</button>' : ''}${IT.ladder.waiting(st).length ? '<button class="btn ghost" data-action="close">Decide later</button>' : '<button class="btn primary" data-action="close">Continue</button>'}</div>`;
     },
     // back after a break: where you were, and what waits (iteration 39)
     welcome: (app, item) => IT.ui.welcome.modal(app, item),

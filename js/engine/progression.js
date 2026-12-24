@@ -63,6 +63,8 @@
         IT.ladder.grant(state, l);
         IT.ladder.rewardsAt(l).forEach(r => res.rewards.push(Object.assign({ level: l }, IT.ladder.describe(r))));
       }
+      res.coins = IT.office.earn(state, (state.level - before) * C().office.coins.level);   // for the office only, never cash
+      const s = IT.office.sync(state); if (s != null) { res.newOffice = s; res.coins += C().office.coins.stage; }
     }
     return res;
   }
