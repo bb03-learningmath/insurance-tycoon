@@ -474,6 +474,12 @@ const URL = 'file://' + path.join(__dirname, '..', 'index.html');
     await page.click('[data-tab="money"]'); await page.locator('#dash-money .help').first().click(); await page.waitForSelector('.help-pop'); await page.keyboard.press('Escape'); if (await page.locator('.help-pop').count()) throw new Error('Escape did not close the explanation');
     await page.evaluate(() => { document.querySelector('.nav-set').open = true; }); await page.check('[data-pref="big"]'); if (!(await page.evaluate(() => document.body.classList.contains('big-text')))) throw new Error('bigger text'); await page.uncheck('[data-pref="big"]'); await page.click('[data-tab="goals"]');
   });
+  await step('the two fonts are inside the page and in use (iteration 51)', async () => {
+    const r = await page.evaluate(async () => { await document.fonts.ready; const f = s => getComputedStyle(document.querySelector(s)).fontFamily;
+      return { faces: [...document.fonts].filter(x => x.status === 'loaded').map(x => x.family.replace(/"/g, '')), body: f('body'), head: f('main h1, main h2') }; });
+    for (const n of ['IBM Plex Sans', 'Source Serif 4']) if (!r.faces.includes(n)) throw new Error(n + ' did not load');
+    if (!/^"?IBM Plex Sans/.test(r.body) || !/^"?Source Serif 4/.test(r.head)) throw new Error('wrong font: ' + r.body + ' / ' + r.head);
+  });
   await step('music follows the scene, effects, mute, volume (iteration 50)', async () => {
     await closeAll(); await page.click('nav [data-screen="learn"]');
     const plays = async id => { for (let i = 0; i < 30; i++) { if (await page.evaluate(() => IT.ui.sound.playing()) === id) return; await page.waitForTimeout(100); } throw new Error('expected ' + id + ', got ' + await page.evaluate(() => IT.ui.sound.playing())); };

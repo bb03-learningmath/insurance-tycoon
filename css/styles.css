@@ -14,14 +14,16 @@
   --fs-xs: 12px; --fs-sm: 13px;  /* iteration 11: nothing readable below 12px */ --fs-base: 14px; --fs-md: 15px; --fs-lg: 17px; --fs-xl: 20px; --fs-kpi: 22px;
   /* control heights */
   --ctl: 32px; --ctl-sm: 26px; --ticker-h: 34px;
-  --font: -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font: "IBM Plex Sans", -apple-system, "Segoe UI", Roboto, Arial, sans-serif;          /* numbers, tables, buttons, small text */
+  --font-head: "Source Serif 4", Georgia, "Times New Roman", serif;                       /* titles and headings */
+  --font-art: Inter, Arial, Helvetica, sans-serif;                                        /* lettering inside the pictures */
   --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px;
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; }
 body { font: var(--fs-base)/1.5 var(--font); color: var(--ink); background: var(--bg); }
-h1, h2, h3 { line-height: 1.25; margin: 0 0 var(--s2); }
+h1, h2, h3 { font-family: var(--font-head); line-height: 1.25; margin: 0 0 var(--s2); }
 h1 { font-size: var(--fs-xl); } h2 { font-size: var(--fs-md); } h3 { font-size: var(--fs-base); margin-top: var(--s4); }
 p { margin: 0 0 var(--s3); }
 a { color: var(--brand); }
@@ -192,7 +194,7 @@ select, input[type=number], input:not([type]), .field input { font: inherit; hei
 .explain { padding-left: 18px; color: var(--muted); font-size: 13px; }
 
 /* letters */
-.letter { font-family: Georgia, "Times New Roman", serif; background: #fffdf7; border: 1px solid #e8e0c8; padding: var(--s4) var(--s5); border-top: 6px solid var(--warn); }
+.letter { font-family: var(--font-head); background: #fffdf7; border: 1px solid #e8e0c8; padding: var(--s4) var(--s5); border-top: 6px solid var(--warn); }
 .letter.red, .letter.breach, .letter.negative { border-top-color: var(--bad); }
 .letterhead { display: flex; justify-content: space-between; border-bottom: 1px solid #e8e0c8; padding-bottom: var(--s2); margin-bottom: var(--s3); font-family: var(--font); font-size: 12px; }
 .sig { margin-top: var(--s4); }
@@ -522,7 +524,7 @@ label.check { display: flex; gap: 8px; align-items: center; font-size: 13px; mar
 @media (prefers-reduced-motion: reduce) { .jbmap .flood-blob .ripple { animation: none; } }
 
 /* ---------- career ending (iteration 9) ---------- */
-.paper { background: #faf7ef; border: 1px solid #e2dccb; border-radius: 6px; padding: var(--s3) var(--s4); margin-bottom: var(--s4); font-family: Georgia, 'Times New Roman', serif; }
+.paper { background: #faf7ef; border: 1px solid #e2dccb; border-radius: 6px; padding: var(--s3) var(--s4); margin-bottom: var(--s4); font-family: var(--font-head); }
 .paper-mast { font-size: 26px; font-weight: 700; text-align: center; border-bottom: 3px double #3b3b3b; padding-bottom: 6px; letter-spacing: .02em; }
 .paper-mast span { display: block; font-size: 12px; font-weight: 400; letter-spacing: .08em; text-transform: uppercase; color: #6b6b6b; font-family: var(--font, sans-serif); }
 .modal .paper-head { font-size: 24px; line-height: 1.2; margin: var(--s3) 0 var(--s2); }
@@ -737,10 +739,10 @@ body.mp-open #toast-root { right: calc(min(440px, 100vw) + 16px); }
 .paper-strip { display: flex; gap: var(--s3); align-items: center; margin: 0 0 var(--s3); padding: var(--s2); background: #faf7ee; border: 1px solid #d9d2bf; border-radius: 6px; }
 .paper-strip img { flex: none; border: 3px solid #111; width: 200px; height: 100px; }
 .paper-strip figcaption { display: flex; flex-direction: column; gap: 2px; }
-.paper-strip .masthead { font-family: Georgia, 'Times New Roman', serif; font-weight: 700; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: #6b4a1f; border-bottom: 2px double #6b4a1f; padding-bottom: 2px; }
-.paper-strip b { font-family: Georgia, 'Times New Roman', serif; font-size: 18px; }
+.paper-strip .masthead { font-family: var(--font-head); font-weight: 700; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: #6b4a1f; border-bottom: 2px double #6b4a1f; padding-bottom: 2px; }
+.paper-strip b { font-family: var(--font-head); font-size: 18px; }
 /* "While you were away" and Inbox clippings */
-.away h3 { font-family: Georgia, 'Times New Roman', serif; border-bottom: 3px double var(--ink); padding-bottom: 4px; }
+.away h3 { font-family: var(--font-head); border-bottom: 3px double var(--ink); padding-bottom: 4px; }
 .away-grid, .clip-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: var(--s3); margin-bottom: var(--s3); }
 .away figure, .clip { margin: 0; background: #fff; border: 3px solid #111; box-shadow: 4px 4px 0 #111; }
 .away img, .clip img { display: block; width: 100%; height: auto; aspect-ratio: 2 / 1; border-bottom: 3px solid #111; }
@@ -860,12 +862,12 @@ details.more > summary:focus-visible { outline: 3px solid var(--focus); outline-
 
 /* ---------- iteration 35: the street, claim scenes, the month in pictures ---------- */
 .street-card { padding: 0; overflow: hidden; border: 3px solid #161616; border-radius: 14px; }
-.street-card .street { display: block; width: 100%; height: clamp(210px, 25vw, 330px); max-height: none; font-family: inherit; }
+.street-card .street { display: block; width: 100%; height: clamp(210px, 25vw, 330px); max-height: none; font-family: var(--font-art); }
 @media (min-width: 721px) { .street-card .street.tall { height: auto; aspect-ratio: 800 / 346; max-height: 540px; } }   /* room for the roof */
 .street-cap { display: flex; gap: var(--s3); align-items: center; padding: 10px 14px; background: #fff8df; border-top: 3px solid #161616; color: #161616; }
 .street-cap > div:first-child { flex: 1; min-width: 0; } .street-cap .muted { color: #4f5a64; } .street-next { text-align: right; }
 .spot { cursor: pointer; } .spot:hover rect { fill: rgba(255, 255, 255, .18); } .spot:focus-visible { outline: none; } .spot:focus-visible rect { stroke: #1f5fa8; stroke-width: 4; fill: rgba(255, 255, 255, .25); }
-.scene { display: block; width: 100%; overflow: hidden; font-family: inherit; }
+.scene { display: block; width: 100%; overflow: hidden; font-family: var(--font-art); }
 .scene.wide { max-width: 420px; margin: 0 auto var(--s3); border: 3px solid #161616; border-radius: 10px; }
 .modal-back .modal.month { width: min(760px, 96vw); max-width: 760px; background: #fff8df; border: 3px solid #161616; color: #161616; }
 .month-strip h2 { margin: 0 0 10px; }

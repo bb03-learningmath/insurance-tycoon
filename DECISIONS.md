@@ -2,6 +2,10 @@
 
 Choices made where the handover left room. Each one is easy to change.
 
+## Fonts (iteration 51)
+- **Two fonts, not one.** Source Serif 4 has the character, but thin serif letters are harder to read in small labels and tables.
+- **Fonts are written into the stylesheet** instead of separate files, because some browsers restrict font files when a page is opened from disk.
+
 ## Music and sounds (iteration 50)
 - **On by default, music at 45%.** Hidden sounds were never found. The mute button is always in view.
 - **All music is new and written for this game.** No folk songs or known tunes, so nobody's rights are touched.

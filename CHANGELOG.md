@@ -1,5 +1,15 @@
 # Changelog
 
+## Iteration 51: new fonts
+
+**Problem:** the game used whatever font the computer had, so it looked plain and different on every device.
+
+**What changed:**
+- **Source Serif 4 for titles, headings, letters and newspaper pages,** for a more corporate look.
+- **IBM Plex Sans for numbers, tables, buttons and small text,** so figures stay easy to read.
+- The lettering in the comics and on the street is unchanged.
+- Both fonts are inside the game (`css/fonts.css`, about 210 kB), so it looks the same everywhere and still works offline. They are free to use under the SIL Open Font License (`css/fonts-licence.txt`).
+
 ## Iteration 50: music and sounds
 
 **Problem:** the game had seven small sounds, off by default and hidden under Settings, and no music.
