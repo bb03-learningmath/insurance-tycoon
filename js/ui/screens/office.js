@@ -64,7 +64,7 @@
   // after a change: thank the people whose wish came true, save, draw again
   function changed(app, r, sound) {
     if (!r) return;
-    IT.ui.feel.play(r.done.length ? 'level' : sound || 'decide');
+    IT.ui.feel.play(r.done.length ? 'wish' : sound || 'place');
     r.done.forEach(q => { const p = IT.people.find(q.who); app.toast(`${p.name}: "${q.title}" done! +${q.coins} coins`, 'good'); });
     if (r.done.length) view(app).party = true;
     app.saveNow(); app.render();
@@ -83,6 +83,7 @@
       for (let n = 1; n < 16 && !r; n++) r = act(app, 'move', v.sel, p[1] + dx * n, p[2] + dz * n, p[3]);
     }
     if (!r) return false;
+    IT.ui.feel.play('turn');
     if (keepView) { app.saveNow(); paintView(app, true); } else { app.saveNow(); app.render(); }
     return true;
   }
@@ -116,7 +117,7 @@
       if (v.party) { v.party = false; host.insertAdjacentHTML('beforeend', `<div class="celebrate" aria-hidden="true">${'<i></i>'.repeat(28)}</div>`); }
       E.on = {
         edit: () => app.screen === 'office' && shown(app).own && v.mode === 'in',
-        nudge: (dx, dz) => { const p = O.ensure(app.state).put[v.sel]; if (!p || O.kind(O.item(p[0])) === 'wall') return false; const r = act(app, 'move', v.sel, p[1] + dx, p[2] + dz, p[3]); if (r) { app.saveNow(); paintView(app, true); } return !!r; },
+        nudge: (dx, dz) => { const p = O.ensure(app.state).put[v.sel]; if (!p || O.kind(O.item(p[0])) === 'wall') return false; const r = act(app, 'move', v.sel, p[1] + dx, p[2] + dz, p[3]); if (r) { IT.ui.feel.play('turn'); app.saveNow(); paintView(app, true); } return !!r; },
         pick: k => { if (!shown(app).own || k === v.sel) return; v.sel = k; app.render(); }
       };
       const key = [v.mode, shown(app).i, app.state.meta.seed].join(), keep = E.key === key; E.key = key;
@@ -145,16 +146,16 @@
       'of-pick'(app, el) { const v = view(app), k = Number(el.dataset.k); v.look = null; v.mode = 'in'; v.sel = v.sel === k ? -1 : k; v.focus = v.sel >= 0 ? '.of-bar button' : '.o3-canvas'; app.render(); },
       'of-buy'(app, el) {
         const v = view(app), i = O.item(el.dataset.id), d = O.ensure(app.state);
-        if (!O.open(app.state, i)) { app.toast(`${i.name}: from level ${levelOf(i.stage)}`); return; }
-        if (d.coins < i.price) { app.toast(`${i.price - d.coins} more coins needed. Levels, goals and good quarters bring coins.`); return; }
+        if (!O.open(app.state, i)) { app.toast(`${i.name}: from level ${levelOf(i.stage)}`, 'bad'); return; }
+        if (d.coins < i.price) { app.toast(`${i.price - d.coins} more coins needed. Levels, goals and good quarters bring coins.`, 'bad'); return; }
         const r = act(app, 'buy', i.id); if (!r) return; v.look = null; v.mode = 'in'; v.sel = r.res.at; v.focus = `[data-id="${i.id}"]`;
-        if (r.res.at < 0) app.toast(i.name + ' is in the store room: no free place'); changed(app, r, 'good');
+        if (r.res.at < 0) app.toast(i.name + ' is in the store room: no free place'); changed(app, r, 'coin');
       },
-      'of-paint'(app, el) { const v = view(app); v.look = null; v.mode = 'in'; v.focus = `[data-w="${el.dataset.w}"][data-id="${el.dataset.id}"]`; changed(app, act(app, 'paint', el.dataset.w, el.dataset.id)); },
-      'of-move'(app, el) { const [x, z] = V().ready ? V().way(Number(el.dataset.x), Number(el.dataset.z)) : [Number(el.dataset.x), Number(el.dataset.z)]; view(app).focus = `.of-bar [data-x="${el.dataset.x}"][data-z="${el.dataset.z}"]`; if (!step(app, x, z)) app.toast('No room there'); },
-      'of-turn'(app) { const v = view(app); v.focus = '[data-action="of-turn"]'; const r = act(app, 'turn', v.sel); if (r) changed(app, r); else app.toast('No room to turn'); },
+      'of-paint'(app, el) { const v = view(app); v.look = null; v.mode = 'in'; v.focus = `[data-w="${el.dataset.w}"][data-id="${el.dataset.id}"]`; changed(app, act(app, 'paint', el.dataset.w, el.dataset.id), 'paint'); },
+      'of-move'(app, el) { const [x, z] = V().ready ? V().way(Number(el.dataset.x), Number(el.dataset.z)) : [Number(el.dataset.x), Number(el.dataset.z)]; view(app).focus = `.of-bar [data-x="${el.dataset.x}"][data-z="${el.dataset.z}"]`; if (!step(app, x, z)) app.toast('No room there', 'bad'); },
+      'of-turn'(app) { const v = view(app); v.focus = '[data-action="of-turn"]'; const r = act(app, 'turn', v.sel); if (r) changed(app, r, 'turn'); else app.toast('No room to turn', 'bad'); },
       'of-store'(app) { const v = view(app), r = act(app, 'store', v.sel); v.sel = -1; v.tab = 'things'; changed(app, r); },
-      'of-unbox'(app, el) { const v = view(app), r = act(app, 'unbox', Number(el.dataset.k)); if (!r) { app.toast('No free place for it'); return; } v.look = null; v.mode = 'in'; v.sel = r.res.at; changed(app, r); },
+      'of-unbox'(app, el) { const v = view(app), r = act(app, 'unbox', Number(el.dataset.k)); if (!r) { app.toast('No free place for it', 'bad'); return; } v.look = null; v.mode = 'in'; v.sel = r.res.at; changed(app, r); },
       'of-sell'(app) { const v = view(app), r = act(app, 'sell', v.sel); v.sel = -1; changed(app, r); }
     }
   };

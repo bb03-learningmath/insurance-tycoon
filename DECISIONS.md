@@ -2,6 +2,14 @@
 
 Choices made where the handover left room. Each one is easy to change.
 
+## Music and sounds (iteration 50)
+- **On by default, music at 45%.** Hidden sounds were never found. The mute button is always in view.
+- **All music is new and written for this game.** No folk songs or known tunes, so nobody's rights are touched.
+- **One festival layer for every festival.** Imitating each community's music with a few computer tones would sound like a caricature.
+- **No music of its own for Takaful,** so that nothing sounds like imitated religious music.
+- **A flood changes the music for the month after it,** a pandemic does not: it can last a year, and a year of worried music wears people out.
+- **Pressing through screens quickly keeps the music;** it changes only when you stay for half a second.
+
 ## The office and the shop (iterations 47 to 49)
 - **Decorating is only decoration.** It changes no money, prices, customers or chance, so nobody has to do it to play well. A test checks this.
 - **Coins, not ringgit.** Company money for sofas would punish players who like to decorate. The amounts are in `js/config-office.js`: 25 to start, 5 a level, 30 for a new office, 10 for a board goal, 3 to 6 for a good quarter.

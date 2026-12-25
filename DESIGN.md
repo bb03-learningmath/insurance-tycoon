@@ -67,7 +67,7 @@ Fast-forward 1/2/4/8/20 quarters on autopilot (stops on shock, level-up, unlock 
 ## Small interpretations I've made (will go in DECISIONS.md)
 - Your preset list says "Level 3 (motorcycle unlocked)", but in the ladder motorcycle is Level 2. I'll read each preset as "reached Level N, with everything up to N bought".
 - The regulator is fictional ("Lembaga Penyeliaan Insurans") and so are all company names. No real insurers, logos or market data.
-- Charts are drawn by my own small code rather than a library, so nothing needs the internet. Sounds are generated in the browser and off by default.
+- Charts are drawn by my own small code rather than a library, so nothing needs the internet. Sounds are generated in the browser and on by default since iteration 50, with a mute button in the top bar.
 
 ## One practical question before I start
 This session runs in a **temporary cloud computer** that gets wiped some time after it goes idle. Twelve iterations is a lot of work to lose. I recommend keeping it in a **private GitHub repository**: everything gets pushed after each tag (`v1`, `iter-01`, …) and you can download it from there whenever you like. Otherwise I can only hand you the files at the end of each message.

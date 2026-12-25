@@ -38,7 +38,7 @@
 
   const App = {
     state: null, screen: 'dashboard', queue: [], modalOpen: false,
-    prefs: { dev: false, tips: true, sound: false, motion: true, big: false },
+    prefs: { dev: false, tips: true, sound: true, motion: true, big: false },
     view: {},            // per-screen UI memory (filters, sorting, selected tab)
     lastFastForward: null,
     navOpen: false,      // phone layout: is the fold-away menu open?
@@ -48,7 +48,7 @@
     init() {
       this.prefs.dev = IT.save.getPref('dev', false);
       this.prefs.tips = IT.save.getPref('tips', true);
-      this.prefs.sound = IT.save.getPref('sound', false);
+      this.prefs.sound = IT.save.getPref('sound', true);
       this.prefs.motion = IT.save.getPref('motion', true);
       this.prefs.big = IT.save.getPref('big', false); document.body.classList.toggle('big-text', !!this.prefs.big);
       document.body.classList.toggle('still', !this.prefs.motion);
@@ -252,6 +252,7 @@
       if (IT.ui.mapPanel) IT.ui.mapPanel.update(this);
       document.body.classList.toggle('nav-open', !!this.navOpen);   // phone menu shade follows the menu
       IT.ui.feel.animateCounts(root);
+      IT.ui.sound.sync(this);
     },
 
     // phone layout: the menu folds away behind the menu button
@@ -285,7 +286,7 @@
           <div><span class="muted small">Capital</span><b class="${cap < 0 ? 'neg' : ''}" data-count="${Math.round(cap)}" data-count-key="capital">${F2.rm(cap)}</b></div>
           <div><span class="muted small">Solvency</span><b><span class="light ${lvl}" aria-hidden="true"></span>${F2.pct(sol)}<span class="sr-only"> (${lvl === 'ok' ? 'fine' : lvl === 'amber' ? 'below comfort level' : 'danger'})</span></b><span class="sol-bar" aria-hidden="true" title="The line marks 150%: above it the regulator leaves you alone"><i class="${lvl}" style="width:${Math.max(3, Math.min(100, sol / 3 * 100)).toFixed(0)}%"></i></span></div>
         </div>
-        ${IT.ui.notes.bellHTML()}
+        ${IT.ui.sound.button()}${IT.ui.notes.bellHTML()}
         <div class="actions">
           ${st.meta.dev ? '<span class="chip dev" title="Developer tools were used in this game">DEV RUN</span>' : ''}
           ${this.saveChip()}
@@ -306,7 +307,7 @@
       }).join('') + `</ul><details class="nav-set"><summary>Settings</summary><div class="nav-foot">
         <label class="switch small"><input type="checkbox" data-pref="big" ${this.prefs.big ? 'checked' : ''}> Bigger text</label><label class="switch small"><input type="checkbox" data-pref="dev" ${this.prefs.dev ? 'checked' : ''}> Developer menu</label>
         <label class="switch small"><input type="checkbox" data-pref="tips" ${this.prefs.tips ? 'checked' : ''}> Show tips</label>
-        <label class="switch small"><input type="checkbox" data-pref="sound" ${this.prefs.sound ? 'checked' : ''}> Sounds</label>
+        <label class="switch small"><input type="checkbox" data-pref="sound" ${this.prefs.sound ? 'checked' : ''}> Music and sounds</label>${IT.ui.sound.sliders()}
         <label class="switch small"><input type="checkbox" data-pref="motion" ${this.prefs.motion ? 'checked' : ''}> Moving pictures</label>
         <label class="field small news-mode">Month in pictures <select data-monthpics="1">${IT.ui.month.MODES.map(([v, l]) => `<option value="${v}" ${IT.ui.month.mode() === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
         <label class="field small news-mode">Breaking news pop-ups <select data-newsmode="1">${IT.ui.news.MODES.map(([v, l]) => `<option value="${v}" ${IT.ui.news.mode() === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label></div></details>`;
@@ -321,8 +322,8 @@
     // ---------------- modals, toasts, tips ----------------
     modal(html, kind, item) {
       this.modalOpen = true; this.modalItem = item; IT.ui.notes.hide();   // a note never lies on top of a pop-up; it stays behind the bell
-      const snd = { level: 'level', career: 'level', unlock: 'stamp', decision: 'decide', gameover: 'bad', goodnews: item && item.story && item.story.tone === 'good' ? 'good' : 'bad' }[kind]
-        || (kind === 'event' && item && item.def.id === 'flood' ? 'flood' : null)
+      const snd = { level: 'level', career: 'career', year: 'year', unlock: 'stamp', district: 'open', decision: 'decide', gameover: 'over', letter: 'letter', dilemma: 'knock', signoff: 'knock', month: 'pages', goodnews: item && item.story && item.story.tone === 'good' ? 'good' : 'news' }[kind]
+        || (kind === 'event' && item && item.def.id === 'flood' ? 'flood' : kind === 'event' ? 'news' : null)
         || (kind === 'quarter' && item ? (item.q.cr < 1 ? 'good' : 'bad') : null);
       if (snd) IT.ui.feel.play(snd);
       const root = document.getElementById('modal-root');
@@ -345,6 +346,7 @@
       IT.ui.notes.show(this);
     },
     toast(text, kind) {
+      if (kind === 'bad') IT.ui.sound.play('no');
       const root = document.getElementById('toast-root');
       const el = document.createElement('div');
       el.className = 'toast ' + (kind || ''); el.textContent = text;
@@ -380,24 +382,29 @@
       const name = el.dataset.action;
       const scr = IT.ui.screens[this.screen];
       const handler = (scr && scr.actions && scr.actions[name]) || IT.ui.actions[name];
-      if (handler) handler.call(this, this, el, e);
+      const heard = IT.ui.sound.count();
+      if (handler) { handler.call(this, this, el, e); IT.ui.sound.clicked(heard, el); }
       else console.warn('No handler for action', name);
     },
     onInput(e) {
       IT.ui.notes.hide();
+      const v = e.target; if (v.dataset.vol) { IT.ui.sound.setVol(v.dataset.vol, v.value); return; }
+      if (v.dataset.price && v.type === 'range') IT.ui.sound.play('slide', (v.value - v.min) / Math.max(1, v.max - v.min));
       const scr = IT.ui.screens[this.screen];
       if (scr && scr.onInput) scr.onInput(this, e.target, e);
     },
     onChange(e) {
       const t = e.target;
+      if (t.dataset.vol) { IT.ui.sound.play('good'); return; }     // let go: hear how loud it is
       if (t.dataset.monthpics) { IT.save.setPref('monthPics', t.value); return; }
       if (t.dataset.newsmode) { IT.save.setPref('newsMode', t.value); this.toast(t.value === 'none' ? 'News stays in the ticker; no pop-ups.' : t.value === 'all' ? 'Every shock gets a front-page pop-up.' : 'Only big events get a front-page pop-up.'); return; }
       if (t.dataset.pref) {
         this.prefs[t.dataset.pref] = t.checked; IT.save.setPref(t.dataset.pref, t.checked);
         document.body.classList.toggle('still', !this.prefs.motion); document.body.classList.toggle('big-text', !!this.prefs.big);
         if (t.dataset.pref === 'dev' && !t.checked && this.screen === 'dev') this.screen = 'dashboard';
-        this.render(); return;
+        this.render(); IT.ui.sound.play('toggle'); return;
       }
+      if (/^(checkbox|select-one)$/.test(t.type)) IT.ui.sound.play('toggle');
       const scr = IT.ui.screens[this.screen];
       if (scr && scr.onChange) scr.onChange(this, t, e);
     },
@@ -430,7 +437,7 @@
       if ((e.key === 'm' || e.key === 'M') && mp && this.state && this.screen !== 'map' && !/^(input|select|textarea)$/.test(tag) && !this.modalOpen && !e.ctrlKey && !e.metaKey && !e.altKey) { mp.toggle(this); return; }
       if (tag === 'input' || tag === 'select' || tag === 'textarea' || this.modalOpen || e.ctrlKey || e.metaKey || e.altKey) return;
       if (e.key === 'n' || e.key === 'N') this.play('month');
-      if ((e.key === 'u' || e.key === 'U') && this.undo) this.undoMonth();
+      if ((e.key === 'u' || e.key === 'U') && this.undo) IT.ui.actions.undo(this);
       if (e.key === 'q' || e.key === 'Q') this.play('quarter');
     },
 
@@ -475,7 +482,8 @@
   // Actions shared by all screens
   IT.ui.actions = {
     play(app, el) { app.play(el.dataset.kind); },
-    undo(app) { app.undoMonth(); },
+    undo(app) { app.undoMonth(); IT.ui.sound.play('undo'); },
+    mute(app) { app.prefs.sound = !app.prefs.sound; IT.save.setPref('sound', app.prefs.sound); app.render(); const b = document.querySelector('.mute'); if (b) b.focus(); IT.ui.sound.play('good'); },
     'confirm-yes'(app) { const run = app.pendingSpend; app.pendingSpend = null; app.closeModal(); if (run) run(); },
     print() { window.print(); },
     skip(app, el) { const s = document.getElementById('screen'); if (s) s.focus(); },

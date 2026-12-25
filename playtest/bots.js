@@ -69,7 +69,7 @@ async function playGame({ habit, seed, presses }) {
     page.on('pageerror', e => errs.push({ kind: 'crash', text: e.message + ' ' + String(e.stack).split('\n').slice(1, 3).join(' '), at: '' }));
     page.on('console', m => { if (/No handler/.test(m.text())) errs.push({ kind: 'dead-button', text: m.text(), at: '' }); });
     await page.goto('file://' + path.join(ROOT, 'index.html') + (start === 'new' ? '' : `#preset=${start}&dev=0`));
-    const seeded = await page.evaluate(({ s, isNew }) => { IT.ui.feel.play = () => {}; if (isNew) { document.getElementById('modal-root').innerHTML = ''; IT.App.modalOpen = false; IT.App.newGame('Bot ' + s, s); } return !!IT.App.state; }, { s: seed, isNew: start === 'new' });
+    const seeded = await page.evaluate(({ s, isNew }) => { IT.ui.feel.play = () => {}; IT.App.prefs.sound = false; IT.ui.sound.sync(IT.App); if (isNew) { document.getElementById('modal-root').innerHTML = ''; IT.App.modalOpen = false; IT.App.newGame('Bot ' + s, s); } return !!IT.App.state; }, { s: seed, isNew: start === 'new' });
     if (!seeded) errs.push({ kind: 'crash', text: 'no game', at: '' });
     const t0 = await page.evaluate(() => IT.App.state.t);
     const r = await page.evaluate(playGame, { habit, seed, presses: 300 }).catch(e => ({ found: [{ kind: 'crash', text: e.message, at: '' }], presses: 0, t: 0 }));

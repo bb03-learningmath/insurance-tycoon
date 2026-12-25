@@ -31,7 +31,7 @@
     el.className = 'flash ' + s.tone; el.setAttribute('role', 'status');
     el.innerHTML = `${pic(s, 56)}<div><div class="flash-k">${kicker(s)}</div><b>${F.esc(s.title)}</b><div class="small">${F.esc(s.sub || '')}</div>
       ${more ? `<button class="flash-more" data-action="notes-open">${more} more note${more > 1 ? 's' : ''}</button>` : ''}</div><button class="flash-x" data-action="note-close" aria-label="Close this note">&#10005;</button>`;
-    root().appendChild(el);
+    root().appendChild(el); IT.ui.sound.play('note');
     const wait = () => { timer = setTimeout(done, SHOW_MS); };
     // reading it with the mouse or the keyboard keeps it open
     ['mouseenter', 'focusin'].forEach(e => el.addEventListener(e, () => clearTimeout(timer)));

@@ -85,14 +85,14 @@ const URL = 'file://' + path.join(__dirname, '..', 'index.html');
   await step('pricing slider updates preview', async () => {
     await page.click('[data-action="go"][data-screen="pricing"]');
     const before = await page.locator('[data-cell="preview"]').first().innerText();
-    const slider = page.locator('input[type=range]').first();
+    const slider = page.locator('input[type=range][data-price]').first();
     await slider.evaluate(el => { el.value = String(Math.round(Number(el.max) * 0.95)); el.dispatchEvent(new Event('input', { bubbles: true })); });
     const after = await page.locator('[data-cell="preview"]').first().innerText();
     if (before === after) throw new Error('preview did not change');
     // typing in the RM box only applies on Enter, and respects the limits
     const box = page.locator('.price-input').first();
     await box.fill('1'); await box.press('Enter');
-    const min = await page.locator('input[type=range]').first().getAttribute('min');
+    const min = await page.locator('input[type=range][data-price]').first().getAttribute('min');
     if (await box.inputValue() !== min) throw new Error('price box did not clamp to the minimum');
     await page.click('[data-action="nudge"][data-f="market"]');
   });
@@ -473,6 +473,22 @@ const URL = 'file://' + path.join(__dirname, '..', 'index.html');
     await page.click('.rc[data-screen="office"]'); await expectText('h1', /My office/); await page.click('nav [data-screen="dashboard"]'); await page.click('.rc[data-tab="rivals"]'); if (!(await page.isVisible('#dash-rivals'))) throw new Error('the race did not open');
     await page.click('[data-tab="money"]'); await page.locator('#dash-money .help').first().click(); await page.waitForSelector('.help-pop'); await page.keyboard.press('Escape'); if (await page.locator('.help-pop').count()) throw new Error('Escape did not close the explanation');
     await page.evaluate(() => { document.querySelector('.nav-set').open = true; }); await page.check('[data-pref="big"]'); if (!(await page.evaluate(() => document.body.classList.contains('big-text')))) throw new Error('bigger text'); await page.uncheck('[data-pref="big"]'); await page.click('[data-tab="goals"]');
+  });
+  await step('music follows the scene, effects, mute, volume (iteration 50)', async () => {
+    await closeAll(); await page.click('nav [data-screen="learn"]');
+    const plays = async id => { for (let i = 0; i < 30; i++) { if (await page.evaluate(() => IT.ui.sound.playing()) === id) return; await page.waitForTimeout(100); } throw new Error('expected ' + id + ', got ' + await page.evaluate(() => IT.ui.sound.playing())); };
+    const heard = n => page.evaluate(n => IT.ui.sound.state.last[n] || 0, n);
+    await page.evaluate(() => { const st = IT.App.state, l = st.history.months[st.history.months.length - 1]; if (l) l.events = []; st.events.active = []; st.cash += 1e8; IT.App.render(); });
+    await plays('desk'); for (const s of ['map', 'people', 'office']) { await page.click(`nav [data-screen="${s}"]`); await plays(s); }
+    for (const [o, id] of [[0, 'street1'], [3, 'street2'], [10, 'street3']]) { await page.evaluate(o => { IT.App.state.office = o; IT.App.screen = 'dashboard'; IT.App.render(); }, o); await plays(id); }
+    await page.evaluate(() => { const st = IT.App.state; if (!st.history.months.length) IT.game.playMonth(st); st.history.months[st.history.months.length - 1].events = ['flood']; IT.App.render(); }); await plays('flood');
+    await page.evaluate(() => { const st = IT.App.state; IT.App.keep = st.cash; st.cash = -1e10; IT.App.render(); }); await plays('danger');
+    await page.evaluate(() => { const st = IT.App.state; st.cash = IT.App.keep; st.history.months[st.history.months.length - 1].events = []; IT.App.render(); });
+    const p = await heard('page'); await page.click('nav [data-screen="claims"]'); if (await heard('page') !== p + 1) throw new Error('no sound for a new screen');
+    await page.click('.mute'); await page.waitForTimeout(100); if (await page.evaluate(() => IT.ui.sound.playing() || IT.App.prefs.sound)) throw new Error('mute did not stop the music'); if (await page.getAttribute('.mute', 'aria-pressed') !== 'true') throw new Error('the mute button does not say it is on');
+    await page.click('.mute'); await plays('desk'); await page.evaluate(() => { document.querySelector('.nav-set').open = true; const r = document.querySelector('[data-vol="volMusic"]'); r.value = 0; r.dispatchEvent(new Event('input', { bubbles: true })); }); await page.waitForTimeout(100); if (await page.evaluate(() => IT.ui.sound.playing())) throw new Error('music at 0 still plays');
+    await page.evaluate(() => { const r = document.querySelector('[data-vol="volMusic"]'); r.value = 45; r.dispatchEvent(new Event('input', { bubbles: true })); }); await plays('desk');
+    const bad = await page.evaluate(() => { const st = IT.ui.sound.state.band.a, out = []; Object.keys(IT.ui.sound.FX).forEach(k => { try { IT.ui.sound.FX[k][1](IT.ui.sound.state.band.I, st.currentTime + .01, IT.ui.sound.state.band.fx, .5); } catch (e) { out.push(k + ': ' + e.message); } }); return out; }); if (bad.length) throw new Error(bad[0]);
   });
   await step('dashboard: what waits for you, four tabs (iteration 43)', async () => {
     await page.click('nav [data-screen="dashboard"]'); await closeAll();

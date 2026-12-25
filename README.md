@@ -155,7 +155,7 @@ Customers pay upfront and claims are paid later, so there is always money waitin
 
 ### Sounds and tips
 
-Sounds are off at the start; tick **Sounds** at the bottom of the menu. Short tips appear the first time you visit each screen; untick **Show tips** to hide them.
+Music and sound effects are on at the start and begin with your first click. The loudspeaker in the top bar mutes everything; **Settings**, at the bottom of the menu, has a slider for the music and one for the effects. The music changes with the scene. It is all made by the game itself, without sound files. Short tips appear the first time you visit each screen; untick **Show tips** to hide them.
 
 ### Accessibility
 
@@ -237,7 +237,7 @@ The simulator uses the same autopilot as Fast-forward. With the current settings
 | `js/config-office.js` | The office: rooms, furniture, prices in coins, wishes |
 | `js/lib/` | three.js for the 3D office (MIT licence, see the file beside it) |
 | `js/engine/` | The game rules: customers, claims, reserves, districts, shocks, levels, decisions, saving. No screen code. |
-| `js/ui/` | Screens, pop-ups, charts, map (with its outlines in `geo.js`), the slide-in map panel (`mappanel.js`), news comics (`comics.js`, `news.js`), small figures and claim scenes (`art.js`), the street (`street.js`), the month in pictures (`month.js`), family icons, faces and "more" (`look.js`), glossary, tips, sounds |
+| `js/ui/` | Screens, pop-ups, charts, map (with its outlines in `geo.js`), the slide-in map panel (`mappanel.js`), news comics (`comics.js`, `news.js`), small figures and claim scenes (`art.js`), the street (`street.js`), music and sounds (`sound.js`), the month in pictures (`month.js`), family icons, faces and "more" (`look.js`), glossary, tips, sounds |
 | `css/styles.css` | The look |
 | `presets/` | Generated time-machine saves |
 | `tools/` | Simulator, preset builder, tests, screenshots, accessibility check, and the word check (`node tools/word-check.js`), which fails when a screen shows too much text |

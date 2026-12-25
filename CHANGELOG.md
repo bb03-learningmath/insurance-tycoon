@@ -1,5 +1,16 @@
 # Changelog
 
+## Iteration 50: music and sounds
+
+**Problem:** the game had seven small sounds, off by default and hidden under Settings, and no music.
+
+**What changed:**
+- **Background music that follows the scene:** ten pieces, all new. The company has its own tune: a small band plays it in the shophouse, a full band in your own building, an orchestra in the tower, and a lone piano after closing. The desks, the map, the people, decorating, a flood and danger have their own pieces. In a festival month a hand drum, claps and a bell join in on the street.
+- **27 sound effects,** from a button click to a level-up. Moving a price up makes the note go up.
+- **A mute button in the top bar,** and separate sliders for music and effects under Settings.
+- **Music and sounds are now on by default.** They start with your first click, pause when you leave the tab, and keep a mute you chose earlier.
+- **No sound files:** the instruments are made in `js/ui/sound.js`, so the game still works offline and there are no music licences.
+
 ## Iteration 49: something to chase, and a calmer frame
 
 **Problem:** twenty reviewers gave motivation 5.4 and the interface 5.7 out of 10. Most wrote that they had nothing to chase, could not see what a month had changed, or found notes lying on the buttons.
